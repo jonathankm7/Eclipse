@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eclipse names and map</title>
+<meta name="claude:search" content="A reference page for the space game Eclipse: a drawn galaxy map of its four star systems and tables listing every name in the game, from stars, planets and moons to ships, aliens, characters, rooms, goods and weapons. Dark starfield styling with a search box that filters the tables. Like a game wiki glossary or a world bible.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#04060f;--ink:#eaf2ff;--dim:#93a0b8;--cy:#7fd8ff;--gold:#ffd27a;--line:rgba(127,216,255,.16)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "Chakra Petch",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,5vw,50px)/1.05 Syncopate,sans-serif;margin:0 0 10px;letter-spacing:.04em}
+h2{font:700 clamp(20px,2.6vw,26px)/1.1 Syncopate,sans-serif;margin:0 0 12px;color:var(--cy)}
+p{max-width:70ch;margin:0 0 12px;color:var(--dim)}
+.hero{background:radial-gradient(ellipse at 50% 55%,#16204a 0,#04060f 70%)}
+.map{width:100%;height:auto;display:block;margin-top:12px}
+.tools{position:sticky;top:0;z-index:2;background:rgba(4,6,15,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tools .wrap{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding-block:10px}
+input{font:inherit;font-size:16px;color:var(--ink);background:#0b1124;border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px;flex:1 1 260px}
+input:focus{outline:2px solid var(--cy);outline-offset:1px}
+.scroll{display:flex;gap:14px;overflow-x:auto;white-space:nowrap}.scroll a{flex:none;color:var(--cy);text-decoration:none;font-size:14px}
+section{border-bottom:1px solid var(--line)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--dim);font-weight:600;font-size:13px;padding:6px 10px;border-bottom:1px solid var(--line)}
+td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}
+td:first-child{font-weight:700;color:var(--gold);white-space:nowrap}
+.note{font-size:14px}
+tr.hide{display:none}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--dim);font-weight:400}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+<h1>Eclipse names and map</h1>
+<p>Every name in the game as of this build, so you can point at one and ask for a rename. Four systems, linked by warp; you can land at three places.</p>
+<svg class="map" viewBox="0 0 1000 620" role="img" aria-label="Galaxy map: Vesper at the top, Seraph to the left, Amor to the right, Helion at the bottom, joined by dashed warp lanes">
+<defs>
+<radialGradient id="gH"><stop offset="0" stop-color="#fff2c0"/><stop offset=".35" stop-color="#ffb84a"/><stop offset="1" stop-color="#ff9a2a" stop-opacity="0"/></radialGradient>
+<radialGradient id="gV"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#9cc0ff"/><stop offset="1" stop-color="#7aa8ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="gA"><stop offset="0" stop-color="#fff2ee"/><stop offset=".35" stop-color="#ff8aa8"/><stop offset="1" stop-color="#ff7a9a" stop-opacity="0"/></radialGradient>
+<radialGradient id="gS"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#b8a8ff"/><stop offset="1" stop-color="#9a8cff" stop-opacity="0"/></radialGradient>
+</defs>
+<g stroke="#7fd8ff" stroke-opacity=".45" stroke-dasharray="8 10" stroke-width="2" fill="none">
+<line x1="500" y1="520" x2="500" y2="110"/><line x1="500" y1="520" x2="830" y2="315"/><line x1="500" y1="520" x2="170" y2="315"/><line x1="500" y1="110" x2="830" y2="315"/><line x1="500" y1="110" x2="170" y2="315"/>
+</g>
+<g fill="#7fd8ff" fill-opacity=".7" font-family="Chakra Petch,sans-serif" font-size="14" text-anchor="middle">
+<text x="515" y="320">150k · ~11 s warp</text><text x="650" y="200">150k</text><text x="350" y="200">150k</text><text x="680" y="440">150k</text><text x="320" y="440">150k</text>
+</g>
+<g font-family="Chakra Petch,sans-serif" fill="#cfd8e6" font-size="14">
+<!-- Helion -->
+<g transform="translate(500 520)"><circle r="80" fill="url(#gH)"/><g fill="none" stroke="#7d9bd0" stroke-opacity=".35"><circle r="22"/><circle r="34"/><circle r="48"/><circle r="66"/></g><circle r="9" fill="#fff6d8"/><circle cx="34" cy="-4" r="4" fill="#6fb6ff"/><circle cx="-46" cy="-14" r="7" fill="#d6ae84"/>
+<circle cx="40" cy="-60" r="14" fill="none" stroke="#ff5a3d" stroke-width="2"/><text x="58" y="-62" fill="#ff8a6b">Skirmish Zone</text>
+<text y="64" text-anchor="middle" font-family="Syncopate,sans-serif" font-size="20" fill="#ffcc70">HELION</text><text y="84" text-anchor="middle" fill="#93a0b8">home · 9 worlds · asteroid belt</text></g>
+<!-- Vesper -->
+<g transform="translate(500 110)"><circle r="70" fill="url(#gV)"/><g fill="none" stroke="#7d9bd0" stroke-opacity=".35"><circle r="20"/><circle r="32"/><circle r="52"/></g><circle r="9" fill="#fff"/><rect x="22" y="12" width="11" height="11" fill="#7dffb0"/><text x="40" y="24" fill="#7dffb0">Bastion Station</text>
+<circle cx="-30" cy="36" r="13" fill="none" stroke="#ff5a3d" stroke-width="2"/><text x="-48" y="58" text-anchor="end" fill="#ff8a6b">Picket Zone</text>
+<text y="-50" text-anchor="middle" font-family="Syncopate,sans-serif" font-size="20" fill="#bcd4ff">VESPER</text><text y="-32" text-anchor="middle" fill="#93a0b8">4 worlds · free port</text></g>
+<!-- Amor -->
+<g transform="translate(830 315)"><circle r="70" fill="url(#gA)"/><g fill="none" stroke="#7d9bd0" stroke-opacity=".35"><circle r="18"/><circle r="28"/><circle r="40"/><circle r="56"/></g><circle r="8" fill="#fff2ea"/><circle cx="-28" cy="-29" r="11" fill="#9a8a72" stroke="#ffd27a" stroke-width="2"/><rect x="-33" y="-48" width="10" height="10" fill="#7dffb0"/><text x="-40" y="-52" text-anchor="end" fill="#ffd27a">Expectation · Zenith Skyport</text>
+<text y="72" text-anchor="middle" font-family="Syncopate,sans-serif" font-size="20" fill="#ff9ab8">AMOR</text><text y="92" text-anchor="middle" fill="#93a0b8">the city world</text></g>
+<!-- Seraph -->
+<g transform="translate(170 315)"><circle r="70" fill="url(#gS)"/><g fill="none" stroke="#7d9bd0" stroke-opacity=".35"><circle r="20"/><circle r="32"/><circle r="52"/></g><circle r="8" fill="#fff"/>
+<path d="M-4 34 q14 -8 28 0 M-4 40 q14 8 28 0" stroke="#ffd27a" stroke-width="2.5" fill="none"/><circle cx="10" cy="37" r="3" fill="#5fd8ff"/><text x="32" y="42" fill="#8fe4ff">Radiant Vigil</text>
+<text y="-50" text-anchor="middle" font-family="Syncopate,sans-serif" font-size="20" fill="#c8b8ff">SERAPH</text><text y="-32" text-anchor="middle" fill="#93a0b8">Vaelith space</text></g>
+</g>
+</svg>
+<p class="note">Same layout as the in-game galaxy map (press M while flying or walking). Green squares are landing sites, red rings are combat zones.</p>
+</div></header>
+
+<div class="tools"><div class="wrap"><input id="q" type="search" placeholder="Filter names… (e.g. Vaelith, moon, Bastion)" aria-label="Filter names"><nav class="scroll" id="nav"></nav></div></div>
+<main id="main"></main>
+
+<script>
+{
+const D=[
+ ['systems','Star systems and stars',['Name','What it is','Notes'],[
+  ['Helion','Home system and its orange star','Origin; 9 planets, asteroid belt, Skirmish Zone'],
+  ['Vesper','Second system, blue-white star','Bastion Station, Picket Zone'],
+  ['Amor','Third system, rose-coloured star','Planet Expectation and the Zenith Skyport'],
+  ['Seraph','Fourth system, violet-white star','Home of the Vaelith; the Radiant Vigil mothership']]],
+ ['planets','Planets',['Name','System','Type','Moons'],[
+  ['Cinder','Helion','Lava world',''],['Veyra','Helion','Desert rock','Ash'],['Thalassa','Helion','Ocean world with clouds','Lumen, Pell'],['Korrin','Helion','Red rock','Orra, Kest'],
+  ['Ossia','Helion','Ringed gas giant','Vane, Iolo, Mott, Sere'],['Halcyon','Helion','Cyan gas giant','Quill, Bryn, Dace'],['Nyx','Helion','Ringed violet gas giant','Fen, Hale'],['Pale','Helion','Ice rock','Juno'],['Tarn','Helion','Green rock','Rook'],
+  ['Morrow','Vesper','Lava world',''],['Sable','Vesper','Violet terran world','Tine'],['Aurel','Vesper','Ringed teal gas giant (seen from the Bastion plaza)','Wren, Zell, Cael'],['Glass','Vesper','Ice rock','Dross'],
+  ['Ardent','Amor','Lava world',''],['Longing','Amor','Rose rock','Ember'],['Expectation','Amor','Huge planet-wide city (ecumenopolis); you can land here','Promise, Vow'],['Reverie','Amor','Ringed pink gas giant','Gale, Ires'],
+  ['Cantor','Seraph','Blue rock','Lark'],['Reliquary','Seraph','Terran world with clouds','Myr'],['Choir','Seraph','Ringed gold-and-blue gas giant (seen from the Vigil skylights)','Nell, Oro, Pyx']]],
+ ['places','Landing sites and stations',['Name','Where','Notes'],[
+  ['Bastion Station','Vesper','Rotating ring station; fly into its hangar to dock'],
+  ['Zenith Skyport','Expectation, Amor','Landing pad on top of a spire at the north pole; open-air decks over the city'],
+  ['Radiant Vigil','Seraph','Vaelith mothership: gold spindle hull, crescent arcs, blue crystals, blue-gold shield; dock by rising into the blue portal underneath']]],
+ ['rooms','Rooms and venues',['Name','Site','What happens there'],[
+  ['Central Plaza','Bastion','Hub with galaxy hologram and the four League storefronts'],['Shipyard','Bastion','Three rival ship dealers and the display hulls'],['Outfitter','Bastion','Upgrades and paint'],['Armory','Bastion','Weapons and missiles'],
+  ['The Low Orbit','Bastion','Cantina'],['Contracts office','Bastion','Combat zone board'],['Crew quarters','Bastion','Living rooms'],['Unit 7C · leased quarters','Bastion','Your rentable room: bed, locker, flight log terminal'],['Hangar 3','Bastion','Your active ship, two berth companies, the fleet terminal'],['Corridor','Bastion','Connecting halls'],
+  ['Freight Board','Bastion','Shipping jobs, run by Orrin & Vale'],
+  ['Skyport Promenade','Zenith','Central open-air deck with the gold monument'],['Observation Deck','Zenith','City lookout'],['Landing Deck','Zenith','Your parked ship'],['Lantern Bazaar','Zenith','Crowded covered market of manned stalls under strings of lights'],['Capsule Stacks','Zenith','Sleeping capsules by the night (yours is 14) and day lockers'],['Freight Office','Zenith','Shipping jobs'],['The Long Wait','Zenith','Sky lounge'],['Passage','Zenith','Connecting halls'],
+  ['Grand Concourse','Vigil','Hub with the great floating crystal'],['Gardens of Light','Vigil','Crystal garden under a skylight'],['Hall of Offerings','Vigil','Commodity market'],['Courier Hall','Vigil','Shipping jobs'],['The Sanctum','Vigil','The Lightkeeper'],['Docking Cradle','Vigil','Your parked ship, the Lightwell and the fleet terminal'],['Chambers of Stillness','Vigil','Guest rooms, sealed to outsiders for now'],['Lightway','Vigil','Connecting halls']]],
+ ['ships','Ships',['Name','Role','Price · cargo'],[
+  ['Vessel','Your starting ship','900 cr new · 10 units · 100 fuel'],['Kestrel','Interceptor','2,000 cr · 8 units'],['Bulwark','Heavy gunship','3,800 cr · 32 units'],['Corsair','Elite multirole fighter','6,500 cr · 18 units'],['Mule','Bulk hauler, four engines','5,200 cr · 60 units · 220 fuel'],
+  ['ECL-101, ECL-102 …','Registrations given to every ship you own','Duplicates of a type allowed'],['Dart','Enemy raider fighter, slow and easy to hit','Flown by raiders in combat zones']]],
+ ['people','Aliens and characters',['Name','Who','Where'],[
+  ['Vaelith','The alien species: tall, robed, gliding, ivory and gold with blue crescent halos','Radiant Vigil, a few visit Zenith'],
+  ['Lightkeeper Aurenthe','Vaelith elder you can speak with','The Sanctum, Radiant Vigil'],
+  ['Ossa','Bartender','The Low Orbit, Bastion'],['Mireille','Host','The Long Wait, Zenith'],
+  ['Ithrael, Seluvane, Caelis, Vashari, Elunor, Tirael, Oseyne, Lirathi, Quessa, Aelwyn, Sorath, Iyune','Vaelith residents','Vigil and Zenith'],
+  ['Tessa, Bram, Ilo, Quen, Marrow, Pip, Juno, Okke, Sela, Dov, Wren','Bastion residents (hovering orb bots)','Bastion'],
+  ['Aria, Cass, Devin, Imre, Lio, Mara, Niko, Odette, Pax, Rhea, Soren, Tam, Ulla, Vik','Zenith residents (orb bots); also the two traders on the Vigil','Zenith, Vigil'],
+  ['Raiders','Enemy pilots flying Darts','Combat zones']]],
+ ['combat','Combat zones, weapons and upgrades',['Name','Kind','Notes'],[
+  ['Skirmish Zone','Combat zone','Helion, level 1'],['Picket Zone','Combat zone','Vesper above Bastion, level 2'],
+  ['Pulse Laser','Weapon','600 cr, alternating wing guns'],['Twin Blaster','Weapon','1,500 cr, both guns at once'],['Rail Cannon','Weapon','3,200 cr, heavy slug'],['Seeker missile rack','Weapon','1,200 cr, homing missiles'],
+  ['Armor plating','Upgrade','More hull'],['Shield generator','Upgrade','More shield, faster recharge'],['Engine tuning','Upgrade','More thrust'],['Maneuvering thrusters','Upgrade','Faster turning'],['Cargo pods','Upgrade','+35% hold per level'],
+  ['Factory, Crimson, Midnight, Gilded, Arctic, Jade','Paint schemes','Outfitter']]],
+ ['goods','Trade goods',['Name','Cheap at','Notes'],[
+  ['Ice Water','Bastion, Vigil','Base 22 cr'],['Ration Packs','Bastion','Base 38'],['Raw Ore','Bastion','Base 48'],['Helium-3','Bastion','Base 70'],['Refined Alloys','Bastion','Base 115'],
+  ['Medical Kits','Zenith','Base 150'],['Circuitry','Zenith','Base 180'],['Amor Silk','Zenith','Base 260, the Vaelith pay most'],['Aether Shards','Vigil','Base 330, living crystal'],['Vaelith Relics','Vigil','Base 540, only sold at the Vigil'],
+  ['Freight loads','Any freight board','Sealed medical crates, Diplomatic pouches, Colonist luggage, Seed vault samples, Machine parts, Data cores, Survey drones, Archive tapes, Embassy furnishings, Hydroponic racks, Spare reactor rods, Wedding gifts']]],
+ ['vendors','Shops and services',['Name','Where · keeper','What they do'],[
+  ['League of Charter Companies','Bastion','The cooperative-but-competing megacorporations that run Bastion'],
+  ['Halvorsen Combine','Bastion plaza · Clerk Ammon','Provisions and ore, buys anything, fuel 3.0'],['Kade-Mitsu Heavy Industries','Bastion plaza · Clerk Riya','Ore, He-3, alloys; bulk fuel 2.6'],
+  ['Orrin & Vale Logistics','Bastion plaza · Clerk Tamsin','Provisions, He-3, freight board'],['Sunward Mercantile','Bastion plaza · Clerk Odalys','Buys luxuries; sells standard warp crystals'],
+  ['Halvorsen Yards','Bastion shipyard · Broker Ines','New Vessel, Kestrel, Corsair'],['Kade-Mitsu Shipworks','Bastion shipyard · Broker Senna','New Vessel, Bulwark, Mule'],['Orrin & Vale Pre-Owned Hulls','Bastion shipyard · Broker Calder','Used hulls, best trade-in'],
+  ['Kade-Mitsu Berths','Hangar 3 · Dockmaster Ruel','Ship berths, 7 days 300'],['Orrin & Vale Docks','Hangar 3 · Dockmaster Pell','Ship berths, 7 days 240 + 40 release fee'],['League Housing Bureau','Bastion corridor kiosk','Unit 7C lease: 420 / 7 days + 150 deposit'],
+  ['Lune’s Silk House','Lantern Bazaar · Lune','Silk'],['Ninefold Circuits','Lantern Bazaar · Teo','Circuitry'],['Doc Amaury’s Remedies','Lantern Bazaar · Doc Amaury','Medical kits'],['Spindle & Daughters','Lantern Bazaar · Wynn Spindle','Silk, circuits, meds'],
+  ['Grub Street Galley','Lantern Bazaar · Big Ruth','Buys anything, best for food and water'],['Old Tobin’s Scrap & Ore','Lantern Bazaar · Old Tobin','Buys ore, alloys, He-3, relics'],['Glimmer Ji','Lantern Bazaar · Glimmer Ji','Cheap refurbished and salvaged crystals'],['Pump Nine','Zenith · Dace','Fuel 4.6'],
+  ['Skyport Fuel Authority','Landing Deck kiosk','Fuel 5.2'],['Skyport Parking Authority','Landing Deck kiosk','Berths by the day'],['Tobin’s Long-Stay Pads','Landing Deck · Ivo','Berths by week or month, 25 cr unchain fee'],['Capsule Stacks','Zenith · Warden Iska','45 cr a night, lockers 12 cr a day'],
+  ['Alcove of Living Light','Vigil · Seluvane','Aether shards'],['Alcove of Memory','Vigil · Ithrael','Relics'],['Alcove of Still Water','Vigil · Oseyne','Water, buys anything'],['Alcove of the Second Song','Vigil · Quessa','Shards, relics'],
+  ['The Crystal Choir','Vigil · Lirathi','Choir-tuned and Aether-grown crystals'],['The Lightwell','Docking Cradle · Tirael','Fuel 3.8'],['Aelwyn’s Wellspring','Vigil · Aelwyn','Fuel 3.3'],['Keeper of the Cradle','Vigil · Sorath','Berths, 14 days 650']]],
+ ['crystals','Warp crystals',['Name','Jumps','Price · seller'],[
+  ['Worn lattice crystal','4','Comes with the Vessel'],['Standard lattice crystal','8','1,800 · Sunward'],['Refurbished crystal','5','950 · Glimmer Ji'],['Salvaged shard','2','420 · Glimmer Ji'],['Choir-tuned crystal','12','2,600 · the Crystal Choir'],['Aether-grown crystal','20','3,900 · the Crystal Choir']]],
+  ['other','Other names',['Name','What it is',''],[
+  ['Eclipse','The game',''],['Light orbs','Collectibles floating near planets (+20 cr)',''],['The Expectant','Unnamed in game: the gold monument on the Zenith promenade',''],
+  ['Juno, Wren','Each used twice: a moon and a Bastion resident','Worth renaming one']]]
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('nav').innerHTML=D.map(([id,t])=>`<a href="#${id}">${esc(t.split(' ')[0])}</a>`).join('');
+document.getElementById('main').innerHTML=D.map(([id,t,h,rows])=>`<section class="band" id="${id}"><div class="wrap"><h2>${esc(t)}</h2><div class="tw"><table class="stack"><thead><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${esc(h[i])}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></section>`).join('');
+const q=document.getElementById('q');
+q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();for(const s of document.querySelectorAll('section')){let any=0;for(const tr of s.querySelectorAll('tbody tr')){const on=!v||tr.textContent.toLowerCase().includes(v);tr.classList.toggle('hide',!on);any+=on}s.style.display=any?'':'none'}});
+}
+</script>
+</body>
+</html>
