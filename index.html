@@ -66,6 +66,32 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:15px/1.4 "C
 #toast{position:fixed;left:50%;top:34%;transform:translateX(-50%);z-index:4;color:var(--gold);font-weight:700;font-size:18px;opacity:0;transition:opacity .3s;pointer-events:none;text-shadow:0 0 10px rgba(255,196,107,.6)}
 .ov{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at 50% 60%,rgba(0,0,0,0),rgba(0,0,0,.55))}
 .ov[hidden]{display:none}
+#home{z-index:7;overflow:auto;overflow-x:hidden;align-items:flex-start;background:radial-gradient(ellipse at 50% 40%,rgba(4,8,20,.35),rgba(0,0,0,.8))}
+.homeCard{max-width:980px;margin:auto 0}
+.homeCard h1{font-size:clamp(28px,8.5vw,84px);letter-spacing:.08em}
+.hAcct{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:14px 0 6px;color:var(--ink);font-size:15px}
+.hAcct img{width:28px;height:28px;border-radius:50%}
+.hAcct button{margin:0}
+.hMsg{margin:8px auto;max-width:640px;padding:9px 14px;border-radius:10px;background:rgba(255,196,107,.12);border:1px solid rgba(255,196,107,.4);color:var(--gold);font-size:14px}
+.hCols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;margin-top:14px;text-align:left}
+.hBox{background:rgba(6,10,22,.72);border:1px solid rgba(127,216,255,.2);border-radius:14px;padding:16px 18px}
+.hBox h3{margin:0 0 10px;font:700 13px Syncopate,sans-serif;letter-spacing:.12em;color:var(--cy)}
+.hBox h4{margin:14px 0 6px;font-size:13px;color:var(--dim);letter-spacing:.08em}
+.hBox p{margin:6px 0;color:var(--ink);font-size:14px}
+.hBox .sb,.hAcct .sb{margin:4px 6px 4px 0}
+.hRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hIn{flex:1;min-width:140px;font:600 15px "Chakra Petch",sans-serif;color:#fff;background:rgba(0,0,0,.4);border:1px solid rgba(127,216,255,.35);border-radius:10px;padding:9px 12px}
+.hIn:focus{outline:2px solid var(--cy)}
+.hList{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto}
+.hItem{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.hItem.cur{border-color:rgba(255,196,107,.55)}
+.hItem b{color:#fff;font-size:15px}
+.hItem small{display:block;color:var(--dim);font-size:12.5px;margin-top:2px}
+.hItem .sb{margin:0 0 0 6px}
+.hTag{font-size:11px;letter-spacing:.08em;padding:2px 7px;border-radius:999px;border:1px solid rgba(127,216,255,.4);color:var(--cy);margin-left:6px}
+.hOn{color:#6be08a}.hOff{color:var(--dim)}
+.hCode{font:700 20px "Chakra Petch",sans-serif;letter-spacing:.18em;color:var(--gold)}
+#slotLine{color:var(--cy);font-size:15px;margin:0 0 8px}
 .card{max-width:640px;width:100%;text-align:center}
 .card h1{margin:0;font:700 clamp(46px,11vw,104px)/1 Syncopate,sans-serif;letter-spacing:.12em;padding-left:.12em;background:linear-gradient(180deg,#fff 30%,#ffc46b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(255,170,80,.35))}
 .card .tag{margin:12px auto 20px;color:var(--ink);font-size:17px;max-width:46ch}
@@ -230,12 +256,31 @@ table.mk button.sb{margin:0 3px 0 0;padding:5px 9px;min-height:30px;font-size:12
 </div>
 <div id="fade"></div>
 
-<div id="start" class="ov">
+<div id="home" class="ov">
+  <div class="card homeCard">
+    <h1>ECLIPSE</h1>
+    <div id="hAcct" class="hAcct"></div>
+    <div id="hMsg" class="hMsg" hidden></div>
+    <div class="hCols">
+      <section class="hBox">
+        <h3>PLAY</h3>
+        <div id="hPlay"></div>
+        <h3 style="margin-top:18px">SAVED GAMES</h3>
+        <div id="hSaves" class="hList"></div>
+      </section>
+      <section class="hBox" id="hFriendsBox">
+        <h3>FRIENDS</h3>
+        <div id="hFriends"></div>
+      </section>
+    </div>
+  </div>
+</div>
+<div id="start" class="ov" hidden>
   <div class="card">
     <h1>ECLIPSE</h1>
     <p class="tag">Fly the Vessel across four star systems where every world pulls on you. Fight Dart raiders in the red combat zones, trade with rival merchants on Bastion Station, the city world Expectation and the Vaelith mothership. Buy fuel, keep your warp crystal charged, build a fleet in leased hangars and rent a room to sleep before fatigue gets to you. Press M for the galaxy map.</p>
     <div class="keys" id="keys1"></div>
-    <button id="go">LAUNCH</button>
+    <p id="slotLine"></p><button id="go">LAUNCH</button> <button id="backHome" class="ghost" style="margin-left:10px">Home screen</button>
     <p class="note">Click the game to capture the mouse. Without mouse capture, or on touch, drag anywhere to steer.</p>
   </div>
 </div>
@@ -246,7 +291,7 @@ table.mk button.sb{margin:0 3px 0 0;padding:5px 9px;min-height:30px;font-size:12
     <h1 style="font-size:clamp(34px,8vw,64px)">PAUSED</h1>
     <h3>IN FLIGHT</h3><div class="keys" id="keys2"></div>
     <h3>ON FOOT IN THE STATION</h3><div class="keys" id="keys3"></div>
-    <button id="resume">RESUME</button> <button id="devBtn" class="ghost" style="margin-top:12px">Developer tools · `</button>
+    <button id="resume">RESUME</button> <button id="devBtn" class="ghost" style="margin-top:12px">Developer tools · `</button> <button id="quitHome" class="ghost" style="margin-top:12px">Save and go to home screen</button>
   </div>
 </div>
 
@@ -699,20 +744,40 @@ const UPG={
 };
 const PAINTS=[{id:'std',name:'Factory',price:0},{id:'crimson',name:'Crimson',hull:0x8a1f26,acc:0xffd27a,price:150},{id:'midnight',name:'Midnight',hull:0x1c2238,acc:0x7fd8ff,price:150},
   {id:'gold',name:'Gilded',hull:0xc9a24a,acc:0x2a2a2a,price:250},{id:'arctic',name:'Arctic',hull:0xf4f8ff,acc:0x3aa0ff,price:150},{id:'jade',name:'Jade',hull:0x2f7a5e,acc:0xf0e0b0,price:150}];
+/* ---------- accounts & save slots ----------
+   Paste your Firebase web config below to turn on Google sign-in, cloud saves and friends.
+   This config is not a secret: every visitor's browser receives it. Your data is protected
+   by the Firestore rules in firestore.rules. Leave it empty to play with saves on this device only. */
+const FIREBASE_CONFIG={};
+const STORE=(()=>{let ls=null;try{localStorage.setItem('__t','1');localStorage.removeItem('__t');ls=localStorage}catch(e){}
+  let mem={};try{if(!ls&&window.name.startsWith('{"__ecl"'))mem=JSON.parse(window.name).m||{}}catch(e){}
+  const keep=()=>{if(!ls)try{window.name=JSON.stringify({__ecl:1,m:mem})}catch(e){}};
+  return {persistent:!!ls,get:k=>ls?ls.getItem(k):(k in mem?mem[k]:null),set:(k,v)=>{if(ls){try{ls.setItem(k,v)}catch(e){}}else{mem[k]=String(v);keep()}},
+    remove:k=>{if(ls)ls.removeItem(k);else{delete mem[k];keep()}},
+    getJ(k){try{return JSON.parse(this.get(k)||'null')}catch(e){return null}},setJ(k,v){this.set(k,JSON.stringify(v))}}})();
+const SLOTS_KEY='eclipse-slots-v1',ACTIVE_KEY='eclipse-active',GO_KEY='eclipse-go';let LEAVING=false; // set while switching games, so the unload autosave can't overwrite the game being loaded
+const localSlots=()=>STORE.getJ(SLOTS_KEY)||{};
+const putLocalSlots=s=>STORE.setJ(SLOTS_KEY,s);
+let ACTIVE=STORE.getJ(ACTIVE_KEY);            // {id,where:'local'|'cloud',name,uid?,updated}
+const LAUNCH_NOW=STORE.get(GO_KEY)==='1';STORE.remove(GO_KEY);
+{ // first run after this update: an existing save becomes "Pilot 1" on this device
+  const old=STORE.get('eclipse-save-v4')||STORE.get('eclipse-save-v3'),ls=localSlots();
+  if(!ACTIVE&&old&&!Object.keys(ls).length){ls.p1={name:'Pilot 1',updated:Date.now(),summary:null,data:old};putLocalSlots(ls);
+    ACTIVE={id:'p1',where:'local',name:'Pilot 1',updated:Date.now()};STORE.setJ(ACTIVE_KEY,ACTIVE)}}
 const SAVE_KEY='eclipse-save-v4';
 function newProfile(){const c0=1440+8*60;return {credits:600,ship:'vessel',paint:'std',
   fleet:[{uid:1,type:'vessel',paint:'std',reg:'ECL-101',fuel:100,crystal:{n:'Worn lattice crystal',c:4,max:4},berth:null}],berths:[],nextUid:2,
   weapons:DEV_START_WEAPON?['pulse']:[],weapon:DEV_START_WEAPON?'pulse':'',rack:false,missiles:0,up:{armor:0,shield:0,engine:0,agil:0,cargo:0},paints:['std'],kills:0,earned:0,cargo:{},cost:{},jobs:[],visits:0,traded:0,delivered:0,
   clock:c0,woke:c0-120,lease:null,locker:null,stash:{bastion:{},zenith:{}},slept:0,units:{},ledger:[],co:null}}
 let prof=newProfile();
-try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null')||JSON.parse(localStorage.getItem('eclipse-save-v3')||'null');
+try{const s=JSON.parse(STORE.get(SAVE_KEY)||'null')||(ACTIVE?null:JSON.parse(STORE.get('eclipse-save-v3')||'null'));
   if(s&&(s.fleet||s.ships)){prof=Object.assign(newProfile(),s,{up:Object.assign(newProfile().up,s.up||{}),stash:Object.assign(newProfile().stash,s.stash||{})});
     if(!s.fleet){ // older saves: every ship you owned gets a free two-week berth at Bastion
       const d=Math.floor(prof.clock/1440);prof.fleet=[];prof.berths=[];let u=1;
       for(const t of (s.ships||['vessel'])){const cur=t===s.ship,e={uid:u,type:t,paint:cur?(s.paint||'std'):'std',reg:'ECL-'+(100+u),fuel:SHIPS[t].fuel,crystal:cur?{n:'Worn lattice crystal',c:4,max:4}:null,berth:null};
         if(!cur){const b={id:'b'+u,site:'bastion',v:'kadb',until:d+13};prof.berths.push(b);e.berth=b.id}prof.fleet.push(e);u++}
       prof.nextUid=u;delete prof.ships}}}catch(e){}
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(prof))}catch(e){}}
+function save(){if(LEAVING)return;const j=JSON.stringify(prof);STORE.set(SAVE_KEY,j);try{saveMirror(j)}catch(e){}}
 const fmtC=n=>Math.round(n).toLocaleString('en-US');
 
 // ---------- trade: goods, markets, cargo hold, freight jobs ----------
@@ -1178,7 +1243,7 @@ function updateLanded(dt){
   for(const s of engGlows)s.scale.multiplyScalar(Math.exp(-3*dt));
   if(landT>2.2&&!fading)fadeTo(()=>enterStation(curSite));
 }
-function fadeTo(fn){fading=true;$('fade').style.opacity=1;setTimeout(()=>{fn();setTimeout(()=>{$('fade').style.opacity=0;fading=false},80)},480)}
+function fadeTo(fn){fading=true;$('fade').style.opacity=1;setTimeout(()=>{try{fn()}catch(err){console.error(err);try{banner('SOMETHING WENT WRONG',String(err.message||err))}catch(e2){}}setTimeout(()=>{$('fade').style.opacity=0;fading=false},80)},480)}
 
 /* ---------- combat: zones, Dart fighters, bolts, missiles, sparks ---------- */
 // Dogfights happen only inside combat zones: a red lattice sphere. Darts never leave it,
@@ -2778,7 +2843,7 @@ function devGoHub(siteId,x,z,yaw){const site=SITES.find(s=>s.id===siteId);fadeTo
 function devBody(){const B=(lbl,a)=>`<button class="sb alt" data-dev="${a}">${lbl}</button>`;let h='<div class="devTabs">'+[['space','Space'],['hubs','Hubs & rooms'],['cheats','Cheats'],['time','Time']].map(([k,l])=>`<button class="sb${devTab===k?' alt':''}" data-devtab="${k}">${l}</button>`).join('')+'</div>';
   if(devTab==='space'){for(let s=0;s<4;s++){h+=`<h4>${SYS_NAMES[s].toUpperCase()}</h4><div class="devRow">`;
       bodies.forEach((b,i)=>{if(b.sys===s||(s===0&&b.sys===undefined))h+=`<button class="sb${b.sun?' alt':''}" data-dev="b:${i}">${b.name.replace(' · moon of ',' · ')}</button>`});
-      for(const si of SITES)if(si.sys===s)h+=B(si.name+' approach','b:'+bodies.indexOf(si.body));
+      for(const si of SITES)if(si.sys===s)h+=B(si.name+' approach','s:'+si.id);
       ZONES.forEach((z,i)=>{if(z.sys===s)h+=`<button class="sb" data-dev="z:${i}" style="border-color:#ff5a3d">${z.name}</button>`});h+='</div>'}
     h+='<p class="note" style="text-align:left">Tip: with this panel’s tools on, Shift-click anything on the galaxy map (M) to teleport there.</p>'}
   if(devTab==='hubs'){for(const si of SITES){const L=LEVELS[si.lv];h+=`<h4>${si.name.toUpperCase()}</h4><div class="devRow">`+B('Land here','h:'+si.id);
@@ -2800,7 +2865,7 @@ function closeDev(){if(!devOpen)return;devOpen=false;$('dev').hidden=true;state=
 function renderDev(){$('devBody').innerHTML=devBody();$('devCr').textContent=fmtC(prof.credits)+' credits'}
 function devAct(a){const P=prof,A=act(),[k,...r]=a.split(':');let go=null;
   switch(k){
-    case 'b':go=()=>devGoBody(bodies[+r[0]]);break;case 'z':go=()=>devGoZone(ZONES[+r[0]]);break;
+    case 'b':go=()=>devGoBody(bodies[+r[0]]);break;case 's':go=()=>devGoBody(SITES.find(x=>x.id===r[0]).body);break;case 'z':go=()=>devGoZone(ZONES[+r[0]]);break;
     case 'h':go=()=>devGoHub(r[0]);break;case 'r':go=()=>devGoHub(r[0],+r[1],+r[2],r[3]!==undefined?+r[3]:0);break;
     case 'c':P.credits=+r[0]?P.credits+ +r[0]:0;break;
     case 'fuel':A.fuel=fuelCap();break;case 'nofuel':A.fuel=0;break;
@@ -2834,7 +2899,7 @@ addEventListener('keydown',e=>{
   if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
   if(keys[e.code])return;keys[e.code]=true;
-  if(state==='title'&&(e.code==='Enter'||e.code==='Space')){launch();return}
+  if(state==='title'&&!$('start').hidden&&(e.code==='Enter'||e.code==='Space')){launch();return}
   if(devOpen){if(e.code==='Backquote'||e.code==='F2'||e.code==='Escape')closeDev();return}
   if((e.code==='Backquote'||e.code==='F2')&&(state==='fly'||state==='inside')){e.preventDefault();openDev();return}
   if(mapOpen){if(e.code==='Escape'||(e.code==='KeyM'&&mapView==='g')||(e.code==='KeyL'&&mapView==='cal')||(e.code==='KeyB'&&mapView==='hold'))closeMap();else if(e.code==='KeyM')setMapView('g');else if(e.code==='KeyL')setMapView('cal');else if(e.code==='KeyB')setMapView('hold');return}
@@ -2886,8 +2951,166 @@ cvs.addEventListener('pointerup',endDrag);cvs.addEventListener('pointercancel',e
 $('tUse').addEventListener('pointerdown',e=>{e.preventDefault();interact()});
 [['tUp','up'],['tDn','dn'],['tBo','bo'],['tFi','fi'],['tMi','mi'],['tJump','jp']].forEach(([id,k])=>{const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();touchBtn[k]=1;el.classList.add('act')});const off=()=>{touchBtn[k]=0;el.classList.remove('act')};el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('pointerleave',off)});
 if(matchMedia('(pointer:coarse)').matches)$('touch').hidden=false;
-function launch(){if(state!=='title')return;state='fly';{const ti=targets.findIndex(b=>b.name===prof.tgt);if(ti>=0)target=ti}$('start').hidden=true;$('hud').hidden=false;$('stick').style.display='none';initAudio();if(ac&&ac.state==='suspended')ac.resume();tryLock();camQ.copy(ship.quaternion);camera.up.set(0,1,0);target=0}
+function launch(){if(state!=='title')return;$('home').hidden=true;state='fly';{const ti=targets.findIndex(b=>b.name===prof.tgt);if(ti>=0)target=ti}$('start').hidden=true;$('hud').hidden=false;$('stick').style.display='none';initAudio();if(ac&&ac.state==='suspended')ac.resume();tryLock();camQ.copy(ship.quaternion);camera.up.set(0,1,0);target=0}
 $('go').addEventListener('click',launch);
+/* ---------- home screen, cloud saves, friends ---------- */
+const escH=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load '+src));document.head.appendChild(s)});
+function agoStr(t){if(!t)return 'never';const s=(Date.now()-t)/1000;if(s<90)return 'just now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';const d=Math.round(s/86400);return d+(d===1?' day ago':' days ago')}
+function slotSummary(){let where='In flight';try{if((inStation||state==='landed'||state==='shop')&&curSite)where=curSite.name}catch(e){}
+  return {credits:Math.round(prof.credits),day:Math.floor(prof.clock/1440),ship:(SHIPS[prof.ship]&&SHIPS[prof.ship].name)||prof.ship,where,company:prof.co?prof.co.name:'',fleet:(prof.fleet||[]).length}}
+function quickSum(d){try{const p=JSON.parse(d);return p&&p.clock?{credits:p.credits,day:Math.floor(p.clock/1440),ship:(SHIPS[p.ship]&&SHIPS[p.ship].name)||p.ship,where:'Last played here',company:p.co?p.co.name:''}:null}catch(e){return null}}
+function sumLine(s){return s?`Day ${s.day} · ${fmtC(s.credits)} cr · ${escH(s.ship)} · ${escH(s.where)}${s.company?' · '+escH(s.company):''}`:'New pilot'}
+function saveMirror(j){if(!ACTIVE)return;const now=Date.now();ACTIVE.updated=now;STORE.setJ(ACTIVE_KEY,ACTIVE);
+  if(ACTIVE.where==='local'){const ls=localSlots();ls[ACTIVE.id]={name:ACTIVE.name,updated:now,summary:slotSummary(),data:j};putLocalSlots(ls)}
+  else Cloud.markDirty()}
+function bootInto(active,data){LEAVING=true;STORE.set(SAVE_KEY,data||'');if(active)STORE.setJ(ACTIVE_KEY,active);else STORE.remove(ACTIVE_KEY);STORE.set(GO_KEY,'1');location.reload()}
+function authErr(e){const c=(e&&e.code)||'';
+  if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return '';
+  if(c==='auth/unauthorized-domain')return 'Sign-in is not allowed on this web address yet. Add it under Firebase → Authentication → Settings → Authorized domains.';
+  if(c==='auth/operation-not-allowed')return 'Google sign-in is not switched on yet in Firebase → Authentication → Sign-in method.';
+  if(window.top!==window)return 'Sign-in cannot open from inside this preview. Open the game in its own browser tab to sign in.';
+  return 'Sign-in failed: '+((e&&e.message)||e)}
+
+const Cloud={on:!!FIREBASE_CONFIG.apiKey,ready:false,failed:false,user:null,db:null,auth:null,me:null,dirty:false,timer:0,lastFlush:0,
+  async init(){if(!this.on){this.ready=true;Home.render();return}
+    try{if(!window.firebase)for(const m of ['app','auth','firestore'])await loadScript(`https://www.gstatic.com/firebasejs/10.12.2/firebase-${m}-compat.js`);
+      firebase.initializeApp(FIREBASE_CONFIG);this.auth=firebase.auth();this.db=firebase.firestore();
+      this.auth.getRedirectResult().catch(e=>Home.msg(authErr(e)));
+      this.auth.onAuthStateChanged(async u=>{this.user=u;this.me=null;
+        if(u){try{await this.ensureProfile()}catch(e){Home.msg('Could not reach your account: '+e.message)}}
+        this.ready=true;Home.render();if(u){if(this.dirty)this.flush();if(Home.shown)Home.loadCloud()}})}
+    catch(e){console.warn(e);this.on=false;this.failed=true;this.ready=true;Home.render()}},
+  signIn(){const p=new firebase.auth.GoogleAuthProvider();
+    this.auth.signInWithPopup(p).catch(e=>{if(e&&e.code==='auth/popup-blocked'&&window.top===window)this.auth.signInWithRedirect(p);else Home.msg(authErr(e))})},
+  async signOut(){try{await this.flush()}catch(e){}await this.auth.signOut();
+    if(ACTIVE&&ACTIVE.where==='cloud'){LEAVING=true;ACTIVE=null;STORE.remove(ACTIVE_KEY);STORE.set(SAVE_KEY,'');location.reload()}},
+  col(...p){let r=this.db.collection(p[0]);for(let i=1;i<p.length;i++)r=i%2?r.doc(p[i]):r.collection(p[i]);return r},
+  saves(){return this.col('users',this.user.uid,'saves')},
+  mine(){return !!(this.user&&ACTIVE&&ACTIVE.where==='cloud'&&ACTIVE.uid===this.user.uid)},
+  markDirty(){this.dirty=true;if(!this.timer)this.timer=setTimeout(()=>{this.timer=0;this.flush()},Math.max(2000,15000-(Date.now()-this.lastFlush)))},
+  async flush(){if(!this.dirty||!this.mine())return;this.dirty=false;this.lastFlush=Date.now();const sum=slotSummary();
+    try{await this.saves().doc(ACTIVE.id).set({name:ACTIVE.name,updated:ACTIVE.updated||Date.now(),summary:sum,data:JSON.stringify(prof)});
+      await this.col('profiles',this.user.uid).set({lastSeen:Date.now(),credits:sum.credits,where:sum.where,ship:sum.ship,company:sum.company},{merge:true})}
+    catch(e){this.dirty=true;console.warn('Cloud save failed',e)}},
+  async ensureProfile(){const ref=this.col('profiles',this.user.uid),s=await ref.get();
+    if(s.exists&&s.data().code){this.me=s.data();return}
+    const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code=null;
+    for(let i=0;i<8&&!code;i++){const c=Array.from({length:6},()=>A[Math.floor(Math.random()*A.length)]).join('');
+      try{await this.col('codes',c).set({uid:this.user.uid});code=c}catch(e){}}
+    if(!code)throw new Error('could not create a friend code');
+    this.me={name:(this.user.displayName||'Pilot').slice(0,32),code,lastSeen:Date.now()};await ref.set(this.me,{merge:true})},
+  async rename(n){n=n.trim().slice(0,32);if(!n)return;await this.col('profiles',this.user.uid).set({name:n},{merge:true});this.me.name=n},
+  async addFriend(code){code=code.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6)throw new Error('Friend codes are 6 letters and numbers.');
+    const c=await this.col('codes',code).get();if(!c.exists)throw new Error('No pilot has the code '+code+'.');
+    const me=this.user.uid,fid=c.data().uid;if(fid===me)throw new Error('That is your own code.');
+    await this.col('friends',me,'list',fid).set({at:Date.now()});
+    const inc=await this.col('inbox',me,'from',fid).get();
+    if(inc.exists){await inc.ref.delete();return 'friends'}
+    await this.col('inbox',fid,'from',me).set({name:this.me.name,code:this.me.code,at:Date.now()});return 'sent'},
+  async accept(fid){await this.col('friends',this.user.uid,'list',fid).set({at:Date.now()});await this.col('inbox',this.user.uid,'from',fid).delete()},
+  async decline(fid){await this.col('inbox',this.user.uid,'from',fid).delete()},
+  async unfriend(fid){await this.col('friends',this.user.uid,'list',fid).delete()},
+  async friends(){const me=this.user.uid,[out,inc]=await Promise.all([this.col('friends',me,'list').get(),this.col('inbox',me,'from').get()]);
+    const list=await Promise.all(out.docs.map(async d=>{const fid=d.id,[back,p]=await Promise.all([this.col('friends',fid,'list',me).get(),this.col('profiles',fid).get()]);
+      return {uid:fid,mutual:back.exists,p:p.exists?p.data():null}}));
+    list.sort((a,b)=>((b.p&&b.p.lastSeen)||0)-((a.p&&a.p.lastSeen)||0));
+    return {list,requests:inc.docs.map(d=>Object.assign({uid:d.id},d.data()))}}};
+
+const Home={shown:false,cloudSaves:null,fr:null,confirm:'',mt:0,
+  show(){$('home').hidden=false;$('start').hidden=true;this.shown=true;this.render();if(Cloud.user)this.loadCloud()},
+  hide(){$('home').hidden=true;this.shown=false},
+  msg(t){const m=$('hMsg');m.textContent=t||'';m.hidden=!t;clearTimeout(this.mt);if(t)this.mt=setTimeout(()=>{m.hidden=true},9000)},
+  async loadCloud(){if(!Cloud.user)return;
+    try{const q=await Cloud.saves().get();this.cloudSaves=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.updated||0)-(a.updated||0))}
+    catch(e){this.cloudSaves=[];this.msg('Could not load your saved games: '+e.message)}
+    this.render();this.loadFriends()},
+  async loadFriends(){if(!Cloud.user)return;try{this.fr=await Cloud.friends()}catch(e){this.fr={list:[],requests:[],err:e.message}}this.render()},
+  canContinue(){return !!(ACTIVE&&(ACTIVE.where==='local'?localSlots()[ACTIVE.id]:(Cloud.user&&ACTIVE.uid===Cloud.user.uid)))},
+  render(){if(!$('home'))return;const B=(l,a,cls='')=>`<button class="sb ${cls}" data-h="${a}">${l}</button>`,u=Cloud.user;
+    // account bar
+    let a='';
+    if(!Cloud.on)a=Cloud.failed?'Could not reach the sign-in service. Saves are kept in this browser for now.':'Saves are kept in this browser.';
+    else if(!Cloud.ready)a='Connecting…';
+    else if(!u)a=`${B('Sign in with Google','signin')}<span>or play without an account; saves stay on this device.</span>`;
+    else a=`${u.photoURL?`<img src="${escH(u.photoURL)}" alt="" referrerpolicy="no-referrer">`:''}<span>Signed in as <b>${escH((Cloud.me&&Cloud.me.name)||u.displayName||u.email)}</b>. Games save to your account.</span>${B('Sign out','signout','alt')}`;
+    if(!STORE.persistent)a+='<span class="hOff">This browser blocks storage here, so local saves last only until the tab closes.</span>';
+    $('hAcct').innerHTML=a;
+    // play
+    const ls=localSlots(),n=Object.keys(ls).length+((this.cloudSaves||[]).length)+1;
+    let p='';
+    if(this.canContinue())p+=`<p>${B('Continue · '+escH(ACTIVE.name),'cont')}</p>`;
+    p+=`<h4>NEW GAME</h4><div class="hRow"><input id="hNew" class="hIn" maxlength="32" placeholder="Pilot ${n}" aria-label="Name for the new game">${B('Start new game','new')}</div>
+      <p class="hOff" style="font-size:12.5px">${u?'Saved to your Google account, so you can play from any device.':'Saved on this device only.'+(Cloud.on?' Sign in to keep games in your account.':'')}</p>`;
+    $('hPlay').innerHTML=p;
+    // saves
+    const item=(where,id,s)=>{const key=where+':'+id,cur=ACTIVE&&ACTIVE.id===id&&ACTIVE.where===where;
+      return `<div class="hItem${cur?' cur':''}"><div><b>${escH(s.name)}</b><span class="hTag">${where==='cloud'?'ACCOUNT':'THIS DEVICE'}</span>${cur?'<span class="hTag" style="color:var(--gold);border-color:var(--gold)">CURRENT</span>':''}
+        <small>${sumLine(s.summary||quickSum(s.data))} · played ${agoStr(s.updated)}</small></div><div>${B('Play','play:'+key)}${where==='local'&&u?B('Copy to account','up:'+id,'alt'):''}${this.confirm===key?B('Confirm delete','del:'+key,'alt'):B('Delete','askdel:'+key,'ghost')}</div></div>`};
+    let sv='';
+    if(u){if(!this.cloudSaves)sv+='<p class="hOff">Loading your saved games…</p>';else for(const s of this.cloudSaves)sv+=item('cloud',s.id,s)}
+    for(const [id,s] of Object.entries(ls).sort((x,y)=>(y[1].updated||0)-(x[1].updated||0)))sv+=item('local',id,s);
+    $('hSaves').innerHTML=sv||'<p class="hOff">No saved games yet. Start a new game above.</p>';
+    // friends
+    let f='';
+    if(!Cloud.on)f='<p class="hOff">Friends need an online account, which this copy of the game does not have set up.</p>';
+    else if(!u)f='<p>Sign in with Google to add friends and see what they are up to.</p>';
+    else if(!Cloud.me)f='<p class="hOff">Setting up your pilot profile…</p>';
+    else{const me=Cloud.me;
+      f+=`<p>Your friend code</p><div class="hRow"><span class="hCode">${escH(me.code)}</span>${B('Copy','copy','alt')}</div>
+        <h4>YOUR PILOT NAME</h4><div class="hRow"><input id="hName" class="hIn" maxlength="32" value="${escH(me.name)}" aria-label="Your pilot name">${B('Save name','rename','alt')}</div>
+        <h4>ADD A FRIEND</h4><div class="hRow"><input id="hAdd" class="hIn" maxlength="8" placeholder="Their 6-character code" aria-label="Friend code">${B('Add','add')}</div>`;
+      const fr=this.fr;
+      if(!fr)f+='<p class="hOff">Loading friends…</p>';
+      else{if(fr.err)f+=`<p class="hOff">Could not load friends: ${escH(fr.err)}</p>`;
+        if(fr.requests.length){f+='<h4>FRIEND REQUESTS</h4><div class="hList">';for(const r of fr.requests)f+=`<div class="hItem"><div><b>${escH(r.name)}</b><small>wants to be friends · ${agoStr(r.at)}</small></div><div>${B('Accept','acc:'+r.uid)}${B('Decline','dec:'+r.uid,'ghost')}</div></div>`;f+='</div>'}
+        f+=`<h4>FRIENDS (${fr.list.filter(x=>x.mutual).length})</h4><div class="hList">`;
+        if(!fr.list.length)f+='<p class="hOff">No friends yet. Share your code, or enter theirs above.</p>';
+        for(const x of fr.list){const p=x.p||{},on=p.lastSeen&&Date.now()-p.lastSeen<180000,key='rm:'+x.uid;
+          f+=`<div class="hItem"><div><b>${escH(p.name||'Unknown pilot')}</b> ${x.mutual?(on?'<span class="hOn">● Online</span>':`<span class="hOff">seen ${agoStr(p.lastSeen)}</span>`):'<span class="hOff">waiting for them to add you</span>'}
+            ${x.mutual&&p.credits!=null?`<small>${fmtC(p.credits)} cr · ${escH(p.ship||'')} · ${escH(p.where||'')}${p.company?' · '+escH(p.company):''}</small>`:''}</div>
+            <div>${this.confirm===key?B('Confirm remove','unf:'+x.uid,'alt'):B('Remove','askdel:'+key,'ghost')}</div></div>`}
+        f+=`</div><p>${B('Refresh','refresh','ghost')}</p>`}}
+    $('hFriends').innerHTML=f;
+    const sl=$('slotLine');if(sl)sl.innerHTML=ACTIVE?`Playing <b>${escH(ACTIVE.name)}</b> · ${ACTIVE.where==='cloud'?'saved to your account':'saved on this device'}`:''},
+  async act(a){const [k,...r]=a.split(':'),arg=r.join(':');
+    if(k!=='askdel')this.confirm='';
+    try{switch(k){
+      case 'signin':Cloud.signIn();break;
+      case 'signout':await Cloud.signOut();this.cloudSaves=null;this.fr=null;break;
+      case 'cont':{if(ACTIVE.where==='cloud'&&this.cloudSaves){const c=this.cloudSaves.find(s=>s.id===ACTIVE.id);if(c&&(c.updated||0)>(ACTIVE.updated||0)+1000)return this.act('play:cloud:'+c.id)}
+        this.hide();launch();save();break}
+      case 'new':{const name=(($('hNew').value||'').trim()||$('hNew').placeholder).slice(0,32),id='g'+Date.now().toString(36),u=Cloud.user;
+        if(!u){const ls=localSlots();ls[id]={name,updated:Date.now(),summary:null,data:''};putLocalSlots(ls)}
+        await Cloud.flush();bootInto({id,where:u?'cloud':'local',uid:u?u.uid:undefined,name,updated:Date.now()},'');break}
+      case 'play':{const [where,id]=[r[0],r[1]];await Cloud.flush();
+        if(ACTIVE&&ACTIVE.where===where&&ACTIVE.id===id&&where==='local'){this.hide();launch();break}
+        if(where==='local'){const s=localSlots()[id];if(s)bootInto({id,where,name:s.name,updated:s.updated},s.data)}
+        else{const d=await Cloud.saves().doc(id).get();if(!d.exists)throw new Error('That saved game is gone.');const v=d.data();bootInto({id,where,uid:Cloud.user.uid,name:v.name,updated:v.updated},v.data)}
+        break}
+      case 'askdel':this.confirm=arg;clearTimeout(this.ct);this.ct=setTimeout(()=>{this.confirm='';this.render()},5000);break;
+      case 'del':{const [where,id]=[r[0],r[1]];
+        if(where==='local'){const ls=localSlots();delete ls[id];putLocalSlots(ls)}else{await Cloud.saves().doc(id).delete();this.cloudSaves=this.cloudSaves.filter(s=>s.id!==id)}
+        if(ACTIVE&&ACTIVE.id===id&&ACTIVE.where===where){ACTIVE=null;STORE.remove(ACTIVE_KEY)}this.msg('Saved game deleted.');break}
+      case 'up':{const s=localSlots()[arg];if(!s)break;const id='g'+Date.now().toString(36);
+        await Cloud.saves().doc(id).set({name:s.name,updated:Date.now(),summary:s.summary||null,data:s.data||''});this.msg(`Copied “${s.name}” to your account.`);await this.loadCloud();break}
+      case 'copy':{const c=Cloud.me.code;try{await navigator.clipboard.writeText(c);this.msg('Friend code copied.')}catch(e){this.msg('Your friend code is '+c)}break}
+      case 'rename':await Cloud.rename($('hName').value);this.msg('Pilot name saved.');break;
+      case 'add':{const r2=await Cloud.addFriend($('hAdd').value);this.msg(r2==='friends'?'You are now friends.':'Friend request sent.');await this.loadFriends();break}
+      case 'acc':await Cloud.accept(arg);await this.loadFriends();break;
+      case 'dec':await Cloud.decline(arg);await this.loadFriends();break;
+      case 'unf':await Cloud.unfriend(arg);await this.loadFriends();break;
+      case 'refresh':await this.loadCloud();break}}
+    catch(e){this.msg(e.message||String(e))}
+    this.render()}};
+$('home').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)Home.act(b.dataset.h)});
+$('home').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target&&e.target.id;if(id==='hNew')Home.act('new');else if(id==='hAdd')Home.act('add');else if(id==='hName')Home.act('rename')});
+$('backHome').addEventListener('click',()=>Home.show());
+$('quitHome').addEventListener('click',async()=>{try{save();await Cloud.flush()}catch(e){}LEAVING=true;STORE.remove(GO_KEY);location.reload()});
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&state!=='title'){try{save()}catch(e){}Cloud.flush()}});
+setInterval(()=>{if(Cloud.user&&Cloud.me&&state!=='title'&&document.visibilityState==='visible')Cloud.col('profiles',Cloud.user.uid).set({lastSeen:Date.now()},{merge:true}).catch(()=>{})},60000);
+if(LAUNCH_NOW){Home.hide();$('start').hidden=false;Home.render()}else Home.show();
+Cloud.init();
 $('tWp').addEventListener('pointerdown',e=>{e.preventDefault();engageWarp()});
 $('resume').addEventListener('click',()=>setPause(false));
 $('devBtn').addEventListener('click',()=>{setPause(false);openDev()});

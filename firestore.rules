@@ -1,0 +1,47 @@
+rules_version = '2';
+
+// Security rules for Eclipse. Paste these into Firebase console → Firestore Database → Rules.
+// Players can only read and write their own saves. Profiles (name, friend code, credits,
+// location, last seen) are visible to any signed-in player, so friends can see each other.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // Saved games: users/{uid}/saves/{slotId}
+    match /users/{uid}/saves/{slot} {
+      allow read, delete: if isMe(uid);
+      allow create, update: if isMe(uid)
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.data is string && request.resource.data.data.size() < 900000;
+    }
+
+    // Public pilot profile shown to friends
+    match /profiles/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isMe(uid)
+        && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 40));
+      allow delete: if isMe(uid);
+    }
+
+    // Friend codes: codes/{CODE} -> { uid }. A code can be claimed once and never changed.
+    match /codes/{code} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid']);
+    }
+
+    // Who I have added: friends/{uid}/list/{friendUid}. Friends are mutual when both sides exist.
+    match /friends/{uid}/list/{fid} {
+      allow read: if signedIn() && (request.auth.uid == uid || request.auth.uid == fid);
+      allow write: if isMe(uid);
+    }
+
+    // Friend requests: inbox/{recipient}/from/{sender}, written by the sender.
+    match /inbox/{uid}/from/{fid} {
+      allow read: if isMe(uid);
+      allow create, update: if isMe(fid);
+      allow delete: if isMe(uid) || isMe(fid);
+    }
+  }
+}
