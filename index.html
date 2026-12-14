@@ -748,7 +748,12 @@ const PAINTS=[{id:'std',name:'Factory',price:0},{id:'crimson',name:'Crimson',hul
    Paste your Firebase web config below to turn on Google sign-in, cloud saves and friends.
    This config is not a secret: every visitor's browser receives it. Your data is protected
    by the Firestore rules in firestore.rules. Leave it empty to play with saves on this device only. */
-const FIREBASE_CONFIG={};
+const FIREBASE_CONFIG={apiKey: "AIzaSyDyvsEBgoDZ8d8yUpx4cEjp6JTvTVgJl8g",
+  authDomain: "eclipse-fbf86.firebaseapp.com",
+  projectId: "eclipse-fbf86",
+  storageBucket: "eclipse-fbf86.firebasestorage.app",
+  messagingSenderId: "643684432348",
+  appId: "1:643684432348:web:b2c38856ad6441a2e83719"};
 const STORE=(()=>{let ls=null;try{localStorage.setItem('__t','1');localStorage.removeItem('__t');ls=localStorage}catch(e){}
   let mem={};try{if(!ls&&window.name.startsWith('{"__ecl"'))mem=JSON.parse(window.name).m||{}}catch(e){}
   const keep=()=>{if(!ls)try{window.name=JSON.stringify({__ecl:1,m:mem})}catch(e){}};
