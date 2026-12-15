@@ -2679,9 +2679,9 @@ function fleetCards(filter){const C=CO(),list=C.ships.filter(filter||(()=>true))
 function charterBody(v){const K=CORPS[v.charter],C=CO();let B=`<h4>${K.name.toUpperCase()} · CORPORATE CHARTERS</h4><p class="note" style="text-align:left">${K.pitch} Charters are for registered companies with crewed freighters. Pick a load, assign an idle freighter at the loading hub, and it flies the run on its own. Pay lands in your treasury on delivery. New charters are posted every morning.</p>`;
   if(!C)return B+noCoNote();
   const offers=charterOffers(v.charter);B+=treasuryRow()+'<div class="grid">';
-  for(const o of offers){const F0=Object.keys(FREIGHTERS).find(t=>FREIGHTERS[t].cap>=o.units),el=C.ships.filter(s=>!atSea(s)&&s.site===o.from&&FREIGHTERS[s.type].cap>=o.units);
+  for(const o of offers){const F0=Object.keys(FREIGHTERS).find(t=>FREIGHTERS[t].cap>=o.units),el=C.ships.filter(s=>!atSea(s)&&s.site===o.from&&holdRoom(s)>=o.units);
     B+=`<div class="it"><h3>${fmtC(o.units)} × ${GOODS[o.good].name}</h3><p>${siteName(o.from)} → <b>${siteName(o.to)}</b> · about ${o.hours} hours<br>Needs a ${FREIGHTERS[F0].name} or bigger · pays <b>${fmtC(o.pay)} cr</b></p>`+
-      (el.length?el.map(s=>{const fu=fuelNeed(s,o.to),dis=!crewReady(s)||s.fuel<fu;return sbtn(crewReady(s)?'Assign '+s.name+' · fuel '+fu+(s.fuel<fu?' (refuel first)':''):s.name+' needs crew','cxChar',o.id+'|'+s.id,dis,crewReady(s))+(inStation&&curSite.id===s.site?' '+sbtn('Assign · fly it yourself','cxChar',o.id+'|'+s.id+'|h',dis):'')}).join(' '):'<p class="note" style="text-align:left">No idle freighter of this size at '+siteName(o.from)+'.</p>')+'</div>'}
+      (el.length?el.map(s=>{const fu=fuelNeed(s,o.to),dis=!crewReady(s)||s.fuel<fu;return sbtn(crewReady(s)?'Assign '+s.name+' · fuel '+fu+(s.fuel<fu?' (refuel first)':''):s.name+' needs crew','cxChar',o.id+'|'+s.id,dis,crewReady(s))+(inStation&&curSite.id===s.site?' '+sbtn('Assign · fly it yourself','cxChar',o.id+'|'+s.id+'|h',dis):'')}).join(' '):'<p class="note" style="text-align:left">No idle freighter with enough free hold space at '+siteName(o.from)+'.</p>')+'</div>'}
   B+='</div>'+(offers.length?'':'<p class="note">All of today’s charters are taken.</p>');
   return B+'<h4>YOUR FREIGHTERS</h4>'+fleetCards()+coBtn()}
 function freighterSaleBody(v){const C=CO();let B='<h4>FREIGHTERS</h4><p class="note" style="text-align:left">Big crewed hulls for registered companies. They are too large for landing pads, so they wait in line for a freight dock at each hub. Send them on charters or trade runs, fly alongside them in your own ship, or take the helm yourself. Bought and sold through your company treasury. Resale is 60%.</p>';
@@ -2700,13 +2700,13 @@ function coAct(a,id){const P=prof,C=CO();
   if(a==='cxInc'){const el=$('coName'),nm=(el&&el.value||'').trim().replace(/[<>&"]/g,'');if(C||nm.length<3){toast('Type a company name first (3 letters or more)',2.5);return false}if(P.credits<INC_FEE)return false;
     P.credits-=INC_FEE;const ws=nm.toUpperCase().replace(/[^A-Z ]/g,'').split(/\s+/).filter(Boolean),tag=(ws.length>1?ws.map(w=>w[0]).join('').slice(0,4):(ws[0]||'CO').slice(0,3))||'CO';
     P.co={name:nm,tag,day:today(),cash:0,crew:[],ships:[],taken:[],hired:[],ledger:[],nid:1,earned:0,payDay:today()};coLog('Incorporated at the Registry of Companies',0);toast(nm+' is registered. Deposit credits into its treasury to get started.',4);tone(880,1320,.3,'triangle',.07);return true}
-  if(['cxTab','cxPick','cxGood','cxQty'].includes(a))return comsAct(a,id);
+  if(['cxTab','cxPick'].includes(a))return comsAct(a,id);
   if(!C)return false;
   switch(a){
     case 'cxDep':{const n=Math.min(+id,P.credits);if(n<=0)return false;P.credits-=n;C.cash+=n;coLog('Deposit from owner',n);return true}
     case 'cxWd':{const n=Math.min(+id,Math.floor(C.cash));if(n<=0)return false;C.cash-=n;P.credits+=n;coLog('Withdrawal to owner',-n);return true}
     case 'cxRen':{const el=$('coName'),nm=(el&&el.value||'').trim().replace(/[<>&"]/g,'');if(nm.length<3||P.credits<RENAME_FEE){toast('Type the new name first',2);return false}P.credits-=RENAME_FEE;coLog('Renamed from '+C.name,0);C.name=nm;return true}
-    case 'cxDis':if(C.ships.length||C.crew.length)return false;P.credits+=Math.max(0,Math.floor(C.cash));toast(C.name+' is dissolved',3);P.co=null;return true;
+    case 'cxDis':if(C.ships.length||C.crew.length)return false;if(SITES.some(x=>stockUsed(whOf(x.id)))){toast('Sell the goods in your company warehouses first',3);return false}P.credits+=Math.max(0,Math.floor(C.cash));toast(C.name+' is dissolved',3);P.co=null;return true;
     case 'cxHire':{const [site,cid]=id.split('|'),c=candidates(site).find(x=>x.id===cid);if(!c||C.cash<c.wage*2)return false;C.cash-=c.wage*2;C.hired.push(c.id);if(C.hired.length>200)C.hired.splice(0,100);
       C.crew.push({id:C.nid++,name:c.name,role:c.role,skill:c.skill,wage:c.wage,ship:null});coLog('Hired '+c.name+' ('+ROLES[c.role].n+')',-c.wage*2);
       const s=C.ships.find(x=>!atSea(x)&&crewNeed(x)[c.role]);if(s){C.crew[C.crew.length-1].ship=s.id;toast(c.name+' joins the crew of '+s.name,2.5)}else toast(c.name+' is on the payroll',2.5);return true}
@@ -2717,13 +2717,13 @@ function coAct(a,id){const P=prof,C=CO();
     case 'cxRel':{const s=fShip(id);if(!s||atSea(s))return false;for(const c of shipCrew(s))c.ship=null;return true}
     case 'cxFerry':{const [sid,to,h]=id.split('|'),s=fShip(sid);if(!s||atSea(s)||!crewReady(s)||to===s.site)return false;if(!startLeg(s,to,null,!!h))return false;
       coLog(s.name+' repositioning to '+siteName(to),0);toast(s.name+' is on its way to '+siteName(to),2.5);if(h)helmGo(s);return true}
-    case 'cxChar':{const [oid,sid,hm]=id.split('|'),s=fShip(sid),o=Object.keys(CORPS).flatMap(k=>charterOffers(k)).find(x=>x.id===oid);if(!s||!o||atSea(s)||s.site!==o.from||!crewReady(s)||FREIGHTERS[s.type].cap<o.units)return false;
+    case 'cxChar':{const [oid,sid,hm]=id.split('|'),s=fShip(sid),o=Object.keys(CORPS).flatMap(k=>charterOffers(k)).find(x=>x.id===oid);if(!s||!o||atSea(s)||s.site!==o.from||!crewReady(s)||holdRoom(s)<o.units)return false;
       if(!startLeg(s,o.to,{corp:o.corp,good:o.good,units:o.units,pay:o.pay},!!hm))return false;C.taken.push(o.id);if(C.taken.length>200)C.taken.splice(0,100);coLog(s.name+' took a '+CORPS[o.corp].short+' charter to '+siteName(o.to),0);
       toast(s.name+' is loading '+fmtC(o.units)+' '+GOODS[o.good].name+' for '+siteName(o.to),3);tone(660,990,.2,'triangle',.06);if(hm)helmGo(s);return true}
     case 'cxBuy':{const [vid,t]=id.split('|'),v=VENDORS[vid],F=FREIGHTERS[t];if(!v||!F)return false;const p=Math.round(F.price*(v.ff||1));if(C.cash<p)return false;C.cash-=p;
       const s={id:C.nid++,type:t,name:C.tag+' '+(C.ships.length+1)+' '+['Tenacity','Margin','Steady Hand','Long Haul','Good Faith','Ledger','Patience','Dividend','Old Reliable','Thrift'][C.nid%10],site:v.site,job:null,ferry:null,runs:0,fuel:FTANK[t]};C.ships.push(s);
       coLog('Bought '+s.name+' ('+F.name+')',-p);toast(s.name+' is yours · hire crew at a labour exchange',3.5);tone(880,1320,.3,'triangle',.07);return true}
-    case 'cxSell':{const s=fShip(id);if(!s||atSea(s))return false;for(const c of shipCrew(s))c.ship=null;const p=Math.round(FREIGHTERS[s.type].price*.6);C.cash+=p;C.ships=C.ships.filter(x=>x!==s);coLog('Sold '+s.name,p);return true}
+    case 'cxSell':{const s=fShip(id);if(!s||atSea(s))return false;if(stockUsed(holdOf(s))){toast('Unload '+s.name+' first · its cargo is still aboard',3);return false}for(const c of shipCrew(s))c.ship=null;const p=Math.round(FREIGHTERS[s.type].price*.6);C.cash+=p;C.ships=C.ships.filter(x=>x!==s);coLog('Sold '+s.name,p);return true}
   }
   return comsAct(a,id)}
 // ---------- fleet operations: freighters you can see, escort and fly; docking queues; the Coms Hub and suite offices ----------
@@ -2735,12 +2735,36 @@ const FSERVE={drover:45,carrack:90,leviathan:170},QBAYS={bastion:3,zenith:2,ring
 const DEPTH={water:4000,food:3500,ore:3000,he3:2500,alloys:1800,meds:1200,circuits:1000,silk:700,shards:500,relics:300};
 const FSPD=90; // autopilot cruise, units per game minute
 var HELM=null; // the freighter you are flying, if any (var: recalc() runs before this line)
-let comsTab='fleet',comsSel=null,comsGood=null,comsQty=1,comsWhere='Coms Hub',coFixed=false;
+let comsTab='fleet',comsSel=null,comsHub='bastion',comsAmt=100,comsPlan='sell',comsWhere='Coms Hub',coFixed=false;
 const legOf=s=>s.job||s.ferry;
 const fuelPriceAt=site=>{const p=Object.values(VENDORS).filter(v=>v.site===site&&v.fuel).map(v=>v.fuel);return p.length?Math.min(...p):4};
 const fuelNeed=(s,to)=>Math.ceil(FBURN[s.type]*coHours(s.site,to));
-const buyQuote=(site,g,q)=>Math.round(priceAt(site,g,'buy')*(1+.5*q/DEPTH[g])*q);
-const sellQuote=(site,g,q)=>Math.round(priceAt(site,g,'sell')*Math.max(.3,1-.5*q/DEPTH[g])*q);
+// company-sized orders move a hub's price: net units bought (+) or sold (-) lately, fading by half every 12 hours
+const PRESS_HALF=720,WCAP=5000;
+function pressOf(site,g){const C=CO(),e=C&&C.press&&C.press[site+g];return e?e.n*Math.pow(.5,Math.max(0,prof.clock-e.t)/PRESS_HALF):0}
+function pressAdd(site,g,q){const C=CO(),n=pressOf(site,g)+q;C.press=C.press||{};C.press[site+g]={n,t:prof.clock}}
+// area under the price curve (1+x/depth, never below .3), so one big order costs the same as many small ones
+const curveF=(x,D)=>x>=-.7*D?x+x*x/(2*D):-.455*D+.3*(x+.7*D);
+const buyQuote=(site,g,q)=>{const n=pressOf(site,g),D=DEPTH[g];return Math.round(priceAt(site,g,'buy')*(curveF(n+q,D)-curveF(n,D)))};
+const sellQuote=(site,g,q)=>{const n=pressOf(site,g),D=DEPTH[g];return Math.round(priceAt(site,g,'sell')*(curveF(n,D)-curveF(n-q,D)))};
+const unitPrice=(site,g,side)=>Math.max(1,Math.round(priceAt(site,g,side)*Math.max(.3,1+pressOf(site,g)/DEPTH[g])));
+// stock: {good:{q,c}}, c = average price paid. Each hub has a company warehouse; each freighter has a hold
+const whOf=site=>{const C=CO();C.store=C.store||{};return C.store[site]||(C.store[site]={})};
+const holdOf=s=>s.hold||(s.hold={});
+const stockQ=(b,g)=>b[g]?b[g].q:0,stockUsed=b=>Object.values(b).reduce((a,e)=>a+e.q,0),stockCost=b=>Object.values(b).reduce((a,e)=>a+e.q*e.c,0);
+const holdRoom=s=>FREIGHTERS[s.type].cap-stockUsed(holdOf(s)),whRoom=site=>WCAP-stockUsed(whOf(site));
+const stockStr=b=>Object.entries(b).map(([g,e])=>fmtC(e.q)+' '+GOODS[g].name).join(', ');
+function stockPut(b,g,q,c){if(q<=0)return;const e=b[g]||(b[g]={q:0,c:0});e.c=(e.c*e.q+c*q)/(e.q+q);e.q+=q}
+function stockTake(b,g,q){const e=b[g],c=e.c;e.q-=q;if(e.q<=0)delete b[g];return c}
+function stockMove(a,b,g,q){if(q>0&&stockQ(a,g)>=q)stockPut(b,g,q,stockTake(a,g,q))}
+// how many units an order really gets: limited by space, the hub's supply and the treasury
+function buyMax(site,g,want,room){const C=CO();let hi=Math.floor(Math.min(want,room,DEPTH[g]-pressOf(site,g))),lo=0;if(hi<=0||!MARKETS[site].sells.includes(g))return 0;
+  if(buyQuote(site,g,hi)<=C.cash)return hi;while(hi-lo>1){const m=(lo+hi)>>1;if(buyQuote(site,g,m)<=C.cash)lo=m;else hi=m}return lo}
+function coBuy(site,g,q,into){const C=CO(),c=buyQuote(site,g,q);C.cash-=c;pressAdd(site,g,q);stockPut(into,g,q,c/q);return c}
+function coSell(site,g,q,from){const C=CO(),r=sellQuote(site,g,q),paid=stockTake(from,g,q)*q;pressAdd(site,g,-q);C.cash+=r;C.earned=(C.earned||0)+Math.max(0,r-paid);return {r,gain:r-paid}}
+const PLANS={sell:'Sell it on arrival',store:'Unload to our warehouse',keep:'Keep it aboard'};
+// older saves carried a single good inside the job
+function fixHold(s){const j=s.job;if(j&&j.trade&&j.good){stockPut(holdOf(s),j.good,j.units,j.cost/j.units);delete j.good;delete j.units;delete j.cost;j.plan='sell'}}
 const hmDur=m=>{m=Math.max(0,Math.round(m));return m<60?m+' min':Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'};
 const whenStr=t=>(Math.floor(t/1440)===today()?'today':dayStr(Math.floor(t/1440)))+' '+hmOf(t);
 // traffic already waiting at a hub's freight docks, in minutes. Busy at some hours, quiet at others; same for everyone
@@ -2753,7 +2777,7 @@ const queueEta=(site,t,s)=>Math.round(t+npcWait(site,t)+ownAhead(site,t,s)/QBAYS
 function legState(s){const L=legOf(s);if(!L)return 'idle';if(L.helm)return 'helm';if(!L.dockAt||prof.clock<L.arrive)return 'transit';return prof.clock<L.dockAt-FSERVE[s.type]?'queued':'unloading'}
 fStatus=s=>{const L=legOf(s),st=legState(s);if(st==='idle')return 'Idle at '+siteName(s.site);
   if(st==='helm')return 'You are at the helm · bound for '+siteName(L.to);
-  const what=s.job?(s.job.trade?'Trade run':'On charter'):'Repositioning';
+  const what=s.job?(s.job.trade?'Cargo run':'On charter'):'Repositioning';
   if(st==='transit')return what+' to '+siteName(L.to)+' · reaches the holding area '+whenStr(L.arrive)+' · then about '+hmDur(npcWait(L.to,L.arrive))+' in the queue';
   if(st==='queued')return 'In the freight queue at '+siteName(L.to)+' · docks '+whenStr(L.dockAt-FSERVE[s.type]);
   return 'Unloading at '+siteName(L.to)+' · done '+hmOf(L.dockAt)};
@@ -2776,7 +2800,7 @@ function fleetPos(s,out,look){const L=legOf(s),st=legState(s);
   if(st==='queued'){slotPos(L.to,'q',qSlot(s),out);if(look)look.copy(siteFrame(L.to).hub);return st}
   return null}
 function fixCo(){const C=CO();if(!C)return;
-  for(const s of C.ships){if(s.fuel===undefined)s.fuel=FTANK[s.type];const L=legOf(s);if(!L)continue;
+  for(const s of C.ships){if(s.fuel===undefined)s.fuel=FTANK[s.type];fixHold(s);const L=legOf(s);if(!L)continue;
     if(!L.from)L.from=s.site;if(L.start===undefined)L.start=L.arrive-coHours(L.from,L.to)*60;
     if(L.helm&&!HELM){L.helm=false;L.p0=null;L.start=prof.clock;L.arrive=prof.clock+coHours(L.from,L.to)*30}}
   if(prof.helm&&!HELM)prof.helm=null}
@@ -2786,9 +2810,15 @@ function startLeg(s,to,job,helm){const need=fuelNeed(s,to);if(s.fuel<need||to===
   L.spd=slotPos(s.site,'m',0,_fc).distanceTo(slotPos(to,'q',0,_fd))/dur;
   if(job){s.job=L;s.ferry=null}else{s.ferry=L;s.job=null}return true}
 function completeLeg(s,early){const C=CO(),L=legOf(s);
-  if(s.job&&s.job.trade){const j=s.job,rev=sellQuote(j.to,j.good,j.units),gain=rev-j.cost;C.cash+=rev;C.earned=(C.earned||0)+Math.max(0,gain);
-    coLog(s.name+' sold '+fmtC(j.units)+' '+GOODS[j.good].name+' at '+siteName(j.to)+' · '+(gain>=0?'profit ':'loss ')+fmtC(Math.abs(gain))+' cr',rev);
-    toast(C.name+' · '+s.name+' sold its cargo at '+siteName(j.to)+' · '+(gain>=0?'+':'−')+fmtC(Math.abs(gain))+' cr profit',4)}
+  fixHold(s);
+  if(s.job&&s.job.trade){const h=holdOf(s),to=L.to,plan=s.job.plan,what=stockStr(h);
+    if(plan==='sell'){let rev=0,gain=0;for(const g of Object.keys(h)){const x=coSell(to,g,h[g].q,h);rev+=x.r;gain+=x.gain}
+      coLog(s.name+' sold '+what+' at '+siteName(to)+' · '+(gain>=0?'profit ':'loss ')+fmtC(Math.abs(gain))+' cr',rev);
+      toast(C.name+' · '+s.name+' sold its cargo at '+siteName(to)+' · '+(gain>=0?'+':'−')+fmtC(Math.abs(gain))+' cr profit',4)}
+    else if(plan==='store'){const w=whOf(to);for(const g of Object.keys(h))stockMove(h,w,g,Math.min(h[g].q,whRoom(to)));const left=stockUsed(h);
+      coLog(s.name+' unloaded at the '+siteName(to)+' warehouse'+(left?' · '+fmtC(left)+' units stayed aboard, warehouse full':''),0);
+      toast(s.name+' unloaded at '+siteName(to)+(left?' · warehouse full, '+fmtC(left)+' units still aboard':''),4)}
+    else toast(s.name+' has docked at '+siteName(to)+' with its cargo aboard',3)}
   else if(s.job){const j=s.job,eng=Math.max(1,...shipCrew(s).filter(c=>c.role==='engineer').map(c=>c.skill)),inc=!early&&Math.random()<.14-.025*eng,bonus=early?.1:0,pay=Math.round(j.pay*(inc?.7:1)*(1+bonus+.03*(crewSkill(s)-3)));
     C.cash+=pay;C.earned=(C.earned||0)+pay;coLog(s.name+' delivered '+fmtC(j.units)+' '+GOODS[j.good].name+' to '+siteName(j.to)+(inc?' · cargo damaged in transit':early?' · early-delivery bonus':''),pay);
     toast(C.name+' · '+s.name+' delivered to '+siteName(j.to)+' · +'+fmtC(pay)+' cr'+(inc?' (damaged cargo)':early?' (early bonus)':''),4)}
@@ -2861,45 +2891,67 @@ function helmArrive(){const s=HELM,L=legOf(s),site=SITES.find(x=>x.id===L.to),do
 function openComs(where){comsWhere=where;openPanel('coms')}
 function shipList(){return '<table class="mk"><tr><th>Ship</th><th>Where</th><th>Fuel</th></tr>'+prof.fleet.map(e=>{const b=berthOf(e);return `<tr><td>${shipLabel(e)}</td><td style="text-align:left">${!b?'Active · '+(inStation?'on your pad at '+curSite.name:'flying'):inTransit(e)?'League ferry to '+siteName(b.site)+' · arrives '+dayStr(Math.floor(e.arrive/1440)):siteName(b.site)+' · '+vendorName(b.v)+(berthOk(b)?'':' · berth lapsed')}</td><td>${Math.floor(e.fuel)}/${fuelCap(e.type)}</td></tr>`}).join('')+'</table>'}
 function comsBody(){const C=CO();if(C)fixCo();
-  let B='<div class="devTabs">'+[['fleet','Fleet'],['orders','Orders'],['prices','Prices'],['queues','Dock queues']].map(([k,l])=>sbtn(l,'cxTab',k,false,comsTab===k)).join(' ')+'</div>';
+  let B='<div class="devTabs">'+[['fleet','Fleet'],['market','Buy and sell'],['orders','Load and launch'],['prices','Prices'],['queues','Dock queues']].map(([k,l])=>sbtn(l,'cxTab',k,false,comsTab===k)).join(' ')+'</div>';
   if(comsTab==='prices')return B+pricesBody();
   if(comsTab==='queues')return B+queuesBody();
   if(!C)return B+'<h4>YOUR SHIPS</h4>'+shipList()+noCoNote();
+  if(comsTab==='market')return B+marketBody();
   if(comsTab==='orders')return B+ordersBody();
   B+=treasuryRow()+'<h4>FREIGHTERS · '+C.ships.length+'</h4>';
   if(!C.ships.length)B+='<p class="note" style="text-align:left">No freighters yet. Buy one at Amor Shipyards (Expectation), Kade-Mitsu Freight Yards (Bastion) or Halvorsen Yards (the Ring).</p>';
-  else B+='<table class="mk"><tr><th>Freighter</th><th>Status</th><th>Fuel</th><th>Cargo</th><th></th></tr>'+C.ships.map(s=>{const F=FREIGHTERS[s.type],j=s.job,st=legState(s);
-    return `<tr><td style="text-align:left"><b>${s.name}</b><br><span style="opacity:.7">${F.name} · crew ${shipCrew(s).length}/${Object.values(F.crew).reduce((a,b)=>a+b,0)}</span></td><td style="text-align:left">${fStatus(s)}</td><td>${Math.floor(s.fuel)}/${FTANK[s.type]}</td><td>${j?fmtC(j.units)+' '+GOODS[j.good].name:'—'}</td><td>${sbtn(st==='idle'?'Orders':'Details','cxPick',s.id,false,st==='idle')} ${sbtn('Track','cxTrack',s.id,st==='unloading'||st==='helm')}</td></tr>`}).join('')+'</table>'+
+  else B+='<table class="mk"><tr><th>Freighter</th><th>Status</th><th>Fuel</th><th>Cargo</th><th></th></tr>'+C.ships.map(s=>{const F=FREIGHTERS[s.type],st=legState(s);
+    return `<tr><td style="text-align:left"><b>${s.name}</b><br><span style="opacity:.7">${F.name} · crew ${shipCrew(s).length}/${Object.values(F.crew).reduce((a,b)=>a+b,0)}</span></td><td style="text-align:left">${fStatus(s)}</td><td>${Math.floor(s.fuel)}/${FTANK[s.type]}</td><td style="white-space:normal">${cargoStr(s)}</td><td>${sbtn(st==='idle'?'Load and launch':'Details','cxPick',s.id,false,st==='idle')} ${sbtn('Track','cxTrack',s.id,st==='unloading'||st==='helm')}</td></tr>`}).join('')+'</table>'+
     '<p class="note" style="text-align:left">The galaxy map (M) shows every route and arrival time. “Track” makes a freighter your flight target so you can fly out and escort it. Fly within 120 m of one under way and press U to dock aboard and take the helm.</p>';
   return B+'<h4>YOUR SHIPS</h4>'+shipList()}
+const cargoStr=s=>[s.job&&!s.job.trade?fmtC(s.job.units)+' '+GOODS[s.job.good].name+' (charter)':'',stockStr(holdOf(s))].filter(Boolean).join(', ')||'Empty';
+const amtRow=()=>'<div class="devRow" style="align-items:center"><span class="note" style="margin:0">Amount per click</span>'+[10,100,500,1000].map(n=>sbtn(fmtC(n),'cxAmt',n,false,comsAmt===n)).join('')+sbtn('Max','cxAmt','max',false,comsAmt==='max')+
+  `<input id="cxAmtIn" inputmode="numeric" maxlength="5" aria-label="Other amount" placeholder="Other" value="${[10,100,500,1000,'max'].includes(comsAmt)?'':comsAmt}" style="width:76px;padding:6px 8px;background:rgba(10,16,30,.8);border:1px solid #3a4a6a;color:#eaf2ff;font:inherit;font-size:13px;border-radius:8px">`+sbtn('Set','cxAmt','in')+'</div>';
+const amtN=()=>comsAmt==='max'?1e9:comsAmt;
+const gainTxt=n=>`<span style="color:${n>=0?'#7dffb0':'#ff8a6b'}">${n>=0?'+':'−'}${fmtC(Math.abs(n))}</span>`;
+function marketBody(){const C=CO(),site=comsHub,w=whOf(site),room=whRoom(site),ships=C.ships.filter(s=>!legOf(s)&&s.site===site);
+  let B=`<p class="note" style="text-align:left">Buy and sell at any hub from here. Goods go into your company warehouse at that hub until you sell them or load them onto a freighter. Big orders move the price; it settles back over a day or so. Treasury <b>${fmtC(C.cash)} cr</b></p><div class="devRow">`+
+    SITES.map(x=>{const n=stockUsed(whOf(x.id));return sbtn(x.name+(n?' · '+fmtC(n)+' stored':''),'cxHub',x.id,false,x.id===site)}).join('')+'</div>'+
+    `<h4>${siteName(site).toUpperCase()} · WAREHOUSE ${fmtC(WCAP-room)} / ${fmtC(WCAP)}</h4>`+amtRow()+
+    '<table class="mk"><tr><th>Good</th><th>In warehouse</th><th>Buy</th><th></th><th>Sell</th><th></th></tr>';
+  for(const g of GOOD_IDS){const stocked=MARKETS[site].sells.includes(g),have=stockQ(w,g),bq=buyMax(site,g,amtN(),room),sq=Math.min(amtN(),have),best=SITES.reduce((a,x)=>unitPrice(x.id,g,'sell')>unitPrice(a.id,g,'sell')?x:a,SITES[0]),sr=sq?sellQuote(site,g,sq):0;
+    B+=`<tr><td>${GOODS[g].name}<small>Sells best at ${best.name} · ${fmtC(unitPrice(best.id,g,'sell'))}</small></td><td>${have?fmtC(have)+`<small>paid ${fmtC(w[g].c)} each</small>`:'—'}</td>`+
+      (stocked?`<td>${fmtC(unitPrice(site,g,'buy'))}</td><td>${sbtn(bq?'Buy '+fmtC(bq)+' · '+fmtC(buyQuote(site,g,bq))+' cr':room<=0?'Warehouse full':DEPTH[g]-pressOf(site,g)<1?'Sold out for now':'Not enough cash','cxWBuy',g,!bq,!!bq)}</td>`:'<td class="na">not stocked</td><td></td>')+
+      `<td>${fmtC(unitPrice(site,g,'sell'))}</td><td>${have?sbtn('Sell '+fmtC(sq)+' · '+fmtC(sr)+' cr','cxWSell',g)+`<small>${gainTxt(sr-sq*w[g].c)} cr profit</small>`:''}</td></tr>`}
+  B+='</table><h4>FREIGHTERS MOORED HERE</h4>'+(ships.length?'<div class="devRow">'+ships.map(s=>sbtn('Load '+s.name+' · '+fmtC(stockUsed(holdOf(s)))+' / '+fmtC(FREIGHTERS[s.type].cap),'cxPick',s.id,false,true)).join('')+'</div>':'<p class="note" style="text-align:left">None right now. Launch one to '+siteName(site)+' to pick up stock from this warehouse.</p>');
+  return B}
+// choose what goes in the hold, then where it goes and what happens there
+function loadBody(s,ready,fly){const C=CO(),here=s.site,h=holdOf(s),w=whOf(here),room=holdRoom(s),cap=FREIGHTERS[s.type].cap,used=stockUsed(h),ids=GOOD_IDS.filter(g=>MARKETS[here].sells.includes(g)||stockQ(w,g)||stockQ(h,g));
+  let B=`<h4>LOAD THE HOLD · ${fmtC(used)} / ${fmtC(cap)}</h4><p class="note" style="text-align:left">Mix any goods you like. Load from your ${siteName(here)} warehouse, or buy straight into the hold.</p>`+amtRow()+
+    '<table class="mk"><tr><th>Good</th><th>Aboard</th><th></th><th>Warehouse</th><th></th><th>Buy here</th></tr>'+ids.map(g=>{const a=stockQ(h,g),b=stockQ(w,g),lq=Math.min(amtN(),b,room),uq=Math.min(amtN(),a,whRoom(here)),st=MARKETS[here].sells.includes(g),bq=st?buyMax(here,g,amtN(),room):0;
+      return `<tr><td>${GOODS[g].name}</td><td>${a?`<b>${fmtC(a)}</b><small>paid ${fmtC(h[g].c)} each</small>`:'—'}</td><td>${a?sbtn('Unload '+fmtC(uq),'cxUnload',s.id+'|'+g,uq<=0):''}</td><td>${b?fmtC(b):'—'}</td><td>${b?sbtn('Load '+fmtC(lq),'cxLoad',s.id+'|'+g,lq<=0,lq>0):''}</td><td>${st?sbtn(bq?'Buy and load '+fmtC(bq)+' · '+fmtC(buyQuote(here,g,bq))+' cr':room<=0?'Hold full':DEPTH[g]-pressOf(here,g)<1?'Sold out for now':'Not enough cash','cxBLoad',s.id+'|'+g,!bq):'<span style="opacity:.5">not stocked</span>'}</td></tr>`}).join('')+'</table>'+
+    (used?sbtn('Unload everything','cxUnAll',s.id,whRoom(here)<=0):'');
+  if(!ready)return B;
+  const cost=stockCost(h);
+  B+=`<h4>LAUNCH${used?'':' · EMPTY'}</h4>`+(used?'<div class="devRow" style="align-items:center"><span class="note" style="margin:0">When it docks</span>'+Object.entries(PLANS).map(([k,l])=>sbtn(l,'cxPlan',k,false,comsPlan===k)).join('')+'</div>':'<p class="note" style="text-align:left">The hold is empty, so this just moves the freighter.</p>')+
+    '<table class="mk"><tr><th>Destination</th>'+(used?'<th>Cargo sells for</th><th>Profit</th>':'')+'<th>Trip</th><th>Fuel</th><th></th></tr>'+SITES.filter(x=>x.id!==here).map(x=>{const rev=Object.entries(h).reduce((a,[g,e])=>a+sellQuote(x.id,g,e.q),0),fu=fuelNeed(s,x.id),dis=s.fuel<fu;
+      return `<tr><td>${x.name}</td>${used?`<td>${fmtC(rev)}</td><td>${gainTxt(rev-cost)}</td>`:''}<td>${coHours(here,x.id)}h + queue</td><td>${fu}${dis?' <span style="color:#ff8a6b">low</span>':''}</td><td>${sbtn('Launch','cxGo',s.id+'|'+x.id,dis,true)}${fly?' '+sbtn('Fly it yourself','cxGo',s.id+'|'+x.id+'|h',dis):''}</td></tr>`}).join('')+'</table>'+
+    (used?'<p class="note" style="text-align:left">Estimates use today’s prices. The sale happens at the price when the freighter docks.</p>':'');
+  return B}
 function ordersBody(){const C=CO(),s=comsSel&&fShip(comsSel);
   if(!s)return '<p class="note" style="text-align:left">Pick a freighter to give it orders.</p><div class="grid">'+C.ships.map(x=>`<div class="it${legOf(x)?'':' own'}"><h3>${x.name}</h3><p>${fStatus(x)}</p>${sbtn(legOf(x)?'At sea':'Give orders','cxPick',x.id,!!legOf(x),true)}</div>`).join('')+'</div>';
   const F=FREIGHTERS[s.type],here=s.site,ready=crewReady(s),fly=inStation&&curSite.id===here,fp=fuelPriceAt(here),gap=Math.ceil(FTANK[s.type]-s.fuel);
   let B=`<p class="note" style="text-align:left"><b>${s.name}</b> · ${F.name} · hold ${fmtC(F.cap)} · ${fStatus(s)} · treasury <b>${fmtC(C.cash)} cr</b> ${sbtn('Back to the list','cxPick','0')}</p>`;
-  if(legOf(s))return B+'<p class="note" style="text-align:left">This freighter is under way. New orders can be given once it has docked and unloaded.</p>';
+  if(legOf(s))return B+'<p class="note" style="text-align:left">This freighter is under way. New orders can be given once it has docked and unloaded. Aboard: '+cargoStr(s)+'.</p>'+(s.job&&s.job.trade?'<h4>WHEN IT DOCKS</h4><div class="devRow">'+Object.entries(PLANS).map(([k,l])=>sbtn(l,'cxPlanS',s.id+'|'+k,false,s.job.plan===k)).join('')+'</div>':'');
   B+=`<h4>FUEL · ${Math.floor(s.fuel)} / ${FTANK[s.type]}</h4><p class="note" style="text-align:left">Bought from ${siteName(here)}’s fuel desk at ${fp.toFixed(1)} cr a unit and pumped aboard by the dock crew. Burns ${FBURN[s.type]} units an hour under way.</p>`+
     sbtn(gap>0?'Fill the tank · '+fmtC(Math.ceil(gap*fp))+' cr':'Tank full','cxFuel',s.id+'|'+gap,gap<=0||C.cash<gap*fp,gap>0)+' '+[50,200].map(n=>sbtn('+'+n+' units · '+fmtC(Math.ceil(n*fp))+' cr','cxFuel',s.id+'|'+n,gap<n||C.cash<n*fp)).join(' ');
+  B+=loadBody(s,ready,fly);
   if(!ready)return B+'<p class="note" style="text-align:left;color:#ff8a6b">This freighter needs a full crew before it can fly. Assign crew at a company desk or hire at a labour exchange.</p>'+fleetCards(x=>x===s);
   const flyBtn=(lbl,act,id,dis)=>fly?' '+sbtn(lbl+' · fly it yourself',act,id+'|h',dis):'';
-  // trade run
-  const sells=MARKETS[here].sells;if(!comsGood||!sells.includes(comsGood))comsGood=sells[0];
-  const max=Math.min(F.cap,DEPTH[comsGood]),q=Math.max(10,Math.floor(max*comsQty/10)*10),cost=buyQuote(here,comsGood,q);
-  B+=`<h4>TRADE RUN · BUY AT ${siteName(here).toUpperCase()}, SELL ELSEWHERE</h4><p class="note" style="text-align:left">The company buys a cargo here and the freighter sells it where you send it. Big orders push prices: the more you buy, the more each unit costs, and the more you sell, the less each fetches.</p><div class="devRow">`+
-    sells.map(g=>sbtn(GOODS[g].name+' · '+priceAt(here,g,'buy')+' cr','cxGood',g,false,g===comsGood)).join(' ')+'</div><div class="devRow">'+[.25,.5,.75,1].map(f=>sbtn(Math.round(f*100)+'% · '+fmtC(Math.max(10,Math.floor(max*f/10)*10))+' units','cxQty',f,false,f===comsQty)).join(' ')+'</div>'+
-    `<p class="note" style="text-align:left">${fmtC(q)} × ${GOODS[comsGood].name} costs <b>${fmtC(cost)} cr</b> (${fmtC(Math.round(cost/q))} cr each)</p>`+
-    '<table class="mk"><tr><th>Sell at</th><th>Each</th><th>Sale</th><th>Profit</th><th>Trip</th><th>Fuel</th><th></th></tr>'+SITES.filter(x=>x.id!==here).map(x=>{const rev=sellQuote(x.id,comsGood,q),pr=rev-cost,fu=fuelNeed(s,x.id),dis=C.cash<cost||s.fuel<fu;
-      return `<tr><td>${x.name}</td><td>${fmtC(Math.round(rev/q))}</td><td>${fmtC(rev)}</td><td style="color:${pr>=0?'#7dffb0':'#ff8a6b'}">${pr>=0?'+':''}${fmtC(pr)}</td><td>${coHours(here,x.id)}h + queue</td><td>${fu}${s.fuel<fu?' <span style="color:#ff8a6b">low</span>':''}</td><td>${sbtn('Launch','cxTrade',s.id+'|'+x.id+'|'+q,dis,true)}${flyBtn('Launch','cxTrade',s.id+'|'+x.id+'|'+q,dis)}</td></tr>`}).join('')+'</table>';
   // charters loading here
-  const offers=Object.keys(CORPS).flatMap(k=>charterOffers(k)).filter(o=>o.from===here&&o.units<=F.cap);
+  const offers=Object.keys(CORPS).flatMap(k=>charterOffers(k)).filter(o=>o.from===here&&o.units<=holdRoom(s));
   B+=`<h4>CORPORATE CHARTERS LOADING AT ${siteName(here).toUpperCase()}</h4>`+(offers.length?'<div class="grid">'+offers.map(o=>{const fu=fuelNeed(s,o.to),dis=s.fuel<fu;
-    return `<div class="it"><h3>${fmtC(o.units)} × ${GOODS[o.good].name}</h3><p>${CORPS[o.corp].short} · to <b>${siteName(o.to)}</b> · about ${o.hours} h · fuel ${fu}<br>Pays <b>${fmtC(o.pay)} cr</b> on delivery</p>${sbtn('Assign','cxChar',o.id+'|'+s.id,dis,true)}${flyBtn('Assign','cxChar',o.id+'|'+s.id,dis)}</div>`}).join('')+'</div>':'<p class="note" style="text-align:left">No charters for this hull loading here today.</p>');
-  B+='<h4>REPOSITION · NO CARGO</h4><div class="devRow">'+SITES.filter(x=>x.id!==here).map(x=>{const fu=fuelNeed(s,x.id);return sbtn('To '+x.name+' · fuel '+fu,'cxFerry',s.id+'|'+x.id,s.fuel<fu)+(fly?sbtn('Fly it there yourself','cxFerry',s.id+'|'+x.id+'|h',s.fuel<fu):'')}).join(' ')+'</div>';
+    return `<div class="it"><h3>${fmtC(o.units)} × ${GOODS[o.good].name}</h3><p>${CORPS[o.corp].short} · to <b>${siteName(o.to)}</b> · about ${o.hours} h · fuel ${fu}<br>Pays <b>${fmtC(o.pay)} cr</b> on delivery</p>${sbtn('Assign','cxChar',o.id+'|'+s.id,dis,true)}${flyBtn('Assign','cxChar',o.id+'|'+s.id,dis)}</div>`}).join('')+'</div>':'<p class="note" style="text-align:left">No charters loading here today fit the free space in this hold.</p>');
   if(!fly)B+='<p class="note" style="text-align:left">To fly a freighter yourself, give its orders while you are at the hub where it is moored, or fly out and dock aboard one under way (U).</p>';
   return B}
 function pricesBody(){
-  let B='<p class="note" style="text-align:left">Live prices for a single unit at every hub’s exchange: what you pay to buy, and what you get when you sell. Goods can only be bought where they are stocked. Freighter-sized orders move these prices (see Orders).</p><table class="mk"><tr><th>Good</th>'+SITES.map(s=>`<th>${s.name}<br><span style="opacity:.6">buy / sell</span></th>`).join('')+'</tr>';
-  for(const g of GOOD_IDS){const buys=SITES.filter(s=>MARKETS[s.id].sells.includes(g)).map(s=>priceAt(s.id,g,'buy')),sells=SITES.map(s=>priceAt(s.id,g,'sell')),lo=Math.min(...buys),hi=Math.max(...sells);
-    B+=`<tr><td style="text-align:left">${GOODS[g].name}</td>`+SITES.map(s=>{const st=MARKETS[s.id].sells.includes(g),b=priceAt(s.id,g,'buy'),p=priceAt(s.id,g,'sell');return `<td>${st?`<span style="color:${b===lo?'#7dffb0':'inherit'}">${b}</span>`:'—'} / <span style="color:${p===hi?'#ffc46b':'inherit'}">${p}</span></td>`}).join('')+'</tr>'}
+  let B='<p class="note" style="text-align:left">Live prices for a single unit at every hub’s exchange: what you pay to buy, and what you get when you sell. Goods can only be bought where they are stocked. Your company’s big orders move these prices for a while.</p><table class="mk"><tr><th>Good</th>'+SITES.map(s=>`<th>${s.name}<br><span style="opacity:.6">buy / sell</span></th>`).join('')+'</tr>';
+  for(const g of GOOD_IDS){const buys=SITES.filter(s=>MARKETS[s.id].sells.includes(g)).map(s=>unitPrice(s.id,g,'buy')),sells=SITES.map(s=>unitPrice(s.id,g,'sell')),lo=Math.min(...buys),hi=Math.max(...sells);
+    B+=`<tr><td style="text-align:left">${GOODS[g].name}</td>`+SITES.map(s=>{const st=MARKETS[s.id].sells.includes(g),b=unitPrice(s.id,g,'buy'),p=unitPrice(s.id,g,'sell');return `<td>${st?`<span style="color:${b===lo?'#7dffb0':'inherit'}">${b}</span>`:'—'} / <span style="color:${p===hi?'#ffc46b':'inherit'}">${p}</span></td>`}).join('')+'</tr>'}
   return B+'</table><p class="note" style="text-align:left"><span style="color:#7dffb0">Green</span>: cheapest place to buy. <span style="color:#ffc46b">Gold</span>: best place to sell.</p>'}
 function queuesBody(){const C=CO(),t=prof.clock;
   let B='<p class="note" style="text-align:left">Freighters are too big for landing pads. They wait in line in each hub’s holding area for a freight dock, then unload. Waits rise and fall through the day as traffic comes and goes. Your own ships in line count too.</p><div class="grid">';
@@ -2911,14 +2963,21 @@ function comsAct(a,id){const P=prof,C=CO();
   switch(a){
     case 'cxTab':comsTab=id;return true;
     case 'cxPick':comsSel=+id||null;comsTab='orders';return true;
-    case 'cxGood':comsGood=id;return true;
-    case 'cxQty':comsQty=+id;return true;
+    case 'cxHub':comsHub=id;return true;
+    case 'cxAmt':{if(id!=='in'){comsAmt=id==='max'?'max':+id;return true}const n=Math.floor(+(($('cxAmtIn')||{}).value||'').replace(/[, ]/g,''));if(!(n>0)){toast('Type a number of units first',2);return false}comsAmt=n;return true}
+    case 'cxPlan':comsPlan=id;return true;
+    case 'cxPlanS':{const [sid,k]=id.split('|'),s=fShip(sid);if(!s||!s.job||!s.job.trade||!PLANS[k])return false;s.job.plan=k;return true}
+    case 'cxWBuy':{const site=comsHub,w=whOf(site),q=buyMax(site,id,amtN(),whRoom(site));if(!q)return false;const c=coBuy(site,id,q,w);coLog('Bought '+fmtC(q)+' '+GOODS[id].name+' at '+siteName(site),-c);toast('Bought '+fmtC(q)+' '+GOODS[id].name+' · stored at '+siteName(site),2.5);tone(660,880,.1,'triangle',.05);return true}
+    case 'cxWSell':{const site=comsHub,w=whOf(site),q=Math.min(amtN(),stockQ(w,id));if(!q)return false;const x=coSell(site,id,q,w);coLog('Sold '+fmtC(q)+' '+GOODS[id].name+' at '+siteName(site)+' · '+(x.gain>=0?'profit ':'loss ')+fmtC(Math.abs(x.gain))+' cr',x.r);toast('Sold '+fmtC(q)+' '+GOODS[id].name+' for '+fmtC(x.r)+' cr',2.5);tone(880,1320,.12,'triangle',.06);return true}
+    case 'cxLoad':case 'cxUnload':case 'cxBLoad':{const [sid,g]=id.split('|'),s=fShip(sid);if(!s||legOf(s))return false;const h=holdOf(s),w=whOf(s.site);
+      if(a==='cxBLoad'){const q=buyMax(s.site,g,amtN(),holdRoom(s));if(!q)return false;const c=coBuy(s.site,g,q,h);coLog('Bought '+fmtC(q)+' '+GOODS[g].name+' at '+siteName(s.site)+' for '+s.name,-c);tone(660,880,.1,'triangle',.05);return true}
+      const q=a==='cxLoad'?Math.min(amtN(),stockQ(w,g),holdRoom(s)):Math.min(amtN(),stockQ(h,g),whRoom(s.site));if(q<=0)return false;if(a==='cxLoad')stockMove(w,h,g,q);else stockMove(h,w,g,q);tone(440,550,.08,'triangle',.05);return true}
+    case 'cxUnAll':{const s=fShip(id);if(!s||legOf(s))return false;const h=holdOf(s),w=whOf(s.site);for(const g of Object.keys(h))stockMove(h,w,g,Math.min(h[g].q,whRoom(s.site)));if(stockUsed(h))toast('Warehouse full · '+fmtC(stockUsed(h))+' units still aboard',3);return true}
     case 'cxTrack':trackShip(id);return true;
     case 'cxFuel':{const [sid,n]=id.split('|'),s=fShip(sid);if(!s||legOf(s))return false;const q=Math.min(+n,Math.ceil(FTANK[s.type]-s.fuel)),c=Math.ceil(q*fuelPriceAt(s.site));if(q<=0||C.cash<c)return false;
       C.cash-=c;s.fuel=Math.min(FTANK[s.type],s.fuel+q);coLog('Fuel for '+s.name+' at '+siteName(s.site),-c);toast(s.name+' refuelled · '+Math.floor(s.fuel)+'/'+FTANK[s.type],2.5);return true}
-    case 'cxTrade':{const [sid,to,qs,h]=id.split('|'),s=fShip(sid),q=+qs;if(!s||legOf(s)||!crewReady(s)||!MARKETS[s.site].sells.includes(comsGood)||q>FREIGHTERS[s.type].cap)return false;const g=comsGood,cost=buyQuote(s.site,g,q);if(C.cash<cost||s.fuel<fuelNeed(s,to))return false;
-      C.cash-=cost;startLeg(s,to,{trade:1,good:g,units:q,cost},!!h);coLog(s.name+' bought '+fmtC(q)+' '+GOODS[g].name+' at '+siteName(s.site)+' for '+siteName(to),-cost);
-      toast(s.name+' is loading '+fmtC(q)+' '+GOODS[g].name+' for '+siteName(to),3);tone(660,990,.2,'triangle',.06);if(h)helmGo(s);return true}
+    case 'cxGo':{const [sid,to,h]=id.split('|'),s=fShip(sid);if(!s||legOf(s)||!crewReady(s))return false;const n=stockUsed(holdOf(s));if(!startLeg(s,to,n?{trade:1,plan:comsPlan}:null,!!h))return false;
+      coLog(s.name+' left '+siteName(s.site)+' for '+siteName(to)+(n?' with '+stockStr(holdOf(s)):', empty'),0);toast(s.name+' is on its way to '+siteName(to)+(n?' with '+fmtC(n)+' units':''),3);tone(660,990,.2,'triangle',.06);if(h)helmGo(s);return true}
   }
   return null}
 function helmGo(s){closePanel();helmLaunch(s)}
