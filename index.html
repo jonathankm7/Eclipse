@@ -306,7 +306,7 @@ const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
 const rr=(a,b)=>a+(b-a)*rnd();
 
 /* ---------- controls list ---------- */
-const KEYS=[['Pitch (stick)','W / S · mouse Y'],['Roll','A / D · mouse X'],['Yaw','Q / E'],['Throttle','R / F'],['Fire','Left click · Space'],['Missile','Right click · Z'],['Boost','Shift'],['Brake','X'],['Warp drive','J · uses 1 crystal charge'],['Call a tow','K twice'],['Flight assist','V'],['Target','T'],['Camera','C'],['Drift path','G'],['Invert pitch','I'],['Orbit lines','O'],['Galaxy map · cargo','M'],['Calendar','L'],['Holdings: ships, rooms, contracts','B'],['Sound','N'],['Pause','P / Esc'],['Developer tools','` or F2']];
+const KEYS=[['Pitch (stick)','W / S · mouse Y'],['Roll','A / D · mouse X'],['Yaw','Q / E'],['Throttle','R / F'],['Fire','Left click · Space'],['Missile','Right click · Z'],['Boost','Shift'],['Brake','X'],['Warp drive','J · uses 1 crystal charge'],['Call a tow','K twice'],['Take or hand back a freighter’s helm','U · near your freighter'],['Flight assist','V'],['Target','T'],['Camera','C'],['Drift path','G'],['Invert pitch','I'],['Orbit lines','O'],['Galaxy map · cargo','M'],['Calendar','L'],['Holdings: ships, rooms, contracts','B'],['Sound','N'],['Pause','P / Esc'],['Developer tools','` or F2']];
 const KEYS_IN=[['Move','W A S D'],['Look','Mouse · ← →'],['Jump','Space (hold to hop)'],['Sprint','Shift'],['First or third person','C'],['Sleep · stash','E at your bed or locker'],['Interact','E'],['Galaxy map · cargo','M'],['Calendar','L'],['Holdings: ships, rooms, contracts','B'],['Sound','N'],['Pause','P / Esc'],['Developer tools','` or F2']];
 const keyList=L=>L.map(([a,b])=>`<div><span>${a}</span><kbd>${b}</kbd></div>`).join('');
 $('keys1').innerHTML=keyList(KEYS);$('keys2').innerHTML=keyList(KEYS);$('keys3').innerHTML=keyList(KEYS_IN);
@@ -1013,7 +1013,7 @@ const SHIP_S=.4,ship=new THREE.Group();scene.add(ship);
 let shipModel=null,engGlows=[],shipMats=[];
 function setShipModel(){if(shipModel)ship.remove(shipModel.g);shipModel=buildShip(prof.ship,prof.paint);shipModel.g.scale.setScalar(SHIP_S);ship.add(shipModel.g);engGlows=shipModel.glows;shipMats=shipModel.mats}
 let ps={},hull=100,shield=60;
-function recalc(){const S=SHIPS[prof.ship]||SHIPS.vessel,u=prof.up;ps={maxHull:Math.round(S.hull*(1+.25*u.armor)),maxShield:Math.round(S.shield*(1+.3*u.shield)),regen:(7+u.shield*3)*S.shield/60,thrust:S.thrust*(1+.12*u.engine),agil:S.agil*(1+.1*u.agil)};hull=Math.min(hull,ps.maxHull);shield=Math.min(shield,ps.maxShield)}
+function recalc(){const S=SHIPS[prof.ship]||SHIPS.vessel,u=prof.up;ps={maxHull:Math.round(S.hull*(1+.25*u.armor)),maxShield:Math.round(S.shield*(1+.3*u.shield)),regen:(7+u.shield*3)*S.shield/60,thrust:S.thrust*(1+.12*u.engine),agil:S.agil*(1+.1*u.agil)};if(HELM)helmStats();hull=Math.min(hull,ps.maxHull);shield=Math.min(shield,ps.maxShield)}
 setShipModel();recalc();hull=ps.maxHull;shield=ps.maxShield;
 const vel=new V3(),rate=new V3();
 let throttle=.35,assist=true,camMode=0,invert=false,showDrift=true,muted=false;
@@ -1108,7 +1108,8 @@ function spawn(site='home'){
   const a=trailGeo.attributes.position.array;for(let i=0;i<TN;i++){a[i*3]=ship.position.x;a[i*3+1]=ship.position.y;a[i*3+2]=ship.position.z}trailGeo.attributes.position.needsUpdate=true;
 }
 
-function crash(msg){if(DEV.god){if(!crash.t||performance.now()-crash.t>1500){crash.t=performance.now();toast('Invulnerable · ignored: '+msg,1.2)}return}state='dead';deadT=0;ship.visible=false;drift.visible=false;deaths++;warp=false;
+function crash(msg){if(DEV.god){if(!crash.t||performance.now()-crash.t>1500){crash.t=performance.now();toast('Invulnerable · ignored: '+msg,1.2)}return}
+  if(HELM){const s=HELM,c=Math.round(FREIGHTERS[s.type].price*.04);endHelm('crash');CO().cash-=c;coLog(s.name+' repairs after a collision',-c);msg+=' · the '+s.name+' survived, repairs '+fmtC(c)+' cr · your crew has the helm'}state='dead';deadT=0;ship.visible=false;drift.visible=false;deaths++;warp=false;
   {const ns=nearestStar(ship.position);respawnSite=ns.d<SYS_NEAR(ns.b.sys)&&ns.b.sys>0?'ap'+ns.b.sys:'home'}
   const a=expGeo.attributes.position.array;for(let i=0;i<EN;i++){a[i*3]=ship.position.x;a[i*3+1]=ship.position.y;a[i*3+2]=ship.position.z;const d=rdir().multiplyScalar(rr(5,60));expVel[i*3]=d.x+vel.x*.2;expVel[i*3+1]=d.y+vel.y*.2;expVel[i*3+2]=d.z+vel.z*.2}
   expGeo.attributes.position.needsUpdate=true;explosion.visible=true;explosion.material.opacity=1;flash.position.copy(ship.position);flash.material.opacity=1;
@@ -1151,7 +1152,7 @@ function updateShip(dt){
     updTrail();drift.visible=false;driftHit=-1;return;
   }
   warpK=Math.max(0,warpK-dt*1.5);
-  const A=act(),thr=A.fuel>0?throttle*(boost?3:1):0;if(!DEV.inf)A.fuel=Math.max(0,A.fuel-thr*.22*dt);
+  const A=HELM||act(),thr=A.fuel>0?throttle*(boost?3:1):0;if(!DEV.inf)A.fuel=Math.max(0,A.fuel-thr*.22*dt);
   const acc=tA.copy(fwd).multiplyScalar(thr*95*ps.thrust).add(grav);
   if(assist){const along=vel.dot(fwd);acc.addScaledVector(tB.copy(vel).addScaledVector(fwd,-along),-1.15);acc.addScaledVector(vel,-.3)}
   if(brake){const s=vel.length();if(s>.01)acc.addScaledVector(vel,-Math.min(assist?1.6:90/s,1/dt))}
@@ -1186,7 +1187,7 @@ function updateShip(dt){
     for(let i=0;i<PN;i++){pa[i*3]=p.x;pa[i*3+1]=p.y;pa[i*3+2]=p.z;n=i+1;gravityAt(p,gtmp);v.addScaledVector(gtmp,.1);p.addScaledVector(v,.1);
       let h=false;for(const b of bodies)if(p.distanceToSquared(b.pos)<(b.R*(b.sun?1.12:1))**2){h=true;break}if(h){hit=i*.1;pa[n*3]=p.x;pa[n*3+1]=p.y;pa[n*3+2]=p.z;n++;break}}
     driftGeo.setDrawRange(0,n);driftGeo.attributes.position.needsUpdate=true;driftHit=hit}
-  playerWeapons(dt);
+  if(!HELM)playerWeapons(dt);
 }
 function updTrail(){const a=trailGeo.attributes.position.array;a.copyWithin(3,0,(TN-1)*3);tB.set(0,-.1*SHIP_S,3.4*SHIP_S).applyQuaternion(ship.quaternion).add(ship.position);a[0]=tB.x;a[1]=tB.y;a[2]=tB.z;trailGeo.attributes.position.needsUpdate=true}
 let driftHit=-1;const dP=new V3(),dV=new V3(),dG=new V3();
@@ -1203,6 +1204,7 @@ function engageWarp(){
   if(activeZone){toast('Warp jammed · hostiles active in '+activeZone.name);tone(200,150,.25,'square',.05);return}
   const ns=nearestStar(ship.position);
   if(ns.d<WARP_MIN){toast('Too deep in '+ns.b.name+'’s gravity well · get '+fmtD(WARP_MIN)+' from the star');tone(200,150,.25,'square',.05);return}
+  if(HELM){if(HELM.fuel<15){toast(HELM.name+' needs 15 fuel to jump',3);tone(200,150,.25,'square',.05);return}if(!DEV.inf)HELM.fuel-=15;warp=true;warpT=0;toast('Jump drive engaged · '+HELM.name,2.2);tone(60,700,2.8,'sawtooth',.08);return}
   const A=act();if(!A.crystal||A.crystal.c<=0){toast('No warp crystal · buy one at a hub · K twice to call a tow',3);tone(200,150,.25,'square',.05);return}
   if(A.fuel<5){toast('Not enough fuel to spool the warp drive (5 needed) · K twice for a tow',3);tone(200,150,.25,'square',.05);return}
   if(!DEV.inf){A.fuel-=5;A.crystal.c--}const left=A.crystal.c;if(left<=0){A.crystal=null;banner('Crystal spent','Your warp crystal crumbled on this jump · buy another before the next one')}save();
@@ -1211,7 +1213,7 @@ function engageWarp(){
 function dropWarp(msg){warp=false;vel.copy(fwd).multiplyScalar(300);banner(msg,'');tone(500,60,.8,'sawtooth',.12)}
 // out of fuel or crystal charges: a long-haul tug drags you to the nearest hub for a fee
 let towArm=0;const lagBuf=[];
-function callTow(){if(state!=='fly'||fading)return;const cost=Math.min(prof.credits,450),ns=nearestStar(ship.position),site=siteOfSys(ns.b.sys)||SITES[0];
+function callTow(){if(state!=='fly'||fading)return;if(HELM){toast('A freighter needs no tow · J to jump, U to hand the helm back to your crew',3);return}const cost=Math.min(prof.credits,450),ns=nearestStar(ship.position),site=siteOfSys(ns.b.sys)||SITES[0];
   if(towArm<=0){towArm=4;toast('Tow to '+site.name+' for '+fmtC(cost)+' cr? Press K again',4);tone(500,500,.1,'square',.04);return}
   towArm=0;prof.credits-=cost;const A=act();A.fuel=Math.max(A.fuel,Math.round(fuelCap()*.25));clearCombat();warp=false;vel.set(0,0,0);
   fadeTo(()=>{curSite=site;prof.visits++;prof.clock+=180;save();enterStation(site);banner('Towed to '+site.name,'Tow fee '+fmtC(cost)+' cr · three hours on a tug · tank topped up to 25%')})}
@@ -1401,7 +1403,7 @@ function updateCamera(dt){
   camQ.slerp(ship.quaternion,1-Math.exp(-(camMode?30:6.5)*dt));
   const sp=vel.length();
   if(camMode===1){ship.visible=false;camera.position.copy(tA.set(0,.95*SHIP_S,-1.6*SHIP_S).applyQuaternion(ship.quaternion).add(ship.position));camera.quaternion.copy(ship.quaternion)}
-  else{ship.visible=true;camera.position.copy(tA.set(0,2.6,10.5+Math.min(sp,900)*.004).applyQuaternion(camQ).add(ship.position));camera.quaternion.copy(camQ);
+  else{ship.visible=true;camera.position.copy(tA.set(0,2.6*helmCam(),(10.5+Math.min(sp,900)*.004)*helmCam()).applyQuaternion(camQ).add(ship.position));camera.quaternion.copy(camQ);
     if(warp||keys.ShiftLeft||keys.ShiftRight||touchBtn.bo){camera.position.x+=(Math.random()-.5)*.05;camera.position.y+=(Math.random()-.5)*.05}}
   const f=68+Math.min(sp,1000)*.012+warpK*22;if(Math.abs(camera.fov-f)>.05){camera.fov=lerp(camera.fov,f,1-Math.exp(-3*dt));camera.updateProjectionMatrix()}
 }
@@ -1537,7 +1539,7 @@ function updateHUD(dt){
   const oz=ZONES.find(z=>z.st==='active'&&z.out>0);
   if(oz)w='RETURN TO THE COMBAT ZONE · '+Math.max(0,6-oz.out).toFixed(1)+'s';
   else if(ns.d<ns.b.R*2.2)w='HEAT CRITICAL';else if(driftHit>=0&&driftHit<4)w='IMPACT IN '+driftHit.toFixed(1)+'s ON DRIFT PATH';else if(act().fuel<=0)w='OUT OF FUEL';else if(act().fuel<fuelCap()*.15)w='FUEL LOW';else if(hull<ps.maxHull*.3)w='HULL CRITICAL';else if(gm>40)w='STRONG GRAVITY';
-  $('warn').textContent=state==='fly'?w:'';
+  $('warn').textContent=state==='fly'?(HELM?helmHint():w):'';
   // guidance line: combat, warp readiness, then landing instructions near the station
   let info='';const nSite=siteOfSys(ns.b.sys),dSt=nSite&&ns.d<SYS_NEAR(ns.b.sys)?ship.position.distanceTo(nSite.body.pos):1e9;const inZ=ZONES.find(z=>ship.position.distanceTo(z.c)<z.R);
   if(state==='fly'){
@@ -1706,6 +1708,10 @@ const MAP_R=gridMap(46,41,(put,fill)=>{
   const put=(r,c,ch)=>{MAP_B[r]=MAP_B[r].slice(0,c)+ch+MAP_B[r].slice(c+1)},fill=(r0,r1,c0,c1,ch)=>{for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)put(r,c,ch)};
   fill(5,6,44,49,'.');fill(1,22,50,72,'Z');[[54,7],[68,7],[54,18],[68,18]].forEach(([c,r])=>put(r,c,'o'));
   Object.assign(HGT_B,{Z:14});Object.assign(ROOM_B,{Z:'Kade-Mitsu Tower · headquarters'});Object.assign(TINT_B,{Z:[1.12,.98,.88]});Object.assign(ACC_B,{Z:0xff6a3d});
+  // the Coms Hub below the tower, down a short passage
+  fill(23,25,60,61,'.');fill(26,34,52,70,'N');for(const c of [54,55,56,57,65,66,67,68]){put(29,c,'=');put(32,c,'=')}
+  Object.assign(HGT_B,{N:7});Object.assign(ROOM_B,{N:'Coms Hub · fleet command'});Object.assign(TINT_B,{N:[.86,1,1.16]});Object.assign(ACC_B,{N:0x5fd8ff});
+  LDEF_B.push([56,27.5,6.2,0xbfe8ff,1.3,14],[66,27.5,6.2,0xbfe8ff,1.3,14],[56,33.5,6.2,0xbfe8ff,1.3,14],[66,33.5,6.2,0xbfe8ff,1.3,14],[61,31,6.2,0x9fd8ff,1.2,12],[60.5,24,4,0xcfe6ff,1,8]);
   LDEF_B.push([55,5,13.2,0xffd8b0,1.3,20],[67,5,13.2,0xffd8b0,1.3,20],[55,12,13.2,0xffd8b0,1.3,20],[67,12,13.2,0xffd8b0,1.3,20],[55,19,13.2,0xffd8b0,1.3,20],[67,19,13.2,0xffd8b0,1.3,20],[47,5.5,4,0xcfe6ff,1,9]);
 }
 const NPC_LINES_B=['Darts hunt in packs, but they turn like barges. Get behind them.','The Kestrel corners like a dream. Lands like a brick.','Seen a total eclipse from Thalassa’s shadow? Worth the detour.','Rail cannon’s a monster if you can lead your shots. Watch the yellow ring.','Keep your shields up. Hull plating isn’t cheap.','They say this dome was grown, not built.','The bartender knows more than she lets on.','Picket Zone pays better. It also hurts more.','Missiles find their own way. Just point and pray.','I traded my Bulwark for a Corsair. Regret nothing.','Mind the Helion well when you warp. Get clear first.','Ore and alloys are cheap here. Expectation can’t get enough of them.'];
@@ -2559,7 +2565,7 @@ function buildDoor(u,out){const d=u.door,X=d.ax==='x',lux=u.type==='suite';const
 function buildUnits(lvId){const out=[];
   for(const u of UNITS){if(u.site!==lvId)continue;const lux=u.type==='suite'||u.type==='del',M=furn(u.type==='suite');
     if(u.door)buildDoor(u,out);
-    if(u.type!=='b7c'){buildBed(u,M);buildLocker(u,M);if(u.sofa)buildSofa(u,M);if(u.type==='suite')buildSuiteExtras(u,M)}
+    if(u.type!=='b7c'){buildBed(u,M);buildLocker(u,M);if(u.sofa)buildSofa(u,M);if(u.type==='suite'){buildSuiteExtras(u,M);buildOffice(u,M,out)}}
     const bp=u.type==='b7c'?[u.bed.x,u.bed.z]:L2W(u.bed.x,u.bed.z,u.bed.ry||0,0,1.75),lp=u.type==='b7c'?[u.locker.x,u.locker.z]:L2W(u.locker.x,u.locker.z,u.locker.ry||0,0,1.1);
     out.push({x:bp[0],z:bp[1],r:2.2,mk:'sleep',label:()=>unitAccess(u)?'Sleep in '+u.name:u.name+' · '+unitStatusText(u),act:()=>unitAccess(u)?sleep(u.name):toast(u.name+' · '+unitStatusText(u),2.5)});
     out.push({x:lp[0],z:lp[1],r:1.8,mk:'stash',label:()=>unitAccess(u)?'Open the locker in '+u.name:'Locker · '+(uRec(u)?'held while your room is unavailable':'not yours'),act:()=>unitAccess(u)?openStash(unitStash(u)):toast('The locker stays shut',2)})}
@@ -2622,7 +2628,7 @@ function crewNeed(s){const need={},have=shipCrew(s);for(const [r,n] of Object.en
 const crewReady=s=>!Object.keys(crewNeed(s)).length;
 const crewSkill=s=>{const c=shipCrew(s);return c.length?c.reduce((a,b)=>a+b.skill,0)/c.length:1};
 const atSea=s=>!!(s.job||s.ferry);
-const fStatus=s=>s.job?'On charter to '+siteName(s.job.to)+' · arrives '+dayStr(Math.floor(s.job.arrive/1440))+' '+hmOf(s.job.arrive):s.ferry?'Repositioning to '+siteName(s.ferry.to)+' · arrives '+dayStr(Math.floor(s.ferry.arrive/1440))+' '+hmOf(s.ferry.arrive):'Idle at '+siteName(s.site);
+let fStatus=s=>s.job?'On charter to '+siteName(s.job.to)+' · arrives '+dayStr(Math.floor(s.job.arrive/1440))+' '+hmOf(s.job.arrive):s.ferry?'Repositioning to '+siteName(s.ferry.to)+' · arrives '+dayStr(Math.floor(s.ferry.arrive/1440))+' '+hmOf(s.ferry.arrive):'Idle at '+siteName(s.site);
 const coDaily=()=>{const C=CO();return C.crew.reduce((a,c)=>a+c.wage,0)+C.ships.filter(s=>!atSea(s)).reduce((a,s)=>a+FREIGHTERS[s.type].dock,0)};
 function coLog(text,amt){const C=CO();C.ledger.unshift({d:today(),t:text,amt});C.ledger.length=Math.min(C.ledger.length,40)}
 function candidates(site){const C=CO(),d=today(),R=lcg(d*7919+site.charCodeAt(0)*131+site.length*17),out=[];
@@ -2636,11 +2642,10 @@ function charterOffers(corp){const C=CO(),d=today(),ci=Object.keys(CORPS).indexO
   return out.filter(o=>!C||!C.taken.includes(o.id))}
 // every frame: ships arriving; once per game day: wages and dock fees
 function settleCo(){const C=CO();if(!C)return;
-  for(const s of C.ships){
-    if(s.job&&prof.clock>=s.job.arrive){const j=s.job,eng=Math.max(1,...shipCrew(s).filter(c=>c.role==='engineer').map(c=>c.skill)),inc=Math.random()<.14-.025*eng,pay=Math.round(j.pay*(inc?.7:1)*(1+.03*(crewSkill(s)-3)));
-      C.cash+=pay;C.earned=(C.earned||0)+pay;s.site=j.to;s.job=null;s.runs=(s.runs||0)+1;coLog(s.name+' delivered '+fmtC(j.units)+' '+GOODS[j.good].name+' to '+siteName(j.to)+(inc?' · cargo damaged in transit':''),pay);
-      toast(C.name+' · '+s.name+' delivered to '+siteName(j.to)+' · +'+fmtC(pay)+' cr'+(inc?' (damaged cargo)':''),4)}
-    if(s.ferry&&prof.clock>=s.ferry.arrive){s.site=s.ferry.to;s.ferry=null;toast(s.name+' has arrived at '+siteName(s.site),3)}}
+  if(!coFixed){coFixed=true;fixCo()}
+  for(const s of C.ships){const L=legOf(s);if(!L||L.helm)continue;
+    if(!L.dockAt&&prof.clock>=L.arrive)L.dockAt=queueEta(L.to,L.arrive,s);
+    if(L.dockAt&&prof.clock>=L.dockAt)completeLeg(s)}
   if(C.payDay===undefined)C.payDay=today();
   while(C.payDay<today()){C.payDay++;const cost=coDaily();if(!cost)continue;C.cash-=cost;coLog('Wages and dock fees',-cost);
     if(C.cash<0){C.unpaid=(C.unpaid||0)+1;toast(C.name+' is '+fmtC(-C.cash)+' cr in debt · deposit funds or the crew will walk',4);
@@ -2669,17 +2674,17 @@ function crewTable(){const C=CO();if(!C.crew.length)return '<p class="note" styl
 function fleetCards(filter){const C=CO(),list=C.ships.filter(filter||(()=>true));if(!list.length)return '<p class="note" style="text-align:left">No freighters. Buy one at Amor Shipyards (Expectation), Kade-Mitsu Freight Yards (Bastion) or Halvorsen Yards (the Ring).</p>';
   return '<div class="grid">'+list.map(s=>{const F=FREIGHTERS[s.type],need=crewNeed(s),nk=Object.keys(need),crew=shipCrew(s);let btn='';
     if(!atSea(s)){btn=sbtn(nk.length?'Auto-assign crew':'Crew complete','cxAuto',s.id,!nk.length,!!nk.length)+' '+sbtn('Release crew','cxRel',s.id,!crew.length);
-      if(!nk.length)btn+='<div style="margin-top:6px">'+SITES.filter(x=>x.id!==s.site).map(x=>{const h=coHours(s.site,x.id),c=Math.round(F.cap*FERRY_RATE*h/30);return sbtn('Reposition to '+x.name+' · '+c+' cr','cxFerry',s.id+'|'+x.id,C.cash<c)}).join(' ')+'</div>'}
-    return `<div class="it${atSea(s)?'':' own'}"><h3>${s.name} · ${F.name}</h3><p>${F.cls} · hold ${fmtC(F.cap)} · ${fStatus(s)}<br>Crew ${crew.length}/${Object.values(F.crew).reduce((a,b)=>a+b,0)}${nk.length?' · <span style="color:#ff8a6b">needs '+nk.map(r=>need[r]+' '+ROLES[r].n.toLowerCase()+(need[r]>1?'s':'')).join(', ')+'</span>':' · avg skill '+crewSkill(s).toFixed(1)}${s.runs?' · '+s.runs+' runs':''}</p>${btn}</div>`}).join('')+'</div>'}
+      if(!nk.length)btn+='<div style="margin-top:6px">'+SITES.filter(x=>x.id!==s.site).map(x=>{const fu=fuelNeed(s,x.id);return sbtn('Reposition to '+x.name+' · fuel '+fu,'cxFerry',s.id+'|'+x.id,s.fuel<fu)}).join(' ')+'</div>'}
+    return `<div class="it${atSea(s)?'':' own'}"><h3>${s.name} · ${F.name}</h3><p>${F.cls} · hold ${fmtC(F.cap)} · ${fStatus(s)}<br>Crew ${crew.length}/${Object.values(F.crew).reduce((a,b)=>a+b,0)}${nk.length?' · <span style="color:#ff8a6b">needs '+nk.map(r=>need[r]+' '+ROLES[r].n.toLowerCase()+(need[r]>1?'s':'')).join(', ')+'</span>':' · avg skill '+crewSkill(s).toFixed(1)}${s.runs?' · '+s.runs+' runs':''} · fuel ${Math.floor(s.fuel||0)}/${FTANK[s.type]}</p>${btn}</div>`}).join('')+'</div>'}
 function charterBody(v){const K=CORPS[v.charter],C=CO();let B=`<h4>${K.name.toUpperCase()} · CORPORATE CHARTERS</h4><p class="note" style="text-align:left">${K.pitch} Charters are for registered companies with crewed freighters. Pick a load, assign an idle freighter at the loading hub, and it flies the run on its own. Pay lands in your treasury on delivery. New charters are posted every morning.</p>`;
   if(!C)return B+noCoNote();
   const offers=charterOffers(v.charter);B+=treasuryRow()+'<div class="grid">';
   for(const o of offers){const F0=Object.keys(FREIGHTERS).find(t=>FREIGHTERS[t].cap>=o.units),el=C.ships.filter(s=>!atSea(s)&&s.site===o.from&&FREIGHTERS[s.type].cap>=o.units);
     B+=`<div class="it"><h3>${fmtC(o.units)} × ${GOODS[o.good].name}</h3><p>${siteName(o.from)} → <b>${siteName(o.to)}</b> · about ${o.hours} hours<br>Needs a ${FREIGHTERS[F0].name} or bigger · pays <b>${fmtC(o.pay)} cr</b></p>`+
-      (el.length?el.map(s=>{const fuel=Math.round(FREIGHTERS[s.type].cap*.35*o.hours/30);return sbtn(crewReady(s)?'Assign '+s.name+' · fuel '+fmtC(fuel)+' cr':s.name+' needs crew','cxChar',o.id+'|'+s.id,!crewReady(s)||C.cash<fuel,crewReady(s))}).join(' '):'<p class="note" style="text-align:left">No idle freighter of this size at '+siteName(o.from)+'.</p>')+'</div>'}
+      (el.length?el.map(s=>{const fu=fuelNeed(s,o.to),dis=!crewReady(s)||s.fuel<fu;return sbtn(crewReady(s)?'Assign '+s.name+' · fuel '+fu+(s.fuel<fu?' (refuel first)':''):s.name+' needs crew','cxChar',o.id+'|'+s.id,dis,crewReady(s))+(inStation&&curSite.id===s.site?' '+sbtn('Assign · fly it yourself','cxChar',o.id+'|'+s.id+'|h',dis):'')}).join(' '):'<p class="note" style="text-align:left">No idle freighter of this size at '+siteName(o.from)+'.</p>')+'</div>'}
   B+='</div>'+(offers.length?'':'<p class="note">All of today’s charters are taken.</p>');
   return B+'<h4>YOUR FREIGHTERS</h4>'+fleetCards()+coBtn()}
-function freighterSaleBody(v){const C=CO();let B='<h4>FREIGHTERS</h4><p class="note" style="text-align:left">Big crewed hulls for registered companies. They are too large for landing pads, so they never carry you; they work corporate charters while you fly your own ship. Bought and sold through your company treasury. Resale is 60%.</p>';
+function freighterSaleBody(v){const C=CO();let B='<h4>FREIGHTERS</h4><p class="note" style="text-align:left">Big crewed hulls for registered companies. They are too large for landing pads, so they wait in line for a freight dock at each hub. Send them on charters or trade runs, fly alongside them in your own ship, or take the helm yourself. Bought and sold through your company treasury. Resale is 60%.</p>';
   if(!C)return B+noCoNote();
   B+=treasuryRow()+'<div class="grid">'+v.freighters.map(t=>{const F=FREIGHTERS[t],p=Math.round(F.price*(v.ff||1));return `<div class="it"><h3>${F.name} · ${F.cls}</h3><p>${F.desc}<br>Hold ${fmtC(F.cap)} · crew ${Object.entries(F.crew).map(([r,n])=>n+' '+ROLES[r].n.toLowerCase()).join(', ')} · dock fee ${F.dock} cr a day idle</p>${sbtn('Buy · '+fmtC(p)+' cr','cxBuy',v.id+'|'+t,C.cash<p,true)}</div>`}).join('')+'</div>';
   const here=C.ships.filter(s=>!atSea(s)&&s.site===v.site);
@@ -2695,6 +2700,7 @@ function coAct(a,id){const P=prof,C=CO();
   if(a==='cxInc'){const el=$('coName'),nm=(el&&el.value||'').trim().replace(/[<>&"]/g,'');if(C||nm.length<3){toast('Type a company name first (3 letters or more)',2.5);return false}if(P.credits<INC_FEE)return false;
     P.credits-=INC_FEE;const ws=nm.toUpperCase().replace(/[^A-Z ]/g,'').split(/\s+/).filter(Boolean),tag=(ws.length>1?ws.map(w=>w[0]).join('').slice(0,4):(ws[0]||'CO').slice(0,3))||'CO';
     P.co={name:nm,tag,day:today(),cash:0,crew:[],ships:[],taken:[],hired:[],ledger:[],nid:1,earned:0,payDay:today()};coLog('Incorporated at the Registry of Companies',0);toast(nm+' is registered. Deposit credits into its treasury to get started.',4);tone(880,1320,.3,'triangle',.07);return true}
+  if(['cxTab','cxPick','cxGood','cxQty'].includes(a))return comsAct(a,id);
   if(!C)return false;
   switch(a){
     case 'cxDep':{const n=Math.min(+id,P.credits);if(n<=0)return false;P.credits-=n;C.cash+=n;coLog('Deposit from owner',n);return true}
@@ -2709,23 +2715,255 @@ function coAct(a,id){const P=prof,C=CO();
       for(const r in need)for(let k=0;k<need[r];k++){const c=C.crew.filter(x=>x.role===r&&!x.ship).sort((a,b)=>b.skill-a.skill)[0];if(c){c.ship=s.id;n++}}
       if(!n){toast('No free crew in those roles · hire at a labour exchange',3);return false}toast(n+' crew assigned to '+s.name+(crewReady(s)?' · ready to fly':''),2.5);return true}
     case 'cxRel':{const s=fShip(id);if(!s||atSea(s))return false;for(const c of shipCrew(s))c.ship=null;return true}
-    case 'cxFerry':{const [sid,to]=id.split('|'),s=fShip(sid);if(!s||atSea(s)||!crewReady(s)||to===s.site)return false;const h=coHours(s.site,to),c=Math.round(FREIGHTERS[s.type].cap*FERRY_RATE*h/30);if(C.cash<c)return false;
-      C.cash-=c;s.ferry={to,arrive:P.clock+Math.round(h*(1.15-.05*crewSkill(s))*60)};coLog(s.name+' repositioning to '+siteName(to)+' (fuel)',-c);toast(s.name+' is on its way to '+siteName(to),2.5);return true}
-    case 'cxChar':{const [oid,sid]=id.split('|'),s=fShip(sid),o=Object.keys(CORPS).flatMap(k=>charterOffers(k)).find(x=>x.id===oid);if(!s||!o||atSea(s)||s.site!==o.from||!crewReady(s)||FREIGHTERS[s.type].cap<o.units)return false;
-      const fuel=Math.round(FREIGHTERS[s.type].cap*.35*o.hours/30);if(C.cash<fuel)return false;C.cash-=fuel;C.taken.push(o.id);if(C.taken.length>200)C.taken.splice(0,100);
-      s.job={corp:o.corp,good:o.good,units:o.units,from:o.from,to:o.to,pay:o.pay,arrive:P.clock+Math.round(o.hours*(1.15-.05*crewSkill(s))*60)};coLog(s.name+' took a '+CORPS[o.corp].short+' charter to '+siteName(o.to)+' (fuel)',-fuel);
-      toast(s.name+' is loading '+fmtC(o.units)+' '+GOODS[o.good].name+' for '+siteName(o.to),3);tone(660,990,.2,'triangle',.06);return true}
+    case 'cxFerry':{const [sid,to,h]=id.split('|'),s=fShip(sid);if(!s||atSea(s)||!crewReady(s)||to===s.site)return false;if(!startLeg(s,to,null,!!h))return false;
+      coLog(s.name+' repositioning to '+siteName(to),0);toast(s.name+' is on its way to '+siteName(to),2.5);if(h)helmGo(s);return true}
+    case 'cxChar':{const [oid,sid,hm]=id.split('|'),s=fShip(sid),o=Object.keys(CORPS).flatMap(k=>charterOffers(k)).find(x=>x.id===oid);if(!s||!o||atSea(s)||s.site!==o.from||!crewReady(s)||FREIGHTERS[s.type].cap<o.units)return false;
+      if(!startLeg(s,o.to,{corp:o.corp,good:o.good,units:o.units,pay:o.pay},!!hm))return false;C.taken.push(o.id);if(C.taken.length>200)C.taken.splice(0,100);coLog(s.name+' took a '+CORPS[o.corp].short+' charter to '+siteName(o.to),0);
+      toast(s.name+' is loading '+fmtC(o.units)+' '+GOODS[o.good].name+' for '+siteName(o.to),3);tone(660,990,.2,'triangle',.06);if(hm)helmGo(s);return true}
     case 'cxBuy':{const [vid,t]=id.split('|'),v=VENDORS[vid],F=FREIGHTERS[t];if(!v||!F)return false;const p=Math.round(F.price*(v.ff||1));if(C.cash<p)return false;C.cash-=p;
-      const s={id:C.nid++,type:t,name:C.tag+' '+(C.ships.length+1)+' '+['Tenacity','Margin','Steady Hand','Long Haul','Good Faith','Ledger','Patience','Dividend','Old Reliable','Thrift'][C.nid%10],site:v.site,job:null,ferry:null,runs:0};C.ships.push(s);
+      const s={id:C.nid++,type:t,name:C.tag+' '+(C.ships.length+1)+' '+['Tenacity','Margin','Steady Hand','Long Haul','Good Faith','Ledger','Patience','Dividend','Old Reliable','Thrift'][C.nid%10],site:v.site,job:null,ferry:null,runs:0,fuel:FTANK[t]};C.ships.push(s);
       coLog('Bought '+s.name+' ('+F.name+')',-p);toast(s.name+' is yours · hire crew at a labour exchange',3.5);tone(880,1320,.3,'triangle',.07);return true}
     case 'cxSell':{const s=fShip(id);if(!s||atSea(s))return false;for(const c of shipCrew(s))c.ship=null;const p=Math.round(FREIGHTERS[s.type].price*.6);C.cash+=p;C.ships=C.ships.filter(x=>x!==s);coLog('Sold '+s.name,p);return true}
   }
+  return comsAct(a,id)}
+// ---------- fleet operations: freighters you can see, escort and fly; docking queues; the Coms Hub and suite offices ----------
+// Freighters carry their own fuel. A run burns fuel per hour of travel; refuel them at any hub, in person or remotely.
+const FTANK={drover:240,carrack:600,leviathan:1500},FBURN={drover:4,carrack:10,leviathan:24};
+// minutes a freighter spends at a freight dock unloading; how many docks each hub runs; how busy each hub's traffic is
+const FSERVE={drover:45,carrack:90,leviathan:170},QBAYS={bastion:3,zenith:2,ring:2,vigil:1},QBUSY={bastion:1.2,zenith:1.5,ring:.9,vigil:.6};
+// how much of a good a hub can absorb before freighter-sized orders move the price
+const DEPTH={water:4000,food:3500,ore:3000,he3:2500,alloys:1800,meds:1200,circuits:1000,silk:700,shards:500,relics:300};
+const FSPD=90; // autopilot cruise, units per game minute
+var HELM=null; // the freighter you are flying, if any (var: recalc() runs before this line)
+let comsTab='fleet',comsSel=null,comsGood=null,comsQty=1,comsWhere='Coms Hub',coFixed=false;
+const legOf=s=>s.job||s.ferry;
+const fuelPriceAt=site=>{const p=Object.values(VENDORS).filter(v=>v.site===site&&v.fuel).map(v=>v.fuel);return p.length?Math.min(...p):4};
+const fuelNeed=(s,to)=>Math.ceil(FBURN[s.type]*coHours(s.site,to));
+const buyQuote=(site,g,q)=>Math.round(priceAt(site,g,'buy')*(1+.5*q/DEPTH[g])*q);
+const sellQuote=(site,g,q)=>Math.round(priceAt(site,g,'sell')*Math.max(.3,1-.5*q/DEPTH[g])*q);
+const hmDur=m=>{m=Math.max(0,Math.round(m));return m<60?m+' min':Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'};
+const whenStr=t=>(Math.floor(t/1440)===today()?'today':dayStr(Math.floor(t/1440)))+' '+hmOf(t);
+// traffic already waiting at a hub's freight docks, in minutes. Busy at some hours, quiet at others; same for everyone
+function npcWait(site,t){const h=t/60,si=SITES.findIndex(s=>s.id===site);
+  return Math.max(0,Math.round(QBUSY[site]*(70+45*Math.sin(h*TAU/24+si*1.7)+25*Math.sin(h*TAU/7.3+si*3.1)+15*Math.sin(h*TAU/2.9+si))))}
+const npcCount=(site,t)=>Math.ceil(npcWait(site,t)*QBAYS[site]/70);
+function ownAhead(site,t,ex){let m=0;for(const s of CO().ships){const L=legOf(s);if(!L||s===ex||L.helm||L.to!==site||!L.dockAt||L.dockAt<=t)continue;m+=L.dockAt-t}return m}
+// when a freighter reaching the holding area at time t will have docked and unloaded
+const queueEta=(site,t,s)=>Math.round(t+npcWait(site,t)+ownAhead(site,t,s)/QBAYS[site]+FSERVE[s.type]);
+function legState(s){const L=legOf(s);if(!L)return 'idle';if(L.helm)return 'helm';if(!L.dockAt||prof.clock<L.arrive)return 'transit';return prof.clock<L.dockAt-FSERVE[s.type]?'queued':'unloading'}
+fStatus=s=>{const L=legOf(s),st=legState(s);if(st==='idle')return 'Idle at '+siteName(s.site);
+  if(st==='helm')return 'You are at the helm · bound for '+siteName(L.to);
+  const what=s.job?(s.job.trade?'Trade run':'On charter'):'Repositioning';
+  if(st==='transit')return what+' to '+siteName(L.to)+' · reaches the holding area '+whenStr(L.arrive)+' · then about '+hmDur(npcWait(L.to,L.arrive))+' in the queue';
+  if(st==='queued')return 'In the freight queue at '+siteName(L.to)+' · docks '+whenStr(L.dockAt-FSERVE[s.type]);
+  return 'Unloading at '+siteName(L.to)+' · done '+hmOf(L.dockAt)};
+// ---------- where things are in space ----------
+const _fa=new V3(),_fb=new V3(),_fc=new V3(),_fd=new V3(),_fe=new V3();
+function siteFrame(id){const F=siteFrame.c[id]||(siteFrame.c[id]={a:new V3(),hub:new V3(),d:new V3(),s:new V3()});
+  if(id==='zenith'){EXPC.holder.localToWorld(F.hub.set(0,EXPC.top,0));EXPC.holder.localToWorld(F.a.set(320,EXPC.top+950,0))}
+  else{const H=id==='bastion'?ST:id==='ring'?RS:MS;F.hub.copy(H);F.a.copy(H).add(_fe.set(...(id==='bastion'?[-1400,-350,500]:id==='ring'?[900,-450,700]:[-1000,-250,700])))}
+  F.d.subVectors(F.a,F.hub).normalize();F.s.crossVectors(F.d,_fe.set(0,0,1));if(F.s.lengthSq()<.01)F.s.crossVectors(F.d,_fe.set(1,0,0));F.s.normalize();return F}
+siteFrame.c={};
+// slot k in the queue line (q) or on the moorings beside it (m)
+function slotPos(id,kind,k,out){const F=siteFrame(id);out.copy(F.a).addScaledVector(F.d,k*230);if(kind==='m')out.addScaledVector(F.s,460).addScaledVector(F.d,60);return out}
+const qSlot=s=>{const L=legOf(s);return Math.max(0,Math.round((L.dockAt-FSERVE[s.type]-prof.clock)*QBAYS[L.to]/70))};
+function mooredIdx(s){let k=0;for(const x of CO().ships){if(x===s)break;if(!legOf(x)&&x.site===s.site)k++}return k}
+// world position of a freighter and the point it faces; null while it is inside a dock or you are flying it
+function fleetPos(s,out,look){const L=legOf(s),st=legState(s);
+  if(st==='idle'){slotPos(s.site,'m',mooredIdx(s),out);if(look)look.copy(siteFrame(s.site).hub);return st}
+  if(st==='transit'){const f=clamp((prof.clock-L.start)/Math.max(1,L.arrive-L.start),0,1);
+    if(L.p0)_fa.fromArray(L.p0);else slotPos(L.from,'m',0,_fa);slotPos(L.to,'q',npcCount(L.to,L.arrive),_fb);out.lerpVectors(_fa,_fb,f);if(look)look.copy(_fb);return st}
+  if(st==='queued'){slotPos(L.to,'q',qSlot(s),out);if(look)look.copy(siteFrame(L.to).hub);return st}
   return null}
+function fixCo(){const C=CO();if(!C)return;
+  for(const s of C.ships){if(s.fuel===undefined)s.fuel=FTANK[s.type];const L=legOf(s);if(!L)continue;
+    if(!L.from)L.from=s.site;if(L.start===undefined)L.start=L.arrive-coHours(L.from,L.to)*60;
+    if(L.helm&&!HELM){L.helm=false;L.p0=null;L.start=prof.clock;L.arrive=prof.clock+coHours(L.from,L.to)*30}}
+  if(prof.helm&&!HELM)prof.helm=null}
+// ---------- running and finishing a leg ----------
+function startLeg(s,to,job,helm){const need=fuelNeed(s,to);if(s.fuel<need||to===s.site)return false;s.fuel-=need;
+  const dur=Math.round(coHours(s.site,to)*(1.15-.05*crewSkill(s))*60),L=Object.assign(job||{},{from:s.site,to,start:prof.clock,arrive:prof.clock+dur,sched:prof.clock+dur,helm:!!helm});
+  L.spd=slotPos(s.site,'m',0,_fc).distanceTo(slotPos(to,'q',0,_fd))/dur;
+  if(job){s.job=L;s.ferry=null}else{s.ferry=L;s.job=null}return true}
+function completeLeg(s,early){const C=CO(),L=legOf(s);
+  if(s.job&&s.job.trade){const j=s.job,rev=sellQuote(j.to,j.good,j.units),gain=rev-j.cost;C.cash+=rev;C.earned=(C.earned||0)+Math.max(0,gain);
+    coLog(s.name+' sold '+fmtC(j.units)+' '+GOODS[j.good].name+' at '+siteName(j.to)+' · '+(gain>=0?'profit ':'loss ')+fmtC(Math.abs(gain))+' cr',rev);
+    toast(C.name+' · '+s.name+' sold its cargo at '+siteName(j.to)+' · '+(gain>=0?'+':'−')+fmtC(Math.abs(gain))+' cr profit',4)}
+  else if(s.job){const j=s.job,eng=Math.max(1,...shipCrew(s).filter(c=>c.role==='engineer').map(c=>c.skill)),inc=!early&&Math.random()<.14-.025*eng,bonus=early?.1:0,pay=Math.round(j.pay*(inc?.7:1)*(1+bonus+.03*(crewSkill(s)-3)));
+    C.cash+=pay;C.earned=(C.earned||0)+pay;coLog(s.name+' delivered '+fmtC(j.units)+' '+GOODS[j.good].name+' to '+siteName(j.to)+(inc?' · cargo damaged in transit':early?' · early-delivery bonus':''),pay);
+    toast(C.name+' · '+s.name+' delivered to '+siteName(j.to)+' · +'+fmtC(pay)+' cr'+(inc?' (damaged cargo)':early?' (early bonus)':''),4)}
+  else toast(s.name+' has docked at '+siteName(L.to),3);
+  s.site=L.to;s.job=null;s.ferry=null;s.runs=(s.runs||0)+1}
+// ---------- freighters in the sky ----------
+const FV={},NPCQ=[];let fvTick=0;
+const fleetTgt={name:'Your freighter',pos:new V3(),R:30,fleet:true,sid:null,hold:null};targets.push(fleetTgt);
+function trackShip(id){const s=fShip(id);if(!s)return;fleetTgt.sid=s.id;fleetTgt.hold=null;fleetTgt.name=s.name;target=targets.indexOf(fleetTgt);toast('Tracking '+s.name+' · it shows as your target in flight',3)}
+function updateFleetVis(){const C=CO(),show=!inStation&&state!=='title';
+  const live=new Set();
+  if(C&&show)for(const s of C.ships){live.add(s.id);let v=FV[s.id];
+    if(!v){v=FV[s.id]={g:freighterModel(s.type),d:document.createElement('div')};scene.add(v.g);v.d.innerHTML='<b></b><span></span>';v.d.style.color='#ffc46b';$('lbls').appendChild(v.d)}
+    const st=s===HELM?null:fleetPos(s,v.g.position,_fb);
+    if(!st||v.g.position.distanceToSquared(camera.position)>4e8){v.g.visible=false;v.d.style.display='none';continue}
+    v.g.visible=true;v.g.lookAt(_fc.copy(v.g.position).multiplyScalar(2).sub(_fb));
+    const d=camera.position.distanceTo(v.g.position);proj(v.g.position,sc);
+    if(sc.f&&d<30000&&state!=='dead'){v.d.style.display='block';v.d.style.transform=`translate(${sc.x+10}px,${sc.y-8}px)`;v.d.firstChild.textContent=s.name;v.d.lastChild.textContent=fmtD(d)+' · '+(st==='transit'?'→ '+siteName(legOf(s).to):st==='queued'?'in queue':'moored')}else v.d.style.display='none'}
+  for(const id in FV)if(!live.has(+id)){FV[id].g.visible=false;FV[id].d.style.display='none';if(!C||!fShip(id)){scene.remove(FV[id].g);FV[id].d.remove();delete FV[id]}}
+  // other companies' freighters waiting at the hub nearest to you
+  let site=null;if(show){const ns=nearestStar(camera.position);if(ns.d<SYS_NEAR(ns.b.sys))site=siteOfSys(ns.b.sys)}
+  const taken=new Set();if(site&&C)for(const s of C.ships)if(legState(s)==='queued'&&legOf(s).to===site.id)taken.add(qSlot(s));
+  const n=site?Math.min(8,npcCount(site.id,prof.clock)):0;let k=0;
+  for(let i=0;i<8;i++){if(!NPCQ[i]){NPCQ[i]=freighterModel(['drover','carrack','drover','leviathan','carrack','drover','carrack','leviathan'][i]);scene.add(NPCQ[i])}const m=NPCQ[i];
+    if(i>=n){m.visible=false;continue}while(taken.has(k))k++;slotPos(site.id,'q',k++,m.position);m.visible=true;m.lookAt(_fc.copy(m.position).multiplyScalar(2).sub(siteFrame(site.id).hub))}
+  // keep the tracked target where it belongs
+  if(fleetTgt.hold){fleetTgt.pos.copy(siteFrame(fleetTgt.hold).a)}
+  else if(fleetTgt.sid){const s=C&&fShip(fleetTgt.sid);if(s&&s!==HELM)fleetPos(s,fleetTgt.pos)}}
+// ---------- taking the helm ----------
+function helmStats(){const t=HELM.type;ps.thrust={drover:.62,carrack:.48,leviathan:.36}[t];ps.agil={drover:.5,carrack:.38,leviathan:.28}[t]}
+function helmModel(s){if(shipModel)ship.remove(shipModel.g);const g=freighterModel(s.type);ship.add(g);shipModel={g,glows:[],mats:[]};engGlows=[];shipMats=[]}
+const helmCam=()=>HELM?FREIGHTERS[HELM.type].len*.13:1;
+function startHelm(s){HELM=s;prof.helm=s.id;helmModel(s);recalc();const L=legOf(s);L.helm=true;
+  fleetTgt.hold=L.to;fleetTgt.sid=null;fleetTgt.name='Freight holding · '+siteName(L.to);target=targets.indexOf(fleetTgt)}
+function helmLaunch(s){fadeTo(()=>{inStation=false;state='fly';$('inHud').hidden=true;$('hud').hidden=false;$('shop').hidden=true;$('prompt').style.display='none';
+  if(matchMedia('(pointer:coarse)').matches){$('touch').hidden=false;$('inTouch').hidden=true}
+  const L=legOf(s),F=siteFrame(s.site);startHelm(s);ship.position.copy(F.a).addScaledVector(F.s,460).addScaledVector(F.d,250);
+  const m4=new THREE.Matrix4().lookAt(ship.position,_fa.copy(ship.position).addScaledVector(F.d,1000),_fb.set(0,1,0));ship.quaternion.setFromRotationMatrix(m4);
+  warp=false;vel.set(0,0,0);rate.set(0,0,0);throttle=.3;camQ.copy(ship.quaternion);ship.visible=true;
+  banner('At the helm of '+s.name,'Climb clear, then J to jump · no crystal needed · bring her to the freight holding area at '+siteName(L.to)+' · U hands the helm back to your crew');tryLock()})}
+function endHelm(why){const s=HELM;if(!s)return;const L=legOf(s);HELM=null;prof.helm=null;
+  if(L){L.helm=false;L.p0=ship.position.toArray();L.start=prof.clock;const d=ship.position.distanceTo(slotPos(L.to,'q',npcCount(L.to,prof.clock),_fa));L.arrive=prof.clock+Math.max(15,Math.round(d/(L.spd||FSPD)));L.dockAt=null}
+  if(fleetTgt.hold){fleetTgt.hold=null;fleetTgt.sid=s.id;fleetTgt.name=s.name}
+  setShipModel();recalc();
+  if(why==='launch'&&L){const len=FREIGHTERS[s.type].len;slotPos(L.to,'q',npcCount(L.to,L.arrive),_fb);
+    ship.lookAt(_fc.copy(ship.position).multiplyScalar(2).sub(_fb));camQ.copy(ship.quaternion);fwd.set(0,0,-1).applyQuaternion(ship.quaternion);rgt.set(1,0,0).applyQuaternion(ship.quaternion);upv.set(0,1,0).applyQuaternion(ship.quaternion);
+    ship.position.addScaledVector(rgt,len*.7).addScaledVector(upv,len*.25).addScaledVector(fwd,-len*1.1);vel.copy(fwd).multiplyScalar(L.spd||FSPD);throttle=.25;
+    toast('Your crew pilot has the helm · you launched from the '+s.name+'’s hangar',3.5);tone(500,900,.3,'triangle',.06)}}
+function helmKey(){if(state!=='fly'||warp)return;
+  if(HELM){endHelm('launch');return}
+  const C=CO();if(!C)return;let best=null,bd=1e9;
+  for(const s of C.ships){if(legState(s)!=='transit')continue;fleetPos(s,_fa);const d=_fa.distanceTo(ship.position)-FREIGHTERS[s.type].len;if(d<bd){bd=d;best=s}}
+  if(!best||bd>120){toast('Fly within 120 m of one of your freighters under way, then press U to dock aboard and take the helm',3.5);return}
+  if(!crewReady(best))return;fleetPos(best,ship.position,_fb);ship.lookAt(_fc.copy(ship.position).multiplyScalar(2).sub(_fb));camQ.copy(ship.quaternion);startHelm(best);
+  const L=legOf(best);vel.subVectors(_fb,ship.position).setLength(L.spd||FSPD);
+  toast('You docked aboard and took the helm of '+best.name+' · U to hand it back',3.5);tone(400,800,.3,'triangle',.06)}
+let helmWarnT=0;
+function helmHint(){const s=HELM,L=legOf(s);if(!L)return '';const d=ship.position.distanceTo(siteFrame(L.to).a);
+  return 'At the helm of '+s.name+' · fuel '+Math.floor(s.fuel)+'/'+FTANK[s.type]+' · '+(d<3000?'slow below 170 u/s inside the holding area to join the queue · '+fmtD(d):'bring her to the freight holding area at '+siteName(L.to)+' · '+fmtD(d)+(d>9000?' · J to jump':''))+' · U launches your own ship'}
+function helmTick(dt){const s=HELM;if(!s)return;noLandT=Math.max(noLandT,1);helmWarnT-=dt;const L=legOf(s);
+  if(s.fuel<FTANK[s.type]*.08&&helmWarnT<=0){helmWarnT=20;toast(s.name+' is nearly out of fuel · hand the helm back (U) and refuel her at the next hub',4)}
+  if(!L)return;const F=siteFrame(L.to);
+  if(ship.position.distanceTo(F.a)<900&&vel.length()<170&&!fading)helmArrive()}
+function helmArrive(){const s=HELM,L=legOf(s),site=SITES.find(x=>x.id===L.to),dockAt=queueEta(L.to,prof.clock,s),wait=dockAt-prof.clock,early=!!s.job&&!s.job.trade&&dockAt<L.sched;
+  state='paused';vel.set(0,0,0);
+  fadeTo(()=>{HELM=null;prof.helm=null;L.helm=false;prof.clock=dockAt;fleetTgt.hold=null;if(targets[target]===fleetTgt)target=-1;
+    completeLeg(s,early);setShipModel();recalc();curSite=site;prof.visits++;save();enterStation(site);
+    banner('Docked at '+site.name,'Waited '+hmDur(wait-FSERVE[s.type])+' in the freight queue and '+hmDur(FSERVE[s.type])+' unloading · your own ship is on the pad')})}
+// ---------- the Coms Hub panel (also every suite office) ----------
+function openComs(where){comsWhere=where;openPanel('coms')}
+function shipList(){return '<table class="mk"><tr><th>Ship</th><th>Where</th><th>Fuel</th></tr>'+prof.fleet.map(e=>{const b=berthOf(e);return `<tr><td>${shipLabel(e)}</td><td style="text-align:left">${!b?'Active · '+(inStation?'on your pad at '+curSite.name:'flying'):inTransit(e)?'League ferry to '+siteName(b.site)+' · arrives '+dayStr(Math.floor(e.arrive/1440)):siteName(b.site)+' · '+vendorName(b.v)+(berthOk(b)?'':' · berth lapsed')}</td><td>${Math.floor(e.fuel)}/${fuelCap(e.type)}</td></tr>`}).join('')+'</table>'}
+function comsBody(){const C=CO();if(C)fixCo();
+  let B='<div class="devTabs">'+[['fleet','Fleet'],['orders','Orders'],['prices','Prices'],['queues','Dock queues']].map(([k,l])=>sbtn(l,'cxTab',k,false,comsTab===k)).join(' ')+'</div>';
+  if(comsTab==='prices')return B+pricesBody();
+  if(comsTab==='queues')return B+queuesBody();
+  if(!C)return B+'<h4>YOUR SHIPS</h4>'+shipList()+noCoNote();
+  if(comsTab==='orders')return B+ordersBody();
+  B+=treasuryRow()+'<h4>FREIGHTERS · '+C.ships.length+'</h4>';
+  if(!C.ships.length)B+='<p class="note" style="text-align:left">No freighters yet. Buy one at Amor Shipyards (Expectation), Kade-Mitsu Freight Yards (Bastion) or Halvorsen Yards (the Ring).</p>';
+  else B+='<table class="mk"><tr><th>Freighter</th><th>Status</th><th>Fuel</th><th>Cargo</th><th></th></tr>'+C.ships.map(s=>{const F=FREIGHTERS[s.type],j=s.job,st=legState(s);
+    return `<tr><td style="text-align:left"><b>${s.name}</b><br><span style="opacity:.7">${F.name} · crew ${shipCrew(s).length}/${Object.values(F.crew).reduce((a,b)=>a+b,0)}</span></td><td style="text-align:left">${fStatus(s)}</td><td>${Math.floor(s.fuel)}/${FTANK[s.type]}</td><td>${j?fmtC(j.units)+' '+GOODS[j.good].name:'—'}</td><td>${sbtn(st==='idle'?'Orders':'Details','cxPick',s.id,false,st==='idle')} ${sbtn('Track','cxTrack',s.id,st==='unloading'||st==='helm')}</td></tr>`}).join('')+'</table>'+
+    '<p class="note" style="text-align:left">The galaxy map (M) shows every route and arrival time. “Track” makes a freighter your flight target so you can fly out and escort it. Fly within 120 m of one under way and press U to dock aboard and take the helm.</p>';
+  return B+'<h4>YOUR SHIPS</h4>'+shipList()}
+function ordersBody(){const C=CO(),s=comsSel&&fShip(comsSel);
+  if(!s)return '<p class="note" style="text-align:left">Pick a freighter to give it orders.</p><div class="grid">'+C.ships.map(x=>`<div class="it${legOf(x)?'':' own'}"><h3>${x.name}</h3><p>${fStatus(x)}</p>${sbtn(legOf(x)?'At sea':'Give orders','cxPick',x.id,!!legOf(x),true)}</div>`).join('')+'</div>';
+  const F=FREIGHTERS[s.type],here=s.site,ready=crewReady(s),fly=inStation&&curSite.id===here,fp=fuelPriceAt(here),gap=Math.ceil(FTANK[s.type]-s.fuel);
+  let B=`<p class="note" style="text-align:left"><b>${s.name}</b> · ${F.name} · hold ${fmtC(F.cap)} · ${fStatus(s)} · treasury <b>${fmtC(C.cash)} cr</b> ${sbtn('Back to the list','cxPick','0')}</p>`;
+  if(legOf(s))return B+'<p class="note" style="text-align:left">This freighter is under way. New orders can be given once it has docked and unloaded.</p>';
+  B+=`<h4>FUEL · ${Math.floor(s.fuel)} / ${FTANK[s.type]}</h4><p class="note" style="text-align:left">Bought from ${siteName(here)}’s fuel desk at ${fp.toFixed(1)} cr a unit and pumped aboard by the dock crew. Burns ${FBURN[s.type]} units an hour under way.</p>`+
+    sbtn(gap>0?'Fill the tank · '+fmtC(Math.ceil(gap*fp))+' cr':'Tank full','cxFuel',s.id+'|'+gap,gap<=0||C.cash<gap*fp,gap>0)+' '+[50,200].map(n=>sbtn('+'+n+' units · '+fmtC(Math.ceil(n*fp))+' cr','cxFuel',s.id+'|'+n,gap<n||C.cash<n*fp)).join(' ');
+  if(!ready)return B+'<p class="note" style="text-align:left;color:#ff8a6b">This freighter needs a full crew before it can fly. Assign crew at a company desk or hire at a labour exchange.</p>'+fleetCards(x=>x===s);
+  const flyBtn=(lbl,act,id,dis)=>fly?' '+sbtn(lbl+' · fly it yourself',act,id+'|h',dis):'';
+  // trade run
+  const sells=MARKETS[here].sells;if(!comsGood||!sells.includes(comsGood))comsGood=sells[0];
+  const max=Math.min(F.cap,DEPTH[comsGood]),q=Math.max(10,Math.floor(max*comsQty/10)*10),cost=buyQuote(here,comsGood,q);
+  B+=`<h4>TRADE RUN · BUY AT ${siteName(here).toUpperCase()}, SELL ELSEWHERE</h4><p class="note" style="text-align:left">The company buys a cargo here and the freighter sells it where you send it. Big orders push prices: the more you buy, the more each unit costs, and the more you sell, the less each fetches.</p><div class="devRow">`+
+    sells.map(g=>sbtn(GOODS[g].name+' · '+priceAt(here,g,'buy')+' cr','cxGood',g,false,g===comsGood)).join(' ')+'</div><div class="devRow">'+[.25,.5,.75,1].map(f=>sbtn(Math.round(f*100)+'% · '+fmtC(Math.max(10,Math.floor(max*f/10)*10))+' units','cxQty',f,false,f===comsQty)).join(' ')+'</div>'+
+    `<p class="note" style="text-align:left">${fmtC(q)} × ${GOODS[comsGood].name} costs <b>${fmtC(cost)} cr</b> (${fmtC(Math.round(cost/q))} cr each)</p>`+
+    '<table class="mk"><tr><th>Sell at</th><th>Each</th><th>Sale</th><th>Profit</th><th>Trip</th><th>Fuel</th><th></th></tr>'+SITES.filter(x=>x.id!==here).map(x=>{const rev=sellQuote(x.id,comsGood,q),pr=rev-cost,fu=fuelNeed(s,x.id),dis=C.cash<cost||s.fuel<fu;
+      return `<tr><td>${x.name}</td><td>${fmtC(Math.round(rev/q))}</td><td>${fmtC(rev)}</td><td style="color:${pr>=0?'#7dffb0':'#ff8a6b'}">${pr>=0?'+':''}${fmtC(pr)}</td><td>${coHours(here,x.id)}h + queue</td><td>${fu}${s.fuel<fu?' <span style="color:#ff8a6b">low</span>':''}</td><td>${sbtn('Launch','cxTrade',s.id+'|'+x.id+'|'+q,dis,true)}${flyBtn('Launch','cxTrade',s.id+'|'+x.id+'|'+q,dis)}</td></tr>`}).join('')+'</table>';
+  // charters loading here
+  const offers=Object.keys(CORPS).flatMap(k=>charterOffers(k)).filter(o=>o.from===here&&o.units<=F.cap);
+  B+=`<h4>CORPORATE CHARTERS LOADING AT ${siteName(here).toUpperCase()}</h4>`+(offers.length?'<div class="grid">'+offers.map(o=>{const fu=fuelNeed(s,o.to),dis=s.fuel<fu;
+    return `<div class="it"><h3>${fmtC(o.units)} × ${GOODS[o.good].name}</h3><p>${CORPS[o.corp].short} · to <b>${siteName(o.to)}</b> · about ${o.hours} h · fuel ${fu}<br>Pays <b>${fmtC(o.pay)} cr</b> on delivery</p>${sbtn('Assign','cxChar',o.id+'|'+s.id,dis,true)}${flyBtn('Assign','cxChar',o.id+'|'+s.id,dis)}</div>`}).join('')+'</div>':'<p class="note" style="text-align:left">No charters for this hull loading here today.</p>');
+  B+='<h4>REPOSITION · NO CARGO</h4><div class="devRow">'+SITES.filter(x=>x.id!==here).map(x=>{const fu=fuelNeed(s,x.id);return sbtn('To '+x.name+' · fuel '+fu,'cxFerry',s.id+'|'+x.id,s.fuel<fu)+(fly?sbtn('Fly it there yourself','cxFerry',s.id+'|'+x.id+'|h',s.fuel<fu):'')}).join(' ')+'</div>';
+  if(!fly)B+='<p class="note" style="text-align:left">To fly a freighter yourself, give its orders while you are at the hub where it is moored, or fly out and dock aboard one under way (U).</p>';
+  return B}
+function pricesBody(){
+  let B='<p class="note" style="text-align:left">Live prices for a single unit at every hub’s exchange: what you pay to buy, and what you get when you sell. Goods can only be bought where they are stocked. Freighter-sized orders move these prices (see Orders).</p><table class="mk"><tr><th>Good</th>'+SITES.map(s=>`<th>${s.name}<br><span style="opacity:.6">buy / sell</span></th>`).join('')+'</tr>';
+  for(const g of GOOD_IDS){const buys=SITES.filter(s=>MARKETS[s.id].sells.includes(g)).map(s=>priceAt(s.id,g,'buy')),sells=SITES.map(s=>priceAt(s.id,g,'sell')),lo=Math.min(...buys),hi=Math.max(...sells);
+    B+=`<tr><td style="text-align:left">${GOODS[g].name}</td>`+SITES.map(s=>{const st=MARKETS[s.id].sells.includes(g),b=priceAt(s.id,g,'buy'),p=priceAt(s.id,g,'sell');return `<td>${st?`<span style="color:${b===lo?'#7dffb0':'inherit'}">${b}</span>`:'—'} / <span style="color:${p===hi?'#ffc46b':'inherit'}">${p}</span></td>`}).join('')+'</tr>'}
+  return B+'</table><p class="note" style="text-align:left"><span style="color:#7dffb0">Green</span>: cheapest place to buy. <span style="color:#ffc46b">Gold</span>: best place to sell.</p>'}
+function queuesBody(){const C=CO(),t=prof.clock;
+  let B='<p class="note" style="text-align:left">Freighters are too big for landing pads. They wait in line in each hub’s holding area for a freight dock, then unload. Waits rise and fall through the day as traffic comes and goes. Your own ships in line count too.</p><div class="grid">';
+  for(const x of SITES){const id=x.id,mine=C?C.ships.filter(s=>{const L=legOf(s);return L&&L.to===id&&legState(s)!=='transit'&&legState(s)!=='helm'}):[],idle=C?C.ships.filter(s=>!legOf(s)&&s.site===id):[];
+    B+=`<div class="it"><h3>${x.name}</h3><p>${QBAYS[id]} freight dock${QBAYS[id]>1?'s':''} · <b>${npcCount(id,t)+mine.length}</b> freighter${npcCount(id,t)+mine.length===1?'':'s'} in line now<br>Wait if you arrive now: <b>${hmDur(npcWait(id,t)+(C?ownAhead(id,t)/QBAYS[id]:0))}</b>, then unloading (Drover ${FSERVE.drover} min · Carrack ${FSERVE.carrack} · Leviathan ${FSERVE.leviathan})<br>Next 12 hours: ${[3,6,9,12].map(h=>'+'+h+'h '+hmDur(npcWait(id,t+h*60))).join(' · ')}`+
+      (mine.length?'<br>Yours here: '+mine.map(s=>s.name+' ('+(legState(s)==='queued'?'docks '+hmOf(legOf(s).dockAt-FSERVE[s.type]):'unloading')+')').join(', '):'')+(idle.length?'<br>Moored: '+idle.map(s=>s.name).join(', '):'')+'</p></div>'}
+  return B+'</div>'}
+function comsAct(a,id){const P=prof,C=CO();
+  switch(a){
+    case 'cxTab':comsTab=id;return true;
+    case 'cxPick':comsSel=+id||null;comsTab='orders';return true;
+    case 'cxGood':comsGood=id;return true;
+    case 'cxQty':comsQty=+id;return true;
+    case 'cxTrack':trackShip(id);return true;
+    case 'cxFuel':{const [sid,n]=id.split('|'),s=fShip(sid);if(!s||legOf(s))return false;const q=Math.min(+n,Math.ceil(FTANK[s.type]-s.fuel)),c=Math.ceil(q*fuelPriceAt(s.site));if(q<=0||C.cash<c)return false;
+      C.cash-=c;s.fuel=Math.min(FTANK[s.type],s.fuel+q);coLog('Fuel for '+s.name+' at '+siteName(s.site),-c);toast(s.name+' refuelled · '+Math.floor(s.fuel)+'/'+FTANK[s.type],2.5);return true}
+    case 'cxTrade':{const [sid,to,qs,h]=id.split('|'),s=fShip(sid),q=+qs;if(!s||legOf(s)||!crewReady(s)||!MARKETS[s.site].sells.includes(comsGood)||q>FREIGHTERS[s.type].cap)return false;const g=comsGood,cost=buyQuote(s.site,g,q);if(C.cash<cost||s.fuel<fuelNeed(s,to))return false;
+      C.cash-=cost;startLeg(s,to,{trade:1,good:g,units:q,cost},!!h);coLog(s.name+' bought '+fmtC(q)+' '+GOODS[g].name+' at '+siteName(s.site)+' for '+siteName(to),-cost);
+      toast(s.name+' is loading '+fmtC(q)+' '+GOODS[g].name+' for '+siteName(to),3);tone(660,990,.2,'triangle',.06);if(h)helmGo(s);return true}
+  }
+  return null}
+function helmGo(s){closePanel();helmLaunch(s)}
+// ---------- the galaxy map: routes and arrival times ----------
+function mapPosOf(p){const ns=nearestStar(p);if(ns.d<SYS_NEAR(ns.b.sys)){const [cx,cy]=mapXY(STAR_POS[ns.b.sys]),k=MAPK(ns.b.sys);return [cx+(p.x-ns.b.pos.x)*k,cy+(p.z-ns.b.pos.z)*k]}return mapXY(p)}
+function drawFleetMap(g){const C=CO();if(!C)return;g.font='600 10px "Chakra Petch",sans-serif';
+  C.ships.forEach((s,i)=>{const L=legOf(s),st=s===HELM?'helm':fleetPos(s,_fa);
+    const p=s===HELM?mapPosOf(ship.position):st?mapPosOf(_fa):mapPosOf(siteFrame(L?L.to:s.site).a);
+    if(L&&(st==='transit'||st==='helm')){const q=mapPosOf(siteFrame(L.to).a);g.setLineDash([3,5]);g.strokeStyle='rgba(255,196,107,.75)';g.lineWidth=1.2;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke();g.setLineDash([])}
+    g.fillStyle=s===HELM?'#9dff9d':'#ffc46b';g.beginPath();g.moveTo(p[0],p[1]-5);g.lineTo(p[0]+4.5,p[1]+4);g.lineTo(p[0]-4.5,p[1]+4);g.closePath();g.fill();
+    const tag=!L?'moored':st==='helm'?'you are flying':st==='transit'?'ETA '+hmOf(L.arrive)+' → '+siteName(L.to):st==='queued'?'in queue · docks '+hmOf(L.dockAt-FSERVE[s.type]):'unloading';
+    g.textAlign='left';g.fillText(s.name+' · '+tag,p[0]+7,p[1]+(i%2?13:-5));mapHits.push({x:p[0],y:p[1],r:8,fs:s.id,label:s.name})})}
+function fleetSide(){const C=CO();if(!C||!C.ships.length)return '';return '<h4>YOUR FREIGHTERS</h4><ul>'+C.ships.map(s=>`<li><b>${s.name}</b> · ${fStatus(s)}</li>`).join('')+'</ul><p>Click a freighter on the map to track it. Give orders at the Coms Hub in Bastion, or from the office in a grand suite.</p>'}
+// ---------- the Coms Hub room in Bastion, and the office in every grand suite ----------
+LEVELS.bastion.MC.N='#1e3446';LEVELS.bastion.npc.push({ch:'N',n:3});
+{const base=LEVELS.bastion.inter,go=()=>openComs('Bastion Coms Hub');LEVELS.bastion.inter=()=>base().concat([
+  {x:56*CELL,z:31*CELL,r:3,label:'Coms Hub console · command your freighters',act:go},
+  {x:66.5*CELL,z:31*CELL,r:3,label:'Coms Hub console · command your freighters',act:go},
+  {x:61*CELL,z:28.2*CELL,r:2.6,label:'Fleet display · your freighters, live',act:go}])}
+{const e2=LEVELS.bastion.extra2;LEVELS.bastion.extra2=function(d,c){e2(d,c);
+  sign('COMS HUB','Fleet command · prices · dock queues','#5fd8ff',61*CELL,5.2,26*CELL+.06,0,9);
+  sign('COMS HUB','Fleet command · down this passage','#5fd8ff',61*CELL,5,23*CELL-.06,Math.PI,5);
+  // a live galaxy display: four suns and a gold spark for each of your freighters
+  const x0=61*CELL,z0=31.5*CELL,g=new THREE.Group();g.position.set(x0,0,z0);inScene.add(g);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(2.6,3,.6,40),new THREE.MeshStandardMaterial({color:0x1a2232,metalness:.6,roughness:.4}));base.position.y=.3;g.add(base);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(2.7,.05,8,64).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:0x5fd8ff}));rim.position.y=.62;g.add(rim);
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(2.5,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x5fd8ff,transparent:true,opacity:.12,blending:THREE.AdditiveBlending,depthWrite:false}));disc.position.y=2.4;g.add(disc);
+  const K=4.4/150000,mini=(p,o)=>o.set((p.x)*K,2.45,(p.z+75000)*K);
+  STAR_POS.forEach((p,i)=>{const s=addSprite(softTex,1.5,[0xffcc70,0xbcd4ff,0xff9ab8,0x9fffe0][i],.95);mini(p,s.position);g.add(s)});
+  const lane=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(LANES.flatMap(([a,b])=>[mini(STAR_POS[a],new V3()),mini(STAR_POS[b],new V3())])),new THREE.LineBasicMaterial({color:0x5fd8ff,transparent:true,opacity:.35}));g.add(lane);
+  const dots=[];for(let i=0;i<16;i++){const s=addSprite(softTex,.8,0xffc46b,1);s.visible=false;g.add(s);dots.push(s)}
+  lvAnim.push(t=>{disc.rotation.y=t*.05;const C=CO(),sh=C?C.ships:[];for(let i=0;i<16;i++){const s=sh[i],d=dots[i];if(!s){d.visible=false;continue}
+    const st=s===HELM?'helm':fleetPos(s,_fa);if(s===HELM)_fa.copy(ship.position);else if(!st)_fa.copy(siteFrame(legOf(s)?legOf(s).to:s.site).a);mini(_fa,d.position);d.position.y=2.55+.04*Math.sin(t*3+i);d.visible=true}});
+  circles.push({x:x0,z:z0,r:3.2})}}
+function buildOffice(u,M,out){const c0=ZD.amaC[+u.id.slice(3)-1],C=CELL,x=(c0+2.3)*C,z=46*C+.55,g=new THREE.Group();g.position.set(x,0,z);inScene.add(g);
+  fbox(g,2.4,.08,.9,M.frame,0,.78,0);fbox(g,.08,.76,.8,M.dark,-1.1,.38,0);fbox(g,.08,.76,.8,M.dark,1.1,.38,0);fbox(g,.06,.5,.06,M.accent,0,1.05,-.3);
+  const scr=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.8),new THREE.MeshBasicMaterial({color:0x5fd8ff,transparent:true,opacity:.55,side:THREE.DoubleSide}));scr.position.set(0,1.5,-.3);g.add(scr);
+  addBox(x,z,1.25,.5,0,.9);lvAnim.push(t=>{scr.material.opacity=.45+.1*Math.sin(t*2)});
+  out.push({x,z:z+1.5,r:1.8,label:()=>unitAccess(u)?'Office terminal · command your fleet':'Office terminal · '+unitStatusText(u),act:()=>unitAccess(u)?openComs(u.name+' · office'):toast('The terminal answers only to the guest of '+u.name,2.5)})}
 function openPanel(kind){panelKind=kind;resetArm=false;state='shop';$('shop').hidden=false;$('prompt').style.display='none';if(document.pointerLockElement)document.exitPointerLock();renderPanel();tone(700,900,.08,'sine',.04)}
 function closePanel(){$('shop').hidden=true;state='inside';tryLock()}
 function renderPanel(){
   const k=panelKind,cr=prof.credits;let T='',S='',B='';
   if(k==='vendor'){const v=curV;T=v.name;S=v.style==='kiosk'?siteName(v.site)+' · '+(v.tag||boardLine(v)):(v.style==='alcove'?v.keeper+' attends this alcove':v.keeper+' · '+(v.tag||boardLine(v)));B=vendorBody(v)}
+  else if(k==='coms'){T=comsWhere;S='Every freighter you own: where it is, where it is going, and what it should do next';B=comsBody()}
   else if(k==='company'){T=prof.co?prof.co.name:'Company office';S=prof.co?'Company office · treasury, freighters, crew and ledger':'You have not incorporated a company yet';B=companyBody()}
   else if(k==='fleet'){T='Fleet terminal';S='Every ship you own and where it is. Ships berthed here can be swapped onto your pad.';B=fleetBody()}
   else if(k==='stash'){T=stashTitle(stashSite);S='Goods here stay put while you fly.';B=stashBody()}
@@ -2803,18 +3041,20 @@ function drawMap(){
     for(const z of ZONES)if(z.sys===s){const x=cx+(z.c.x-STAR_POS[s].x)*k,y=cy+(z.c.z-STAR_POS[s].z)*k;g.strokeStyle='rgba(255,90,61,.8)';g.beginPath();g.arc(x,y,Math.max(4,z.R*k),0,TAU);g.stroke()}
     if(tb&&tb.sun&&tb===star){g.strokeStyle='#7fd8ff';g.lineWidth=2;g.beginPath();g.arc(cx,cy,20,0,TAU);g.stroke()}
   }
+  drawFleetMap(g);
   // you are here
   const here=inStation?curSite.body.pos:ship.position;const ns=nearestStar(here);let px,py;
   if(ns.d<SYS_NEAR(ns.b.sys)){const [cx,cy]=mapXY(STAR_POS[ns.b.sys]),k=MAPK(ns.b.sys);px=cx+(here.x-ns.b.pos.x)*k;py=cy+(here.z-ns.b.pos.z)*k}else[px,py]=mapXY(here);
   const pulse=4+2*Math.sin(performance.now()/200);g.strokeStyle='#9dff9d';g.lineWidth=2;g.beginPath();g.arc(px,py,pulse+4,0,TAU);g.stroke();g.fillStyle='#9dff9d';g.beginPath();g.arc(px,py,3.5,0,TAU);g.fill();
   g.font='700 11px "Chakra Petch",sans-serif';g.textAlign='left';g.fillText('YOU',px+10,py-8);
   // legend
-  g.textAlign='left';g.font='600 11px "Chakra Petch",sans-serif';[['#7dffb0','■ landing site'],['#ff5a3d','○ combat zone'],['#9dff9d','● you'],['#7fd8ff','dashed: warp lanes']].forEach(([c,t],i)=>{g.fillStyle=c;g.fillText(t,14,H-62+i*15)});
+  g.textAlign='left';g.font='600 11px "Chakra Petch",sans-serif';[['#7dffb0','■ landing site'],['#ff5a3d','○ combat zone'],['#9dff9d','● you'],['#ffc46b','▲ your freighters · dotted: their routes'],['#7fd8ff','dashed: warp lanes']].forEach(([c,t],i)=>{g.fillStyle=c;g.fillText(t,14,H-77+i*15)});
   // side panel: location, target, cargo, jobs, trade notes
   const used=cargoUsed(),cap=cargoCap(),loc=inStation?curSite.name:(ns.d<SYS_NEAR(ns.b.sys)?SYS_NAMES[ns.b.sys]+' system':'Deep space between systems');
   let h=`<h4>LOCATION</h4><p><b>${loc}</b>${tb?`<br>Target: <b>${tb.name}</b>`:''}</p><h4>CARGO HOLD · ${used} / ${cap}</h4>`;
   const items=Object.entries(prof.cargo);h+=items.length?'<ul>'+items.map(([g2,q])=>`<li><b>${q}</b> × ${GOODS[g2].name}${prof.cost[g2]?` <span>(paid ${fmtC(prof.cost[g2])})</span>`:''}</li>`).join('')+'</ul>':'<p>Empty.</p>';
   h+='<h4>FREIGHT JOBS</h4>'+(prof.jobs.length?'<ul>'+prof.jobs.map(j=>`<li>${j.name} · ${j.units}u → <b>${siteName(j.to)}</b> · ${fmtC(j.pay)} cr</li>`).join('')+'</ul>':'<p>None. Freight boards at every landing site.</p>');
+  h+=fleetSide();
   h+='<h4>WHAT EACH MARKET SELLS CHEAP</h4><ul>'+SITES.map(s=>`<li><b>${s.name}</b> (${SYS_NAMES[s.sys]}): ${hubSells(s.id).map(g2=>GOODS[g2].name).join(', ')}</li>`).join('')+'</ul><p>Buy where a good is stocked, sell where it is not.</p>';
   $('mapSide').innerHTML=h;
 }
@@ -2827,6 +3067,7 @@ $('mapTabG').addEventListener('click',()=>setMapView('g'));$('mapTabH').addEvent
 $('calV').addEventListener('click',e=>{const b=e.target.closest('[data-cal]');if(!b)return;const s=+b.dataset.cal;if(!s)calView=null;else{let m=calView.m+s,y=calView.y;if(m<0){m=11;y--}if(m>11){m=0;y++}calView={y,m}}$('calV').innerHTML=calBody()});
 $('mapC').addEventListener('click',e=>{const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)*780/r.width,y=(e.clientY-r.top)*560/r.height;let best=null,bd=1e9;
   for(const m of mapHits){const d=Math.hypot(m.x-x,m.y-y);if(d<m.r+6&&d<bd){bd=d;best=m}}
+  if(best&&best.fs){trackShip(best.fs);drawMap();return}
   if(best&&e.shiftKey&&devArmed){closeMap();devGoBody(best.b);return}
   if(best){const i=targets.indexOf(best.b);if(i>=0){target=i;toast('Target set: '+best.label,2);tone(700,900,.08,'sine',.05);drawMap()}}});
 setInterval(()=>{if(mapOpen&&mapView==='g')drawMap()},250);
@@ -2924,7 +3165,8 @@ addEventListener('keydown',e=>{
     case 'KeyJ':engageWarp();break;
     case 'KeyK':callTow();break;
     case 'KeyV':assist=!assist;toast('Flight assist '+(assist?'on':'off — Newtonian drift'));break;
-    case 'KeyT':target=(target+1)%targets.length;break;
+    case 'KeyT':target=(target+1)%targets.length;if(targets[target]===fleetTgt&&!fleetTgt.sid&&!fleetTgt.hold)target=(target+1)%targets.length;break;
+    case 'KeyU':helmKey();break;
     case 'KeyG':showDrift=!showDrift;if(!showDrift)drift.visible=false;break;
     case 'KeyO':showOrbits=!showOrbits;break;
     case 'KeyI':invert=!invert;toast('Pitch '+(invert?'inverted':'normal'));break;
@@ -3003,12 +3245,14 @@ const Cloud={on:!!FIREBASE_CONFIG.apiKey,ready:false,failed:false,user:null,db:n
     const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code=null;
     for(let i=0;i<8&&!code;i++){const c=Array.from({length:6},()=>A[Math.floor(Math.random()*A.length)]).join('');
       try{await this.col('codes',c).set({uid:this.user.uid});code=c}catch(e){}}
-    if(!code)throw new Error('could not create a friend code');
-    this.me={name:(this.user.displayName||'Pilot').slice(0,32),code,lastSeen:Date.now()};await ref.set(this.me,{merge:true})},
-  async rename(n){n=n.trim().slice(0,32);if(!n)return;await this.col('profiles',this.user.uid).set({name:n},{merge:true});this.me.name=n},
-  async addFriend(code){code=code.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6)throw new Error('Friend codes are 6 letters and numbers.');
-    const c=await this.col('codes',code).get();if(!c.exists)throw new Error('No pilot has the code '+code+'.');
-    const me=this.user.uid,fid=c.data().uid;if(fid===me)throw new Error('That is your own code.');
+    if(!code)throw new Error('could not create a player ID');
+    // the Google name is never shared: every pilot picks a username before friends can see them
+    this.me={name:'',picked:false,code,lastSeen:Date.now()};await ref.set(this.me,{merge:true})},
+  async rename(n){n=n.trim().replace(/\s+/g,' ');if(!/^[A-Za-z0-9 _.-]{3,20}$/.test(n))throw new Error('Usernames are 3 to 20 letters, numbers, spaces, dots, dashes or underscores.');
+    await this.col('profiles',this.user.uid).set({name:n,picked:true},{merge:true});this.me.name=n;this.me.picked=true},
+  async addFriend(code){if(!this.me.picked)throw new Error('Choose your username first.');code=code.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6)throw new Error('Player IDs are 6 letters and numbers, like K7P2QX.');
+    const c=await this.col('codes',code).get();if(!c.exists)throw new Error('No pilot has the ID #'+code+'.');
+    const me=this.user.uid,fid=c.data().uid;if(fid===me)throw new Error('That is your own player ID.');
     await this.col('friends',me,'list',fid).set({at:Date.now()});
     const inc=await this.col('inbox',me,'from',fid).get();
     if(inc.exists){await inc.ref.delete();return 'friends'}
@@ -3038,7 +3282,7 @@ const Home={shown:false,cloudSaves:null,fr:null,confirm:'',mt:0,
     if(!Cloud.on)a=Cloud.failed?'Could not reach the sign-in service. Saves are kept in this browser for now.':'Saves are kept in this browser.';
     else if(!Cloud.ready)a='Connecting…';
     else if(!u)a=`${B('Sign in with Google','signin')}<span>or play without an account; saves stay on this device.</span>`;
-    else a=`${u.photoURL?`<img src="${escH(u.photoURL)}" alt="" referrerpolicy="no-referrer">`:''}<span>Signed in as <b>${escH((Cloud.me&&Cloud.me.name)||u.displayName||u.email)}</b>. Games save to your account.</span>${B('Sign out','signout','alt')}`;
+    else a=`${u.photoURL?`<img src="${escH(u.photoURL)}" alt="" referrerpolicy="no-referrer">`:''}<span>${Cloud.me&&Cloud.me.picked?'Signed in as <b>'+escH(Cloud.me.name)+'</b> <span class="hTag">#'+escH(Cloud.me.code)+'</span>':'Signed in with Google'}. Games save to your account.</span>${B('Sign out','signout','alt')}`;
     if(!STORE.persistent)a+='<span class="hOff">This browser blocks storage here, so local saves last only until the tab closes.</span>';
     $('hAcct').innerHTML=a;
     // play
@@ -3061,18 +3305,22 @@ const Home={shown:false,cloudSaves:null,fr:null,confirm:'',mt:0,
     if(!Cloud.on)f='<p class="hOff">Friends need an online account, which this copy of the game does not have set up.</p>';
     else if(!u)f='<p>Sign in with Google to add friends and see what they are up to.</p>';
     else if(!Cloud.me)f='<p class="hOff">Setting up your pilot profile…</p>';
+    else if(!Cloud.me.picked){const me=Cloud.me;
+      f+=`<h4>CHOOSE A USERNAME</h4><p>This is the name your friends see. Your Google name and email are never shown to other players.</p>
+        <div class="hRow"><input id="hName" class="hIn" maxlength="20" value="${escH(me.name||'')}" placeholder="3 to 20 characters" aria-label="Username">${B('Save username','rename')}</div>
+        <p class="hOff">You also get a permanent player ID, <b>#${escH(me.code)}</b>. Friends add you with that ID, so usernames don't have to be unique.</p>`}
     else{const me=Cloud.me;
-      f+=`<p>Your friend code</p><div class="hRow"><span class="hCode">${escH(me.code)}</span>${B('Copy','copy','alt')}</div>
-        <h4>YOUR PILOT NAME</h4><div class="hRow"><input id="hName" class="hIn" maxlength="32" value="${escH(me.name)}" aria-label="Your pilot name">${B('Save name','rename','alt')}</div>
-        <h4>ADD A FRIEND</h4><div class="hRow"><input id="hAdd" class="hIn" maxlength="8" placeholder="Their 6-character code" aria-label="Friend code">${B('Add','add')}</div>`;
+      f+=`<p>Your username and player ID</p><div class="hRow"><b style="font-size:18px">${escH(me.name)}</b><span class="hCode">#${escH(me.code)}</span>${B('Copy ID','copy','alt')}</div>
+        <h4>CHANGE USERNAME</h4><div class="hRow"><input id="hName" class="hIn" maxlength="20" value="${escH(me.name)}" aria-label="Your username">${B('Save','rename','alt')}</div>
+        <h4>ADD A FRIEND BY PLAYER ID</h4><div class="hRow"><input id="hAdd" class="hIn" maxlength="8" placeholder="Their ID, e.g. K7P2QX" aria-label="Friend's player ID">${B('Add','add')}</div>`;
       const fr=this.fr;
       if(!fr)f+='<p class="hOff">Loading friends…</p>';
       else{if(fr.err)f+=`<p class="hOff">Could not load friends: ${escH(fr.err)}</p>`;
-        if(fr.requests.length){f+='<h4>FRIEND REQUESTS</h4><div class="hList">';for(const r of fr.requests)f+=`<div class="hItem"><div><b>${escH(r.name)}</b><small>wants to be friends · ${agoStr(r.at)}</small></div><div>${B('Accept','acc:'+r.uid)}${B('Decline','dec:'+r.uid,'ghost')}</div></div>`;f+='</div>'}
+        if(fr.requests.length){f+='<h4>FRIEND REQUESTS</h4><div class="hList">';for(const r of fr.requests)f+=`<div class="hItem"><div><b>${escH(r.name)}</b> <span class="hOff">#${escH(r.code||'')}</span><small>wants to be friends · ${agoStr(r.at)}</small></div><div>${B('Accept','acc:'+r.uid)}${B('Decline','dec:'+r.uid,'ghost')}</div></div>`;f+='</div>'}
         f+=`<h4>FRIENDS (${fr.list.filter(x=>x.mutual).length})</h4><div class="hList">`;
-        if(!fr.list.length)f+='<p class="hOff">No friends yet. Share your code, or enter theirs above.</p>';
+        if(!fr.list.length)f+='<p class="hOff">No friends yet. Share your player ID, or enter theirs above.</p>';
         for(const x of fr.list){const p=x.p||{},on=p.lastSeen&&Date.now()-p.lastSeen<180000,key='rm:'+x.uid;
-          f+=`<div class="hItem"><div><b>${escH(p.name||'Unknown pilot')}</b> ${x.mutual?(on?'<span class="hOn">● Online</span>':`<span class="hOff">seen ${agoStr(p.lastSeen)}</span>`):'<span class="hOff">waiting for them to add you</span>'}
+          f+=`<div class="hItem"><div><b>${escH(p.name||'Unknown pilot')}</b> <span class="hOff">#${escH(p.code||'')}</span> ${x.mutual?(on?'<span class="hOn">● Online</span>':`<span class="hOff">seen ${agoStr(p.lastSeen)}</span>`):'<span class="hOff">waiting for them to add you</span>'}
             ${x.mutual&&p.credits!=null?`<small>${fmtC(p.credits)} cr · ${escH(p.ship||'')} · ${escH(p.where||'')}${p.company?' · '+escH(p.company):''}</small>`:''}</div>
             <div>${this.confirm===key?B('Confirm remove','unf:'+x.uid,'alt'):B('Remove','askdel:'+key,'ghost')}</div></div>`}
         f+=`</div><p>${B('Refresh','refresh','ghost')}</p>`}}
@@ -3099,8 +3347,8 @@ const Home={shown:false,cloudSaves:null,fr:null,confirm:'',mt:0,
         if(ACTIVE&&ACTIVE.id===id&&ACTIVE.where===where){ACTIVE=null;STORE.remove(ACTIVE_KEY)}this.msg('Saved game deleted.');break}
       case 'up':{const s=localSlots()[arg];if(!s)break;const id='g'+Date.now().toString(36);
         await Cloud.saves().doc(id).set({name:s.name,updated:Date.now(),summary:s.summary||null,data:s.data||''});this.msg(`Copied “${s.name}” to your account.`);await this.loadCloud();break}
-      case 'copy':{const c=Cloud.me.code;try{await navigator.clipboard.writeText(c);this.msg('Friend code copied.')}catch(e){this.msg('Your friend code is '+c)}break}
-      case 'rename':await Cloud.rename($('hName').value);this.msg('Pilot name saved.');break;
+      case 'copy':{const c=Cloud.me.code;try{await navigator.clipboard.writeText(c);this.msg('Player ID copied.')}catch(e){this.msg('Your player ID is #'+c)}break}
+      case 'rename':{const first=!Cloud.me.picked;await Cloud.rename($('hName').value);this.msg(first?'Welcome, '+Cloud.me.name+'. Share your player ID #'+Cloud.me.code+' with friends.':'Username saved.');if(first)this.loadFriends();break}
       case 'add':{const r2=await Cloud.addFriend($('hAdd').value);this.msg(r2==='friends'?'You are now friends.':'Friend request sent.');await this.loadFriends();break}
       case 'acc':await Cloud.accept(arg);await this.loadFriends();break;
       case 'dec':await Cloud.decline(arg);await this.loadFriends();break;
@@ -3132,8 +3380,8 @@ function loop(now){
     if(state==='inside'){worldTime+=dt;updateInside(dt)}
     else if(state==='shop'&&forceMat)forceMat.map.offset.y-=dt*.15;
   }else if(state!=='paused'){worldTime+=dt;updateWorld(dt);
-    if(state==='fly'){updateShip(dt);if(state==='fly')updateCombat(dt)}else if(state==='dead')updateDead(dt);else if(state==='landed')updateLanded(dt);
-    updateSparks(dt);updateCamera(dt);updateEffects(dt);updateHUD(dt)}
+    if(state==='fly'){helmTick(dt);if(state==='fly'){updateShip(dt);if(state==='fly')updateCombat(dt)}}else if(state==='dead')updateDead(dt);else if(state==='landed')updateLanded(dt);
+    updateSparks(dt);updateCamera(dt);updateEffects(dt);updateHUD(dt);updateFleetVis()}
   if(ac&&engGain&&state!=='fly'){const t=ac.currentTime;
     // paused: engine drops to a distant, muffled idle hum; in the station: soft air-handler hum; dead: silent
     if(state==='paused'){engGain.gain.setTargetAtTime(muted?0:.035,t,.25);engFilt.frequency.setTargetAtTime(90,t,.25)}

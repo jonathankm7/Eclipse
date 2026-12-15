@@ -63,8 +63,8 @@ In <https://console.cloud.google.com/apis/credentials> (same project), open the
 | Path | What | Who can read it |
 |---|---|---|
 | `users/{uid}/saves/{slot}` | Saved games | Only that player |
-| `profiles/{uid}` | Pilot name, friend code, credits, ship, location, last seen | Any signed-in player |
-| `codes/{code}` | Friend code → player | Any signed-in player |
+| `profiles/{uid}` | Username, player ID, credits, ship, location, last seen (never the Google name or email) | Any signed-in player |
+| `codes/{code}` | Player ID → player | Any signed-in player |
 | `friends/{uid}/list/{friend}` | Who a player has added | That player and the friend |
 | `inbox/{uid}/from/{sender}` | Friend requests | The recipient |
 
