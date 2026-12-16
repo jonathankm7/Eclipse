@@ -2,7 +2,9 @@
 
 A 3D space flight and trading game that runs in the browser as a single HTML file.
 
-Fly between five star systems, trade goods, dock at stations, rent and buy rooms, and run your own shipping company with crewed freighters. Descend to the surface of Thalassa or Strive by flying close and pressing Enter.
+Fly between five star systems, trade goods, dock at stations, rent and buy rooms, and run your own shipping company with crewed freighters. Fly close to Thalassa, Strive, Rime, Korrin, Longing, Sable, Veyra, Pale or Expectation and press Enter to descend, then land and walk around in your spacesuit. Buy hand weapons at the stations to deal with the Char on Strive.
+
+Your company can also mine iron: buy a base core and drill rigs at Bastion Station or Halvorsen Ring, load them onto a freighter, send it to an iron-bearing planet, and haul the ore back to sell. The other natural resources can be traded but not yet collected.
 
 ## Play
 
@@ -13,3 +15,49 @@ Open `index.html` in a browser. It loads three.js (r128) from cdnjs, so it needs
 ## Credits
 
 The Shredder creature is adapted (recoloured, re-encoded and animated) from ["Hiveknight" by zaphiron](https://sketchfab.com/3d-models/none-891bd8d654aa4b26841a41ff02beca9a), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## Textures, terrain and ships
+
+Everything below was resized, re-baked or recoloured for the game. Sketchfab items are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+### `assets/city.js`
+- Expectation: tower facades rendered from "Tri-Planar City" by d880 · CC BY 4.0 · https://sketchfab.com/3d-models/tri-planar-city-6c11167cdec04e8a9ea1bb9a7d19d0a9
+- city map from "Procedural Cityscape" by re1monsen · CC BY 4.0 · https://sketchfab.com/3d-models/procedural-cityscape-128adb7554f44a68bc02497b3830651a
+
+### `assets/common.js`
+- Ground detail for Eclipse, resampled from:
+- "Moon Terrain" by abhayexe · CC BY 4.0 · https://sketchfab.com/3d-models/moon-terrain-379fb87fe8b6412c881b9b2f8dc8a8f7
+- "forest ground 600k raw scan" by 3dhdscan · CC BY 4.0 · https://sketchfab.com/3d-models/forest-ground-600k-raw-scan-6458e0f109ac4a5da88eeb9869dc1e09
+
+### `assets/korrin.js`
+- Korrin, resampled from "Martian Terrain" by Kubocarte · CC BY 4.0 · https://sketchfab.com/3d-models/martian-terrain-283f84f89cb24045ab30ed9f9393aa5c
+
+### `assets/longing.js`
+- Longing, resampled from "Foreign Canyon - Terrain" by artfromheath · CC BY 4.0 · https://sketchfab.com/3d-models/foreign-canyon-terrain-6fb8d28d4ad943e2bf2ea5b4f0c1e2c3
+
+### `assets/rime.js`
+- Rime, resampled from "Snowy Mountain - Terrain" by artfromheath · CC BY 4.0 · https://sketchfab.com/3d-models/snowy-mountain-terrain-9fa3c56fd32746bcb0e06cd2c4229ca0
+- and "Rock terrain with melting snow" by Lassi Kaukonen · CC BY 4.0 · https://sketchfab.com/3d-models/rock-terrain-with-melting-snow-b45847ec8b5943f4b93c96a405887c9e
+
+### `assets/sable.js`
+- Sable, resampled and recoloured from "Wet/Humid Desert" by artfromheath · CC BY 4.0 · https://sketchfab.com/3d-models/wethumid-desert-terrain-9009ca8b79c54e1999f08c6d9aa1bb6b
+
+### `assets/ships.js`
+- Ship hulls for Eclipse, from the Ultimate Spaceships pack by Quaternius (quaternius.com) · CC0 1.0, public domain
+- https://opengameart.org/content/lowpoly-spaceships-pack · repacked for the game
+
+### `assets/station.js`
+- Station panels for Eclipse, rendered or resized from these models:
+- "Sci-Fi Hallway" by mshtk · CC BY 4.0 · https://sketchfab.com/3d-models/sci-fi-hallway-e48fcb41246849a49b51c4246885b16e
+- "Space Station Modular Assets" by Josh (JoshSoutter) · CC BY 4.0 · https://sketchfab.com/3d-models/space-station-modular-assets-student-work-538f1b2403da4074ad7424f29974bae3
+- "Sci-fi Hallway Tube" by SlyEye · CC BY 4.0 · https://sketchfab.com/3d-models/sci-fi-hallway-tube-6987b3d35d2441e4b83ed9f87fbb74ff
+- "spaceship corridor/hallway" by zaki razzaque · CC BY 4.0 · https://sketchfab.com/3d-models/spaceship-corridorhallway-26ea6b3ba92040abacea584c61ab69d1
+
+### `assets/suit.js`
+- The player's spacesuit and the hand weapons, all by Quaternius (quaternius.com) · CC0 1.0, public domain
+- Spacesuit ("Astronaut") https://poly.pizza/m/3hC2i0CTuO
+- Weapons https://poly.pizza/m/uw4B33Mm0d · https://poly.pizza/m/NHYaHnTNIM · https://poly.pizza/m/j40c8VDdAQ · https://poly.pizza/m/JqdHbURERk · https://poly.pizza/m/TuHM3CURcC · https://poly.pizza/m/VU7QiZYae0 · https://poly.pizza/m/r10Gkf9yDs
+
+### `assets/strive.js`
+- Strive, resampled from "Brimstone Valley - Terrain" by artfromheath · CC BY 4.0 · https://sketchfab.com/3d-models/brimstone-valley-terrain-83ef99152ed64c5eaee56922661c08f2
+
