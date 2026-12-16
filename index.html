@@ -278,7 +278,7 @@ table.mk button.sb{margin:0 3px 0 0;padding:5px 9px;min-height:30px;font-size:12
 <div id="start" class="ov" hidden>
   <div class="card">
     <h1>ECLIPSE</h1>
-    <p class="tag">Fly the Vessel across four star systems where every world pulls on you. Fight Dart raiders in the red combat zones, trade with rival merchants on Bastion Station, the city world Expectation and the Vaelith mothership. Buy fuel, keep your warp crystal charged, build a fleet in leased hangars and rent a room to sleep before fatigue gets to you. Press M for the galaxy map.</p>
+    <p class="tag">Fly the Vessel across five star systems where every world pulls on you. Fight Dart raiders in the red combat zones, trade with rival merchants on Bastion Station, the city world Expectation and the Vaelith mothership, and fly into the living ship of the Char. Buy fuel, keep your warp crystal charged, build a fleet in leased hangars and rent a room to sleep before fatigue gets to you. Press M for the galaxy map.</p>
     <div class="keys" id="keys1"></div>
     <p id="slotLine"></p><button id="go">LAUNCH</button> <button id="backHome" class="ghost" style="margin-left:10px">Home screen</button>
     <p class="note">Click the game to capture the mouse. Without mouse capture, or on touch, drag anywhere to steer.</p>
@@ -411,8 +411,12 @@ makeStar('Seraph',S4,100,[[0,0x4a32b8],[.45,0x9a8cff],[.7,0xe2dcff],[1,0xffffff]
 const sys3=new THREE.Group();sys3.position.copy(S3);scene.add(sys3);
 const sys4=new THREE.Group();sys4.position.copy(S4);scene.add(sys4);
 const sys1=new THREE.Group();scene.add(sys1);
-const SYSG=[sys1,sys2,sys3,sys4],STAR_POS=[new V3(),S2,S3,S4],SYS_NAMES=['Helion','Vesper','Amor','Seraph'],SYS_COL=['#ffcc70','#bcd4ff','#ff9ab8','#c8b8ff'];
-const LANES=[[0,1],[0,2],[0,3],[1,2],[1,3]]; // charted warp lanes (any jump works; these are drawn on maps)
+// Char, home of the Kull: far above the plane the other four share
+const S5=new V3(43300,120000,-75000);
+makeStar('Char',S5,150,[[0,0x4a0612],[.45,0xb8242a],[.7,0xff6a3a],[1,0xffd0a0]],0xff8a6a,0xd03050,8000,0xffc4b4,40,4,31);
+const sys5=new THREE.Group();sys5.position.copy(S5);scene.add(sys5);
+const SYSG=[sys1,sys2,sys3,sys4,sys5],STAR_POS=[new V3(),S2,S3,S4,S5],SYS_NAMES=['Helion','Vesper','Amor','Seraph','Char'],SYS_COL=['#ffcc70','#bcd4ff','#ff9ab8','#c8b8ff','#ff6a5a'];
+const LANES=[[0,1],[0,2],[0,3],[1,2],[1,3],[0,4]]; // charted warp lanes (any jump works; these are drawn on maps)
 
 /* ---------- Expectation: planet-wide city + the Zenith Skyport ---------- */
 let EXPC=null;const skyApproach=[];
@@ -467,7 +471,11 @@ const PL=[
  // Seraph system: the Vaelith mothership hangs above the plane
  {sys:3,name:'Cantor',type:'rock',r:14,d:600,gs:24,seed:211,moons:1,cols:[[0,0x3a4c7a],[.5,0x9ab0e0],[1,0xf0f4ff]],atm:0xc0d0ff},
  {sys:3,name:'Reliquary',type:'terra',r:26,d:1150,gs:34,seed:223,moons:1,clouds:1,cols:[[0,0x2a6a5a],[.45,0x8a8a4a],[.75,0xc8a860],[1,0xf4ead0]],atm:0x9fd8ff},
- {sys:3,name:'Choir',type:'gas',r:56,d:3100,gs:46,seed:233,moons:3,bands:9,cols:[[0,0x6a4a1a],[.35,0xd8b060],[.6,0xfff0c8],[.85,0x8aa8d8],[1,0x3a4a7a]],ring:[1.5,2.4,0xffe8b0],atm:0xffe6a0}
+ {sys:3,name:'Choir',type:'gas',r:56,d:3100,gs:46,seed:233,moons:3,bands:9,cols:[[0,0x6a4a1a],[.35,0xd8b060],[.6,0xfff0c8],[.85,0x8aa8d8],[1,0x3a4a7a]],ring:[1.5,2.4,0xffe8b0],atm:0xffe6a0},
+ // Char system: Strive, the world of the Kull, with their living ship hanging over it
+ {sys:4,name:'Gnarl',type:'rock',r:15,d:760,gs:24,seed:241,moons:1,moonNames:['Burr'],cols:[[0,0x2a1014],[.5,0x7a3a34],[1,0xc89a80]],atm:0xff8a70},
+ {sys:4,name:'Strive',type:'lava',r:150,d:1772,gs:12,seed:257,moons:0,orbW:0,orbs:7,cols:[[0,0x1c0818],[.35,0x4a1638],[.65,0x7c2a4e],[1,0xb86a6a]],atm:0xff5a8a,clouds:1},
+ {sys:4,name:'Sorrow',type:'gas',r:48,d:3300,gs:44,seed:263,moons:2,moonNames:['Weal','Scar'],bands:8,cols:[[0,0x2a0a1e],[.35,0x7a2440],[.6,0xd07a6a],[.85,0x5a1a44],[1,0x180614]],ring:[1.4,2.1,0xe0a0a0],atm:0xff90a0}
 ];
 const moonTex=[0,1,2].map(i=>planetTex({type:'rock',seed:200+i,cols:[[0,0x2e2c2a],[.5,0x77726c],[1,0xc8c2b8]]}));
 const MOON_NAMES=['Ash','Lumen','Pell','Orra','Kest','Vane','Iolo','Mott','Sere','Quill','Bryn','Dace','Fen','Hale','Juno','Rook','Tine','Wren','Zell','Cael','Dross','Ember','Gale','Ires','Lark','Myr','Nell','Oro','Pyx','Rue','Skell'];
@@ -515,7 +523,8 @@ PL.forEach(d=>{
 });
 for(let i=0;i<3;i++)addOrb(scene,rdir().multiplyScalar(rr(175,230)));
 // how far each system reaches (outermost orbit + margin) and the radius inside which you count as "in" it
-const SYS_EXT=[0,1,2,3].map(s=>Math.max(...planets.filter(P=>P.sys===s).map(P=>P.d.d))*1.08+300),SYS_NEAR=s=>Math.max(9000,SYS_EXT[s]*1.6);
+{const P=planets.find(P=>P.d.name==='Strive');P.pivot.rotation.set(0,0,0);P.ang=Math.atan2(1700,-500)} // Strive stays under Vharumma
+const SYS_EXT=SYSG.map((_,s)=>s).map(s=>Math.max(...planets.filter(P=>P.sys===s).map(P=>P.d.d))*1.08+300),SYS_NEAR=s=>Math.max(9000,SYS_EXT[s]*1.6);
 {const am=stars.find(s=>s.name==='Amor');am.glow.scale.setScalar(am.R*4.2);am.halo.scale.setScalar(am.R*9)}
 
 /* ---------- asteroid belt ---------- */
@@ -698,13 +707,78 @@ function ringCheck(){
   if(Math.hypot(r-RG_R,lp.y)<RG_T+m){crash('Struck the Halvorsen Ring');return true}
   if(Math.abs(lp.y)<10&&r>SP_R&&r<RG_R){const th=Math.atan2(lp.z,lp.x);for(let i=0;i<6;i++){let d=th-i/6*TAU;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)*r<10){crash('Hit a Ring spoke');return true}}}
   return false}
-// the three places you can land
+/* ---------- Vharumma: the living ship of the Char, also called the Kull (Char system, far above the plane) ---------- */
+// tileable flesh: folded ridges with veins. glow=1 returns the matching light map (bright spots on black)
+function fleshTex(size,dark,mid,light,vein,glow){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d'),im=g.createImageData(size,size),D=hex(dark),M=hex(mid),Lt=hex(light),V=hex(vein),s=Math.sin,w=TAU/size;
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){const a=x*w,b=y*w,p=a+.7*s(b*2+1.3)+.35*s(b*3+a*2),q=b+.7*s(a*2+.4)+.3*s(a*4-b);
+    const fold=.5+.5*s(p*3+1.6*s(q*2)),fine=.5+.5*s(q*7+2*s(p*5)),v=Math.pow(1-Math.abs(s(p*2+q*3+.9*s(q*4))),9),n=clamp(fold*.75+fine*.25,0,1),i=(y*size+x)*4;
+    const spot=Math.pow(Math.max(0,s(p*4+2)*s(q*5+1)),10);
+    for(let k=0;k<3;k++){const base=n<.5?lerp(D[k],M[k],n*2):lerp(M[k],Lt[k],n*2-1);im.data[i+k]=glow?base+V[k]*clamp(v*.35+spot,0,1):lerp(base,V[k],v*.45)}im.data[i+3]=255}
+  g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t}
+// local frame: the body lies along X with the mouth at -X. You fly in through the mouth
+const KS=new V3().copy(S5).add(new V3(-500,650,1700)),KL=430,KR=125,KMX=-KL-34;
+const kullG=new THREE.Group();kullG.position.copy(KS);scene.add(kullG);
+const kullArms=[],kullFins=[],kullGlow=[],kullLead=[];
+{
+  const skin=fleshTex(512,0x280a30,0x6a1a52,0xa83a72,0xd060b8),lit=fleshTex(512,0x0a020a,0x1c0616,0x34101f,0xff7a60,1);skin.repeat.set(6,3);lit.repeat.set(6,3);
+  const flesh=new THREE.MeshStandardMaterial({map:skin,roughness:.55,metalness:.05,emissive:0xffffff,emissiveMap:lit,emissiveIntensity:.9});
+  const bone=new THREE.MeshStandardMaterial({color:0xcaa58c,roughness:.6,emissive:0x2a1014}),amber=new THREE.MeshBasicMaterial({color:0xffb040});
+  // body: a swollen, ribbed hull that tapers into a tail
+  const NU=110,NV=56,rad=t=>(46+KR*Math.pow(Math.sin(Math.PI*clamp(t*.9+.08,0,1)),.8))*(1-.42*t)*(1+.05*Math.sin(t*62))*(t>.9?1-(t-.9)*6:1);
+  const g=new THREE.PlaneGeometry(1,1,NU,NV),P=g.attributes.position,UV=g.attributes.uv;
+  for(let j=0;j<=NV;j++)for(let i=0;i<=NU;i++){const t=i/NU,a=j/NV*TAU,k=j*(NU+1)+i,ca=Math.cos(a),sa=Math.sin(a),n=fbm(t*7+3,ca*1.6+5,sa*1.6+5,77,4)-.5;
+    const r=rad(t)*(1+n*.42*Math.sin(Math.PI*Math.min(1,t*1.2))),hump=sa>0?1+.22*sa*Math.sin(Math.PI*t):.82;P.setXYZ(k,-KL+t*2*KL,sa*r*hump,ca*r*1.08);UV.setXY(k,t,j/NV)}
+  g.computeVertexNormals();{const N=g.attributes.normal;for(let i=0;i<=NU;i++){const a=i,b=NV*(NU+1)+i,x=N.getX(a)+N.getX(b),y=N.getY(a)+N.getY(b),z=N.getZ(a)+N.getZ(b),l=Math.hypot(x,y,z)||1;N.setXYZ(a,x/l,y/l,z/l);N.setXYZ(b,x/l,y/l,z/l)}}
+  flesh.side=THREE.DoubleSide;kullG.add(new THREE.Mesh(g,flesh));
+  // throat, lit from within
+  const gul=new THREE.Mesh(new THREE.CylinderGeometry(26,54,190,32,6,true).rotateZ(-Math.PI/2),new THREE.MeshBasicMaterial({map:skin,color:0xff9a7a,side:THREE.DoubleSide}));gul.position.x=-KL+94;kullG.add(gul);
+  const end=new THREE.Mesh(new THREE.CircleGeometry(30,32).rotateY(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff7040}));end.position.x=-KL+186;kullG.add(end);
+  const tg=addSprite(softTex,150,0xff6a3a,.8);tg.position.x=-KL+60;kullG.add(tg);kullGlow.push(tg);
+  const lip=new THREE.Mesh(new THREE.TorusGeometry(70,19,14,40).rotateY(Math.PI/2),flesh);lip.position.x=-KL+3;kullG.add(lip);
+  // light pulses leading in toward the mouth
+  for(let i=0;i<9;i++)for(let k=0;k<3;k++){const a=k/3*TAU+.5,s=addSprite(softTex,26,0xff8a4a,0);s.position.set(KMX-70-i*62,Math.sin(a)*(46+i*5),Math.cos(a)*(46+i*5));kullG.add(s);kullLead.push({s,i})}
+  // five jaw petals held open around the mouth, each edged with teeth
+  for(let i=0;i<5;i++){const j=new THREE.Group();j.rotation.x=i/5*TAU+.3;kullG.add(j);
+    const pe=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),flesh);pe.scale.set(62,9,27);pe.position.set(-KL-34,66,0);pe.rotation.z=-.42;j.add(pe);
+    const hook=new THREE.Mesh(new THREE.ConeGeometry(7,44,10),bone);hook.position.set(-KL-96,86,0);hook.rotation.z=1.9;j.add(hook);
+    for(let k=0;k<5;k++)for(const s of [-1,1]){const t=new THREE.Mesh(new THREE.ConeGeometry(2.4,13,6),bone);t.position.set(-KL-4-k*17,52+k*6,s*(21-k*2));t.rotation.z=Math.PI-.3;j.add(t)}}
+  // dorsal spines, gill slits and eyes
+  for(let i=0;i<15;i++){const t=.1+i*.056,h=70*Math.sin(Math.PI*(t*.9+.1))+22,s=new THREE.Mesh(new THREE.ConeGeometry(h*.13,h,9),bone);s.position.set(-KL+t*2*KL,rad(t)*(1+.22*Math.sin(Math.PI*t))+h*.3,0);s.rotation.z=-.55;kullG.add(s)}
+  for(const s of [-1,1]){for(let i=0;i<5;i++){const t=.16+i*.05,m=new THREE.Mesh(new THREE.TorusGeometry(44,3.6,8,28,1.7),new THREE.MeshBasicMaterial({color:0xff5a6a,transparent:true,opacity:.8}));m.position.set(-KL+t*2*KL,-8,s*(rad(t)*1.08-38));m.rotation.set(0,Math.PI/2*-s,0);m.rotateZ(-.85);kullG.add(m);kullGlow.push(m)}
+    for(const [t,y,r] of [[.045,34,9],[.075,50,12],[.11,30,7],[.12,58,6]]){const e=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),amber);const R=rad(t);e.position.set(-KL+t*2*KL,y,s*Math.sqrt(Math.max(0,R*R-y*y))*1.07);kullG.add(e);const gl=addSprite(softTex,r*7,0xffa030,.6);gl.position.copy(e.position).multiply(new V3(1.01,1,1.06));kullG.add(gl)}}
+  // translucent swimming fins that beat slowly
+  const fs=new THREE.Shape();fs.moveTo(0,0);fs.quadraticCurveTo(90,30,230,-20);fs.quadraticCurveTo(170,40,150,110);fs.quadraticCurveTo(90,70,60,130);fs.quadraticCurveTo(20,70,-40,60);fs.closePath();
+  const fg=new THREE.ShapeGeometry(fs,10).rotateX(Math.PI/2);const fm=new THREE.MeshStandardMaterial({color:0xb03a78,emissive:0x4a0c34,roughness:.5,transparent:true,opacity:.72,side:THREE.DoubleSide,depthWrite:false});
+  for(const s of [-1,1])for(const [x,k] of [[-120,1.25],[110,.9]]){const f=new THREE.Group();f.position.set(x,-6,s*rad((x+KL)/(2*KL))*.95);const m=new THREE.Mesh(fg,fm);m.rotation.y=-s*Math.PI/2+(s>0?.35:-.35);m.scale.set(k,1,s>0?k:-k);f.add(m);kullG.add(f);kullFins.push({f,s,ph:x*.01})}
+  // trailing arms at the stern
+  for(let i=0;i<8;i++){const a=i/8*TAU,L=260+rnd()*190,geo=new THREE.CylinderGeometry(1,1,1,8,26,false),m=new THREE.Mesh(geo,flesh);m.frustumCulled=false;kullG.add(m);kullArms.push({geo,base:geo.attributes.position.array.slice(),a,L,ph:rnd()*9})}
+}
+let kullPose=-1;
+function updateKull(){if(!kullG.visible||worldTime-kullPose<.03&&worldTime>=kullPose)return;kullPose=worldTime;const t=worldTime,br=1+.014*Math.sin(t*.9);kullG.scale.set(1,br,br);
+  for(const a of kullLead){const ph=((t*1.1+a.i*.1)%1+1)%1;a.s.material.opacity=ph<.3?1-ph*3.3:0}
+  for(const m of kullGlow)m.material.opacity=.55+.3*Math.sin(t*1.8);
+  for(const q of kullFins)q.f.rotation.x=q.s*(.28*Math.sin(t*.7+q.ph)-.1);
+  for(const q of kullArms){const A=q.geo.attributes.position.array,B=q.base,ca=Math.cos(q.a),sa=Math.sin(q.a);
+    for(let i=0;i<A.length;i+=3){const u=.5-B[i+1],r=lerp(15,1.5,u),w=u*u*70,off=14+u*46;A[i]=KL-34+u*q.L;A[i+1]=sa*off+w*Math.sin(t*.8+u*5+q.ph)+B[i]*r;A[i+2]=ca*off+w*Math.cos(t*.65+u*4.2+q.ph)+B[i+2]*r}
+    q.geo.attributes.position.needsUpdate=true;q.geo.computeVertexNormals()}}
+const kullBody={name:'Vharumma',pos:KS,R:KL,station:true,sys:4};
+function kullCheck(){const lp=kullG.worldToLocal(tB.copy(ship.position)),m=1.4;
+  portW.set(KMX,0,0);kullG.localToWorld(portW);
+  if(ship.position.distanceTo(portW)<46&&vel.length()<70&&noLandT<=0){land(SITES[4]);return true}
+  if(Math.abs(lp.x)<KL&&lp.x>-KL+6){const t=(lp.x+KL)/(2*KL),r=(46+KR*Math.pow(Math.sin(Math.PI*clamp(t*.9+.08,0,1)),.8))*(1-.42*t);
+    if(lp.x<-KL+120&&Math.hypot(lp.y,lp.z)<36)return false;
+    if(Math.hypot(lp.y/(lp.y>0?1+.2*Math.sin(Math.PI*t):.82),lp.z/1.08)<r+m){crash('Crashed into Vharumma’s hide');return true}}
+  return false}
+// the places you can land
 const skyBody={name:'Zenith Skyport',pos:new V3(),R:60,station:true,sys:2};
 const SITES=[
   {id:'bastion',lv:'bastion',name:'Bastion Station',sys:1,body:station,verb:'Docked'},
   {id:'zenith',lv:'zenith',name:'Zenith Skyport',sys:2,body:skyBody,verb:'Landed',where:'on Expectation'},
   {id:'vigil',lv:'vigil',name:'Radiant Vigil',sys:3,body:vigil,verb:'Received',where:'aboard the Vaelith mothership'},
-  {id:'ring',lv:'ring',name:'Halvorsen Ring',sys:0,body:ringBody,verb:'Docked',where:'high above Helion'}];
+  {id:'ring',lv:'ring',name:'Halvorsen Ring',sys:0,body:ringBody,verb:'Docked',where:'high above Helion'},
+  {id:'kull',lv:'kull',name:'Vharumma',sys:4,body:kullBody,verb:'Swallowed',where:'aboard the living ship of the Char'}];
+// the trading hubs: the Kull keep no market, so freight, prices and company business skip them
+const HUBS=SITES.filter(s=>s.id!=='kull');
 let curSite=SITES[0];
 const siteOfSys=s=>SITES.find(x=>x.sys===s);
 // Zenith Skyport pad on top of its spire (holder frame: pad centre at (0,top,0))
@@ -718,6 +792,23 @@ function skyCheck(){
 /* ---------- loadout: ships, weapons, upgrades, paint, save ---------- */
 // Campaign rule: the Vessel starts unarmed. While the game is in development it ships with a Pulse Laser.
 const DEV_START_WEAPON=true;
+// Vaelith hulls: a lathe-turned golden spindle between crescent wings, crystals where the engines would be
+function buildVaelShip(S,P){const m=S.m,g=new THREE.Group(),glows=[],L=m.len,R=m.rad;
+  const hull=new THREE.MeshStandardMaterial({color:P.hull!==undefined?P.hull:S.hc,metalness:.6,roughness:.28,side:THREE.DoubleSide}),acc=new THREE.MeshStandardMaterial({color:P.acc!==undefined?P.acc:S.ac,metalness:.35,roughness:.35,side:THREE.DoubleSide}),dark=new THREE.MeshStandardMaterial({color:0x3a3450,metalness:.5,roughness:.4}),blue=new THREE.MeshBasicMaterial({color:0x6fe0ff});
+  const add=(geo,mat,x=0,y=0,z=0)=>{const q=new THREE.Mesh(geo,mat);q.position.set(x,y,z);g.add(q);return q};
+  const pts=[];for(let i=0;i<=28;i++){const t=i/28;pts.push(new THREE.Vector2(R*Math.pow(Math.sin(Math.PI*Math.pow(t,.8)),.85)+.01,(t-.5)*L))}
+  add(new THREE.LatheGeometry(pts,24).rotateX(-Math.PI/2),hull);
+  const cp=add(new THREE.SphereGeometry(.46,18,12),new THREE.MeshStandardMaterial({color:0x10304a,metalness:.8,roughness:.08,emissive:0x1a6a9a}),0,R*.72,-L*.16);cp.scale.set(.8,.6,2);
+  for(const z of m.rings){const t=.5-z/L,r=R*Math.pow(Math.sin(Math.PI*Math.pow(clamp(t,0,1),.8)),.85)+.1;add(new THREE.TorusGeometry(r,.06,8,36),blue,0,0,z)}
+  // crescent blades: an outer arc and a tapering inner one, horns swept forward
+  for(const [r,a,z,tube,y] of m.wings)for(const s of [-1,1]){const sh=new THREE.Shape(),N=26,A0=-.55;for(let i=0;i<=N;i++){const th=A0+(a-A0)*i/N;sh[i?'lineTo':'moveTo'](r*Math.cos(th),r*Math.sin(th))}
+    for(let i=N;i>=0;i--){const u=i/N,th=A0+(a-A0)*u,q=r*(1-.46*Math.pow(Math.sin(Math.PI*(.06+u*.9)),.8));sh.lineTo(q*Math.cos(th),q*Math.sin(th))}
+    const w=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:tube*.6,bevelEnabled:true,bevelThickness:.05,bevelSize:.05,bevelSegments:2}).rotateX(Math.PI/2),acc);w.scale.x=s;w.rotation.z=s*.16;w.position.set(s*R*.25,y+tube*.3,z);g.add(w);
+    const e=new THREE.Mesh(new THREE.TorusGeometry(r+.06,.045,6,40,a-A0).rotateZ(A0).rotateX(Math.PI/2),blue);e.scale.x=s;e.rotation.z=s*.16;e.position.copy(w.position).setY(y);g.add(e)}
+  for(const s of [-1,1])for(const [x,y,z,k] of m.cry){const c=add(new THREE.OctahedronGeometry(.2*k,0),blue,s*x,y,z);c.scale.z=2.6;const q=addSprite(softTex,1.5*k,0x6fe0ff,.6);q.position.copy(c.position);g.add(q)}
+  const fin=add(new THREE.ConeGeometry(.16,L*.34,4),acc,0,R*.9,L*.22);fin.rotation.x=1.15;
+  for(const [x,y] of m.eng){add(new THREE.TorusGeometry(.34,.07,8,20),hull,x,y,L*.47);const q=addSprite(softTex,3,0x8fd8ff,1);q.position.set(x,y,L*.5);g.add(q);glows.push(q)}
+  const gx=m.wings[0][0]*.7;return {g,glows,guns:[new V3(-gx,0,-.8),new V3(gx,0,-.8)],noseP:new V3(0,0,-L/2),mats:[hull,dark,acc].map(x=>({m:x,c:x.color.clone()}))}}
 const SHIPS={
   vessel:{name:'Vessel',desc:'Your starting ship. Light, honest, forgiving.',price:900,hull:100,shield:60,thrust:1,agil:1,cargo:10,fuel:100,hc:0xdfe6f0,ac:0xff6a3d,
     m:{len:5,rad:.85,nose:2.2,span:1,chord:1,fins:1,eng:[[-1.05,-.12],[1.05,-.12]],can:0}},
@@ -728,7 +819,14 @@ const SHIPS={
   corsair:{name:'Corsair',desc:'Elite multirole fighter. Quick, tough and expensive.',price:6500,hull:170,shield:130,thrust:1.2,agil:1.15,cargo:18,fuel:130,hc:0x2c2838,ac:0xd9a3ff,
     m:{len:5.4,rad:.9,nose:2.6,span:1.25,chord:1.05,fins:2,eng:[[-1.1,-.12],[1.1,-.12],[0,.62]],can:1}},
   mule:{name:'Mule',desc:'Bulk hauler. Slow, steady and built around its hold.',price:5200,hull:200,shield:90,thrust:.75,agil:.7,cargo:60,fuel:220,hc:0x8a7a5a,ac:0x3fd28a,
-    m:{len:7.2,rad:1.6,nose:1.3,span:.78,chord:1.4,fins:1,eng:[[-1.5,.3],[1.5,.3],[-1.5,-.7],[1.5,-.7]],can:0}}
+    m:{len:7.2,rad:1.6,nose:1.3,span:.78,chord:1.4,fins:1,eng:[[-1.5,.3],[1.5,.3],[-1.5,-.7],[1.5,-.7]],can:0}},
+  // Vaelith hulls: grown, not built. Sold only aboard the Radiant Vigil
+  orison:{name:'Orison',vael:1,desc:'Vaelith courier. The quickest hull there is, wrapped in far more shield than armor.',price:8800,hull:75,shield:190,thrust:1.4,agil:1.35,cargo:12,fuel:120,hc:0xf2ead8,ac:0xe2b85a,
+    m:{len:6.4,rad:.72,rings:[-1.2,1.3],wings:[[2.9,1.45,-.5,.16,0]],cry:[[2.65,0,-2.1,.8]],eng:[[0,0]]}},
+  cantillon:{name:'Cantillon',vael:1,desc:'Vaelith duelist. Twin crescents, deep shields, and it turns like a thought.',price:13500,hull:130,shield:280,thrust:1.25,agil:1.25,cargo:22,fuel:150,hc:0xe8dcc0,ac:0x5f7fd8,
+    m:{len:7,rad:.9,rings:[-1.6,0,1.6],wings:[[3.6,1.35,-.8,.2,.1],[2.4,1.2,1.5,.14,-.4]],cry:[[3.25,.6,-2.75,.9]],eng:[[-.45,0],[.45,0]]}},
+  vesperine:{name:'Vesperine',vael:1,desc:'Vaelith pilgrim ship. Room for a real cargo, and light enough around it to keep it safe.',price:19500,hull:210,shield:380,thrust:1.05,agil:.95,cargo:48,fuel:240,hc:0xf4ecd8,ac:0xc8963a,
+    m:{len:8.2,rad:1.35,rings:[-2.2,-.7,.8,2.2],wings:[[4.6,1.45,-1,.26,.1],[3.3,1.2,1.6,.18,.7]],cry:[[4.2,.75,-3.5,1.2],[1.6,-.5,2.6,.9]],eng:[[-.7,0],[.7,0],[0,.5]]}}
 };
 const WEAPONS={
   pulse:{name:'Pulse Laser',desc:'Quick cyan bolts from alternating wing guns. Easy to land hits.',price:600,dmg:10,rof:7,spd:1700,col:0x7fe8ff,len:5,w:1},
@@ -824,7 +922,7 @@ function sellGood(g,q){const site=curSite.id,have=prof.cargo[g]||0;q=Math.min(q,
 const FREIGHT_KINDS=['Sealed medical crates','Diplomatic pouches','Colonist luggage','Seed vault samples','Machine parts','Data cores','Survey drones','Archive tapes','Embassy furnishings','Hydroponic racks','Spare reactor rods','Wedding gifts'];
 function lcg(seed){let s=seed>>>0||1;return()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296)}
 function freightOffers(){const site=curSite.id,R=lcg(prof.visits*7919+SITES.findIndex(s=>s.id===site)*104729+11),out=[];
-  for(let i=0;i<3;i++){const others=SITES.filter(s=>s.id!==site),to=others[Math.floor(R()*others.length)],units=3+Math.floor(R()*10),far=(site==='zenith'&&to.id==='vigil')||(site==='vigil'&&to.id==='zenith')?1.6:1;
+  for(let i=0;i<3;i++){const others=HUBS.filter(s=>s.id!==site),to=others[Math.floor(R()*others.length)],units=3+Math.floor(R()*10),far=(site==='zenith'&&to.id==='vigil')||(site==='vigil'&&to.id==='zenith')?1.6:1;
     out.push({id:prof.visits+'-'+site+'-'+i,from:site,to:to.id,units,pay:Math.round(units*(55+R()*45)*far/10)*10+150,name:FREIGHT_KINDS[Math.floor(R()*FREIGHT_KINDS.length)]})}
   return out.filter(o=>!prof.jobs.some(j=>j.id===o.id)&&!(prof.done||[]).includes(o.id))}
 function deliverJobs(){const here=prof.jobs.filter(j=>j.to===curSite.id);if(!here.length)return '';
@@ -887,6 +985,7 @@ const CRYSTALS={
   refurb:{n:'Refurbished crystal',c:5,price:950,d:'Re-faceted from scrap. Cheap, a little noisy.'},
   salv:{n:'Salvaged shard',c:2,price:420,d:'Two jumps, maybe. Gets you home.'},
   choir:{n:'Choir-tuned crystal',c:12,price:2600,d:'Grown aboard the Vigil and sung into tune.'},
+  resin:{n:'Char resin node',c:10,price:2100,d:'Shed by the ship itself. Warm to the touch. Ten jumps.'},
   aether:{n:'Aether-grown crystal',c:20,price:3900,d:'The finest lattice there is. Twenty jumps and it still hums.'}};
 const crystalTrade=c=>c?c.c*35:0;
 // ---------- vendors: every hub has several competing traders ----------
@@ -929,6 +1028,10 @@ const VENDORS={
   choir:{site:'vigil',style:'alcove',col:0x7fe6ff,name:'The Crystal Choir',keeper:'Lirathi',sells:[],buys:[],crystals:['choir','aether']},
   lw:{site:'vigil',style:'alcove',col:0x5fd8ff,name:'The Lightwell',keeper:'Tirael',sells:[],buys:[],fuel:3.8},
   aw:{site:'vigil',style:'alcove',col:0xffd27a,name:'Aelwyn’s Wellspring',keeper:'Aelwyn',sells:[],buys:[],fuel:3.3},
+  wng:{site:'vigil',style:'alcove',col:0x9fd8ff,name:'Alcove of Given Wings',short:'THE ALCOVE',keeper:'Caelis',ships:['orison','cantillon','vesperine'],buy:.56,own:.66},
+  // Vharumma: the Kull do not trade, but they share what the ship secretes
+  ichor:{site:'kull',style:'brood',col:0xff9a3a,name:'The Ichor Spring',keeper:'a watchful Charling',sells:[],buys:[],fuel:3.5},
+  molt:{site:'kull',style:'brood',col:0xc070ff,name:'The Crystal Molt',keeper:'a Charling with too many teeth',sells:[],buys:[],crystals:['resin']},
   // megacorp headquarters, the Civic Hall, freighter yards and labour exchanges
   kmhq:{site:'bastion',style:'corp',col:0xff6a3d,name:'Kade-Mitsu Heavy Industries · Charter desk',short:'KADE-MITSU HQ',tag:'Corporate charters · ore, alloys, He-3',keeper:'Charter officer Vey',charter:'kad'},
   kmy:{site:'bastion',style:'corp',col:0xff6a3d,name:'Kade-Mitsu Freight Yards',short:'KM FREIGHT YARDS',tag:'Freighters · Drover · Carrack · Leviathan',keeper:'Yardmaster Oduya',freighters:['drover','carrack','leviathan'],ff:.97},
@@ -967,6 +1070,7 @@ const berthShip=b=>prof.fleet.find(e=>e.berth===b.id);
 const berthOk=b=>b.until>=today();
 const freeBerth=site=>prof.berths.find(b=>b.site===site&&berthOk(b)&&!berthShip(b));
 function newShipEntry(type){const u=prof.nextUid++;return {uid:u,type,paint:'std',reg:'ECL-'+(100+u),fuel:Math.round(fuelCap(type)*.5),crystal:null,berth:null}}
+const dealBerth=v=>freeBerth(v.site)||freeBerth('bastion'),dealsWith=(v,b)=>b&&(b.site==='bastion'||b.site===v.site);
 const shipPrice=(v,t)=>Math.round(SHIPS[t].price*((v.pf&&v.pf[t])||1));
 const shipOffer=(v,e)=>Math.round(SHIPS[e.type].price*(v.used?v.buy:(v.ships||[]).includes(e.type)?v.own:v.buy)/10)*10;
 function usedStock(v){const R=lcg(prof.visits*131+7),types=['vessel','kestrel','bulwark','corsair','mule'],out=[];
@@ -975,7 +1079,7 @@ function usedStock(v){const R=lcg(prof.visits*131+7),types=['vessel','kestrel','
 
 // parametric starfighter: every ship class is built from the same parts with different proportions
 function buildShip(id,paintId){
-  const S=SHIPS[id]||SHIPS.vessel,P=PAINTS.find(p=>p.id===paintId)||PAINTS[0],m=S.m;
+  const S=SHIPS[id]||SHIPS.vessel,P=PAINTS.find(p=>p.id===paintId)||PAINTS[0],m=S.m;if(S.vael)return buildVaelShip(S,P);
   const hull=new THREE.MeshStandardMaterial({color:P.hull!==undefined?P.hull:S.hc,metalness:.55,roughness:.35,side:THREE.DoubleSide});
   const dark=new THREE.MeshStandardMaterial({color:0x2a303c,metalness:.6,roughness:.5});
   const acc=new THREE.MeshStandardMaterial({color:P.acc!==undefined?P.acc:S.ac,metalness:.3,roughness:.45,side:THREE.DoubleSide});
@@ -1078,18 +1182,20 @@ function updateWorld(dt){
   padMat.opacity=.55+.45*Math.sin(worldTime*4);
   for(const a of skyApproach){const ph=((worldTime*1.2-(10-a.i)*.1)%1+1)%1;a.s.material.opacity=ph<.25?1-ph*4:0}
   msShield.material.uniforms.t.value=worldTime;const gp=.75+.25*Math.sin(worldTime*2.2);for(const m of msGlow)if(m.material.opacity!==undefined&&m.material.transparent)m.material.opacity=gp*.8;
-  scene.updateMatrixWorld();
+  updateKull();scene.updateMatrixWorld();
   for(const b of bodies)b.obj.getWorldPosition(b.pos);
   if(EXPC)EXPC.holder.localToWorld(skyBody.pos.set(0,EXPC.top,0));
   for(const o of orbs)if(o.alive){o.g.getWorldPosition(o.wp);const k=1+.25*Math.sin(worldTime*3+o.ph);o.s.scale.set(18*k,18*k,1)}
 }
 
 function spawn(site='home'){
-  const m4=new THREE.Matrix4(),bayN=new V3(0,0,-1);if(/^ap[0-3]$/.test(site))target=targets.indexOf(siteOfSys(+site[2]).body);
+  const m4=new THREE.Matrix4(),bayN=new V3(0,0,-1);if(/^ap[0-4]$/.test(site))target=targets.indexOf(siteOfSys(+site[2]).body);
   if(site==='station'||site==='ap1'){site='station';ship.position.copy(ST).add(tA.set(0,0,HUB_F+520));ship.quaternion.identity()}
   else if(site==='ap2'){site='station';scene.updateMatrixWorld();EXPC.holder.localToWorld(ship.position.set(0,EXPC.top+650,90));EXPC.holder.localToWorld(tB.set(0,EXPC.top,0));m4.lookAt(ship.position,tB,tC.set(1,0,0));ship.quaternion.setFromRotationMatrix(m4)}
   else if(site==='ap0'){site='station';ringG.localToWorld(ship.position.set(0,RPORT_Y-650,0));ringG.localToWorld(tB.set(0,RPORT_Y,0));m4.lookAt(ship.position,tB,tC.set(0,0,-1));ship.quaternion.setFromRotationMatrix(m4)}
   else if(site==='ap3'){site='station';msG.localToWorld(ship.position.set(0,PORT_Y-650,0));msG.localToWorld(tB.set(0,PORT_Y,0));m4.lookAt(ship.position,tB,tC.set(0,0,-1));ship.quaternion.setFromRotationMatrix(m4)}
+  else if(site==='ap4'){site='station';ship.position.copy(KS).add(tA.set(KMX-760,70,120));m4.lookAt(ship.position,tB.copy(KS).add(tC.set(KMX,0,0)),tC.set(0,1,0));ship.quaternion.setFromRotationMatrix(m4)}
+  else if(site==='bay'&&curSite.id==='kull'){ship.position.copy(KS).add(tA.set(KMX-30,0,0));ship.quaternion.setFromAxisAngle(tB.set(0,1,0),Math.PI/2)}
   else if(site==='bay'&&curSite.id==='zenith'){scene.updateMatrixWorld();EXPC.holder.localToWorld(ship.position.set(0,EXPC.top+2.5,0));EXPC.holder.getWorldQuaternion(ship.quaternion);ship.quaternion.multiply(dq.setFromAxisAngle(tB.set(1,0,0),Math.PI/2))}
   else if(site==='bay'&&curSite.id==='ring'){ringG.localToWorld(ship.position.set(0,RPORT_Y-12,0));ship.quaternion.setFromAxisAngle(tB.set(1,0,0),-Math.PI/2)}
   else if(site==='bay'&&curSite.id==='vigil'){msG.localToWorld(ship.position.set(0,PORT_Y-12,0));ship.quaternion.setFromAxisAngle(tB.set(1,0,0),-Math.PI/2)}
@@ -1168,6 +1274,7 @@ function updateShip(dt){
   if(ship.position.distanceToSquared(ST)<620*620&&stationCheck())return;
   if(ship.position.distanceToSquared(MS)<520*520&&msCheck())return;
   if(ship.position.distanceToSquared(RS)<560*560&&ringCheck())return;
+  if(ship.position.distanceToSquared(KS)<620*620&&kullCheck())return;
   if(ship.position.distanceToSquared(skyBody.pos)<160*160&&skyCheck())return;
   tB.copy(ship.position);const ang=-beltG.rotation.y,cs=Math.cos(ang),sn=Math.sin(ang);
   const lx=tB.x*cs+tB.z*sn,lz=-tB.x*sn+tB.z*cs,rad=Math.hypot(lx,lz);
@@ -1213,7 +1320,7 @@ function engageWarp(){
 function dropWarp(msg){warp=false;vel.copy(fwd).multiplyScalar(300);banner(msg,'');tone(500,60,.8,'sawtooth',.12)}
 // out of fuel or crystal charges: a long-haul tug drags you to the nearest hub for a fee
 let towArm=0;const lagBuf=[];
-function callTow(){if(state!=='fly'||fading)return;if(HELM){toast('A freighter needs no tow · J to jump, U to hand the helm back to your crew',3);return}const cost=Math.min(prof.credits,450),ns=nearestStar(ship.position),site=siteOfSys(ns.b.sys)||SITES[0];
+function callTow(){if(state!=='fly'||fading)return;if(HELM){toast('A freighter needs no tow · J to jump, U to hand the helm back to your crew',3);return}const cost=Math.min(prof.credits,450),ns=nearestStar(ship.position),site=HUBS.find(x=>x.sys===ns.b.sys)||SITES[0];
   if(towArm<=0){towArm=4;toast('Tow to '+site.name+' for '+fmtC(cost)+' cr? Press K again',4);tone(500,500,.1,'square',.04);return}
   towArm=0;prof.credits-=cost;const A=act();A.fuel=Math.max(A.fuel,Math.round(fuelCap()*.25));clearCombat();warp=false;vel.set(0,0,0);
   fadeTo(()=>{curSite=site;prof.visits++;prof.clock+=180;save();enterStation(site);banner('Towed to '+site.name,'Tow fee '+fmtC(cost)+' cr · three hours on a tug · tank topped up to 25%')})}
@@ -1245,6 +1352,7 @@ function updateLanded(dt){
   if(id==='bastion'){spinG.localToWorld(ship.position.copy(PAD));spinG.getWorldQuaternion(qTmp)}
   else if(id==='zenith'){EXPC.holder.localToWorld(tA.set(0,EXPC.top+.9,0));ship.position.lerp(tA,1-Math.exp(-6*dt));EXPC.holder.getWorldQuaternion(qTmp)}
   else if(id==='ring'){ringG.localToWorld(tA.set(0,lerp(RPORT_Y,-SP_H/2-24,clamp(landT/2,0,1)),0));ship.position.lerp(tA,1-Math.exp(-5*dt));qTmp.identity()}
+  else if(id==='kull'){kullG.localToWorld(tA.set(lerp(KMX,-KL+110,clamp(landT/2,0,1)),0,0));ship.position.lerp(tA,1-Math.exp(-5*dt));qTmp.setFromAxisAngle(tB.set(0,1,0),-Math.PI/2)}
   else{msG.localToWorld(tA.set(0,lerp(PORT_Y,-MS_R*.5,clamp(landT/2,0,1)),0));ship.position.lerp(tA,1-Math.exp(-5*dt));qTmp.identity()}
   ship.quaternion.slerp(qTmp,landT<.6?.2:Math.min(1,dt*4));
   for(const s of engGlows)s.scale.multiplyScalar(Math.exp(-3*dt));
@@ -1264,8 +1372,8 @@ for(const z of ZONES){Object.assign(z,{st:'idle',cool:0,out:0});
   z.bc=addSprite(softTex,70,0xff5a3d,.8);z.bc.position.copy(z.c);scene.add(z.bc);
   z.body={name:z.name,pos:z.c,R:z.R,zone:z,sys:z.sys}}
 // distant systems draw only their star: no far-off worlds flickering in and out, and less to render
-const SYS_LOD=[[sys1,beltG,ringG,ZONES[0].mesh,ZONES[0].bc],[sys2,stationG,ZONES[1].mesh,ZONES[1].bc],[sys3],[sys4,msG]];
-function updateLOD(){const cp=camera.position;for(let s=0;s<4;s++){const v=cp.distanceTo(STAR_POS[s])<45000;if(SYS_LOD[s][0].visible!==v)for(const o of SYS_LOD[s])o.visible=v}}
+const SYS_LOD=[[sys1,beltG,ringG,ZONES[0].mesh,ZONES[0].bc],[sys2,stationG,ZONES[1].mesh,ZONES[1].bc],[sys3],[sys4,msG],[sys5,kullG]];
+function updateLOD(){const cp=camera.position;for(let s=0;s<SYS_LOD.length;s++){const v=cp.distanceTo(STAR_POS[s])<45000;if(SYS_LOD[s][0].visible!==v)for(const o of SYS_LOD[s])o.visible=v}}
 // sparks: one particle system for hits, explosions and missile exhaust
 const SPN=1000,spPos=new Float32Array(SPN*3),spCol=new Float32Array(SPN*3),spV=new Float32Array(SPN*3),spL=new Float32Array(SPN),spM=new Float32Array(SPN),spB=new Float32Array(SPN*3);let spI=0;
 const spGeo=new THREE.BufferGeometry();spGeo.setAttribute('position',new THREE.BufferAttribute(spPos,3));spGeo.setAttribute('color',new THREE.BufferAttribute(spCol,3));
@@ -1447,8 +1555,8 @@ let showOrbits=true;
 
 /* ---------- HUD ---------- */
 const zoneBodies=ZONES.map(z=>z.body);
-const lblBox=$('lbls'),labels=bodies.filter(b=>!b.moon).concat([station,skyBody,vigil,ringBody],zoneBodies).map(b=>{const d=document.createElement('div');d.innerHTML='<b></b><span></span>';d.firstChild.textContent=b.name;if(b.zone)d.style.color='#ff8a6b';lblBox.appendChild(d);return {b,d,s:d.lastChild}});
-const targets=[station,skyBody,vigil,ringBody].concat(zoneBodies,bodies.filter(b=>!b.moon));
+const lblBox=$('lbls'),labels=bodies.filter(b=>!b.moon).concat([station,skyBody,vigil,ringBody,kullBody],zoneBodies).map(b=>{const d=document.createElement('div');d.innerHTML='<b></b><span></span>';d.firstChild.textContent=b.name;if(b.zone)d.style.color='#ff8a6b';lblBox.appendChild(d);return {b,d,s:d.lastChild}});
+const targets=[station,skyBody,vigil,ringBody,kullBody].concat(zoneBodies,bodies.filter(b=>!b.moon));
 const emks=[];for(let i=0;i<8;i++){const d=document.createElement('div');d.className='emk';d.innerHTML='<span></span><i><b></b></i>';$('emks').appendChild(d);emks.push(d)}
 const fmtD=d=>d>=1000?(d/1000).toFixed(1)+'k':Math.round(d)+'';
 const fmtT=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
@@ -1547,7 +1655,7 @@ function updateHUD(dt){
     else if(inZ&&inZ.cool>0)info=inZ.name+' · next wave in '+Math.ceil(inZ.cool)+' s · leave the lattice to stand down';
     else if(warp)info='WARPING · '+fmtD(sp)+' u/s · J to drop out';
     else if(act().fuel<=0)info='Tanks dry · you are drifting · K twice to call a tow';
-    else if(dSt<1600&&tB.subVectors(nSite.body.pos,ship.position).dot(vel)>0){const how=nSite.id==='bastion'?'Fly into the hangar':nSite.id==='zenith'?'Set down on the green pad atop the spire':'Rise into the blue portal under the hull';info=(sp>LAND_V?how+' below '+LAND_V+' u/s · X brakes':'Speed OK · '+how.toLowerCase())+' · '+fmtD(dSt)}
+    else if(dSt<1600&&tB.subVectors(nSite.body.pos,ship.position).dot(vel)>0){const how=nSite.id==='bastion'?'Fly into the hangar':nSite.id==='zenith'?'Set down on the green pad atop the spire':nSite.id==='kull'?'Fly into the glowing mouth':'Rise into the blue portal under the hull';info=(sp>LAND_V?how+' below '+LAND_V+' u/s · X brakes':'Speed OK · '+how.toLowerCase())+' · '+fmtD(dSt)}
     else if(ns.d>WARP_MIN)info=act().crystal?'WARP READY · point at '+(targets[target]||station).name+' · press J · '+act().crystal.c+' charge'+(act().crystal.c>1?'s':'')+' left':'No warp crystal · buy one at Bastion, Expectation or the Vigil · K twice for a tow';
     else info='Inside '+ns.b.name+'’s gravity well · fly '+fmtD(WARP_MIN)+' from the star to warp · M for the galaxy map';
   }
@@ -1774,7 +1882,46 @@ function makeVael(){const g=new THREE.Group(),b=new THREE.Group();b.position.y=-
   const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.09,0),blue);gem.position.set(0,2.15,-.42);b.add(gem);const gl=addSprite(softTex,.9,0x6fe0ff,.6);gl.position.copy(gem.position);b.add(gl);
   for(const s of [-1,1]){const arm=new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,1.1,8),ivory);arm.position.set(s*.42,1.85,0);arm.rotation.z=s*.18;b.add(arm);const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.12,10),gold);cuff.position.set(s*.47,1.35,0);b.add(cuff)}
   return g}
+// ---------- the Char, also called the Kull. Charlings: six-legged runners about the size of a large dog (origin at the floor, facing -Z) ----------
+const _cg={};
+function mergeG(parts){const P=[],N=[],C=[],col=new THREE.Color(),nm=new THREE.Matrix3(),v=new V3();
+  for(const [g0,c,m] of parts){const g=g0.index?g0.toNonIndexed():g0;nm.getNormalMatrix(m);col.setHex(c);const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m);P.push(v.x,v.y,v.z);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize();N.push(v.x,v.y,v.z);C.push(col.r,col.g,col.b)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return g}
+function charParts(){if(_cg.body)return _cg;const M=(x,y,z,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new THREE.Matrix4().compose(new V3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),new V3(sx,sy,sz));
+  const sp=new THREE.SphereGeometry(1,16,12),cone=new THREE.ConeGeometry(1,1,8),HIDE=0x8a2a46,DARK=0x3c1024,PLATE=0xb8304a,VIO=0x5a2a6e,BONE=0xd8b898;
+  // a tapering limb from a to b
+  const limb=(a,b,r0,r1,c)=>{const d=new V3().subVectors(b,a),l=d.length(),m=new THREE.Matrix4().compose(new V3().addVectors(a,b).multiplyScalar(.5),new THREE.Quaternion().setFromUnitVectors(new V3(0,1,0),d.normalize()),new V3(1,1,1));return [new THREE.CylinderGeometry(r1,r0,l,7),c,m]};
+  const body=[[sp,HIDE,M(0,.8,-.26,0,0,0,.31,.27,.46)],[sp,DARK,M(0,.7,-.2,0,0,0,.25,.22,.5)],[sp,VIO,M(0,.84,.42,.12,0,0,.29,.28,.48)],[sp,HIDE,M(0,.84,-.68,-.2,0,0,.15,.15,.24)]];
+  // overlapping back plates with a low ridge of barbs
+  for(let i=0;i<6;i++){const z=-.5+i*.25,w=.3-Math.abs(i-2.3)*.035;body.push([sp,i%2?PLATE:0x9c2440,M(0,1.0-Math.abs(i-2)*.025,z,.32,0,0,w,.1,.2)]);body.push([cone,BONE,M(0,1.14-Math.abs(i-2)*.03,z+.09,.95,0,0,.035,.2,.035)])}
+  _cg.body=mergeG(body);
+  _cg.sacs=mergeG([[-.2,.98,.22,.12],[.2,.98,.22,.12],[-.23,.95,.52,.1],[.23,.95,.52,.1],[-.17,.92,.76,.075],[.17,.92,.76,.075]].map(([x,y,z,r])=>[sp,0xff9a40,M(x,y,z,0,0,0,r,r*.8,r*1.2)]));
+  // head: a long wedge with a swept fan crest, four eyes and side-hinged mandibles
+  const head=[[sp,HIDE,M(0,0,-.22,.1,0,0,.17,.14,.34)],[sp,PLATE,M(0,.08,-.14,.14,0,0,.16,.08,.32)],[sp,DARK,M(0,-.07,-.34,.1,0,0,.1,.06,.2)]];
+  for(const [a,l] of [[-.62,.42],[-.32,.56],[0,.64],[.32,.56],[.62,.42]])head.push([cone,a?VIO:PLATE,M(Math.sin(a)*l*.45,.17+l*.12,.06+l*.34,1.2,0,-a*.9,.055,l,.028)]);
+  _cg.head=mergeG(head);
+  _cg.eyes=mergeG([[-.12,.06,-.4,.032],[.12,.06,-.4,.032],[-.145,.05,-.28,.024],[.145,.05,-.28,.024]].map(([x,y,z,r])=>[sp,0xffc040,M(x,y,z,0,0,0,r)]));
+  _cg.jaw=mergeG([limb(new V3(0,0,0),new V3(.11,-.02,-.2),.045,.035,DARK),limb(new V3(.11,-.02,-.2),new V3(.01,-.03,-.4),.035,.004,BONE)]);
+  _cg.hip=mergeG([[sp,HIDE,M(.04,0,0,0,0,0,.1)],limb(new V3(0,0,0),new V3(.36,.24,0),.085,.055,HIDE),[sp,PLATE,M(.36,.25,0,0,0,0,.07,.07,.08)]]);
+  _cg.shin=mergeG([limb(new V3(0,0,0),new V3(.22,-.6,0),.052,.034,DARK),limb(new V3(.22,-.6,0),new V3(.27,-1.0,-.05),.036,.005,BONE)]);
+  const tl=[];for(let i=0;i<7;i++)tl.push([sp,i%2?VIO:HIDE,M(0,.02*i*i*.35,.1+i*.13,0,0,0,.14-i*.016,.12-i*.013,.11)]);for(const a of [-.5,0,.5])tl.push([cone,BONE,M(Math.sin(a)*.16,.32,1.02,1.1,0,-a,.03,.34,.02)]);_cg.tail=mergeG(tl);
+  _cg.mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.08,emissive:0x240810});_cg.glow=new THREE.MeshBasicMaterial({vertexColors:true});
+  return _cg}
+function makeCharling(){const K=charParts(),g=new THREE.Group(),b=new THREE.Group();g.add(b);const add=(geo,mat,par)=>{const m=new THREE.Mesh(geo,mat);par.add(m);return m};
+  add(K.body,K.mat,b);add(K.sacs,K.glow,b);const head=new THREE.Group();head.position.set(0,.88,-.82);b.add(head);add(K.head,K.mat,head);add(K.eyes,K.glow,head);
+  const jaws=[-1,1].map(s=>{const j=add(K.jaw,K.mat,head);j.position.set(s*.06,-.05,-.4);j.scale.x=s;return j});
+  const tail=add(K.tail,K.mat,b);tail.position.set(0,.84,.78);
+  const legs=[];[-.46,-.08,.34].forEach((z,i)=>[-1,1].forEach(s=>{const side=new THREE.Group();side.position.set(s*.22,.78,z);side.scale.x=s;side.rotation.y=s*(i-1)*-.32;g.add(side);const hip=new THREE.Group();side.add(hip);add(K.hip,K.mat,hip);const sh=add(K.shin,K.mat,hip);sh.position.set(.36,.24,0);legs.push({hip,sh,o:(i+(s>0?1:0))%2*Math.PI})}));
+  let ph=Math.random()*9;
+  // tripod gait: three feet down, three swinging. v is the running speed in m/s
+  g.userData.run=(dt,v)=>{const k=Math.min(1,v/3.5),t=worldTime+g.id;ph+=dt*(1.5+v*3.1);
+    for(const L of legs){const a=ph+L.o;L.hip.rotation.y=Math.sin(a)*.55*k;const up=Math.max(0,Math.cos(a))*k;L.hip.rotation.z=up*.42+.02*Math.sin(t*2+L.o);L.sh.rotation.z=up*.35}
+    b.position.y=Math.abs(Math.sin(ph))*.05*k+.012*Math.sin(t*2.2);b.rotation.x=Math.sin(ph*2)*.035*k;b.rotation.z=Math.sin(ph)*.05*k;
+    head.rotation.y=(1-k)*.5*Math.sin(t*.9)+Math.sin(ph)*.06*k;head.rotation.x=(1-k)*.16*Math.sin(t*.63)-.08*k;tail.rotation.y=Math.sin(ph+.8)*.28*k+Math.sin(t*1.3)*.22*(1-k);tail.rotation.x=-.1+.06*Math.sin(t);
+    const o=.16+.16*Math.sin(t*2.7);jaws[0].rotation.y=o;jaws[1].rotation.y=-o};
+  g.userData.run(0,0);return g}
 function skinTex(kind){
+  if(kind==='brood')return skinTex.brood||(skinTex.brood={floor:fleshTex(256,0x4a1a30,0x8a3a50,0xb8606a,0xd88aa0),wall:fleshTex(256,0x5a1838,0xa8405c,0xe08a86,0xff9ac0),ceil:fleshTex(256,0x3a1030,0x7a2c54,0xa85a78,0xd070b0)});
   if(kind==='city')return{
     floor:cvTex(128,128,(g)=>{g.fillStyle='#8f857a';g.fillRect(0,0,128,128);g.fillStyle='#a49686';g.fillRect(3,3,58,58);g.fillRect(67,67,58,58);g.fillStyle='#9a8d7e';g.fillRect(67,3,58,58);g.fillRect(3,67,58,58);g.fillStyle='rgba(255,215,140,.35)';g.fillRect(0,63,128,2);g.fillRect(63,0,2,128)},true),
     wall:cvTex(128,128,(g)=>{g.fillStyle='#2e3a4c';g.fillRect(0,0,128,128);for(let y=0;y<128;y+=16)for(let x=0;x<128;x+=16){const r=Math.random();g.fillStyle=r<.3?'#ffd89a':r<.4?'#9fd0ff':'#3c4a5e';g.fillRect(x+2,y+3,12,10)}g.fillStyle='#8a96a8';g.fillRect(0,0,128,2);g.fillRect(0,0,2,128);g.fillRect(63,0,2,128)},true),
@@ -1867,7 +2014,7 @@ function alcove(v,x,z,ry){const [g]=boothGroup(x,z,ry),col=v.col,R=2.6,H=4.4;
   {const [cx,cz]=L2W(x,z,ry,0,.35);addBox(cx,cz,1.5,.55,ry,1.15)}
   for(let i=0;i<=6;i++){const th=Math.PI/2+i/6*Math.PI,[cx,cz]=L2W(x,z,ry,R*Math.sin(th),R*Math.cos(th)-.4);circles.push({x:cx,z:cz,r:.4})}}
 function buildVendor(id,x,z,ry){const v=VENDORS[id];let d=1.9;
-  if(v.style==='corp')corpBooth(v,x,z,ry);else if(v.style==='bazaar')bazaarStall(v,x,z,ry);else if(v.style==='alcove'){alcove(v,x,z,ry);d=2.3}
+  if(v.style==='corp')corpBooth(v,x,z,ry);else if(v.style==='bazaar')bazaarStall(v,x,z,ry);else if(v.style==='alcove'){alcove(v,x,z,ry);d=2.3}else if(v.style==='brood'){broodNode(v,x,z,ry);d=2.6}
   else{kiosk(x,z,v.col,v.short,boardLine(v).slice(0,24),ry);d=1.3}
   const [ix,iz]=L2W(x,z,ry,0,d);vInter.push({x:ix,z:iz,r:2.3,label:v.name+' · '+(v.style==='kiosk'?boardLine(v):(v.style==='alcove'?'speak with ':'trade with ')+v.keeper),act:()=>openVendor(v)})}
 let interiorBuilt=false,pilot=null,pilShadow=null,pilLight=null,npcs=[],INTER=[],holo=null,hangarSlot=null,displays=[],forceMat=null,miniBase=null,circles=[],boxes=[];
@@ -1917,17 +2064,18 @@ function buildInterior(){
       if(full){const o=.03,v=[[a[0]+n[0]*o,.12,a[1]+n[2]*o],[b[0]+n[0]*o,.12,b[1]+n[2]*o],[b[0]+n[0]*o,.24,b[1]+n[2]*o],[a[0]+n[0]*o,.24,a[1]+n[2]*o]];quad(G.trim,v,U4,[ac3,ac3,ac3,ac3])}
     }}
   const SK=skinTex(LVd.skin);
-  const mk=(gb,mat)=>{if(!gb.p.length)return null;const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(gb.p,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(gb.u,2));geo.setAttribute('color',new THREE.Float32BufferAttribute(gb.c,3));const m=new THREE.Mesh(geo,mat);inScene.add(m);return m};
+  const mk=(gb,mat)=>{if(!gb.p.length)return null;const geo=new THREE.BufferGeometry();if(LVd.warp)for(let i=0,v;i<gb.p.length;i+=3){v=[gb.p[i],gb.p[i+1],gb.p[i+2]];const j=i/3*2,wl=gb===G.wall;gb.u[j]=(wl?v[0]+v[2]:v[0])/9;gb.u[j+1]=(wl?v[1]:v[2])/9;LVd.warp(v);gb.p[i]=v[0];gb.p[i+1]=v[1];gb.p[i+2]=v[2]}geo.setAttribute('position',new THREE.Float32BufferAttribute(gb.p,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(gb.u,2));geo.setAttribute('color',new THREE.Float32BufferAttribute(gb.c,3));const m=new THREE.Mesh(geo,mat);inScene.add(m);return m};
   mk(G.floor,new THREE.MeshBasicMaterial({map:SK.floor,vertexColors:true,side:THREE.DoubleSide}));
   mk(G.wall,new THREE.MeshBasicMaterial({map:SK.wall,vertexColors:true,side:THREE.DoubleSide}));
   mk(G.ceil,new THREE.MeshBasicMaterial({map:SK.ceil,vertexColors:true,side:THREE.DoubleSide}));
-  mk(G.trim,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));
+  if(!LVd.warp)mk(G.trim,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));
   mk(G.glass,new THREE.MeshBasicMaterial({color:0xb8e4ff,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false}));
   mk(G.rail,new THREE.MeshBasicMaterial({color:0xbfe0ff,transparent:true,opacity:.18,side:THREE.DoubleSide,depthWrite:false}));
   // light fixtures: lamp posts outdoors, floating crystals (Vigil) or hanging globes under skylights, ceiling panels elsewhere
   const poleM=new THREE.MeshStandardMaterial({color:LVd.skin==='city'?0x8a7a60:0x3a3f4a,metalness:.6,roughness:.4});
   for(const L of LIG){const ct=typAt(Math.floor(L.x/CELL),Math.floor(L.z/CELL));if(!ct)continue;const hc=HGT[ct];const c=new THREE.Color(L.col).lerp(new THREE.Color(0xffffff),.5);
-    if(openR[ct]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.07,.12,L.y,8),poleM);p.position.set(L.x,L.y/2,L.z);inScene.add(p);const s=new THREE.Mesh(new THREE.SphereGeometry(.32,14,10),new THREE.MeshBasicMaterial({color:c}));s.position.set(L.x,L.y,L.z);inScene.add(s);const gl=addSprite(softTex,3.4,L.col,.55);gl.position.copy(s.position);inScene.add(gl);circles.push({x:L.x,z:L.z,r:.3})}
+    if(LVd.warp){const s=new THREE.Mesh(new THREE.SphereGeometry(.5,14,10),new THREE.MeshBasicMaterial({color:c}));s.scale.y=1.5;s.position.set(L.x,hc*LVd.dome(L.x,L.z)-.6,L.z);inScene.add(s);const gl=addSprite(softTex,5,L.col,.5);gl.position.copy(s.position);inScene.add(gl);const ph=L.x;lvAnim.push(t=>{gl.material.opacity=.4+.2*Math.sin(t*1.5+ph)})}
+    else if(openR[ct]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.07,.12,L.y,8),poleM);p.position.set(L.x,L.y/2,L.z);inScene.add(p);const s=new THREE.Mesh(new THREE.SphereGeometry(.32,14,10),new THREE.MeshBasicMaterial({color:c}));s.position.set(L.x,L.y,L.z);inScene.add(s);const gl=addSprite(softTex,3.4,L.col,.55);gl.position.copy(s.position);inScene.add(gl);circles.push({x:L.x,z:L.z,r:.3})}
     else if(noCeil[ct]&&LVd.float){const s=new THREE.Mesh(new THREE.OctahedronGeometry(.5,0),new THREE.MeshBasicMaterial({color:c}));s.scale.y=1.8;s.position.set(L.x,L.y,L.z);inScene.add(s);const gl=addSprite(softTex,5,L.col,.55);gl.position.copy(s.position);inScene.add(gl);const y0=L.y,ph=rnd()*TAU;lvAnim.push(t=>{s.position.y=gl.position.y=y0+Math.sin(t*.8+ph)*.4;s.rotation.y=t*.6+ph})}
     else if(noCeil[ct]){if(L.y>5){const s=new THREE.Mesh(new THREE.SphereGeometry(.45,16,12),new THREE.MeshBasicMaterial({color:c}));s.position.set(L.x,L.y,L.z);inScene.add(s);const w=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,hc-L.y,4),new THREE.MeshBasicMaterial({color:0x222630}));w.position.set(L.x,(hc+L.y)/2,L.z);inScene.add(w);const gl=addSprite(softTex,5,L.col,.5);gl.position.copy(s.position);inScene.add(gl)}}
     else if(!(LVd.sky&&LVd.sky[ct])){const f=new THREE.Mesh(new THREE.BoxGeometry(1.8,.06,1.8),new THREE.MeshBasicMaterial({color:c}));f.position.set(L.x,hc-.04,L.z);inScene.add(f);const gl=addSprite(softTex,3.2,L.col,.35);gl.position.set(L.x,hc-.3,L.z);inScene.add(gl)}}
@@ -1976,10 +2124,11 @@ function buildInterior(){
     for(let r=0;r<MH;r++)for(let c=0;c<MW;c++)if(MAP[r][c]===grp.ch&&(rg<0||reg[r][c]===rg))cells.push([c,r]);
     if(!cells.length)continue;
     for(let i=0;i<grp.n;i++){let g,s,name;
-      if(grp.vael){g=makeVael();s=rr(.95,1.08);name=VAEL_NAMES[vi++%VAEL_NAMES.length]}
+      if(grp.char){g=makeCharling();s=rr(.8,1.15);name='Charling'}
+      else if(grp.vael){g=makeVael();s=rr(.95,1.08);name=VAEL_NAMES[vi++%VAEL_NAMES.length]}
       else{g=makeOrbBot([0x8a93a6,0xc0c6d2,0x5a6070,0xd8c8b0][ni%4],ringCols[ni%ringCols.length]);s=.8+rnd()*.3;name=LVd.names[ni%LVd.names.length];ni++}
       g.scale.setScalar(s);inScene.add(g);
-      const [c,r]=cells[Math.floor(rnd()*cells.length)];npcs.push({g,cells,pos:new V3((c+.5)*CELL,0,(r+.5)*CELL),vel:new V3(),tx:0,tz:0,t:0,wait:rnd()*2,spd:grp.vael?rr(.9,1.4):rr(1.3,2.2),ph:rnd()*TAU,s,name,vael:!!grp.vael})}}
+      const [c,r]=cells[Math.floor(rnd()*cells.length)];npcs.push({g,cells,pos:new V3((c+.5)*CELL,0,(r+.5)*CELL),vel:new V3(),tx:0,tz:0,t:0,wait:rnd()*2,char:!!grp.char,spd:grp.char?rr(2.6,5.2):grp.vael?rr(.9,1.4):rr(1.3,2.2),ph:rnd()*TAU,s,name,vael:!!grp.vael})}}
   for(const n of npcs)pickNpcTarget(n);
   refreshHangar();
   vInter=[];for(const s of LVd.vend||[])buildVendor(...s);
@@ -2063,6 +2212,75 @@ function hqModel(t,x,z,sc,col){const p=new THREE.Mesh(new THREE.CylinderGeometry
   const ring=new THREE.Mesh(new THREE.TorusGeometry(2.4,.05,8,64).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:col}));ring.position.set(x,1.02,z);inScene.add(ring);
   const m=freighterModel(t);m.scale.setScalar(sc);m.position.set(x,4.2,z);inScene.add(m);const gl=addSprite(softTex,6,col,.35);gl.position.set(x,1.4,z);inScene.add(gl);
   lvAnim.push(t=>{m.rotation.y=t*.18;m.position.y=4.2+Math.sin(t*.8)*.15});circles.push({x,z,r:2.8})}
+// ---------- inside Vharumma: the Kull's living ship ----------
+const KROOMS=[[23,35,10,6.3],[23,17,10.6,7.6],[5.8,17,4.8,6.6],[39.8,17,4.8,6.6],[23,4,12,3]];
+const KVEINS=[[21,25,23,30,1],[22,24,5,11,1],[8,14,16,19,0],[32,37,16,19,0]];
+const MAP_K=gridMap(46,43,(put,fill)=>{fill(24,29,21,24,'.');fill(6,10,22,23,'.');fill(16,18,9,13,'.');fill(16,18,32,36,'.');
+  KROOMS.forEach(([cx,cy,rx,ry],i)=>{for(let r=1;r<42;r++)for(let c=1;c<45;c++)if(((c+.5-cx)/rx)**2+((r+.5-cy)/ry)**2<=1)put(r,c,'BGENM'[i])})});
+const KULL_LINES=['*tk-tk-tk* … It circles you once, tasting the air, then loses interest.','*a low purr* … The sacs along its back glow brighter when you hold still.','*click, click* … It taps your hull with one claw. It seems to like the sound.','*hrrrk* … It offers you something wet. You decline as politely as you can.','It tilts its head. All four eyes blink, one after another.'];
+const KULL_RUMORS=['“We do not steer. We are hungry in a direction, and so we arrive.”','“The Charlings are our hands. Do not be afraid of hands. Be afraid of what they are asked to hold.”','“Strive is a hard world. Nothing there lives without effort. That is why we are from there.”','“The bright ones on the Vigil sing. We hear it through the dark. We have never learned the words.”','“You are small, and made of separate pieces, and you came anyway. We will remember the taste of your ship.”'];
+LEVELS.kull={name:'Vharumma',map:MAP_K,HGT:{'.':7.4,B:15,G:19,E:10,N:14,M:9},
+  ROOM:{'.':'Vein',B:'The Gullet · where your ship rests',G:'The Great Chamber',E:'The Hatchery',N:'The Broodmind',M:'The Marrow Garden'},
+  TINT:{'.':[1,.8,.86],B:[1.04,.84,.95],G:[1.03,.82,1.1],E:[1.12,.92,.7],N:[.9,.76,1.16],M:[.86,.84,1.1]},
+  ACC:{'.':0x5a1a34,B:0x6a2030,G:0x6a1c40,E:0x8a4a1c,N:0x5a2a7a,M:0x2a4a5a},
+  LDEF:[[16,33,9,0xff9a7a,1.5,20],[30,33,9,0xff9a7a,1.5,20],[23,39,9,0xff7a6a,1.5,18],[23,31,8,0xffb090,1.3,16],[23,26.5,5,0xff8aa0,1.2,10],
+    [16,13,12,0xff8ab0,1.5,22],[30,13,12,0xff8ab0,1.5,22],[16,21,12,0xff9a90,1.5,22],[30,21,12,0xff9a90,1.5,22],[23,17,13,0xffa0c0,1.2,18],
+    [4.5,14,6,0xffc060,1.5,14],[6.5,20,6,0xffb050,1.5,14],[11,17.5,5,0xff9a70,1,9],[34.5,17.5,5,0xc08aff,1,9],[39,13,8,0xb890ff,1.5,16],[39,21,8,0xb890ff,1.5,16],
+    [15,4,6,0x80d8e0,1.4,14],[23,4,6,0x90c0ff,1.4,14],[31,4,6,0x80d8e0,1.4,14],[23,8.5,5,0xa090e0,1.1,9]],
+  open:{},noCeil:{},base:[.5,.36,.44],spawn:[23*CELL,31.2*CELL],bg:0x14040c,skin:'brood',
+  MC:{'.':'#4a1a30',B:'#5a2432',G:'#5a1c3e',E:'#6a3c1c',N:'#42286a',M:'#24424e'},
+  npc:[{ch:'G',n:11,char:1},{ch:'B',n:4,char:1},{ch:'E',n:5,char:1},{ch:'M',n:4,char:1},{ch:'N',n:2,char:1}],names:['Charling'],lines:KULL_LINES,rumors:KULL_RUMORS,
+  bar:{title:'The Broodmind',sub:'It does not speak. The words are simply there, in your own voice.'},hangar:'the Gullet',
+  // no straight walls in here. The grid only seeds the shape: wall corners slide out onto smooth ellipses,
+  // ceilings dome toward the middle, and everything swells and sags a little
+  near(x,z){let b=null,bd=9;for(const R of KROOMS){const d=Math.hypot((x/CELL-R[0])/R[2],(z/CELL-R[1])/R[3]);if(d<bd){bd=d;b=R}}return [b,bd]},
+  dome(x,z){const d=this.near(x,z)[1];return .52+.48*Math.sqrt(Math.max(0,1-d*d))},
+  warp(p){let [x,y,z]=p;const [R,d]=this.near(x,z),m=Math.min(R[2],R[3]);if(d>1-.65/m&&d<1+.75/m){x=R[0]*CELL+(x-R[0]*CELL)/d;z=R[1]*CELL+(z-R[1]*CELL)/d}
+    const k=Math.min(1,y/3)*.4,o=.5+.5*Math.sin(x*.9+z*.7);p[1]=y*this.dome(x,z)*(1+.035*Math.sin(x*1.1)*Math.sin(z*1.3));p[0]=x+k*Math.sin(z*1.15+y*.8+o);p[2]=z+k*Math.sin(x*1.05+y*.7+2)},
+  // walking bounds that match: stay inside some room or vein, otherwise move to the nearest one
+  bound(p,rad){const e=rad+.45;let bx=0,bz=0,bd=1e9;
+    for(const [cx,cy,rx,ry] of KROOMS){const X=p.x-cx*CELL,Z=p.z-cy*CELL,d=Math.hypot(X/(rx*CELL-e),Z/(ry*CELL-e));if(d<=1)return;const q=Math.hypot(X,Z)*(1-1/d);if(q<bd){bd=q;bx=cx*CELL+X/d;bz=cy*CELL+Z/d}}
+    for(const [x0,x1,z0,z1,v] of KVEINS){const x=clamp(p.x,x0*CELL+(v?e:0),x1*CELL-(v?e:0)),z=clamp(p.z,z0*CELL+(v?0:e),z1*CELL-(v?0:e)),q=Math.hypot(x-p.x,z-p.z);if(q<1e-6)return;if(q<bd){bd=q;bx=x;bz=z}}
+    p.x=bx;p.z=bz}};
+LEVELS.kull.vend=[['ichor',15.6*CELL,35.5*CELL,Math.PI/2],['molt',30.4*CELL,35.5*CELL,-Math.PI/2]];
+LEVELS.kull.inter=()=>[
+  {nomk:1,x:38.2*CELL,z:17*CELL,r:4,label:'Listen to the Broodmind',act:()=>openPanel('bar')},
+  {x:5*CELL,z:17*CELL,r:3.2,mk:'look',label:'Look into an egg sac',act:()=>toast('Something small is curled inside. It turns over, and four eyes open and look back at you.',4)},
+  {x:23*CELL,z:4*CELL,r:3,mk:'look',label:'Touch the marrow blooms',act:()=>toast('They are warm. Light runs up the stalks and away into the walls, and far off something very large sighs.',4)},
+  boardInter(23*CELL,35.5*CELL)];
+LEVELS.kull.extras=function(){const C=CELL,L=LEVELS.kull,bone=new THREE.MeshStandardMaterial({color:0xc09a86,roughness:.6,emissive:0x281014}),hide=new THREE.MeshStandardMaterial({map:skinTex.brood.wall,color:0xffc0c8,roughness:.4,emissive:0x2a0a16}),
+    sac=c=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.35,roughness:.2,transparent:true,opacity:.78});
+  // ribs over the two great rooms
+  for(const [ri,h] of [[0,15],[1,19]]){const [cx,cy,rx,ry]=KROOMS[ri];for(let k=-2;k<=2;k++){const f=k/2.7,w=rx*Math.sqrt(1-f*f)*C,top=h*L.dome(cx*C,(cy+f*ry)*C)-.4,a=new THREE.Mesh(new THREE.TorusGeometry(1,.028,8,44,Math.PI),bone);a.scale.set(w,top,14);a.position.set(cx*C,0,(cy+f*ry)*C);inScene.add(a)}}
+  // where your ship rests: a wet cradle of muscle
+  const hx=23*C,hz=35.5*C,cr=new THREE.Mesh(new THREE.TorusGeometry(5.2,.75,12,48).rotateX(Math.PI/2),hide);cr.position.set(hx,.15,hz);inScene.add(cr);
+  hangarSlot=new THREE.Group();hangarSlot.position.set(hx,1.9,hz);hangarSlot.rotation.y=Math.PI;inScene.add(hangarSlot);circles.push({x:hx,z:hz,r:5.2});
+  for(let i=0;i<7;i++){const a=i/7*TAU,f=new THREE.Mesh(new THREE.ConeGeometry(.35,2.6,8),hide);f.position.set(hx+Math.cos(a)*4.6,1.2,hz+Math.sin(a)*4.6);f.rotation.set(-Math.sin(a)*-.6,0,Math.cos(a)*.6);inScene.add(f)}
+  lvAnim.push(t=>{const s=1+.02*Math.sin(t*1.8);cr.scale.set(s,1,s)});
+  // a slow heart in the middle of the Great Chamber
+  {const x=23*C,z=17*C,h=new THREE.Mesh(new THREE.IcosahedronGeometry(2.1,3),new THREE.MeshStandardMaterial({map:skinTex.brood.wall,color:0xff8aa0,emissive:0xff3a50,emissiveIntensity:.25,roughness:.3}));h.position.set(x,6.2,z);inScene.add(h);const gl=addSprite(softTex,14,0xff4a60,.4);gl.position.copy(h.position);inScene.add(gl);
+    for(let i=0;i<6;i++){const a=i/6*TAU,cv=new THREE.CatmullRomCurve3([new V3(x+Math.cos(a)*1.2,6.8,z+Math.sin(a)*1.2),new V3(x+Math.cos(a)*4,10,z+Math.sin(a)*4),new V3(x+Math.cos(a)*9,13.4,z+Math.sin(a)*8)]);inScene.add(new THREE.Mesh(new THREE.TubeGeometry(cv,18,.28,7),hide))}
+    const pd=new THREE.Mesh(new THREE.CylinderGeometry(.5,2.4,4.4,16),hide);pd.position.set(x,2.2,z);inScene.add(pd);circles.push({x,z,r:2.3});
+    lvAnim.push(t=>{const q=(t*.9)%1,b=Math.exp(-q*7)+.7*Math.exp(-Math.abs(q-.28)*12);h.scale.setScalar(1+.09*b);h.material.emissiveIntensity=.2+.55*b;gl.material.opacity=.25+.35*b})}
+  // eggs
+  {const R=lcg(71),eg=new THREE.SphereGeometry(1,18,14);for(let i=0;i<19;i++){let x,z,n=0;do{const a=R()*TAU,q=.45+R()*.42;x=(5.8+Math.cos(a)*4.4*q)*C;z=(17+Math.sin(a)*6*q)*C;n++}while(n<30&&Math.abs(z-17.4*C)<4.4&&x>5*C);const s=.5+R()*.5,m=new THREE.Mesh(eg,sac(i%3?0xd8662a:0xc03a3a));m.position.set(x,s*1.05,z);m.scale.set(s,s*1.35,s);inScene.add(m);
+      const em=new THREE.Mesh(eg,new THREE.MeshBasicMaterial({color:0x4a1020}));em.position.set(x,s,z);em.scale.set(s*.35,s*.6,s*.4);inScene.add(em);const b=new THREE.Mesh(new THREE.TorusGeometry(s*.95,s*.22,7,18).rotateX(Math.PI/2),hide);b.position.set(x,.08,z);inScene.add(b);circles.push({x,z,r:s});const ph=R()*9;lvAnim.push(t=>{m.material.emissiveIntensity=.3+.2*Math.sin(t*1.4+ph);em.rotation.y=t*.3+ph;em.position.y=s+.06*Math.sin(t*2+ph)})}}
+  // the Broodmind: folded tissue around one great eye that follows you
+  {const x=41.6*C,z=17*C,g=new THREE.Group();g.position.set(x,4,z);inScene.add(g);const ge=new THREE.SphereGeometry(3.2,72,50),p=ge.attributes.position,v=new V3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=Math.abs(Math.sin(v.x*1.9+Math.sin(v.y*1.7)*1.6)*Math.cos(v.z*1.6+v.y*.9));v.multiplyScalar(.86+.2*n);p.setXYZ(i,v.x,v.y,v.z)}ge.computeVertexNormals();
+    const br=new THREE.Mesh(ge,new THREE.MeshStandardMaterial({color:0x9a3a8a,roughness:.35,emissive:0x2a0c3a}));g.add(br);const eye=new THREE.Group();g.add(eye);
+    const ball=new THREE.Mesh(new THREE.SphereGeometry(1.7,28,20),new THREE.MeshStandardMaterial({color:0xf0d8c0,roughness:.12,emissive:0x40201a}));ball.position.z=-2.1;eye.add(ball);const iris=new THREE.Mesh(new THREE.SphereGeometry(1.72,28,12,0,TAU,0,.62).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffa030}));iris.position.z=-2.1;eye.add(iris);const pu=new THREE.Mesh(new THREE.SphereGeometry(1.75,20,10,0,TAU,0,.3).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x10040a}));pu.position.z=-2.1;eye.add(pu);
+    const st=new THREE.Mesh(new THREE.CylinderGeometry(1.2,3,2.6,18),hide);st.position.set(x,1,z);inScene.add(st);circles.push({x,z,r:3.9});const gl=addSprite(softTex,13,0xa060ff,.35);g.add(gl);
+    lvAnim.push(t=>{eye.lookAt(2*x-pil.pos.x,2*g.position.y-1.6-pil.y,2*z-pil.pos.z);g.position.y=4+.12*Math.sin(t*.8);br.scale.setScalar(1+.015*Math.sin(t*1.6));gl.material.opacity=.28+.12*Math.sin(t*1.6);pu.scale.set(.7+.25*Math.sin(t*.37),1,1)})}
+  // marrow blooms
+  {const R=lcg(93);for(let i=0;i<26;i++){const a=R()*TAU,q=.35+R()*.55,x=(23+Math.cos(a)*11*q)*C,z=(4+Math.sin(a)*2.5*q)*C;if(Math.abs(x-23*C)<4)continue;const h=1.2+R()*2,c=[0x70e0e0,0x80a0ff,0xc080ff][i%3],s=new THREE.Mesh(new THREE.CylinderGeometry(.04,.12,h,6),hide);s.position.set(x,h/2,z);inScene.add(s);const b=new THREE.Mesh(new THREE.SphereGeometry(.26,12,9),sac(c));b.position.set(x,h,z);inScene.add(b);const gl=addSprite(softTex,1.9,c,.5);gl.position.copy(b.position);inScene.add(gl);const ph=x*.3;lvAnim.push(t=>{const f=.5+.5*Math.sin(t*1.6-ph);b.material.emissiveIntensity=.2+.9*f;gl.material.opacity=.2+.5*f})}}
+};
+// a Kull trading node: a stalk of muscle, a glowing sac and a Charling that minds it
+function broodNode(v,x,z,ry){const [g]=boothGroup(x,z,ry),hide=new THREE.MeshStandardMaterial({map:skinTex.brood.wall,color:0xffb8c4,roughness:.4,emissive:0x2a0a16});
+  const t=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.7,1.1,20),hide);t.position.y=.55;g.add(t);const s=new THREE.Mesh(new THREE.SphereGeometry(.85,24,18),new THREE.MeshStandardMaterial({color:v.col,emissive:v.col,emissiveIntensity:.5,transparent:true,opacity:.8,roughness:.15}));s.position.y=1.75;g.add(s);
+  const gl=addSprite(softTex,4.5,v.col,.5);gl.position.y=1.75;g.add(gl);for(let i=0;i<7;i++){const a=i/7*TAU,f=new THREE.Mesh(new THREE.ConeGeometry(.13,1.5,7),hide);f.position.set(Math.cos(a)*1,1.5,Math.sin(a)*1);f.rotation.set(Math.sin(a)*-.35,0,Math.cos(a)*.35);g.add(f)}
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(4.2,1.05),new THREE.MeshBasicMaterial({map:vSignTex(v.name,boardLine(v),hex6(v.col),'700 46px "Chakra Petch",sans-serif'),transparent:true,side:THREE.DoubleSide}));sg.position.set(0,3.5,0);g.add(sg);
+  {const [kx,kz]=L2W(x,z,ry,1.9,-.6),k=makeCharling();k.position.set(kx,0,kz);k.rotation.y=ry+Math.PI;inScene.add(k);circles.push({x:kx,z:kz,r:.7});lvAnim.push((tt,dt)=>k.userData.run(dt||.016,0))}
+  lvAnim.push(tt=>{s.scale.setScalar(1+.04*Math.sin(tt*1.7));gl.material.opacity=.35+.2*Math.sin(tt*1.7)});circles.push({x,z,r:1.6})}
 // Kade-Mitsu Tower at Bastion
 {LEVELS.bastion.extra2=function(d,c){
   sign('KADE-MITSU HEAVY INDUSTRIES','Headquarters · charter desk','#ff6a3d',61.5*CELL,10,1*CELL+.06,0,13);
@@ -2096,7 +2314,7 @@ LEVELS.zenith.vend.push(['reg',17*CELL,40*CELL+2.3,0],['zlx',7.5*CELL,42*CELL+2.
   const cr=[[0,-1.2],[-3,1.4],[3,1.4]];for(const k of [-12,0,12])for(const [sx] of cr.slice(1)){const s=new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,3.4,8),d);s.position.set(44*CELL+sx*.9,1.7,47.5*CELL+k);inScene.add(s)}
   const big=freighterModel('carrack');big.position.set(43*CELL,30,82*CELL);big.rotation.y=1.2;inScene.add(big);lvAnim.push(t=>{big.position.y=30+Math.sin(t*.3)*2});
   hqModel('leviathan',95.5*CELL,11.5*CELL,.1,0xffc46b)}}
-LEVELS.vigil.vend=[['sel',6.3,44,Math.PI/2],['ith',6.3,57,Math.PI/2],['ose',6.3,70,Math.PI/2],['que',20,42.3,0],['aw',20,71.7,Math.PI],['choir',69,6.3,0],['lw',98.7,100.5,-Math.PI/2],['kc',50,87.3,0]];
+LEVELS.vigil.vend=[['sel',6.3,44,Math.PI/2],['ith',6.3,57,Math.PI/2],['ose',6.3,70,Math.PI/2],['que',20,42.3,0],['aw',20,71.7,Math.PI],['choir',69,6.3,0],['lw',98.7,100.5,-Math.PI/2],['kc',50,87.3,0],['wng',88.5,87.3,0]];
 LEVELS.bastion.extras=function(darkM,crateM){bastionExtras(darkM,crateM);
   kiosk(78,104,0x7fd8ff,'FLEET','Your berths here',Math.PI/2);
   sign('BASTION CHARTER LEAGUE','Halvorsen · Kade-Mitsu · Orrin & Vale · Sunward','#eaf2ff',23*CELL,11.4,26*CELL-.06,Math.PI,11);
@@ -2228,6 +2446,9 @@ LEVELS.vigil.extras=function(darkM,crateM){
   sign('GARDENS OF LIGHT','','#8fe4ff',23*CELL,8.4,12*CELL+.06,0,6);
   sign('DOCKING CRADLE','Your ship','#8fe4ff',23*CELL,9.5,26*CELL-.06,Math.PI,6);
   kiosk(80,100.5,0x5fd8ff,'FLEET','Your berths here',-Math.PI/2);
+  // a Cantillon on show above the Alcove of Given Wings
+  {const s=buildShip('cantillon','std');s.g.scale.setScalar(.55);s.g.position.set(88.5,9,91);inScene.add(s.g);lvAnim.push(t=>{s.g.rotation.y=t*.35;s.g.position.y=9+.2*Math.sin(t*.9)})}
+  sign('GIVEN WINGS','Vaelith ships for outsiders','#ffd27a',29.5*CELL,11.6,28*CELL+.06,0,6);
   // Chambers of Stillness: tall sealed doors along the wall, each with a slow-breathing glyph
   for(let i=0;i<5;i++){const z=90.5+i*5.2,d=new THREE.Group();d.position.set(3.15,0,z);inScene.add(d);
     [-1,1].forEach(s=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.3,4.6,.3),gold);p.position.set(0,2.3,s*1.25);d.add(p)});
@@ -2290,12 +2511,13 @@ const blockH=(c,r)=>{const ch=cellAt(c,r);if(isRoomCh(ch))return 0;const h=PROP_
 function addBox(x,z,hx,hz,ry,h){boxes.push({x,z,hx,hz,h,c:Math.cos(ry),s:-Math.sin(ry)})}
 function collideCircle(p,rad,y=0){
   const c0=Math.floor((p.x-rad)/CELL),c1=Math.floor((p.x+rad)/CELL),r0=Math.floor((p.z-rad)/CELL),r1=Math.floor((p.z+rad)/CELL);
-  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){if(blockH(c,r)<=y+STEP)continue;
+  if(!LV.bound)for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){if(blockH(c,r)<=y+STEP)continue;
     const nx=clamp(p.x,c*CELL,(c+1)*CELL),nz=clamp(p.z,r*CELL,(r+1)*CELL),dx=p.x-nx,dz=p.z-nz,d2=dx*dx+dz*dz;
     if(d2<rad*rad){if(d2>1e-9){const d=Math.sqrt(d2);p.x+=dx/d*(rad-d);p.z+=dz/d*(rad-d)}else{const l=p.x-c*CELL,rt=(c+1)*CELL-p.x,t=p.z-r*CELL,b=(r+1)*CELL-p.z,m=Math.min(l,rt,t,b);if(m===l)p.x=c*CELL-rad;else if(m===rt)p.x=(c+1)*CELL+rad;else if(m===t)p.z=r*CELL-rad;else p.z=(r+1)*CELL+rad}}}
   for(const o of circles){if(o.h!==undefined&&o.h<=y+STEP)continue;const dx=p.x-o.x,dz=p.z-o.z,d=Math.hypot(dx,dz),m=o.r+rad;if(d<m&&d>1e-6){p.x=o.x+dx/d*m;p.z=o.z+dz/d*m}}
   for(const b of boxes){if(b.h<=y+STEP)continue;const dx=p.x-b.x,dz=p.z-b.z,lx=dx*b.c+dz*b.s,lz=-dx*b.s+dz*b.c,ex=b.hx+rad,ez=b.hz+rad;
     if(Math.abs(lx)<ex&&Math.abs(lz)<ez){let nx=lx,nz=lz;if(ex-Math.abs(lx)<ez-Math.abs(lz))nx=(lx<0?-1:1)*ex;else nz=(lz<0?-1:1)*ez;p.x=b.x+nx*b.c-nz*b.s;p.z=b.z+nx*b.s+nz*b.c}}
+  if(LV.bound)LV.bound(p,rad)
 }
 // highest surface under the feet that is within a step of them
 function groundAt(p,rad,y){let g=0;const q=rad*.6,c0=Math.floor((p.x-q)/CELL),c1=Math.floor((p.x+q)/CELL),r0=Math.floor((p.z-q)/CELL),r1=Math.floor((p.z+q)/CELL);
@@ -2320,7 +2542,7 @@ function boardShip(){
   if(fading)return;
   fadeTo(()=>{inStation=false;state='fly';$('inHud').hidden=true;$('hud').hidden=false;$('shop').hidden=true;
     if(matchMedia('(pointer:coarse)').matches){$('touch').hidden=false;$('inTouch').hidden=true}
-    spawn('bay');camQ.copy(ship.quaternion);banner('Launching',curSite.id==='bastion'?'Fly out of the hangar · J to warp once 4.5k from the star':curSite.id==='zenith'?'Climb away from Expectation · J to warp once 4.5k from Amor':(curSite.id==='ring'?'Drop clear of the Ring · J to warp once 4.5k from Helion':'Dropping clear of the Vigil · J to warp once 4.5k from Seraph'));tryLock()});
+    spawn('bay');camQ.copy(ship.quaternion);banner('Launching',curSite.id==='bastion'?'Fly out of the hangar · J to warp once 4.5k from the star':curSite.id==='zenith'?'Climb away from Expectation · J to warp once 4.5k from Amor':(curSite.id==='ring'?'Drop clear of the Ring · J to warp once 4.5k from Helion':curSite.id==='kull'?'Vharumma lets you go · J to warp once 4.5k from Char':'Dropping clear of the Vigil · J to warp once 4.5k from Seraph'));tryLock()});
 }
 function updateInside(dt){
   // look
@@ -2354,7 +2576,8 @@ function updateInside(dt){
     n.pos.addScaledVector(n.vel,dt);
     const ox=n.pos.x-pil.pos.x,oz=n.pos.z-pil.pos.z,od=Math.hypot(ox,oz),mn=.34+.5*n.s;if(od<mn&&od>1e-4){n.pos.x=pil.pos.x+ox/od*mn;n.pos.z=pil.pos.z+oz/od*mn}
     collideCircle(n.pos,.5*n.s);
-    const v=Math.hypot(n.vel.x,n.vel.z);if(v>.2)n.g.rotation.y=Math.atan2(-n.vel.x,-n.vel.z);
+    const v=Math.hypot(n.vel.x,n.vel.z);if(n.char){if(v>.2){const d=Math.atan2(-n.vel.x,-n.vel.z)-n.g.rotation.y;n.g.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,9*dt)}n.g.position.set(n.pos.x,0,n.pos.z);n.g.userData.run(dt,v/n.s);continue}
+    if(v>.2)n.g.rotation.y=Math.atan2(-n.vel.x,-n.vel.z);
     n.g.position.set(n.pos.x,(1.05+Math.sin(worldTime*2+n.ph)*.07)*n.s,n.pos.z);
   }
   if(holo){holo.rotation.y+=dt*.25;holo.children[0].rotation.x+=dt*.1}
@@ -2371,7 +2594,7 @@ function updateInside(dt){
   // interactions
   let best=null,bd=1e9;
   for(const it of INTER){const d=Math.hypot(it.x-pil.pos.x,it.z-pil.pos.z);if(d<(it.r||2.9)&&d<bd){bd=d;best=it}}
-  if(!best)for(const n of npcs){const d=Math.hypot(n.pos.x-pil.pos.x,n.pos.z-pil.pos.z);if(d<2.3&&d<bd){bd=d;best={label:'Talk to '+n.name,act:()=>{{const LL=n.vael?VAEL_LINES:LV.lines;toast(n.name+': “'+LL[Math.floor(Math.random()*LL.length)]+'”',4)};n.wait=3;tone(520,640,.12,'sine',.05)}}}}
+  if(!best)for(const n of npcs){const d=Math.hypot(n.pos.x-pil.pos.x,n.pos.z-pil.pos.z);if(d<2.3&&d<bd){bd=d;best={label:n.char?'Reach out to the Charling':'Talk to '+n.name,act:()=>{if(n.char)toast(KULL_LINES[Math.floor(Math.random()*KULL_LINES.length)],4);else{const LL=n.vael?VAEL_LINES:LV.lines;toast(n.name+': “'+LL[Math.floor(Math.random()*LL.length)]+'”',4)};n.wait=3;if(n.char){for(let i=0;i<4;i++)setTimeout(()=>tone(150+Math.random()*90,80,.05,'square',.03),i*90)}else tone(520,640,.12,'sine',.05)}}}}
   curInter=best;
   const pr=$('prompt');
   if(best&&state==='inside'){pr.style.display='block';pr.innerHTML='<kbd>E</kbd>'+(typeof best.label==='function'?best.label():best.label)}
@@ -2392,9 +2615,9 @@ function interact(){if(state==='inside'&&curInter)curInter.act()}
 
 /* ---------- shops and terminals ---------- */
 let panelKind='',resetArm=false,rumor=0;
-const RUMORS=['“A Dart on its own is nothing. Six of them is a bad afternoon. Clear a wave and the next one comes harder.”','“Stay inside the red lattice or the fight’s off. The raiders never leave it, and their jammers keep your warp dead while they live.”','“Watch the gold ring when you shoot. Put your orange gun cross on it and the bolts arrive where the Dart will be.”','“Shields come back if you stop getting hit for a few seconds. Hull only gets fixed here, when you dock.”','“Missiles lock onto whatever’s closest to your nose. Right click. Don’t waste them on a Dart that’s already smoking.”','“The Corsair is worth every credit. The Kestrel is worth half of them.”','“Eclipses pay, you know. Somebody always buys the footage.”'];
+const RUMORS=['“A Dart on its own is nothing. Six of them is a bad afternoon. Clear a wave and the next one comes harder.”','“Stay inside the red lattice or the fight’s off. The raiders never leave it, and their jammers keep your warp dead while they live.”','“Watch the gold ring when you shoot. Put your orange gun cross on it and the bolts arrive where the Dart will be.”','“Shields come back if you stop getting hit for a few seconds. Hull only gets fixed here, when you dock.”','“Missiles lock onto whatever’s closest to your nose. Right click. Don’t waste them on a Dart that’s already smoking.”','“The Corsair is worth every credit. The Kestrel is worth half of them.”','“Eclipses pay, you know. Somebody always buys the footage.”','“There’s a fifth star, straight up out of the plane. Char. Something over Strive is the size of a station, and it breathes.”'];
 const RUMORS_Z=['“Silk out, shards back. Run that loop between here and the Vigil and you’ll own a Corsair by the end of the month.”','“Bastion sells ore and alloys for nothing. Down here we pay through the nose for anything that isn’t made in a tower.”','“Prices move every time you land somewhere. If the exchange looks stingy, take a freight job and come back.”','“The pad’s on top of the Zenith spire. Come in slow, and remember the planet is pulling you down the whole way.”','“They call this place The Long Wait because the first settlers waited eleven years for the city to be finished. It still isn’t.”','“A bigger hold is the best upgrade a trader can buy. Cargo pods, at the Bastion outfitter.”'];
-const RUMORS_V=['“You ask what we want. Silk. It is soft in a way our light is not.”','“The shards are grown from our own song. When you sell them, sell them to someone who will listen.”','“We left our world so long ago that the Vigil is the only home our children have known.”','“Bastion’s people bring us alloys and medicine. Expectation’s bring silk and noise. We welcome both.”','“The relics are memories made solid. They are expensive because forgetting is expensive.”','“Your Darts, your raiders: they do not come here. The shield is not only for show.”'];
+const RUMORS_V=['“Caelis will give you wings, for a price. Do not call it a ship where Caelis can hear.”','“The Char, or the Kull, as your miners call them, are not a people. They are a hunger that learned to travel. We keep our distance, and our curiosity.”','“You ask what we want. Silk. It is soft in a way our light is not.”','“The shards are grown from our own song. When you sell them, sell them to someone who will listen.”','“We left our world so long ago that the Vigil is the only home our children have known.”','“Bastion’s people bring us alloys and medicine. Expectation’s bring silk and noise. We welcome both.”','“The relics are memories made solid. They are expensive because forgetting is expensive.”','“Your Darts, your raiders: they do not come here. The shield is not only for show.”'];
 const statBar=(l,v,mx)=>`<div class="sr"><span>${l}</span><i><b style="width:${Math.min(100,v/mx*100).toFixed(0)}%"></b></i></div>`;
 const sbtn=(label,act,id,dis,alt)=>`<button class="sb${alt?' alt':''}" data-act="${act}" data-id="${id||''}"${dis?' disabled':''}>${label}</button>`;
 // ---------- hub services: vendors, fleet terminal, lockers, sleep ----------
@@ -2426,18 +2649,18 @@ function vendorBody(v){const cr=prof.credits,A=act();let B='';
   if(v.crystals){const tr=crystalTrade(A.crystal);
     B+=`<h4>WARP CRYSTALS</h4><p class="note" style="text-align:left">Fitted to ${shipLabel(A)}: ${cryLine(A.crystal)}${tr?` · trade-in value ${fmtC(tr)} cr`:''}</p><div class="grid">`+v.crystals.map(k=>{const C=CRYSTALS[k],c=Math.max(0,C.price-tr);
       return `<div class="it"><h3>${C.n}</h3><p>${C.d}<br><b>${C.c}</b> jumps · list ${fmtC(C.price)} cr</p>`+sbtn((tr?'Swap · ':'Buy · ')+fmtC(c)+' cr','cry',k,cr<c,true)+'</div>'}).join('')+'</div>'}
-  if(v.ships||v.used){const fb=freeBerth('bastion');
-    B+=`<h4>${v.used?'PRE-OWNED HULLS':'NEW HULLS'}</h4><p class="note" style="text-align:left">Hulls come without a warp crystal and with half a tank. To keep your current ship you need a free, paid-up berth at Bastion${fb?' · you have one free ('+vendorName(fb.v)+')':' · <b>you have none free</b>: lease one at Kade-Mitsu Berths or Orrin & Vale Docks, or trade your ship in'}.</p><div class="grid">`;
+  if(v.ships||v.used){const fb=dealBerth(v),at=v.site==='bastion'?'Bastion':siteName(v.site)+' or Bastion';
+    B+=`<h4>${v.used?'PRE-OWNED HULLS':'NEW HULLS'}</h4><p class="note" style="text-align:left">Hulls come without a warp crystal and with half a tank. To keep your current ship you need a free, paid-up berth at ${at}${fb?' · you have one free ('+vendorName(fb.v)+')':' · <b>you have none free</b>: lease one '+(v.site==='vigil'?'from the Keeper of the Cradle here':'at Kade-Mitsu Berths or Orrin & Vale Docks')+', or trade your ship in'}.</p><div class="grid">`;
     const offer=shipOffer(v,A),fit=t=>cargoUsed()<=capFor(t);
     const card=(t,price,id,note)=>{const s=SHIPS[t],n=prof.fleet.filter(e=>e.type===t).length;
-      return `<div class="it${n?' own':''}"><h3>${s.name}</h3><p>${note||s.desc}${n?`<br>You own ${n}.`:''}</p>${statBar('Hull',s.hull,230)}${statBar('Cargo',s.cargo,60)}${statBar('Fuel tank',s.fuel,220)}${statBar('Thrust',s.thrust,1.3)}`+
+      return `<div class="it${n?' own':''}"><h3>${s.name}</h3><p>${note||s.desc}${n?`<br>You own ${n}.`:''}</p>${statBar('Hull',s.hull,230)}${statBar('Shield',s.shield,380)}${statBar('Cargo',s.cargo,60)}${statBar('Fuel tank',s.fuel,220)}${statBar('Thrust',s.thrust,1.3)}`+
         sbtn('Buy & fly · '+fmtC(price)+' cr','shipB',id+':fly',!fb||cr<price||!fit(t),true)+' '+sbtn('Buy & store','shipB',id+':store',!fb||cr<price)+' '+sbtn('Trade in yours · '+fmtC(price-offer)+' cr','shipB',id+':trade',cr<price-offer||!fit(t))+'</div>'};
     if(v.ships)B+=v.ships.map(t=>card(t,shipPrice(v,t),'n'+t)).join('');
     else{const st=usedStock(v);B+=st.length?st.map(o=>card(o.type,o.price,'u'+o.i,o.note+'.')).join(''):'<p class="note">Sold out until your next landing.</p>'}
     B+='</div>';
-    const stored=prof.fleet.filter(e=>{const b=berthOf(e);return b&&b.site==='bastion'});
-    B+=`<h4>SELL TO ${v.short||v.name.toUpperCase()}</h4><p class="note" style="text-align:left">They’ll pay ${fmtC(offer)} cr for your ${shipLabel(A)} as a trade-in. Ships in your Bastion berths can be sold outright.</p>`+
-      (stored.length?'<div class="grid">'+stored.map(e=>`<div class="it own"><h3>${shipLabel(e)}</h3><p>In ${vendorName(berthOf(e).v)}</p>`+sbtn('Sell · '+fmtC(shipOffer(v,e))+' cr','shipS',e.uid,false,true)+'</div>').join('')+'</div>':'<p class="note" style="text-align:left">No ships in Bastion berths.</p>')}
+    const stored=prof.fleet.filter(e=>{const b=berthOf(e);return dealsWith(v,b)&&!inTransit(e)});
+    B+=`<h4>SELL TO ${v.short||v.name.toUpperCase()}</h4><p class="note" style="text-align:left">They’ll pay ${fmtC(offer)} cr for your ${shipLabel(A)} as a trade-in. Ships in your berths at ${at} can be sold outright.</p>`+
+      (stored.length?'<div class="grid">'+stored.map(e=>`<div class="it own"><h3>${shipLabel(e)}</h3><p>In ${vendorName(berthOf(e).v)}</p>`+sbtn('Sell · '+fmtC(shipOffer(v,e))+' cr','shipS',e.uid,false,true)+'</div>').join('')+'</div>':'<p class="note" style="text-align:left">No ships in berths at '+at+'.</p>')}
   if(v.berth){const mine=prof.berths.filter(b=>b.v===v.id);
     B+=`<h4>BERTHS</h4><p class="note" style="text-align:left">${v.terms}</p>`+(mine.length?'<div class="grid">'+mine.map(b=>{const s=berthShip(b),ok=berthOk(b);
       return `<div class="it own"><h3>Berth ${b.id}</h3><p>${s?shipLabel(s):'Empty'}<br>${ok?'Paid through day '+b.until:'<b style="color:#ff8a6b">Lapsed</b> · ship clamped until renewed'}</p>`+v.berth.map(([d,p],i)=>sbtn('+'+d+' day'+(d>1?'s':'')+' · '+fmtC(p)+' cr','bRen',b.id+':'+i,cr<p)).join(' ')+(s?'':' '+sbtn('Give it up','bEnd',b.id))+'</div>'}).join('')+'</div>':'')+
@@ -2463,7 +2686,7 @@ function stashBody(){const s=stashSite,st=prof.stash[s],cap=stashCap(s),n=stashU
   return `<p class="note" style="text-align:left">Hold ${used} / ${hc} · locker ${n} / ${cap}</p>`+(ids.length?'<table class="mk"><tr><th>Good</th><th>Hold</th><th></th><th>Locker</th><th></th></tr>'+ids.map(g=>`<tr><td><b>${GOODS[g].name}</b></td><td>${prof.cargo[g]||'·'}</td><td>${sbtn('Store 1','stIn',g+':1',!prof.cargo[g]||n>=cap)}${sbtn('Store all','stIn',g+':999',!prof.cargo[g]||n>=cap,true)}</td><td>${st[g]||'·'}</td><td>${sbtn('Take 1','stOut',g+':1',!st[g]||used>=hc)}${sbtn('Take all','stOut',g+':999',!st[g]||used>=hc,true)}</td></tr>`).join('')+'</table>':'<p class="note">Nothing in your hold or the locker.</p>')}
 function acquireShip(t,price,mode){const A=act(),P=prof;
   if(mode==='trade'){const cr=shipOffer(curV,A);if(P.credits<price-cr||cargoUsed()>capFor(t))return false;P.credits-=price-cr;P.fleet.splice(P.fleet.indexOf(A),1);P.fleet.push(newShipEntry(t));toast('Traded in your '+SHIPS[A.type].name+' · the '+SHIPS[t].name+' is on your pad',3);return true}
-  const fb=freeBerth('bastion');if(!fb||P.credits<price)return false;if(mode==='fly'&&cargoUsed()>capFor(t))return false;
+  const fb=dealBerth(curV);if(!fb||P.credits<price)return false;if(mode==='fly'&&cargoUsed()>capFor(t))return false;
   P.credits-=price;const e=newShipEntry(t);P.fleet.push(e);
   if(mode==='fly'){A.berth=fb.id;toast('Your '+SHIPS[A.type].name+' goes to '+vendorName(fb.v)+' · the '+SHIPS[t].name+' is on your pad',3)}else{e.berth=fb.id;toast(SHIPS[t].name+' '+e.reg+' stored at '+vendorName(fb.v),3)}
   return true}
@@ -2637,7 +2860,7 @@ function candidates(site){const C=CO(),d=today(),R=lcg(d*7919+site.charCodeAt(0)
   return out.filter(c=>!C||!C.hired.includes(c.id))}
 function charterOffers(corp){const C=CO(),d=today(),ci=Object.keys(CORPS).indexOf(corp),K=CORPS[corp],R=lcg(d*104729+ci*7+13),out=[];
   for(let i=0;i<5;i++){const x=R(),type=x<.5?'drover':x<.85?'carrack':'leviathan',cap=FREIGHTERS[type].cap,units=Math.round(cap*(.62+R()*.38)/10)*10;
-    const from=R()<.5?K.hq:SITES[Math.floor(R()*SITES.length)].id,others=SITES.filter(s=>s.id!==from),to=others[Math.floor(R()*others.length)].id,good=K.goods[Math.floor(R()*K.goods.length)],h=coHours(from,to);
+    const from=R()<.5?K.hq:HUBS[Math.floor(R()*HUBS.length)].id,others=HUBS.filter(s=>s.id!==from),to=others[Math.floor(R()*others.length)].id,good=K.goods[Math.floor(R()*K.goods.length)],h=coHours(from,to);
     out.push({id:d+'-'+corp+'-'+i,corp,good,units,from,to,hours:h,pay:Math.round(units*5.5*h/30*(.9+R()*.3)*(corp==='sun'?1.12:1)/10)*10})}
   return out.filter(o=>!C||!C.taken.includes(o.id))}
 // every frame: ships arriving; once per game day: wages and dock fees
@@ -2674,7 +2897,7 @@ function crewTable(){const C=CO();if(!C.crew.length)return '<p class="note" styl
 function fleetCards(filter){const C=CO(),list=C.ships.filter(filter||(()=>true));if(!list.length)return '<p class="note" style="text-align:left">No freighters. Buy one at Amor Shipyards (Expectation), Kade-Mitsu Freight Yards (Bastion) or Halvorsen Yards (the Ring).</p>';
   return '<div class="grid">'+list.map(s=>{const F=FREIGHTERS[s.type],need=crewNeed(s),nk=Object.keys(need),crew=shipCrew(s);let btn='';
     if(!atSea(s)){btn=sbtn(nk.length?'Auto-assign crew':'Crew complete','cxAuto',s.id,!nk.length,!!nk.length)+' '+sbtn('Release crew','cxRel',s.id,!crew.length);
-      if(!nk.length)btn+='<div style="margin-top:6px">'+SITES.filter(x=>x.id!==s.site).map(x=>{const fu=fuelNeed(s,x.id);return sbtn('Reposition to '+x.name+' · fuel '+fu,'cxFerry',s.id+'|'+x.id,s.fuel<fu)}).join(' ')+'</div>'}
+      if(!nk.length)btn+='<div style="margin-top:6px">'+HUBS.filter(x=>x.id!==s.site).map(x=>{const fu=fuelNeed(s,x.id);return sbtn('Reposition to '+x.name+' · fuel '+fu,'cxFerry',s.id+'|'+x.id,s.fuel<fu)}).join(' ')+'</div>'}
     return `<div class="it${atSea(s)?'':' own'}"><h3>${s.name} · ${F.name}</h3><p>${F.cls} · hold ${fmtC(F.cap)} · ${fStatus(s)}<br>Crew ${crew.length}/${Object.values(F.crew).reduce((a,b)=>a+b,0)}${nk.length?' · <span style="color:#ff8a6b">needs '+nk.map(r=>need[r]+' '+ROLES[r].n.toLowerCase()+(need[r]>1?'s':'')).join(', ')+'</span>':' · avg skill '+crewSkill(s).toFixed(1)}${s.runs?' · '+s.runs+' runs':''} · fuel ${Math.floor(s.fuel||0)}/${FTANK[s.type]}</p>${btn}</div>`}).join('')+'</div>'}
 function charterBody(v){const K=CORPS[v.charter],C=CO();let B=`<h4>${K.name.toUpperCase()} · CORPORATE CHARTERS</h4><p class="note" style="text-align:left">${K.pitch} Charters are for registered companies with crewed freighters. Pick a load, assign an idle freighter at the loading hub, and it flies the run on its own. Pay lands in your treasury on delivery. New charters are posted every morning.</p>`;
   if(!C)return B+noCoNote();
@@ -2706,7 +2929,7 @@ function coAct(a,id){const P=prof,C=CO();
     case 'cxDep':{const n=Math.min(+id,P.credits);if(n<=0)return false;P.credits-=n;C.cash+=n;coLog('Deposit from owner',n);return true}
     case 'cxWd':{const n=Math.min(+id,Math.floor(C.cash));if(n<=0)return false;C.cash-=n;P.credits+=n;coLog('Withdrawal to owner',-n);return true}
     case 'cxRen':{const el=$('coName'),nm=(el&&el.value||'').trim().replace(/[<>&"]/g,'');if(nm.length<3||P.credits<RENAME_FEE){toast('Type the new name first',2);return false}P.credits-=RENAME_FEE;coLog('Renamed from '+C.name,0);C.name=nm;return true}
-    case 'cxDis':if(C.ships.length||C.crew.length)return false;if(SITES.some(x=>stockUsed(whOf(x.id)))){toast('Sell the goods in your company warehouses first',3);return false}P.credits+=Math.max(0,Math.floor(C.cash));toast(C.name+' is dissolved',3);P.co=null;return true;
+    case 'cxDis':if(C.ships.length||C.crew.length)return false;if(HUBS.some(x=>stockUsed(whOf(x.id)))){toast('Sell the goods in your company warehouses first',3);return false}P.credits+=Math.max(0,Math.floor(C.cash));toast(C.name+' is dissolved',3);P.co=null;return true;
     case 'cxHire':{const [site,cid]=id.split('|'),c=candidates(site).find(x=>x.id===cid);if(!c||C.cash<c.wage*2)return false;C.cash-=c.wage*2;C.hired.push(c.id);if(C.hired.length>200)C.hired.splice(0,100);
       C.crew.push({id:C.nid++,name:c.name,role:c.role,skill:c.skill,wage:c.wage,ship:null});coLog('Hired '+c.name+' ('+ROLES[c.role].n+')',-c.wage*2);
       const s=C.ships.find(x=>!atSea(x)&&crewNeed(x)[c.role]);if(s){C.crew[C.crew.length-1].ship=s.id;toast(c.name+' joins the crew of '+s.name,2.5)}else toast(c.name+' is on the payroll',2.5);return true}
@@ -2839,7 +3062,7 @@ function updateFleetVis(){const C=CO(),show=!inStation&&state!=='title';
     if(sc.f&&d<30000&&state!=='dead'){v.d.style.display='block';v.d.style.transform=`translate(${sc.x+10}px,${sc.y-8}px)`;v.d.firstChild.textContent=s.name;v.d.lastChild.textContent=fmtD(d)+' · '+(st==='transit'?'→ '+siteName(legOf(s).to):st==='queued'?'in queue':'moored')}else v.d.style.display='none'}
   for(const id in FV)if(!live.has(+id)){FV[id].g.visible=false;FV[id].d.style.display='none';if(!C||!fShip(id)){scene.remove(FV[id].g);FV[id].d.remove();delete FV[id]}}
   // other companies' freighters waiting at the hub nearest to you
-  let site=null;if(show){const ns=nearestStar(camera.position);if(ns.d<SYS_NEAR(ns.b.sys))site=siteOfSys(ns.b.sys)}
+  let site=null;if(show){const ns=nearestStar(camera.position);if(ns.d<SYS_NEAR(ns.b.sys))site=HUBS.find(x=>x.sys===ns.b.sys)}
   const taken=new Set();if(site&&C)for(const s of C.ships)if(legState(s)==='queued'&&legOf(s).to===site.id)taken.add(qSlot(s));
   const n=site?Math.min(8,npcCount(site.id,prof.clock)):0;let k=0;
   for(let i=0;i<8;i++){if(!NPCQ[i]){NPCQ[i]=freighterModel(['drover','carrack','drover','leviathan','carrack','drover','carrack','leviathan'][i]);scene.add(NPCQ[i])}const m=NPCQ[i];
@@ -2910,10 +3133,10 @@ const amtN=()=>comsAmt==='max'?1e9:comsAmt;
 const gainTxt=n=>`<span style="color:${n>=0?'#7dffb0':'#ff8a6b'}">${n>=0?'+':'−'}${fmtC(Math.abs(n))}</span>`;
 function marketBody(){const C=CO(),site=comsHub,w=whOf(site),room=whRoom(site),ships=C.ships.filter(s=>!legOf(s)&&s.site===site);
   let B=`<p class="note" style="text-align:left">Buy and sell at any hub from here. Goods go into your company warehouse at that hub until you sell them or load them onto a freighter. Big orders move the price; it settles back over a day or so. Treasury <b>${fmtC(C.cash)} cr</b></p><div class="devRow">`+
-    SITES.map(x=>{const n=stockUsed(whOf(x.id));return sbtn(x.name+(n?' · '+fmtC(n)+' stored':''),'cxHub',x.id,false,x.id===site)}).join('')+'</div>'+
+    HUBS.map(x=>{const n=stockUsed(whOf(x.id));return sbtn(x.name+(n?' · '+fmtC(n)+' stored':''),'cxHub',x.id,false,x.id===site)}).join('')+'</div>'+
     `<h4>${siteName(site).toUpperCase()} · WAREHOUSE ${fmtC(WCAP-room)} / ${fmtC(WCAP)}</h4>`+amtRow()+
     '<table class="mk"><tr><th>Good</th><th>In warehouse</th><th>Buy</th><th></th><th>Sell</th><th></th></tr>';
-  for(const g of GOOD_IDS){const stocked=MARKETS[site].sells.includes(g),have=stockQ(w,g),bq=buyMax(site,g,amtN(),room),sq=Math.min(amtN(),have),best=SITES.reduce((a,x)=>unitPrice(x.id,g,'sell')>unitPrice(a.id,g,'sell')?x:a,SITES[0]),sr=sq?sellQuote(site,g,sq):0;
+  for(const g of GOOD_IDS){const stocked=MARKETS[site].sells.includes(g),have=stockQ(w,g),bq=buyMax(site,g,amtN(),room),sq=Math.min(amtN(),have),best=HUBS.reduce((a,x)=>unitPrice(x.id,g,'sell')>unitPrice(a.id,g,'sell')?x:a,HUBS[0]),sr=sq?sellQuote(site,g,sq):0;
     B+=`<tr><td>${GOODS[g].name}<small>Sells best at ${best.name} · ${fmtC(unitPrice(best.id,g,'sell'))}</small></td><td>${have?fmtC(have)+`<small>paid ${fmtC(w[g].c)} each</small>`:'—'}</td>`+
       (stocked?`<td>${fmtC(unitPrice(site,g,'buy'))}</td><td>${sbtn(bq?'Buy '+fmtC(bq)+' · '+fmtC(buyQuote(site,g,bq))+' cr':room<=0?'Warehouse full':DEPTH[g]-pressOf(site,g)<1?'Sold out for now':'Not enough cash','cxWBuy',g,!bq,!!bq)}</td>`:'<td class="na">not stocked</td><td></td>')+
       `<td>${fmtC(unitPrice(site,g,'sell'))}</td><td>${have?sbtn('Sell '+fmtC(sq)+' · '+fmtC(sr)+' cr','cxWSell',g)+`<small>${gainTxt(sr-sq*w[g].c)} cr profit</small>`:''}</td></tr>`}
@@ -2928,7 +3151,7 @@ function loadBody(s,ready,fly){const C=CO(),here=s.site,h=holdOf(s),w=whOf(here)
   if(!ready)return B;
   const cost=stockCost(h);
   B+=`<h4>LAUNCH${used?'':' · EMPTY'}</h4>`+(used?'<div class="devRow" style="align-items:center"><span class="note" style="margin:0">When it docks</span>'+Object.entries(PLANS).map(([k,l])=>sbtn(l,'cxPlan',k,false,comsPlan===k)).join('')+'</div>':'<p class="note" style="text-align:left">The hold is empty, so this just moves the freighter.</p>')+
-    '<table class="mk"><tr><th>Destination</th>'+(used?'<th>Cargo sells for</th><th>Profit</th>':'')+'<th>Trip</th><th>Fuel</th><th></th></tr>'+SITES.filter(x=>x.id!==here).map(x=>{const rev=Object.entries(h).reduce((a,[g,e])=>a+sellQuote(x.id,g,e.q),0),fu=fuelNeed(s,x.id),dis=s.fuel<fu;
+    '<table class="mk"><tr><th>Destination</th>'+(used?'<th>Cargo sells for</th><th>Profit</th>':'')+'<th>Trip</th><th>Fuel</th><th></th></tr>'+HUBS.filter(x=>x.id!==here).map(x=>{const rev=Object.entries(h).reduce((a,[g,e])=>a+sellQuote(x.id,g,e.q),0),fu=fuelNeed(s,x.id),dis=s.fuel<fu;
       return `<tr><td>${x.name}</td>${used?`<td>${fmtC(rev)}</td><td>${gainTxt(rev-cost)}</td>`:''}<td>${coHours(here,x.id)}h + queue</td><td>${fu}${dis?' <span style="color:#ff8a6b">low</span>':''}</td><td>${sbtn('Launch','cxGo',s.id+'|'+x.id,dis,true)}${fly?' '+sbtn('Fly it yourself','cxGo',s.id+'|'+x.id+'|h',dis):''}</td></tr>`}).join('')+'</table>'+
     (used?'<p class="note" style="text-align:left">Estimates use today’s prices. The sale happens at the price when the freighter docks.</p>':'');
   return B}
@@ -2949,13 +3172,13 @@ function ordersBody(){const C=CO(),s=comsSel&&fShip(comsSel);
   if(!fly)B+='<p class="note" style="text-align:left">To fly a freighter yourself, give its orders while you are at the hub where it is moored, or fly out and dock aboard one under way (U).</p>';
   return B}
 function pricesBody(){
-  let B='<p class="note" style="text-align:left">Live prices for a single unit at every hub’s exchange: what you pay to buy, and what you get when you sell. Goods can only be bought where they are stocked. Your company’s big orders move these prices for a while.</p><table class="mk"><tr><th>Good</th>'+SITES.map(s=>`<th>${s.name}<br><span style="opacity:.6">buy / sell</span></th>`).join('')+'</tr>';
-  for(const g of GOOD_IDS){const buys=SITES.filter(s=>MARKETS[s.id].sells.includes(g)).map(s=>unitPrice(s.id,g,'buy')),sells=SITES.map(s=>unitPrice(s.id,g,'sell')),lo=Math.min(...buys),hi=Math.max(...sells);
-    B+=`<tr><td style="text-align:left">${GOODS[g].name}</td>`+SITES.map(s=>{const st=MARKETS[s.id].sells.includes(g),b=unitPrice(s.id,g,'buy'),p=unitPrice(s.id,g,'sell');return `<td>${st?`<span style="color:${b===lo?'#7dffb0':'inherit'}">${b}</span>`:'—'} / <span style="color:${p===hi?'#ffc46b':'inherit'}">${p}</span></td>`}).join('')+'</tr>'}
+  let B='<p class="note" style="text-align:left">Live prices for a single unit at every hub’s exchange: what you pay to buy, and what you get when you sell. Goods can only be bought where they are stocked. Your company’s big orders move these prices for a while.</p><table class="mk"><tr><th>Good</th>'+HUBS.map(s=>`<th>${s.name}<br><span style="opacity:.6">buy / sell</span></th>`).join('')+'</tr>';
+  for(const g of GOOD_IDS){const buys=HUBS.filter(s=>MARKETS[s.id].sells.includes(g)).map(s=>unitPrice(s.id,g,'buy')),sells=HUBS.map(s=>unitPrice(s.id,g,'sell')),lo=Math.min(...buys),hi=Math.max(...sells);
+    B+=`<tr><td style="text-align:left">${GOODS[g].name}</td>`+HUBS.map(s=>{const st=MARKETS[s.id].sells.includes(g),b=unitPrice(s.id,g,'buy'),p=unitPrice(s.id,g,'sell');return `<td>${st?`<span style="color:${b===lo?'#7dffb0':'inherit'}">${b}</span>`:'—'} / <span style="color:${p===hi?'#ffc46b':'inherit'}">${p}</span></td>`}).join('')+'</tr>'}
   return B+'</table><p class="note" style="text-align:left"><span style="color:#7dffb0">Green</span>: cheapest place to buy. <span style="color:#ffc46b">Gold</span>: best place to sell.</p>'}
 function queuesBody(){const C=CO(),t=prof.clock;
   let B='<p class="note" style="text-align:left">Freighters are too big for landing pads. They wait in line in each hub’s holding area for a freight dock, then unload. Waits rise and fall through the day as traffic comes and goes. Your own ships in line count too.</p><div class="grid">';
-  for(const x of SITES){const id=x.id,mine=C?C.ships.filter(s=>{const L=legOf(s);return L&&L.to===id&&legState(s)!=='transit'&&legState(s)!=='helm'}):[],idle=C?C.ships.filter(s=>!legOf(s)&&s.site===id):[];
+  for(const x of HUBS){const id=x.id,mine=C?C.ships.filter(s=>{const L=legOf(s);return L&&L.to===id&&legState(s)!=='transit'&&legState(s)!=='helm'}):[],idle=C?C.ships.filter(s=>!legOf(s)&&s.site===id):[];
     B+=`<div class="it"><h3>${x.name}</h3><p>${QBAYS[id]} freight dock${QBAYS[id]>1?'s':''} · <b>${npcCount(id,t)+mine.length}</b> freighter${npcCount(id,t)+mine.length===1?'':'s'} in line now<br>Wait if you arrive now: <b>${hmDur(npcWait(id,t)+(C?ownAhead(id,t)/QBAYS[id]:0))}</b>, then unloading (Drover ${FSERVE.drover} min · Carrack ${FSERVE.carrack} · Leviathan ${FSERVE.leviathan})<br>Next 12 hours: ${[3,6,9,12].map(h=>'+'+h+'h '+hmDur(npcWait(id,t+h*60))).join(' · ')}`+
       (mine.length?'<br>Yours here: '+mine.map(s=>s.name+' ('+(legState(s)==='queued'?'docks '+hmOf(legOf(s).dockAt-FSERVE[s.type]):'unloading')+')').join(', '):'')+(idle.length?'<br>Moored: '+idle.map(s=>s.name).join(', '):'')+'</p></div>'}
   return B+'</div>'}
@@ -3000,13 +3223,13 @@ LEVELS.bastion.MC.N='#1e3446';LEVELS.bastion.npc.push({ch:'N',n:3});
 {const e2=LEVELS.bastion.extra2;LEVELS.bastion.extra2=function(d,c){e2(d,c);
   sign('COMS HUB','Fleet command · prices · dock queues','#5fd8ff',61*CELL,5.2,26*CELL+.06,0,9);
   sign('COMS HUB','Fleet command · down this passage','#5fd8ff',61*CELL,5,23*CELL-.06,Math.PI,5);
-  // a live galaxy display: four suns and a gold spark for each of your freighters
+  // a live galaxy display: five suns and a gold spark for each of your freighters
   const x0=61*CELL,z0=31.5*CELL,g=new THREE.Group();g.position.set(x0,0,z0);inScene.add(g);
   const base=new THREE.Mesh(new THREE.CylinderGeometry(2.6,3,.6,40),new THREE.MeshStandardMaterial({color:0x1a2232,metalness:.6,roughness:.4}));base.position.y=.3;g.add(base);
   const rim=new THREE.Mesh(new THREE.TorusGeometry(2.7,.05,8,64).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:0x5fd8ff}));rim.position.y=.62;g.add(rim);
   const disc=new THREE.Mesh(new THREE.CircleGeometry(2.5,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x5fd8ff,transparent:true,opacity:.12,blending:THREE.AdditiveBlending,depthWrite:false}));disc.position.y=2.4;g.add(disc);
-  const K=4.4/150000,mini=(p,o)=>o.set((p.x)*K,2.45,(p.z+75000)*K);
-  STAR_POS.forEach((p,i)=>{const s=addSprite(softTex,1.5,[0xffcc70,0xbcd4ff,0xff9ab8,0x9fffe0][i],.95);mini(p,s.position);g.add(s)});
+  const K=4.4/150000,mini=(p,o)=>o.set((p.x)*K,2.45+p.y*K,(p.z+75000)*K);
+  STAR_POS.forEach((p,i)=>{const s=addSprite(softTex,1.5,[0xffcc70,0xbcd4ff,0xff9ab8,0x9fffe0,0xff5a4a][i],.95);mini(p,s.position);g.add(s)});
   const lane=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(LANES.flatMap(([a,b])=>[mini(STAR_POS[a],new V3()),mini(STAR_POS[b],new V3())])),new THREE.LineBasicMaterial({color:0x5fd8ff,transparent:true,opacity:.35}));g.add(lane);
   const dots=[];for(let i=0;i<16;i++){const s=addSprite(softTex,.8,0xffc46b,1);s.visible=false;g.add(s);dots.push(s)}
   lvAnim.push(t=>{disc.rotation.y=t*.05;const C=CO(),sh=C?C.ships:[];for(let i=0;i<16;i++){const s=sh[i],d=dots[i];if(!s){d.visible=false;continue}
@@ -3039,7 +3262,7 @@ function renderPanel(){
   else if(k==='contracts'){T='Contracts';S='Raiders fly Dart fighters inside the red lattice spheres. Fly in to start a wave; clear it to get paid.';
     B='<div class="grid">'+ZONES.map((z,i)=>{const n=Math.min(2+z.level,7);return `<div class="it"><h3>${z.name}</h3><p>${z.sys?'Vesper system, above Bastion Station.':'Helion system, above the plane between Ossia and Halcyon.'}<br>Next: wave ${z.level} · ${n} Darts · ${200+z.level*100} cr bonus plus 120 cr per kill.</p>`+(target===targets.indexOf(z.body)?sbtn('✓ Current target · clear','course','x',false):sbtn('Set as target','course',i,false,true))+'</div>'}).join('')+'</div>'+
       '<p class="note" style="text-align:left">Rules of engagement: Darts never leave their zone. While they are alive your warp drive is jammed. Stay outside the lattice for 6 seconds and they lose interest.</p>'}
-  else if(k==='bar'){const BR=LV.bar,RL=LV===LEVELS.zenith?RUMORS_Z:LV===LEVELS.vigil?RUMORS_V:RUMORS;T=BR.title;S=BR.sub;
+  else if(k==='bar'){const BR=LV.bar,RL=LV===LEVELS.zenith?RUMORS_Z:LV===LEVELS.vigil?RUMORS_V:LV.rumors||RUMORS;T=BR.title;S=BR.sub;
     B=`<p class="quote">${RL[rumor%RL.length]}</p>`+sbtn('Ask about something else','rumor','',false,true)}
   else if(k==='freight'){const used=cargoUsed(),cap=cargoCap(),offers=freightOffers();T=curSite.id==='vigil'?'Courier Hall':curSite.id==='zenith'?'Freight Office':'Freight Board';
     S='Sealed loads for a flat fee. They take hold space and pay out the moment you land at the destination. Hold '+used+' / '+cap+'.';
@@ -3087,14 +3310,14 @@ function drawMap(){
   g.font='600 11px "Chakra Petch",sans-serif';g.fillStyle='rgba(127,216,255,.6)';g.textAlign='center';
   for(const [a,b] of LANES){const A=mapXY(STAR_POS[a]),B=mapXY(STAR_POS[b]),d=STAR_POS[a].distanceTo(STAR_POS[b]);g.fillText(fmtD(d)+' · ~'+Math.round(d/WARP_V+4)+'s warp',(A[0]+B[0])/2,(A[1]+B[1])/2-5)}
   const tb=targets[target];
-  for(let s=0;s<4;s++){const [cx,cy]=mapXY(STAR_POS[s]),k=MAPK(s),star=stars.find(b=>b.sys===s);
+  for(let s=0;s<5;s++){const [cx,cy]=mapXY(STAR_POS[s]),k=MAPK(s),star=stars.find(b=>b.sys===s);
     const gl=g.createRadialGradient(cx,cy,0,cx,cy,30);gl.addColorStop(0,SYS_COL[s]);gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.beginPath();g.arc(cx,cy,30,0,TAU);g.fill();
     g.strokeStyle='rgba(125,155,210,.28)';g.lineWidth=1;for(const P of planets)if(P.sys===s){g.beginPath();g.arc(cx,cy,P.d.d*k,0,TAU);g.stroke()}
     for(const b of bodies)if(b.planet&&b.sys===s){const x=cx+(b.pos.x-STAR_POS[s].x)*k,y=cy+(b.pos.z-STAR_POS[s].z)*k,big=b.name==='Expectation';g.fillStyle=tb===b?'#7fd8ff':big?'#ffd27a':'#cfd8e6';g.beginPath();g.arc(x,y,big?5:2.4,0,TAU);g.fill();
       mapHits.push({x,y,r:7,b,label:b.name});if(big||tb===b){g.fillStyle=big?'#ffd27a':'#7fd8ff';g.font='600 11px "Chakra Petch",sans-serif';g.textAlign='left';g.fillText(b.name,x+7,y+4)}}
     g.fillStyle='#fff';g.beginPath();g.arc(cx,cy,4,0,TAU);g.fill();
-    g.font='700 15px Syncopate,sans-serif';g.textAlign='center';g.fillStyle=SYS_COL[s];g.fillText(SYS_NAMES[s].toUpperCase(),cx,cy+(s===1?-58:66));
-    g.font='600 11px "Chakra Petch",sans-serif';g.fillStyle='rgba(220,230,245,.7)';g.fillText(['Home system · Halvorsen Ring','Bastion Station · 4 worlds','Expectation, the city world','Vaelith space · the Radiant Vigil'][s],cx,cy+(s===1?-44:80));
+    g.font='700 15px Syncopate,sans-serif';g.textAlign='center';g.fillStyle=SYS_COL[s];g.fillText(SYS_NAMES[s].toUpperCase(),cx,cy+(s===1||s===4?-58:66));
+    g.font='600 11px "Chakra Petch",sans-serif';g.fillStyle='rgba(220,230,245,.7)';g.fillText(['Home system · Halvorsen Ring','Bastion Station · 4 worlds','Expectation, the city world','Vaelith space · the Radiant Vigil','Home of the Char · 120k above the plane'][s],cx,cy+(s===1||s===4?-44:80));
     if(star)mapHits.push({x:cx,y:cy,r:16,b:star,label:star.name});
     const so=siteOfSys(s);if(so){const p=so.body.pos,x=cx+(p.x-STAR_POS[s].x)*k,y=cy+(p.z-STAR_POS[s].z)*k;g.fillStyle=tb===so.body?'#7fd8ff':'#7dffb0';g.fillRect(x-4,y-4,8,8);g.textAlign='left';g.fillText(so.name,x+8,y+12);mapHits.push({x,y,r:9,b:so.body,label:so.name})}
     for(const z of ZONES)if(z.sys===s){const x=cx+(z.c.x-STAR_POS[s].x)*k,y=cy+(z.c.z-STAR_POS[s].z)*k;g.strokeStyle='rgba(255,90,61,.8)';g.beginPath();g.arc(x,y,Math.max(4,z.R*k),0,TAU);g.stroke()}
@@ -3112,9 +3335,9 @@ function drawMap(){
   const used=cargoUsed(),cap=cargoCap(),loc=inStation?curSite.name:(ns.d<SYS_NEAR(ns.b.sys)?SYS_NAMES[ns.b.sys]+' system':'Deep space between systems');
   let h=`<h4>LOCATION</h4><p><b>${loc}</b>${tb?`<br>Target: <b>${tb.name}</b>`:''}</p><h4>CARGO HOLD · ${used} / ${cap}</h4>`;
   const items=Object.entries(prof.cargo);h+=items.length?'<ul>'+items.map(([g2,q])=>`<li><b>${q}</b> × ${GOODS[g2].name}${prof.cost[g2]?` <span>(paid ${fmtC(prof.cost[g2])})</span>`:''}</li>`).join('')+'</ul>':'<p>Empty.</p>';
-  h+='<h4>FREIGHT JOBS</h4>'+(prof.jobs.length?'<ul>'+prof.jobs.map(j=>`<li>${j.name} · ${j.units}u → <b>${siteName(j.to)}</b> · ${fmtC(j.pay)} cr</li>`).join('')+'</ul>':'<p>None. Freight boards at every landing site.</p>');
+  h+='<h4>FREIGHT JOBS</h4>'+(prof.jobs.length?'<ul>'+prof.jobs.map(j=>`<li>${j.name} · ${j.units}u → <b>${siteName(j.to)}</b> · ${fmtC(j.pay)} cr</li>`).join('')+'</ul>':'<p>None. Freight boards at every trading hub.</p>');
   h+=fleetSide();
-  h+='<h4>WHAT EACH MARKET SELLS CHEAP</h4><ul>'+SITES.map(s=>`<li><b>${s.name}</b> (${SYS_NAMES[s.sys]}): ${hubSells(s.id).map(g2=>GOODS[g2].name).join(', ')}</li>`).join('')+'</ul><p>Buy where a good is stocked, sell where it is not.</p>';
+  h+='<h4>WHAT EACH MARKET SELLS CHEAP</h4><ul>'+HUBS.map(s=>`<li><b>${s.name}</b> (${SYS_NAMES[s.sys]}): ${hubSells(s.id).map(g2=>GOODS[g2].name).join(', ')}</li>`).join('')+'</ul><p>Buy where a good is stocked, sell where it is not.</p>';
   $('mapSide').innerHTML=h;
 }
 let mapOpen=false,mapPrev='fly',mapView='g',devArmed=false;
@@ -3146,7 +3369,7 @@ function devGoBody(b){fadeTo(()=>{devToSpace();if(state==='dead'||state==='lande
 function devGoZone(z){fadeTo(()=>{devToSpace();ship.visible=true;warp=false;state='fly';ship.position.copy(z.c).add(tA.set(0,z.R*.3,z.R*1.6));ship.lookAt(tB.copy(ship.position).multiplyScalar(2).sub(z.c));vel.set(0,0,0);throttle=0;camQ.copy(ship.quaternion);banner('TELEPORTED',z.name)})}
 function devGoHub(siteId,x,z,yaw){const site=SITES.find(s=>s.id===siteId);fadeTo(()=>{ship.visible=true;warp=false;enterStation(site);if(x!==undefined){pil.pos.set(x,0,z);pil.yaw=pil.head=yaw||0;pil.pitch=0}})}
 function devBody(){const B=(lbl,a)=>`<button class="sb alt" data-dev="${a}">${lbl}</button>`;let h='<div class="devTabs">'+[['space','Space'],['hubs','Hubs & rooms'],['cheats','Cheats'],['time','Time']].map(([k,l])=>`<button class="sb${devTab===k?' alt':''}" data-devtab="${k}">${l}</button>`).join('')+'</div>';
-  if(devTab==='space'){for(let s=0;s<4;s++){h+=`<h4>${SYS_NAMES[s].toUpperCase()}</h4><div class="devRow">`;
+  if(devTab==='space'){for(let s=0;s<5;s++){h+=`<h4>${SYS_NAMES[s].toUpperCase()}</h4><div class="devRow">`;
       bodies.forEach((b,i)=>{if(b.sys===s||(s===0&&b.sys===undefined))h+=`<button class="sb${b.sun?' alt':''}" data-dev="b:${i}">${b.name.replace(' · moon of ',' · ')}</button>`});
       for(const si of SITES)if(si.sys===s)h+=B(si.name+' approach','s:'+si.id);
       ZONES.forEach((z,i)=>{if(z.sys===s)h+=`<button class="sb" data-dev="z:${i}" style="border-color:#ff5a3d">${z.name}</button>`});h+='</div>'}

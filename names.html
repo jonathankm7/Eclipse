@@ -83,17 +83,17 @@ const D=[
   ['Helion','Home system and its orange star','Origin; 9 planets, asteroid belt, Skirmish Zone'],
   ['Vesper','Second system, blue-white star','Bastion Station, Picket Zone'],
   ['Amor','Third system, rose-coloured star','Planet Expectation and the Zenith Skyport'],
-  ['Seraph','Fourth system, violet-white star','Home of the Vaelith; the Radiant Vigil mothership']]],
+  ['Seraph','Fourth system, violet-white star','Home of the Vaelith; the Radiant Vigil mothership'],['Char','Fifth system, red star','Home of the Char; 120k above the plane of the other four']]],
  ['planets','Planets',['Name','System','Type','Moons'],[
   ['Cinder','Helion','Lava world',''],['Veyra','Helion','Desert rock','Ash'],['Thalassa','Helion','Ocean world with clouds','Lumen, Pell'],['Korrin','Helion','Red rock','Orra, Kest'],
   ['Ossia','Helion','Ringed gas giant','Vane, Iolo, Mott, Sere'],['Halcyon','Helion','Cyan gas giant','Quill, Bryn, Dace'],['Nyx','Helion','Ringed violet gas giant','Fen, Hale'],['Pale','Helion','Ice rock','Juno'],['Tarn','Helion','Green rock','Rook'],
   ['Morrow','Vesper','Lava world',''],['Sable','Vesper','Violet terran world','Tine'],['Aurel','Vesper','Ringed teal gas giant (seen from the Bastion plaza)','Wren, Zell, Cael'],['Glass','Vesper','Ice rock','Dross'],
   ['Ardent','Amor','Lava world',''],['Longing','Amor','Rose rock','Ember'],['Expectation','Amor','Huge planet-wide city (ecumenopolis); you can land here','Promise, Vow'],['Reverie','Amor','Ringed pink gas giant','Gale, Ires'],
-  ['Cantor','Seraph','Blue rock','Lark'],['Reliquary','Seraph','Terran world with clouds','Myr'],['Choir','Seraph','Ringed gold-and-blue gas giant (seen from the Vigil skylights)','Nell, Oro, Pyx']]],
+  ['Cantor','Seraph','Blue rock','Lark'],['Reliquary','Seraph','Terran world with clouds','Myr'],['Choir','Seraph','Ringed gold-and-blue gas giant (seen from the Vigil skylights)','Nell, Oro, Pyx'],['Gnarl','Char','Red-brown rock','Burr'],['Strive','Char','World of the Char: dark purple crust split by lava','None'],['Sorrow','Char','Ringed crimson gas giant','Weal, Scar']]],
  ['places','Landing sites and stations',['Name','Where','Notes'],[
   ['Bastion Station','Vesper','Rotating ring station; fly into its hangar to dock'],
   ['Zenith Skyport','Expectation, Amor','Landing pad on top of a spire at the north pole; open-air decks over the city'],
-  ['Radiant Vigil','Seraph','Vaelith mothership: gold spindle hull, crescent arcs, blue crystals, blue-gold shield; dock by rising into the blue portal underneath']]],
+  ['Radiant Vigil','Seraph','Vaelith mothership: gold spindle hull, crescent arcs, blue crystals, blue-gold shield; dock by rising into the blue portal underneath'],['Vharumma','Char','Living ship of the Char: reddish purple, spined, five-jawed; fly into the glowing mouth']]],
  ['rooms','Rooms and venues',['Name','Site','What happens there'],[
   ['Central Plaza','Bastion','Hub with galaxy hologram and the four League storefronts'],['Shipyard','Bastion','Three rival ship dealers and the display hulls'],['Outfitter','Bastion','Upgrades and paint'],['Armory','Bastion','Weapons and missiles'],
   ['The Low Orbit','Bastion','Cantina'],['Contracts office','Bastion','Combat zone board'],['Crew quarters','Bastion','Living rooms'],['Unit 7C · leased quarters','Bastion','Your rentable room: bed, locker, flight log terminal'],['Hangar 3','Bastion','Your active ship, two berth companies, the fleet terminal'],['Corridor','Bastion','Connecting halls'],
@@ -101,11 +101,11 @@ const D=[
   ['Skyport Promenade','Zenith','Central open-air deck with the gold monument'],['Observation Deck','Zenith','City lookout'],['Landing Deck','Zenith','Your parked ship'],['Lantern Bazaar','Zenith','Crowded covered market of manned stalls under strings of lights'],['Capsule Stacks','Zenith','Sleeping capsules by the night (yours is 14) and day lockers'],['Freight Office','Zenith','Shipping jobs'],['The Long Wait','Zenith','Sky lounge'],['Passage','Zenith','Connecting halls'],
   ['Grand Concourse','Vigil','Hub with the great floating crystal'],['Gardens of Light','Vigil','Crystal garden under a skylight'],['Hall of Offerings','Vigil','Commodity market'],['Courier Hall','Vigil','Shipping jobs'],['The Sanctum','Vigil','The Lightkeeper'],['Docking Cradle','Vigil','Your parked ship, the Lightwell and the fleet terminal'],['Chambers of Stillness','Vigil','Guest rooms, sealed to outsiders for now'],['Lightway','Vigil','Connecting halls']]],
  ['ships','Ships',['Name','Role','Price · cargo'],[
-  ['Vessel','Your starting ship','900 cr new · 10 units · 100 fuel'],['Kestrel','Interceptor','2,000 cr · 8 units'],['Bulwark','Heavy gunship','3,800 cr · 32 units'],['Corsair','Elite multirole fighter','6,500 cr · 18 units'],['Mule','Bulk hauler, four engines','5,200 cr · 60 units · 220 fuel'],
+  ['Vessel','Your starting ship','900 cr new · 10 units · 100 fuel'],['Kestrel','Interceptor','2,000 cr · 8 units'],['Bulwark','Heavy gunship','3,800 cr · 32 units'],['Corsair','Elite multirole fighter','6,500 cr · 18 units'],['Mule','Bulk hauler, four engines','5,200 cr · 60 units · 220 fuel'],['Orison','Vaelith courier, sold on the Radiant Vigil','8,800 cr · 12 units'],['Cantillon','Vaelith duelist, sold on the Radiant Vigil','13,500 cr · 22 units'],['Vesperine','Vaelith pilgrim ship, sold on the Radiant Vigil','19,500 cr · 48 units'],
   ['ECL-101, ECL-102 …','Registrations given to every ship you own','Duplicates of a type allowed'],['Dart','Enemy raider fighter, slow and easy to hit','Flown by raiders in combat zones']]],
  ['people','Aliens and characters',['Name','Who','Where'],[
   ['Vaelith','The alien species: tall, robed, gliding, ivory and gold with blue crescent halos','Radiant Vigil, a few visit Zenith'],
-  ['Lightkeeper Aurenthe','Vaelith elder you can speak with','The Sanctum, Radiant Vigil'],
+  ['Char','Alien race living around the star Char, also called the Kull','Vharumma, over Strive'],['Charlings','Small six-legged running Char with four amber eyes','Vharumma'],['The Broodmind','The great eye that speaks for the Char','Vharumma'],['Lightkeeper Aurenthe','Vaelith elder you can speak with','The Sanctum, Radiant Vigil'],
   ['Ossa','Bartender','The Low Orbit, Bastion'],['Mireille','Host','The Long Wait, Zenith'],
   ['Ithrael, Seluvane, Caelis, Vashari, Elunor, Tirael, Oseyne, Lirathi, Quessa, Aelwyn, Sorath, Iyune','Vaelith residents','Vigil and Zenith'],
   ['Tessa, Bram, Ilo, Quen, Marrow, Pip, Juno, Okke, Sela, Dov, Wren','Bastion residents (hovering orb bots)','Bastion'],
