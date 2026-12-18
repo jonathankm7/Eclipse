@@ -1166,7 +1166,7 @@ function repAdd(f,amt,why,quiet){if(!FACTIONS[f]||f==='kull'||!amt)return;const 
 // small things add up: one point for every "per" worth of x
 function repTrickle(f,x,per,why){const a=prof.repAcc||(prof.repAcc={}),k=f+':'+why;a[k]=(a[k]||0)+x/per;const n=Math.trunc(a[k]);if(n){a[k]-=n;repAdd(f,n,why,true)}}
 function repMeet(f){if(!FACTIONS[f]||f==='ind')return;const m=prof.met||(prof.met={});if(m[f])return;m[f]=1;toast('First dealings with '+FACTIONS[f].name+' · they see you as '+repWord(repOf(f)).toLowerCase()+' · Y shows every faction',4)}
-function worthOf(){const C=CO();let w=prof.credits;for(const e of prof.fleet)w+=SHIPS[e.type].price*.5;if(C){w+=C.cash;for(const sh of C.ships)w+=FREIGHTERS[sh.type].price*.6;for(const q of C.sites||[])if(q.st==='done')w+=60000;for(const k in C.bld||{})w+=TOWERS[k].price*.75}return w}
+function worthOf(){const C=CO();let w=prof.credits;for(const e of prof.fleet)w+=SHIPS[e.type].price*.5;if(C){w+=C.cash;for(const sh of C.ships)w+=FREIGHTERS[sh.type].price*.6;for(const q of C.sites||[])if(q.st==='done')w+=60000;for(const k in C.bld||{})w+=pxAt(TOWERS[k],'zenith').price*.75}return w}
 function repTags(f){const C=CO(),t=[];if(f==='kull')return t;if(worthOf()>=1e6)t.push('Powerful');
   const fr=C?C.ships.length:0,mines=C?(C.sites||[]).filter(q=>q.st==='done').length:0;
   if((f==='rk'||f==='ds')&&fr>=3)t.push('Competitor in shipping');if((f==='ec'||f==='ds')&&mines>=1)t.push('Competitor in mining');return t}
@@ -3054,9 +3054,9 @@ function hubAct(a,id){const P=prof,v=curV,A=act();
   if(a.slice(0,2)==='cx'){const r=coAct(a,id);if(r!==null)return r}
   {const r=hangarAct(a,id,v);if(r!==null)return r}
   switch(a){
-    case 'vb':{const [g,q]=id.split(':'),n=vBuyGood(v,g,+q);if(!n)return false;toast('Bought '+n+' × '+GOODS[g].name);tone(660,880,.1,'triangle',.05);return true}
+    case 'vb':{const [g,q]=id.split(':'),n=vBuyGood(v,g,+q);if(!n)return false;pmTrade(v.site,n*vPrice(v,g,'buy'));toast('Bought '+n+' × '+GOODS[g].name);tone(660,880,.1,'triangle',.05);return true}
     case 'vMv':{const W=vDepot(v);if(!W)return false;let n=0;for(const g of Object.keys(prof.cargo)){const q=Math.min(prof.cargo[g],fitQ(g,whRoom(v.site)));if(q<=0)continue;stockPut(W,g,q,prof.cost[g]||priceAt(v.site,g,'buy'));prof.cargo[g]-=q;n+=q;if(!prof.cargo[g]){delete prof.cargo[g];delete prof.cost[g]}}if(!n)return false;coLog('Owner moved '+fmtC(n)+' units into the '+siteName(v.site)+' depot',0);toast(fmtC(n)+' units moved into the depot',2.5);return true}
-    case 'vs':{const [g,q]=id.split(':'),n=vSellGood(v,g,+q);if(!n)return false;toast('Sold '+n+' × '+GOODS[g].name);tone(880,1320,.12,'triangle',.06);return true}
+    case 'vs':{const [g,q]=id.split(':'),n=vSellGood(v,g,+q);if(!n)return false;pmTrade(v.site,n*vPrice(v,g,'sell'));toast('Sold '+n+' × '+GOODS[g].name);tone(880,1320,.12,'triangle',.06);return true}
     case 'fuel':{const room=Math.max(0,Math.floor(fuelCap()-A.fuel));let n=id==='fill'?room:id==='b'?v.bulk:+id,p=v.fuel*(id==='b'?.9:1);n=Math.min(n,room,Math.floor(P.credits/p));if(n<=0)return false;P.credits-=Math.ceil(n*p);A.fuel+=n;toast('+'+n+' fuel');tone(300,500,.25,'sine',.05);return true}
     case 'gunBuy':{const G=HANDGUNS[id];if(!G||P.credits<G.price||myGuns().includes(id))return false;P.credits-=G.price;P.guns.push(id);P.gun=id;repAdd(v.fac,2,'Bought weapons from them');toast(G.name+' is yours · it is in your hands next time you step out on a planet',3);tone(880,1320,.2,'triangle',.07);return true}
     case 'gunUse':if(!myGuns().includes(id))return false;P.gun=id;return true;
@@ -3107,7 +3107,7 @@ const unitStash=u=>u.stash||u.id;
 // one pass per day that has gone by: owners pay upkeep, let rooms earn what the hotel collects
 function settleUnits(){const P=prof;if(P.incDay===undefined)P.incDay=today();if(P.incDay>=today())return;let net=0,n=0;
   while(P.incDay<today()){const d=++P.incDay;{const hn=hangarDaily(d);if(P.berths.some(b=>b.hg)){net+=hn;n++}}
-    for(const u of UNITS){const r=P.units[u.id];if(!r||!r.own)continue;const T=ROOMTYPES[u.type];let amt=-T.up;
+    for(const u of UNITS){const r=P.units[u.id];if(!r||!r.own)continue;const T=rtAt(u.type,u.site);let amt=-T.up;
       if(r.let){const hol=holidayOf(d),occ=Math.min(1,T.occ+(isMarketDay(d)&&u.site==='zenith'?.1:0)+(hol?.35:0));if(unitHash(d,u.id+'g')<occ)amt+=Math.round(T.let*(hol?1.5:1))}
       net+=amt;n++;P.ledger.unshift({d,u:u.id,amt});}
   }
@@ -3165,9 +3165,9 @@ function buildUnits(lvId){const out=[];
     out.push({x:lp[0],z:lp[1],r:1.8,mk:'stash',label:()=>unitAccess(u)?'Open the locker in '+u.name:'Locker · '+(uRec(u)?'held while your room is unavailable':'not yours'),act:()=>unitAccess(u)?openStash(unitStash(u)):toast('The locker stays shut',2)})}
   return out}
 // ---------- hotel desks and the Housing Bureau ----------
-function hotelBody(v){const cr=ownCash(),list=UNITS.filter(u=>ROOMTYPES[u.type].hotel===v.hotel);let B=`<h4>${HOTELS[v.hotel].toUpperCase()} · ROOMS</h4><p class="note" style="text-align:left">${HOTEL_TERMS[v.hotel]}</p>`+ownNote();
+function hotelBody(v){const cr=ownCash(),list=UNITS.filter(u=>ROOMTYPES[u.type].hotel===v.hotel);let B=`<h4>${HOTELS[v.hotel].toUpperCase()} · ROOMS</h4><p class="note" style="text-align:left">${HOTEL_TERMS[v.hotel]}</p>`+ownNote()+pmNote(v.site);
   const types=[...new Set(list.map(u=>u.type))];
-  for(const ty of types){const T=ROOMTYPES[ty];B+=`<h4>${T.kind.toUpperCase()} ${T.stars}</h4><p class="note" style="text-align:left">${T.rent.map(([n,p,l])=>l+' · '+fmtC(p)+' cr').join(' · ')}${T.deposit?' · deposit '+T.deposit+' cr':''} · buy ${fmtC(T.buy)} cr · let out for about ${fmtC(T.let)} cr a night (upkeep ${T.up} cr a day) · locker ${T.cap} units</p><div class="grid">`;
+  for(const ty of types){const T=rtAt(ty,v.site);B+=`<h4>${T.kind.toUpperCase()} ${T.stars}</h4><p class="note" style="text-align:left">${T.rent.map(([n,p,l])=>l+' · '+fmtC(p)+' cr').join(' · ')}${T.deposit?' · deposit '+T.deposit+' cr':''} · buy ${fmtC(T.buy)} cr · let out for about ${fmtC(T.let)} cr a night (upkeep ${T.up} cr a day) · locker ${T.cap} units</p><div class="grid">`;
     for(const u of list.filter(x=>x.type===ty)){const r=uRec(u),taken=unitTaken(u);let btn='';
       if(r&&r.own){btn=sbtn(r.let?'Stop letting · move back in':'Let it out','uLet',u.id,false,true)+' '+sbtn(stashUsed(unitStash(u))?'Empty the locker to sell':'Sell · '+fmtC(Math.round(T.buy*.8))+' cr','uSell',u.id,!!stashUsed(unitStash(u)))}
       else if(r){btn=T.rent.map(([n,p],i)=>sbtn('+'+n+' night'+(n>1?'s':'')+' · '+fmtC(p)+' cr','uRent',u.id+':'+i,cr<p,true)).join(' ')+' '+sbtn('Buy · '+fmtC(T.buy)+' cr','uBuy',u.id,cr<T.buy)+' '+sbtn(stashUsed(unitStash(u))?'Empty the locker to check out':'Check out'+(r.deposit?' · refund '+r.deposit+' cr':''),'uEnd',u.id,!!stashUsed(unitStash(u)))}
@@ -3176,7 +3176,7 @@ function hotelBody(v){const cr=ownCash(),list=UNITS.filter(u=>ROOMTYPES[u.type].
       B+=`<div class="it${r?' own':''}"><h3>${u.name}</h3><p>${unitStatusText(u)}${r?'<br>Locker: '+stashUsed(unitStash(u))+' / '+T.cap:''}</p>${btn}</div>`}
     B+='</div>'}
   return B}
-function unitAct(a,id){const P=prof;const [uid,opt]=id.split(':'),u=UNIT(uid);if(!u)return false;const T=ROOMTYPES[u.type];let r=P.units[uid];
+function unitAct(a,id){const P=prof;const [uid,opt]=id.split(':'),u=UNIT(uid);if(!u)return false;const T=rtAt(u.type,u.site);let r=P.units[uid];
   switch(a){
     case 'uRent':{const [n,p]=T.rent[+opt],c=p+(!r&&T.deposit?T.deposit:0);if(ownCash()<c||(!r&&unitTaken(u)))return false;ownPay(c,'Rent · '+u.name);
       if(!r)r=P.units[uid]={own:false,until:today()-1,deposit:T.deposit||0};r.until=Math.max(r.until,today()-1)+n;toast(u.name+' is yours through '+dayStr(r.until),3);return true}
@@ -3192,7 +3192,7 @@ function moveTargets(e){const b1=berthOf(e);return prof.berths.filter(b=>b!==b1&
 function holdBody(){const P=prof,d0=today();let h='<div class="holdGrid">';
   h+='<div><h4>SHIPS · '+P.fleet.length+'</h4><ul>'+P.fleet.map(e=>{const b=berthOf(e);return `<li><b>${shipLabel(e)}</b> · ${!b?'<span style="color:#7dffb0">active</span>'+(inStation?' on your pad at '+curSite.name:' · flying'):inTransit(e)?'in transit to '+siteName(b.site)+' · arrives '+dayStr(Math.floor(e.arrive/1440)):siteName(b.site)+' · '+vendorName(b.v)+(berthOk(b)?'':' · <span style="color:#ff8a6b">berth lapsed</span>')}<br><span>fuel ${Math.floor(e.fuel)}/${fuelCap(e.type)} · ${e.crystal?e.crystal.c+' warp jumps':'no crystal'}</span></li>`}).join('')+'</ul>';
   h+='<h4>BERTHS · '+P.berths.length+'</h4>'+(P.berths.length?'<ul>'+P.berths.map(b=>{const s=berthShip(b);return `<li><b>${vendorName(b.v)}</b> · ${siteName(b.site)} · ${berthOk(b)?'through '+dayStr(b.until)+' ('+(b.until-d0)+' days)':'<span style="color:#ff8a6b">lapsed '+dayStr(b.until)+'</span>'}<br><span>${s?shipLabel(s):'empty'}</span></li>`}).join('')+'</ul>':'<p>None.</p>')+'</div>';
-  h+=holdCargo();
+  h+=holdCargo()+pmHoldings();
   const rooms=UNITS.filter(u=>uRec(u));
   if(CO()&&(rooms.length||P.berths.length))h+='<p class="note" style="text-align:left">Rooms, berths and hangars are held in the name of <b>'+CO().name+'</b>; rent, upkeep and sales go through its treasury.</p>';
   h+='<div><h4>ROOMS · '+rooms.length+'</h4>'+(rooms.length?'<ul>'+rooms.map(u=>`<li><b>${u.name}</b> · ${HOTELS[ROOMTYPES[u.type].hotel]}, ${siteName(u.site)}<br><span>${unitStatusText(u)} · locker ${stashUsed(unitStash(u))}/${ROOMTYPES[u.type].cap}</span></li>`).join('')+'</ul>':'<p>None. Rent or buy at the Housing Bureau (Bastion) or the hotels of Expectation.</p>');
@@ -3387,7 +3387,7 @@ function ecoHour(E){
 let ecoReady=false;
 function settleEco(){if(!prof)return;const E=ecoReady?prof.eco:(ecoReady=true,ecoInit());let h=Math.floor((prof.clock-E.t)/60);if(h<1)return;
   if(h>480){E.t+=(h-480)*60;h=480}for(let i=0;i<h;i++)ecoHour(E);E.t+=h*60;
-  const d=today();if(E.day!==d){E.day=d;E.prev={};for(const g of DEPTH_IDS())E.prev[g]=Math.round(ecoRatio(g)*1000)/1000}}
+  const d=today();pmDaily();if(E.day!==d){E.day=d;E.prev={};for(const g of DEPTH_IDS())E.prev[g]=Math.round(ecoRatio(g)*1000)/1000}}
 const recipeStr=f=>{const L=o=>Object.entries(o).map(([g,n])=>n+' '+GOODS[g].name).join(' + ');
   return f.raw?'Collects '+Object.keys(f.make).map(g=>GOODS[g].name).join(', '):L(f.use)+' → '+(f.ships?'ship hulls':L(f.make))};
 function ecoBody(){settleEco();const E=prof.eco;
@@ -3426,8 +3426,8 @@ function stockMove(a,b,g,q){if(q>0&&stockQ(a,g)>=q)stockPut(b,g,q,stockTake(a,g,
 // how many units an order really gets: limited by space, the hub's supply and the treasury
 function buyMax(site,g,want,room){const C=CO();let hi=Math.floor(Math.min(want,room,DEPTH[g]-pressOf(site,g))),lo=0;if(hi<=0||!mkSells(site).includes(g))return 0;
   if(buyQuote(site,g,hi)<=C.cash)return hi;while(hi-lo>1){const m=(lo+hi)>>1;if(buyQuote(site,g,m)<=C.cash)lo=m;else hi=m}return lo}
-function coBuy(site,g,q,into){const C=CO(),c=buyQuote(site,g,q);C.cash-=c;pressAdd(site,g,q);stockPut(into,g,q,c/q);return c}
-function coSell(site,g,q,from){const C=CO(),r=sellQuote(site,g,q),paid=stockTake(from,g,q)*q;pressAdd(site,g,-q);C.cash+=r;C.earned=(C.earned||0)+Math.max(0,r-paid);return {r,gain:r-paid}}
+function coBuy(site,g,q,into){const C=CO(),c=buyQuote(site,g,q);pmTrade(site,c);C.cash-=c;pressAdd(site,g,q);stockPut(into,g,q,c/q);return c}
+function coSell(site,g,q,from){const C=CO(),r=sellQuote(site,g,q),_pm=pmTrade(site,r),paid=stockTake(from,g,q)*q;pressAdd(site,g,-q);C.cash+=r;C.earned=(C.earned||0)+Math.max(0,r-paid);return {r,gain:r-paid}}
 const PLANS={sell:'Sell it on arrival',store:'Unload into our depot',keep:'Keep it aboard'};
 // older saves carried a single good inside the job
 function fixHold(s){const j=s.job;if(j&&j.trade&&j.good){stockPut(holdOf(s),j.good,j.units,j.cost/j.units);delete j.good;delete j.units;delete j.cost;j.plan='sell'}}
@@ -4995,7 +4995,7 @@ function propFix(){const C=CO();if(!C)return;C.depots=C.depots||{};C.offices=C.o
   for(const h of HUBS)if(!depsOf(h.id).length&&stockUsed(whOf(h.id))&&!hqCap(h.id)){C.depots[h.id]=[{id:C.nid++,t:'s',own:0,until:today()+30}];coLog('Warehouse at '+h.name+' became a small depot · first 30 days free',0)}}
 // per game day: upkeep on what you own, rent from what you let out
 function propDaily(d){const C=CO();let up=0,inc=0;const each=(r,T,key)=>{if(!r||!r.own)return;up+=T.up;if(r.let&&unitHash(d,key)<.75)inc+=T.let};
-  propFix();for(const s in C.depots)for(const r of C.depots[s])each(r,DEPOTS[r.t],'dep'+r.id);for(const s in C.offices)for(const r of C.offices[s])each(r,OFFICES[r.t],'off'+r.id);for(const k in C.bld)each({own:1,let:C.bld[k].use==='let'},TOWERS[k],'bld'+k);for(const f of C.facts)each(f,FACTS[f.k],'fac'+f.id);
+  propFix();for(const s in C.depots)for(const r of C.depots[s])each(r,pxAt(DEPOTS[r.t],s),'dep'+r.id);for(const s in C.offices)for(const r of C.offices[s])each(r,pxAt(OFFICES[r.t],s),'off'+r.id);for(const k in C.bld)each({own:1,let:C.bld[k].use==='let'},pxAt(TOWERS[k],'zenith'),'bld'+k);for(const f of C.facts)each(f,pxAt(FACTS[f.k],f.site),'fac'+f.id);
   if(up){C.cash-=up;coLog('Upkeep on company property',-up)}if(inc){C.cash+=inc;C.earned=(C.earned||0)+inc;coLog('Rent from property let to other companies',inc)}}
 // factories: chips by the batch, ships hull by hull
 function settleFacts(){const C=CO();if(!C||!C.facts)return;for(const f of C.facts){const h=(prof.clock-(f.t||prof.clock))/60;f.t=prof.clock;if(h<=0||!propOk(f))continue;const F=FACTS[f.k],w=whOf(f.site),k=crewFactor('f:'+f.id);if(!k){f.state='No workers';continue}
@@ -5011,7 +5011,7 @@ function settleFacts(){const C=CO();if(!C||!C.facts)return;for(const f of C.fact
 function rentBtns(kind,key,T,r){const C=CO();return T.rent.map(([d,p],i)=>sbtn((r&&!r.own?'Renew ':'Rent ')+d+' days · '+fmtC(p)+' cr','cxPRent',kind+'|'+key+'|'+r.id+'|'+i,C.cash<p,!propOk(r))).join(' ')}
 const propWhere=(kind,site,r)=>kind==='o'&&site==='zenith'&&r&&r.b&&TOWERS[r.b]?TOWERS[r.b].name:siteName(site);
 // one depot or office you hold
-function propCard(kind,site,R){const C=CO(),isD=kind==='d',T=(isD?DEPOTS:OFFICES)[R.t],mg=canManage(),k3=kind+'|'+site+'|'+R.id,rest=isD?depCap(site)-(propOk(R)?T.cap:0):0,full=isD&&stockUsed(whOf(site))>rest;
+function propCard(kind,site,R){const C=CO(),isD=kind==='d',T=pxAt((isD?DEPOTS:OFFICES)[R.t],site),mg=canManage(),k3=kind+'|'+site+'|'+R.id,rest=isD?depCap(site)-(propOk(R)?T.cap:0):0,full=isD&&stockUsed(whOf(site))>rest;
   let h=`<div class="it${propOk(R)?' own':''}"><h3>${T.n} · ${propWhere(kind,site,R)}</h3><p>${R.own?'Owned · upkeep '+T.up+' cr a day':R.until>=today()?'Rented through '+dayStr(R.until):'<span style="color:#ff8a6b">Rent lapsed '+dayStr(R.until)+'</span>'}${R.let?' · <span style="color:#ffd27a">let to another company</span>':''}`;
   h+=isD?`<br>${fmtC(T.cap)} units · needs ${T.work} depot workers`:`<br>Room for ${T.staff} employees`;
   h+='</p>'+(R.own?'':rentBtns(kind,site,T,R)+' ')+(R.own?sbtn(R.let?'Stop letting it':'Let it out · about '+T.let+' cr a day','cxPLet',k3,!R.let&&full):'')+
@@ -5027,12 +5027,12 @@ function propAddCard(kind,site,tw){const C=CO(),isD=kind==='d',TT=isD?DEPOTS:OFF
   h+=isD?(n?'Depots here share one store: their space adds up, and so do the depot workers they need.':'None yet. Without a depot your freighters must sell their cargo straight to the exchange, and you cannot buy into storage here.')
     :(n?'Each office adds room for more employees.':'Business offices let your company grow past '+SMALL_STAFF+' employees and are where a big company is run from.')+(b&&!tw?' Offices in Expectation are in its office towers; this desk leases in '+TOWERS[b].name+'. Lease at a tower’s own front desk to choose another.':'');
   if(n>=max)return h+`<br><b>You hold ${max} here, the most a hub will lease to one company.</b></p></div>`;
-  h+='</p>'+Object.entries(TT).map(([k,X])=>`<div style="margin:6px 0"><b>${X.n}</b> · ${isD?fmtC(X.cap)+' units · needs '+X.work+' depot workers':'room for '+X.staff+' employees'}<br>`+X.rent.map(([d,p],i)=>sbtn('Rent '+d+' days · '+fmtC(p),'cxPNew',kind+'|'+site+'|'+k+'|'+i+'|'+b,C.cash<p)).join(' ')+' '+sbtn('Buy · '+fmtC(X.buy),'cxPBuy',kind+'|'+site+'|'+k+'|'+b,C.cash<X.buy)+'</div>').join('');
+  h+='</p>'+Object.entries(TT).map(([k,X])=>[k,pxAt(X,site)]).map(([k,X])=>`<div style="margin:6px 0"><b>${X.n}</b> · ${isD?fmtC(X.cap)+' units · needs '+X.work+' depot workers':'room for '+X.staff+' employees'}<br>`+X.rent.map(([d,p],i)=>sbtn('Rent '+d+' days · '+fmtC(p),'cxPNew',kind+'|'+site+'|'+k+'|'+i+'|'+b,C.cash<p)).join(' ')+' '+sbtn('Buy · '+fmtC(X.buy),'cxPBuy',kind+'|'+site+'|'+k+'|'+b,C.cash<X.buy)+'</div>').join('');
   return h+'</div>'}
 function propCards(kind,site,tw){const L=(kind==='d'?depsOf(site):offsOf(site)).filter(r=>!tw||r.b===tw);let h='';
   if(kind==='d'&&L.length){const w=postWorkers('d:'+site);h+=`<div class="it own"><h3>Storage at ${siteName(site)}</h3><p>Stored ${fmtC(stockUsed(whOf(site)))} / ${fmtC(depCap(site))}${hqCap(site)?' (including '+fmtC(hqCap(site))+' in your building)':''} · ${w.length} of ${postNeed('d:'+site)} depot workers · unloading ${Math.round(100/depMul(site))}% speed</p></div>`}
   return h+L.map(r=>propCard(kind,site,r)).join('')+propAddCard(kind,site,tw)}
-function factCard(f){const C=CO(),F=FACTS[f.k],w=postWorkers('f:'+f.id),mg=canManage();
+function factCard(f){const C=CO(),F=pxAt(FACTS[f.k],f.site),w=postWorkers('f:'+f.id),mg=canManage();
   let h=`<div class="it${propOk(f)?' own':''}"><h3>${F.n} · ${siteName(f.site)}</h3><p>${f.own?'Owned · upkeep '+F.up+' cr a day':f.until>=today()?'Rented through '+dayStr(f.until):'<span style="color:#ff8a6b">Rent lapsed</span>'}${f.let?' · let to another company':''}<br>${w.length} of ${F.work} factory workers · ${f.state||'Starting up'}${f.made?' · '+fmtC(f.made)+' made so far':''}</p>`;
   if(f.k==='ships'){const types=Object.keys(SHIPS).concat(Object.keys(FREIGHTERS)).filter(t=>hullMaker(t));
     h+='<p class="note" style="text-align:left;margin:4px 0">'+(f.line?'Building: <b>'+hullName(f.line.t)+'</b>'+(f.line.rep?' (repeating)':'')+' · each takes '+Object.entries(hullNeed(f.line.t)).map(([g,n])=>fmtC(n)+' '+GOODS[g].name).join(', ')+' and about '+hullHours(f.line.t)+' crew-hours':'Choose a licensed design:')+'</p><div class="devRow" style="flex-wrap:wrap">'+
@@ -5043,7 +5043,7 @@ function staffLine(){const C=CO(),cap=staffCap();return `<p class="note" style="
 function propBody(onlySite){const C=CO();if(!C)return noCoNote();propFix();settleFacts();
   let B=staffLine()+treasuryRow();
   for(const s of (onlySite?[onlySite]:HUBS.map(h=>h.id))){const fs=C.facts.filter(f=>f.site===s);B+=`<h4>${siteName(s).toUpperCase()}</h4><div class="grid">`+propCards('d',s)+(PROP_AT.includes(s)?propCards('o',s):'')+(s==='zenith'?bldCards():'')+fs.map(factCard).join('');
-    const can=Object.entries(FACTS).filter(([k,F])=>F.at.includes(s));
+    const can=Object.entries(FACTS).filter(([k,F])=>F.at.includes(s)).map(([k,F])=>[k,pxAt(F,s)]);
     if(can.length)B+='<div class="it"><h3>Factory space</h3><p>'+can.map(([k,F])=>`<b>${F.n}</b> · ${F.desc} Needs ${F.work} factory workers.<br>`+F.rent.map(([d,p],i)=>sbtn('Rent '+d+' days · '+fmtC(p),'cxPFac',k+'|'+s+'|'+i,C.cash<p)).join(' ')+' '+sbtn('Buy · '+fmtC(F.buy),'cxPFac',k+'|'+s+'|b',C.cash<F.buy)).join('<br><br>')+'</p></div>';
     B+='</div>'}
   const hs=C.hulls;B+='<h4>COMPANY STARSHIPS · '+hs.length+'</h4><p class="note" style="text-align:left">Hulls from your shipworks and ships bought for the company at the yards. Sell one to a yard that deals in it, or ship it on a starship carrier to sell where it fetches more.</p>'+(hs.length?'<div class="grid">'+hs.map(x=>{const sh=x.ship&&fShip(x.ship),dl=!sh&&shipDealerAt(x.site,x.t);return `<div class="it own"><h3>${hullName(x.t)}</h3><p>${sh?'Aboard '+sh.name:'In the '+siteName(x.site)+' yard'} · a ${facChip(hullMaker(x.t))} design${x.c?' · paid '+fmtC(x.c):''}</p>${sbtn(dl?'Sell here · '+fmtC(hullSaleAt(x.t,x.site))+' cr':sh?'Aboard a carrier':'No yard here deals in it','cxPHSell',x.id,!dl,!!dl)}${FREIGHTERS[x.t]&&!sh?' '+sbtn('Put it in your fleet','cxPHFleet',x.id):''}</div>`}).join('')+'</div>':'<p class="note" style="text-align:left">None waiting.</p>');
@@ -5051,7 +5051,7 @@ function propBody(onlySite){const C=CO();if(!C)return noCoNote();propFix();settl
   B+='<h4>DESIGN LICENCES</h4><p class="note" style="text-align:left">Designs belong to the megacorporations. A licence is a one-time fee plus a royalty of 8% on every hull you finish. Runga Kutta licenses to anyone it doesn’t distrust; Euclid-Creon only to companies it respects.</p><table class="mk"><tr><th>Design</th><th>Owner</th><th>Each hull needs</th><th>Sells for</th><th></th></tr>'+
     lic.map(t=>{const m=hullMaker(t),ok=repOf(m)>=ipMin(t);return `<tr><td style="text-align:left">${hullName(t)}</td><td style="text-align:left">${facChip(m)}</td><td style="text-align:left;white-space:normal">${Object.entries(hullNeed(t)).map(([g,n])=>fmtC(n)+' '+GOODS[g].name).join(', ')}</td><td>${fmtC(hullSale(t))}</td><td>${C.ip[t]?'licensed':sbtn(ok?'License · '+fmtC(ipFee(t)):'Needs '+repWord(ipMin(t)+1).toLowerCase()+' standing','cxPIP',t,!ok||C.cash<ipFee(t))}</td></tr>`}).join('')+'</table>';
   return B}
-function propDeskBody(v){return '<h4>COMPANY PROPERTY · '+siteName(v.site).toUpperCase()+'</h4><p class="note" style="text-align:left">Depots, business offices and factory space here. Rent short or long term, or buy outright and pay upkeep; anything you own can be let to other companies.</p>'+propBody(v.site)}
+function propDeskBody(v){return pmNote(v.site)+'<h4>COMPANY PROPERTY · '+siteName(v.site).toUpperCase()+'</h4><p class="note" style="text-align:left">Depots, business offices and factory space here. Rent short or long term, or buy outright and pay upkeep; anything you own can be let to other companies.</p>'+propBody(v.site)}
 function assignFree(){const C=CO();let n=0;for(const c of C.crew){if(c.post||c.ship)continue;
     if(c.role==='depot'){const s=HUBS.map(h=>h.id).find(s=>propOk(depOf(s))&&postWorkers('d:'+s).length<postNeed('d:'+s));if(s){c.post='d:'+s;n++}}
     else if(c.role==='factory'){const f=C.facts.find(f=>propOk(f)&&postWorkers('f:'+f.id).length<postNeed('f:'+f.id));if(f){c.post='f:'+f.id;n++}}
@@ -5059,24 +5059,24 @@ function assignFree(){const C=CO();let n=0;for(const c of C.crew){if(c.post||c.s
 function propAct(a,id){const C=CO();if(!a.startsWith('cxP'))return null;propFix();id=String(id);const P=id.split('|');
   const pay=c=>{if(C.cash<c)return false;C.cash-=c;return true},bag=k=>k==='d'?C.depots:C.offices,TT=k=>k==='d'?DEPOTS:OFFICES,label=k=>k==='d'?'depot':'office';
   switch(a){
-    case 'cxPNew':case 'cxPBuy':{const buy=a==='cxPBuy',[k,s,t]=P,i=buy?0:+P[3],b=buy?P[3]:P[4],T=TT(k)[t];if(!T)return false;const L=bag(k)[s]=propList(bag(k),s);
+    case 'cxPNew':case 'cxPBuy':{const buy=a==='cxPBuy',[k,s,t]=P,i=buy?0:+P[3],b=buy?P[3]:P[4],T=pxAt(TT(k)[t],s);if(!T)return false;const L=bag(k)[s]=propList(bag(k),s);
       if(L.length>=(k==='d'?DEP_MAX:OFF_MAX))return false;const [d,c]=buy?[0,T.buy]:T.rent[i];if(!pay(c))return false;
       const r={id:C.nid++,t,own:buy?1:0,until:buy?0:today()+d};if(k==='o'&&s==='zenith')r.b=TOWERS[b]?b:'civ';L.push(r);
       coLog((buy?'Bought':'Rented')+' a '+T.n.toLowerCase()+' at '+propWhere(k,s,r),-c);if(!buy)repTrickle(k==='o'&&s==='bastion'?'ec':s==='ring'?'rk':'ind',c,3000,'Rented their property');assignFree();
       toast(buy?'You own a '+T.n.toLowerCase()+' at '+propWhere(k,s,r):T.n+' at '+propWhere(k,s,r)+' is yours through '+dayStr(today()+d),3);return true}
-    case 'cxPRent':{const [k,s,rid,i]=P,r=recOf(k,s,rid);if(!r||r.own)return false;const [d,c]=TT(k)[r.t].rent[+i];if(!pay(c))return false;r.until=Math.max(r.until,today()-1)+d;coLog('Renewed the '+label(k)+' at '+propWhere(k,s,r),-c);return true}
-    case 'cxPBuyR':{const [k,s,rid]=P,r=recOf(k,s,rid);if(!r||r.own)return false;const T=TT(k)[r.t];if(!pay(T.buy))return false;r.own=1;r.until=0;coLog('Bought the '+T.n.toLowerCase()+' at '+propWhere(k,s,r),-T.buy);toast('You own the '+T.n.toLowerCase()+' at '+propWhere(k,s,r),3);return true}
-    case 'cxPUp':{const [s,rid]=P,r=recOf('d',s,rid);if(!propOk(r)||r.t==='l')return false;const n=r.t==='s'?'m':'l',c=r.own?DEPOTS[n].buy-Math.round(DEPOTS[r.t].buy*.7):DEPOTS[n].rent[0][1];if(!pay(c))return false;r.t=n;if(!r.own)r.until=Math.max(r.until,today()+DEPOTS[n].rent[0][0]);coLog('Moved up to a '+DEPOTS[n].n.toLowerCase()+' at '+siteName(s),-c);return true}
+    case 'cxPRent':{const [k,s,rid,i]=P,r=recOf(k,s,rid);if(!r||r.own)return false;const [d,c]=pxAt(TT(k)[r.t],s).rent[+i];if(!pay(c))return false;r.until=Math.max(r.until,today()-1)+d;coLog('Renewed the '+label(k)+' at '+propWhere(k,s,r),-c);return true}
+    case 'cxPBuyR':{const [k,s,rid]=P,r=recOf(k,s,rid);if(!r||r.own)return false;const T=pxAt(TT(k)[r.t],s);if(!pay(T.buy))return false;r.own=1;r.until=0;coLog('Bought the '+T.n.toLowerCase()+' at '+propWhere(k,s,r),-T.buy);toast('You own the '+T.n.toLowerCase()+' at '+propWhere(k,s,r),3);return true}
+    case 'cxPUp':{const [s,rid]=P,r=recOf('d',s,rid);if(!propOk(r)||r.t==='l')return false;const n=r.t==='s'?'m':'l',c=Math.round(pv(s)*(r.own?DEPOTS[n].buy-Math.round(DEPOTS[r.t].buy*.7):DEPOTS[n].rent[0][1]));if(!pay(c))return false;r.t=n;if(!r.own)r.until=Math.max(r.until,today()+DEPOTS[n].rent[0][0]);coLog('Moved up to a '+DEPOTS[n].n.toLowerCase()+' at '+siteName(s),-c);return true}
     case 'cxPLet':{const [k,s,rid]=P,r=recOf(k,s,rid);if(!r||!r.own)return false;if(!r.let&&k==='d'&&stockUsed(whOf(s))>depCap(s)-DEPOTS[r.t].cap){toast('Make room first: your other storage here can’t hold what is stored',3);return false}r.let=!r.let;propUnpost(k,s);toast(r.let?'Let to another company · rent arrives daily':'Back in your own use',2.5);return true}
     case 'cxPSell':case 'cxPEnd':{const [k,s,rid]=P,r=recOf(k,s,rid);if(!r||!canManage())return false;if(k==='d'&&propOk(r)&&stockUsed(whOf(s))>depCap(s)-DEPOTS[r.t].cap){toast('Empty the depot first: your other storage here can’t hold what is stored',3);return false}
-      if(a==='cxPSell'){if(!r.own)return false;const c=Math.round(TT(k)[r.t].buy*.7);C.cash+=c;coLog('Sold the '+label(k)+' at '+propWhere(k,s,r),c)}else coLog('Gave up the '+label(k)+' at '+propWhere(k,s,r),0);
+      if(a==='cxPSell'){if(!r.own)return false;const c=Math.round(pxAt(TT(k)[r.t],s).buy*.7);C.cash+=c;coLog('Sold the '+label(k)+' at '+propWhere(k,s,r),c)}else coLog('Gave up the '+label(k)+' at '+propWhere(k,s,r),0);
       bag(k)[s]=bag(k)[s].filter(x=>x!==r);propUnpost(k,s);return true}
     case 'cxPOff':{const s=P[0];if(!propOk(offOf(s))||!inStation||curSite.id!==s)return false;atOffice=s;comsWhere='Your office · '+siteName(s);panelKind='company';toast('Your office at '+(OFFICE_AT[s]||siteName(s)),2);return true}
-    case 'cxPFac':{const [k,s,i]=P,F=FACTS[k];if(!F||!F.at.includes(s))return false;const own=i==='b',[d,c]=own?[0,F.buy]:F.rent[+i];if(!pay(c))return false;const f={id:C.nid++,k,site:s,own:own?1:0,until:own?0:today()+d,t:prof.clock};C.facts.push(f);
+    case 'cxPFac':{const [k,s,i]=P,F=pxAt(FACTS[k],s);if(!F||!F.at.includes(s))return false;const own=i==='b',[d,c]=own?[0,F.buy]:F.rent[+i];if(!pay(c))return false;const f={id:C.nid++,k,site:s,own:own?1:0,until:own?0:today()+d,t:prof.clock};C.facts.push(f);
       coLog((own?'Bought':'Rented')+' a '+F.n.toLowerCase()+' at '+siteName(s),-c);repTrickle(s==='bastion'?'ec':s==='ring'?'rk':'ind',c,4000,'Rented their property');assignFree();toast(F.n+' at '+siteName(s)+(propOk(depOf(s))?'':' · it needs a depot here for its inputs'),3.5);return true}
-    case 'cxPRenF':{const [fid,i]=P,f=factOf(fid);if(!f||f.own)return false;const [d,c]=FACTS[f.k].rent[+i];if(!pay(c))return false;f.until=Math.max(f.until,today()-1)+d;coLog('Renewed the '+FACTS[f.k].n.toLowerCase(),-c);return true}
+    case 'cxPRenF':{const [fid,i]=P,f=factOf(fid);if(!f||f.own)return false;const [d,c]=pxAt(FACTS[f.k],f.site).rent[+i];if(!pay(c))return false;f.until=Math.max(f.until,today()-1)+d;coLog('Renewed the '+FACTS[f.k].n.toLowerCase(),-c);return true}
     case 'cxPLetF':{const f=factOf(id);if(!f||!f.own)return false;f.let=!f.let;return true}
-    case 'cxPSellF':case 'cxPEndF':{const f=factOf(id);if(!f||!canManage())return false;if(a==='cxPSellF'){if(!f.own)return false;const c=Math.round(FACTS[f.k].buy*.7);C.cash+=c;coLog('Sold the '+FACTS[f.k].n.toLowerCase(),c)}
+    case 'cxPSellF':case 'cxPEndF':{const f=factOf(id);if(!f||!canManage())return false;if(a==='cxPSellF'){if(!f.own)return false;const c=Math.round(pxAt(FACTS[f.k],f.site).buy*.7);C.cash+=c;coLog('Sold the '+FACTS[f.k].n.toLowerCase(),c)}
       C.facts=C.facts.filter(x=>x!==f);for(const c of C.crew)if(c.post==='f:'+f.id)c.post=null;return true}
     case 'cxPLine':{const [fid,t]=P,f=factOf(fid);if(!f||f.k!=='ships'||!C.ip[t])return false;if(f.line&&f.line.go){toast('Finish the hull on the line first',2.5);return false}f.line={t,rep:1};return true}
     case 'cxPRep':{const f=factOf(id);if(!f||!f.line)return false;f.line.rep=!f.line.rep;return true}
@@ -5089,19 +5089,19 @@ function propAct(a,id){const C=CO();if(!a.startsWith('cxP'))return null;propFix(
 const HANGARS={2:{n:'Two-bay hangar',buy:42000,up:14,let:38},4:{n:'Four-bay hangar',buy:78000,up:24,let:38}};
 const hangarBays=hid=>prof.berths.filter(b=>b.hg===hid);
 function hangarBody(v){const cr=ownCash(),mine=[...new Set(prof.berths.filter(b=>b.v===v.id&&b.hg).map(b=>b.hg))];
-  return '<h4>PRIVATE HANGARS</h4><p class="note" style="text-align:left">Buy a hangar of your own: its bays never lapse, you pay a little upkeep each day, and any empty bay can be let to other pilots. Sold back at 70%.</p>'+
-    (mine.length?'<div class="grid">'+mine.map(h=>{const bays=hangarBays(h),used=bays.filter(berthShip).length,nl=bays.filter(b=>b.let).length,T=HANGARS[bays.length]||HANGARS[2];
+  return '<h4>PRIVATE HANGARS</h4>'+pmNote(v.site)+'<p class="note" style="text-align:left">Buy a hangar of your own: its bays never lapse, you pay a little upkeep each day, and any empty bay can be let to other pilots. Sold back at 70%.</p>'+
+    (mine.length?'<div class="grid">'+mine.map(h=>{const bays=hangarBays(h),used=bays.filter(berthShip).length,nl=bays.filter(b=>b.let).length,T=pxAt(HANGARS[bays.length]||HANGARS[2],v.site);
       return `<div class="it own"><h3>${T.n} ${h}</h3><p>${bays.length} bays · ${used} in use · ${nl} let to other pilots · upkeep ${T.up} cr a day</p>`+sbtn(nl<bays.length-used?'Let an empty bay · about '+T.let+' cr a day':'No empty bay to let','hgLet',h,nl>=bays.length-used)+' '+sbtn('Take a bay back','hgUnlet',h,!nl)+' '+sbtn('Sell · '+fmtC(Math.round(T.buy*.7)),'hgSell',h,used>0)+'</div>'}).join('')+'</div>':'')+
-    '<div style="margin-top:8px">'+Object.entries(HANGARS).map(([n,T])=>sbtn('Buy a '+T.n.toLowerCase()+' · '+fmtC(T.buy)+' cr','hgBuy',n,cr<T.buy,true)).join(' ')+'</div>'}
+    '<div style="margin-top:8px">'+Object.entries(HANGARS).map(([n,T])=>[n,pxAt(T,v.site)]).map(([n,T])=>sbtn('Buy a '+T.n.toLowerCase()+' · '+fmtC(T.buy)+' cr','hgBuy',n,cr<T.buy,true)).join(' ')+'</div>'}
 function hangarAct(a,id,v){const P=prof;if(!a.startsWith('hg'))return null;
   switch(a){
-    case 'hgBuy':{const n=+id,T=HANGARS[n];if(!T||!v||!v.berth||!ownPay(T.buy,'Bought a '+T.n.toLowerCase()+' at '+siteName(v.site)))return false;const h=P.nextUid++;for(let i=0;i<n;i++)P.berths.push({id:P.nextUid++,site:v.site,v:v.id,until:99999,fee:0,hg:h,own:1});toast(T.n+' bought at '+siteName(v.site)+' · '+n+' bays, yours for good',3);tone(880,1320,.3,'triangle',.07);return true}
+    case 'hgBuy':{const n=+id,T=v&&pxAt(HANGARS[n],v.site);if(!T||!v||!v.berth||!ownPay(T.buy,'Bought a '+T.n.toLowerCase()+' at '+siteName(v.site)))return false;const h=P.nextUid++;for(let i=0;i<n;i++)P.berths.push({id:P.nextUid++,site:v.site,v:v.id,until:99999,fee:0,hg:h,own:1});toast(T.n+' bought at '+siteName(v.site)+' · '+n+' bays, yours for good',3);tone(880,1320,.3,'triangle',.07);return true}
     case 'hgLet':{const b=hangarBays(+id).find(b=>!b.let&&!berthShip(b));if(!b)return false;b.let=1;return true}
     case 'hgUnlet':{const b=hangarBays(+id).find(b=>b.let);if(!b)return false;b.let=0;return true}
-    case 'hgSell':{const bays=hangarBays(+id);if(!bays.length||bays.some(berthShip))return false;const T=HANGARS[bays.length]||HANGARS[2],c=Math.round(T.buy*.7);ownGet(c,'Sold a hangar');P.berths=P.berths.filter(b=>b.hg!==+id);toast('Hangar sold · +'+fmtC(c)+' cr',2.5);return true}}
+    case 'hgSell':{const bays=hangarBays(+id);if(!bays.length||bays.some(berthShip))return false;const T=pxAt(HANGARS[bays.length]||HANGARS[2],bays[0].site),c=Math.round(T.buy*.7);ownGet(c,'Sold a hangar');P.berths=P.berths.filter(b=>b.hg!==+id);toast('Hangar sold · +'+fmtC(c)+' cr',2.5);return true}}
   return null}
 function hangarDaily(d){const P=prof,hs=[...new Set(P.berths.filter(b=>b.hg).map(b=>b.hg))];let net=0;
-  for(const h of hs){const bays=hangarBays(h),T=HANGARS[bays.length]||HANGARS[2];net-=T.up;for(const b of bays)if(b.let&&unitHash(d,'hg'+b.id)<.7)net+=T.let}
+  for(const h of hs){const bays=hangarBays(h),T=pxAt(HANGARS[bays.length]||HANGARS[2],bays[0].site);net-=T.up;for(const b of bays)if(b.let&&unitHash(d,'hg'+b.id)<.7)net+=T.let}
   if(hs.length)P.ledger.unshift({d,u:'Private hangars',amt:net});return net}
 function propSummary(){const C=CO();if(!C)return '';propFix();const L=[];
   for(const s in C.depots)for(const r of C.depots[s])L.push(DEPOTS[r.t].n+' · '+siteName(s)+(r.own?' (owned)':propOk(r)?' (rented)':' (lapsed)'));
@@ -5586,18 +5586,18 @@ function leaveTower(){if(fading)return;const T=TOWERS[TWN.in];if(!T)return;fadeT
   const [x,z]=T.out;pil.pos.set(x,0,z);pil.vel.set(0,0,0);pil.y=pil.gnd=footG(x,z);pil.vy=0;pil.yaw=pil.head=T.outYaw;pil.pitch=fpv?0:-.16;
   gunShow(true);if(W.bot){W.bot.visible=W.botSh.visible=true}townRefresh(W);$('inLoc').textContent=(W.name+' · surface').toUpperCase();$('inRoom').textContent=W.name.toUpperCase();$('inRoom').style.opacity=1;roomT=3;banner('Expectation',T.name+' · '+clockStr())})}
 // ---------- the leasing desks and the sales offices ----------
-function towerDeskBody(v){const C=CO(),T=TOWERS[v.tower];if(!C)return noCoNote();propFix();return '<h4>OFFICES IN '+T.name.toUpperCase()+'</h4>'+staffLine()+'<div class="grid">'+propCards('o','zenith',v.tower)+'</div>'}
-function bldBody(v){const T=TOWERS[v.bld],C=CO(),own=bldOf(v.bld);let B=`<h4>${T.name.toUpperCase()} · ${T.fl} FLOORS</h4><p class="note" style="text-align:left">The whole building, freehold. Let it to tenants for about ${fmtC(T.let)} cr a day, or move your company in: as headquarters it holds ${fmtC(T.staff)} employees and ${fmtC(T.dep)} units of storage in Expectation, and its executive floor is your office. Upkeep ${fmtC(T.up)} cr a day either way. Sells back for 75%.</p>`;
+function towerDeskBody(v){const C=CO(),T=TOWERS[v.tower];if(!C)return noCoNote();propFix();return pmNote('zenith')+'<h4>OFFICES IN '+T.name.toUpperCase()+'</h4>'+staffLine()+'<div class="grid">'+propCards('o','zenith',v.tower)+'</div>'}
+function bldBody(v){const T=pxAt(TOWERS[v.bld],'zenith'),C=CO(),own=bldOf(v.bld);let B=`<h4>${T.name.toUpperCase()} · ${T.fl} FLOORS</h4><p class="note" style="text-align:left">The whole building, freehold. Let it to tenants for about ${fmtC(T.let)} cr a day, or move your company in: as headquarters it holds ${fmtC(T.staff)} employees and ${fmtC(T.dep)} units of storage in Expectation, and its executive floor is your office. Upkeep ${fmtC(T.up)} cr a day either way. Sells back for 75%.</p>`+pmNote('zenith');
   if(!C)return B+noCoNote();
   if(!own)return B+sbtn('Buy the building · '+fmtC(T.price)+' cr','cxWBuy',v.bld,C.cash<T.price,true)+(C.cash<T.price?' <span class="note">Your treasury holds '+fmtC(C.cash)+' cr</span>':'');
   return B+`<div class="it own"><h3>Yours · ${own.use==='hq'?'company headquarters':'let to tenants'}</h3><p>Bought ${dayStr(own.day)}.</p>`+sbtn('Use it as headquarters','cxWUse',v.bld+'|hq',own.use==='hq',own.use!=='hq')+' '+sbtn('Let it to tenants','cxWUse',v.bld+'|let',own.use==='let')+' '+sbtn('Sell · '+fmtC(Math.round(T.price*.75)),'cxWSell',v.bld,!canManage())+'</div>'}
-function bldAct(a,id){const C=CO();if(!a.startsWith('cxW'))return null;propFix();const [k,u]=String(id).split('|'),T=TOWERS[k];if(!T||T.kind!=='sale')return false;
+function bldAct(a,id){const C=CO();if(!a.startsWith('cxW'))return null;propFix();const [k,u]=String(id).split('|'),T=TOWERS[k]&&pxAt(TOWERS[k],'zenith');if(!T||T.kind!=='sale')return false;
   switch(a){
     case 'cxWBuy':if(bldOf(k)||C.cash<T.price)return false;C.cash-=T.price;C.bld[k]={use:'hq',day:today()};coLog('Bought '+T.name,-T.price);repTrickle('ind',T.price,40000,'Bought a building in Expectation');assignFree();toast(T.name+' is yours · it is your company headquarters for now',4);tone(880,1320,.3,'triangle',.07);return true;
     case 'cxWUse':{const b=bldOf(k);if(!b||(u!=='hq'&&u!=='let'))return false;if(u==='let'&&b.use==='hq'&&stockUsed(whOf('zenith'))>depCap('zenith')-T.dep){toast('Make room in your Expectation storage first',3);return false}b.use=u;if(u==='let'){propUnpost('d','zenith');propUnpost('o','zenith')}toast(u==='hq'?'Your company moves in':'Tenants move in from tomorrow',2.5);return true}
     case 'cxWSell':{const b=bldOf(k);if(!b||!canManage())return false;if(b.use==='hq'&&stockUsed(whOf('zenith'))>depCap('zenith')-T.dep){toast('Make room in your Expectation storage first',3);return false}const c=Math.round(T.price*.75);C.cash+=c;delete C.bld[k];propUnpost('d','zenith');propUnpost('o','zenith');coLog('Sold '+T.name,c);toast('Sold · +'+fmtC(c)+' cr',2.5);return true}}
   return null}
-function bldCards(){const C=CO();if(!C||!C.bld)return '';return Object.keys(C.bld).map(k=>{const T=TOWERS[k],b=C.bld[k];return `<div class="it own"><h3>${T.name}</h3><p>Your building · ${b.use==='hq'?'company headquarters · room for '+fmtC(T.staff)+' employees and '+fmtC(T.dep)+' units of storage':'let to tenants · about '+fmtC(T.let)+' cr a day'} · upkeep ${fmtC(T.up)} cr a day<br>Manage it at its sales office, on the street in Expectation.</p></div>`}).join('')}
+function bldCards(){const C=CO();if(!C||!C.bld)return '';return Object.keys(C.bld).map(k=>{const T=pxAt(TOWERS[k],'zenith'),b=C.bld[k];return `<div class="it own"><h3>${T.name}</h3><p>Your building · ${b.use==='hq'?'company headquarters · room for '+fmtC(T.staff)+' employees and '+fmtC(T.dep)+' units of storage':'let to tenants · about '+fmtC(T.let)+' cr a day'} · upkeep ${fmtC(T.up)} cr a day<br>Manage it at its sales office, on the street in Expectation.</p></div>`}).join('')}
 // ---------- ship demand: buying ships at a hub pushes its price up for a while, selling them pulls it down ----------
 const SHIP_DEM_STEP=.06,SHIP_DEM_FADE=.8; // +6% a purchase, fading by a fifth each game day
 function shipDem(site,t){const D=prof.shipDem||(prof.shipDem={}),k=site+':'+t,e=D[k];if(!e)return 0;const now=prof.clock/1440,d=now-e.t;if(d>0){e.v*=Math.pow(SHIP_DEM_FADE,d);e.t=now}if(Math.abs(e.v)<.02){delete D[k];return 0}return e.v}
@@ -5661,6 +5661,34 @@ function holdCargo(){const C=CO();if(!C)return '';fixCo();
   const sh=C.ships.filter(s=>stockUsed(holdOf(s))||hullsOn(s).length);
   if(sh.length)h+='<p><b>Aboard freighters</b></p><ul>'+sh.map(s=>`<li><b>${s.name}</b> · ${legOf(s)?'bound for '+siteName(legOf(s).to):'at '+siteName(s.site)}<br><span>${cargoStr(s)}</span></li>`).join('')+'</ul>';
   return h+'<p class="note" style="text-align:left">Load, launch and queue freighters in the company menu (K).</p></div>'}
+// ---------- the property market: what rooms, hangars, depots, offices, factories and buildings are worth at each hub ----------
+// Each hub has an index (1 = normal) that moves once a game day. It is pulled toward a level set by the city's trade:
+// how busy its factories are, and how much trading and freight goes through its exchange and shops. Day to day it
+// also wanders at random, and now and then a shock (a big contract, a scare) moves it sharply.
+function pmS(site){const M=prof.pm||(prof.pm={day:today(),s:{}});return M.s[site]||(M.s[site]={v:1,tr:0,ema:0,h:[]})}
+const pv=site=>prof&&prof.pm&&prof.pm.s[site]?prof.pm.s[site].v:1;
+function pmTrade(site,val){if(!prof||!HUBS.some(h=>h.id===site)||!(val>0))return;pmS(site).tr+=val}
+function pxAt(T,site){if(!T)return T;const m=pv(site);return Object.assign({},T,{buy:T.buy&&Math.round(T.buy*m),let:T.let&&Math.round(T.let*m),price:T.price&&Math.round(T.price*m),rent:T.rent&&T.rent.map(a=>{const b=a.slice();b[1]=Math.round(a[1]*m);return b})})}
+const rtAt=(ty,site)=>pxAt(ROOMTYPES[ty],site);
+function pmRun(site){const E=prof.eco,fs=ECO_SITES.filter(f=>f.at===site);if(!E||!E.run||!fs.length)return 1;return fs.reduce((a,f)=>a+(E.run[f.n]===undefined?1:E.run[f.n]),0)/fs.length}
+function pmDaily(){const M=prof.pm||(prof.pm={day:today(),s:{}});let n=Math.min(60,today()-M.day);if(n<=0)return;M.day=today();
+  while(n-->0)for(const h of HUBS){const P=pmS(h.id),run=pmRun(h.id);P.ema=.85*P.ema+.15*P.tr;P.tr=0;
+    const target=1+.3*(run-1)+.3*Math.tanh(P.ema/40000);let jolt=0;
+    if(Math.random()<.03){jolt=(Math.random()<.5?-1:1)*(.06+Math.random()*.08);if(n===0)toast('Property news · values at '+h.name+(jolt>0?' jump on a big new contract':' slide on a trade scare'),4)}
+    P.v=clamp(P.v+.06*(target-P.v)+(Math.random()-.5)*.03+jolt,.55,1.9);P.h.push(Math.round(P.v*1000)/1000);if(P.h.length>30)P.h.shift()}}
+function pmTrend(site){const P=prof.pm&&prof.pm.s[site];if(!P||P.h.length<2)return 0;return P.v/P.h[0]-1}
+function pmNote(site){const m=pv(site),t=pmTrend(site),pc=x=>(x>=0?'+':'−')+Math.abs(Math.round(x*100))+'%';
+  return '<p class="note" style="text-align:left">Property at '+siteName(site)+' is <b style="color:'+(m>=1?'#7dffb0':'#ff8a6b')+'">'+pc(m-1)+'</b> on normal'+(Math.abs(t)>=.01?' · '+pc(t)+' this month':'')+'. Prices, rents, resale and letting income follow the city’s trade and move a little every day.</p>'}
+// what you could sell your holdings for today
+function pmHoldings(){const P=prof,C=CO(),L=[];let tot=0;const add=(t,v)=>{L.push([t,v]);tot+=v};
+  for(const u of UNITS){const r=P.units[u.id];if(r&&r.own)add(u.name,Math.round(rtAt(u.type,u.site).buy*.8))}
+  for(const h of [...new Set(P.berths.filter(b=>b.hg).map(b=>b.hg))]){const bays=hangarBays(h),T=pxAt(HANGARS[bays.length]||HANGARS[2],bays[0].site);add(T.n+' · '+siteName(bays[0].site),Math.round(T.buy*.7))}
+  if(C){propFix();for(const s in C.depots)for(const r of C.depots[s])if(r.own)add(DEPOTS[r.t].n+' · '+siteName(s),Math.round(pxAt(DEPOTS[r.t],s).buy*.7));
+    for(const s in C.offices)for(const r of C.offices[s])if(r.own)add(OFFICES[r.t].n+' · '+propWhere('o',s,r),Math.round(pxAt(OFFICES[r.t],s).buy*.7));
+    for(const f of C.facts)if(f.own)add(FACTS[f.k].n+' · '+siteName(f.site),Math.round(pxAt(FACTS[f.k],f.site).buy*.7));
+    for(const k in C.bld)add(TOWERS[k].name,Math.round(pxAt(TOWERS[k],'zenith').price*.75))}
+  const mk=HUBS.map(h=>{const m=pv(h.id),t=pmTrend(h.id);return `<b>${h.name}</b> <span style="color:${m>=1?'#7dffb0':'#ff8a6b'}">${m>=1?'+':'−'}${Math.abs(Math.round((m-1)*100))}%</span>${Math.abs(t)>=.01?(t>0?' ▲':' ▼'):''}`}).join(' · ');
+  return '<div><h4>PROPERTY MARKET</h4><p>'+mk+'</p>'+(L.length?'<ul>'+L.map(([t,v])=>`<li>${t} · resale now <b>${fmtC(v)} cr</b></li>`).join('')+'</ul><p>Resale value today: <b>'+fmtC(tot)+' cr</b></p>':'<p>You own no property yet.</p>')+'<p class="note" style="text-align:left">Values follow each city’s trade (busy factories, trading and freight through its exchange and shops) and drift at random day to day.</p></div>'}
 setTimeout(()=>artReady('suit.js','ART_SUIT'),1200);
 /* ---------- on foot: set the ship down, step out, look around, climb back in ---------- */
 const FOOT={hp:100,hurtT:0,cd:0,t:0,p0:new V3(),p1:new V3(),q0:new THREE.Quaternion(),q1:new THREE.Quaternion(),act:null,acts:[],pool:[],got:new Set(),mm:null,legs:null};

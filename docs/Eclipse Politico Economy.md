@@ -183,6 +183,12 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 - Once you have a company, all property is held in its name and paid from its treasury: hotel rooms (rented or bought), berths, hangars, depots, offices, factories and whole buildings. Rent, upkeep, letting income and sales go through the treasury and show in the company ledger. If the company is dissolved, the property returns to you.
 - **Ship prices follow demand, not standing.** Each ship or freighter bought at a hub pushes that hub's price for it up 6%; each one sold to a yard pulls it down. The effect fades by about a fifth each game day. Standing with the seller still rises when you buy, but it no longer changes the price: it matters later, when you ask factions to back you in government.
 
+### Property market
+
+- Each hub has a property index (normal = 100%) that moves once a game day. It is pulled toward a level set by the city's trade: how busy its factories are, plus the value of trading and freight through its exchange and shops (yours included). It also wanders at random, and about once a month a hub gets a sharp jump or slide (a big contract, a trade scare), with a news line.
+- The index scales the price, rent, resale value and letting income of hotel rooms, hangars, depots, offices, factories and whole buildings at that hub. Upkeep stays fixed. So property bought cheap in a quiet month can be sold or let for more once trade picks up, and the reverse.
+- Property desks, hotel desks, hangar desks and building sales offices show the current index and its change this month. Holdings (B) shows every hub's index and what each of your holdings would sell for today.
+
 ### Freight and cargo
 
 - **Company cargo lives in depots.** With a company and a depot at a hub, goods bought at any shop there go straight into the depot and are paid from the treasury. Selling at a shop takes from the depot. Anything still in your own ship's hold can be moved into the depot from the shop.
