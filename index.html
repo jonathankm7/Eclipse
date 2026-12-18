@@ -3264,9 +3264,9 @@ function labourBody(v){const C=CO(),list=candidates(v.site);let B=`<h4>LABOUR EX
   if(!C)return B+noCoNote();
   B+=treasuryRow()+staffLine()+'<div class="grid">'+list.map(c=>`<div class="it"><h3>${c.name}</h3><p>${ROLES[c.role].n} · ${skillStars(c.skill)}<br>${c.wage} cr a day · signing ${c.wage*2} cr</p>${sbtn('Hire','cxHire',v.site+'|'+c.id,C.cash<c.wage*2||C.crew.length>=staffCap(),true)}</div>`).join('')+'</div>'+(list.length?'':'<p class="note">Everyone on today’s board has been hired. Come back tomorrow.</p>');
   return B+'<h4>YOUR CREW · '+C.crew.length+'</h4>'+crewTable()+coBtn()}
-function crewTable(){const C=CO();if(!C.crew.length)return '<p class="note" style="text-align:left">Nobody on the payroll yet.</p>';
+function crewTable(){const C=CO();if(!C.crew.length)return '<p class="note" style="text-align:left">Nobody on the payroll yet.</p>';const lock=officeLockNote();
   return '<table class="mk"><tr><th>Name</th><th>Role</th><th>Skill</th><th>Wage</th><th>Assigned</th><th></th></tr>'+C.crew.map(c=>{const s=c.ship&&fShip(c.ship),rs=c.ride&&fShip(c.ride),sea=(s&&atSea(s))||(rs&&atSea(rs));
-    return `<tr><td>${c.name}</td><td>${ROLES[c.role].n}</td><td>${skillStars(c.skill)}</td><td>${c.wage}</td><td>${s?s.name:c.role==='builder'?(rs?'Aboard '+rs.name:'At '+siteName(c.at||'zenith')):c.post?postName(c.post):'—'}</td><td>${sbtn(sea?'At sea':'Let go · '+c.wage*3+' cr','cxFire',c.id,sea||C.cash<c.wage*3||!canManage())}</td></tr>`}).join('')+'</table>'}
+    return `<tr><td>${c.name}</td><td>${ROLES[c.role].n}</td><td>${skillStars(c.skill)}</td><td>${c.wage}</td><td>${s?s.name:c.role==='builder'?(rs?'Aboard '+rs.name:'At '+siteName(c.at||'zenith')):c.post?postName(c.post):'—'}</td><td>${sbtn(sea?'At sea':!canManage()?'Let go · from an office':'Let go · '+c.wage*3+' cr','cxFire',c.id,sea||C.cash<c.wage*3||!canManage())}</td></tr>`}).join('')+'</table>'+lock}
 function fleetCards(filter){const C=CO(),list=C.ships.filter(filter||(()=>true));if(!list.length)return '<p class="note" style="text-align:left">No freighters. Buy one at Amor Shipyards (Expectation, Runga Kutta), Runga Kutta Yards (Bastion) or Runga Kutta Yards (the Ring).</p>';
   return '<div class="grid">'+list.map(s=>{const F=FREIGHTERS[s.type],need=crewNeed(s),nk=Object.keys(need),crew=shipCrew(s);let btn='';
     if(!atSea(s)){btn=sbtn(nk.length?'Auto-assign crew':'Crew complete','cxAuto',s.id,!nk.length,!!nk.length)+' '+sbtn('Release crew','cxRel',s.id,!crew.length);
@@ -3292,7 +3292,7 @@ function companyBody(){const C=CO();if(!C)return noCoNote();
     (atOffice?'<h4>PROPERTY</h4>'+propBody():'<p class="note" style="text-align:left">Depots, offices and factories are in the <b>Property</b> tab of any Coms Hub.</p>')+'<h4>LEDGER</h4>'+(C.ledger.length?'<table class="mk">'+C.ledger.slice(0,12).map(l=>`<tr><td>${dayStr(l.d)}</td><td style="text-align:left">${l.t}</td><td style="color:${l.amt>=0?'#7dffb0':'#ff8a6b'}">${l.amt?(l.amt>0?'+':'')+fmtC(l.amt):''}</td></tr>`).join('')+'</table>':'<p class="note">Nothing yet.</p>')}
 // ---------- actions ----------
 function coAct(a,id){const P=prof,C=CO();
-  if(a==='cxOpen'){panelKind='company';atOffice=null;return true}
+  if(a==='cxOpen'){panelKind='company';atOffice=hereOffice();return true}
   if(a==='cxInc'){const el=$('coName'),nm=(el&&el.value||'').trim().replace(/[<>&"]/g,'');if(C||nm.length<3){toast('Type a company name first (3 letters or more)',2.5);return false}if(P.credits<INC_FEE)return false;
     P.credits-=INC_FEE;const ws=nm.toUpperCase().replace(/[^A-Z ]/g,'').split(/\s+/).filter(Boolean),tag=(ws.length>1?ws.map(w=>w[0]).join('').slice(0,4):(ws[0]||'CO').slice(0,3))||'CO';
     P.co={name:nm,tag,day:today(),cash:0,crew:[],ships:[],taken:[],hired:[],ledger:[],nid:1,earned:0,payDay:today()};coLog('Incorporated at the Registry of Companies',0);toast(nm+' is registered. Deposit credits into its treasury to get started.',4);tone(880,1320,.3,'triangle',.07);return true}
@@ -3308,7 +3308,7 @@ function coAct(a,id){const P=prof,C=CO();
       if(c.role==='builder'){toast(c.name+' waits at '+siteName(site)+' · put them aboard a freighter bound for your building site (Load and launch)',4.5);return true}
       if(!ROLES[c.role].ship){assignFree();const p=C.crew[C.crew.length-1].post;toast(c.name+(p?' starts at '+postName(p):' is on the payroll · they start once you have a '+(c.role==='depot'?'depot':c.role==='factory'?'factory':'business office')),3);return true}
       const s=C.ships.find(x=>!atSea(x)&&crewNeed(x)[c.role]);if(s){C.crew[C.crew.length-1].ship=s.id;toast(c.name+' joins the crew of '+s.name,2.5)}else toast(c.name+' is on the payroll',2.5);return true}
-    case 'cxFire':{if(!canManage()){toast('Letting staff go must be done from your business office',3);return false}const c=C.crew.find(x=>x.id===+id),s=c&&fShip(c.ship||c.ride||0);if(!c||(s&&atSea(s))||C.cash<c.wage*3)return false;C.cash-=c.wage*3;C.crew=C.crew.filter(x=>x!==c);repTrickle('civ',-1,2,'Let workers go');coLog('Let '+c.name+' go (severance)',-c.wage*3);return true}
+    case 'cxFire':{if(!canManage()){toast('With over '+SMALL_STAFF+' staff, letting people go is done from one of your offices',3.5);return false}const c=C.crew.find(x=>x.id===+id),s=c&&fShip(c.ship||c.ride||0);if(!c||(s&&atSea(s))||C.cash<c.wage*3)return false;C.cash-=c.wage*3;C.crew=C.crew.filter(x=>x!==c);repTrickle('civ',-1,2,'Let workers go');coLog('Let '+c.name+' go (severance)',-c.wage*3);return true}
     case 'cxAuto':{const s=fShip(id);if(!s||atSea(s))return false;const need=crewNeed(s);let n=0;
       for(const r in need)for(let k=0;k<need[r];k++){const c=C.crew.filter(x=>x.role===r&&!x.ship).sort((a,b)=>b.skill-a.skill)[0];if(c){c.ship=s.id;n++}}
       if(!n){toast('No free crew in those roles · hire at a labour exchange',3);return false}toast(n+' crew assigned to '+s.name+(crewReady(s)?' · ready to fly':''),2.5);return true}
@@ -5807,6 +5807,16 @@ function mktBody(){mktInit();const M=MK(),P=PP(),L=P.laws,C=CO(),tp=M.tp;
     '</p><p>When it passes, a commission spends 20 days splitting each megacorporation: '+MEGA.map(f=>FACTIONS[f].short+' gives up '+MKT_SPIN[f]).join('; ')+'. Fully broken up, each keeps 60% of its business, its political strength falls by a quarter, and its shops sell up to 6% cheaper against the new competition. Big companies (over 20 staff), yours included, pay 5% more corporate tax while it is law. Tel Civic backs it; the megacorporations fight it, sometimes by any means. Bring it as a bill in the Senate chamber, or win support for someone else’s.</p></div>';
   return h}
 
+
+// where the player is standing, if they have an office there
+function hereOffice(){const C=CO();if(!C)return null;
+  if(TWN.in&&towerGateOk(TWN.in))return 'zenith';
+  const s=curSite&&curSite.id;if(!s)return null;
+  if(s==='zenith'){if(!(inStation||state==='walk'||state==='inside'||panelPrev==='walk'||panelPrev==='inside'))return null;return offsOf('zenith').some(o=>propOk(o)&&!o.b)||hqOf('zenith')?'zenith':null}
+  return inStation&&(propOk(offOf(s))||hqOf(s))?s:null}
+function officeLockNote(){if(!bigCo()||canManage())return '';const offs=PROP_AT.filter(s=>propOk(offOf(s))||hqOf(s));
+  const where=offs.map(s=>s==='zenith'?(offsOf('zenith').filter(o=>propOk(o)&&o.b&&TOWERS[o.b]).map(o=>TOWERS[o.b].name+' in Expectation').concat(hqOf('zenith')?['your headquarters building in Expectation']:[]).concat(offsOf('zenith').some(o=>propOk(o)&&!o.b)?['Zenith Skyport']:[]).join(', ')):siteName(s));
+  return '<p class="note" style="text-align:left;color:#ffd27a">With '+CO().crew.length+' staff (over '+SMALL_STAFF+'), letting people go and selling property are done from one of your offices. '+(offs.length?'Yours: '+where.join('; ')+'. At a station, use <b>Go up to your office</b> on its card in the Property tab of the Coms Hub, or <b>Open company office</b> while you are docked there; in Expectation, walk to your desk in the tower.':'You have no office: rent one in the Property tab of a Coms Hub, or in an office tower in Expectation.')+'</p>'}
 setTimeout(()=>artReady('suit.js','ART_SUIT'),1200);
 /* ---------- on foot: set the ship down, step out, look around, climb back in ---------- */
 const FOOT={hp:100,hurtT:0,cd:0,t:0,p0:new V3(),p1:new V3(),q0:new THREE.Quaternion(),q1:new THREE.Quaternion(),act:null,acts:[],pool:[],got:new Set(),mm:null,legs:null};
