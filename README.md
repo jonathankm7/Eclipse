@@ -2,9 +2,13 @@
 
 A 3D space flight and trading game that runs in the browser as a single HTML file.
 
-Fly between five star systems, trade goods, dock at stations, rent and buy rooms, and run your own shipping company with crewed freighters. Fly close to Thalassa, Strive, Rime, Korrin, Longing, Sable, Veyra, Pale or Expectation and press Enter to descend, then land and walk around in your spacesuit. Buy hand weapons at the stations to deal with the Char on Strive.
+Fly between the five star systems of the Eclipse galaxy, trade goods, dock at stations, rent and buy rooms, and run your own shipping company with crewed freighters. Fly close to Thalassa, Strive, Rime, Korrin, Longing, Sable, Veyra, Pale or Expectation and press Enter to descend, then land and walk around in your spacesuit. Buy hand weapons at the stations to deal with the Kull on Strive.
 
 Your company can also mine iron: buy a base core and drill rigs at Bastion Station or Halvorsen Ring, load them onto a freighter, send it to an iron-bearing planet, and haul the ore back to sell. The other natural resources can be traded but not yet collected.
+
+Telluria is run by the Hegemony, but three megacorporations (Runga Kutta, Euclid-Creon and Dirac Sun) and the people’s movement Tel Civic pull the strings, while the Kull swarm presses in. Every faction keeps track of how it sees you (press Y). Weeks are five days long (Dawnday, Tideday, Goldday, Duskday, Restday), and you need to sleep about once a week.
+
+The design outline for factions, the economy and politics, with the list of features still to come, is in [docs/Eclipse Politico Economy.md](docs/Eclipse%20Politico%20Economy.md).
 
 ## Play
 

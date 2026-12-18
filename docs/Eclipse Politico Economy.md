@@ -1,0 +1,138 @@
+# Eclipse Politico Economy
+
+The design outline for Eclipse's factions, economy and politics. This is the working copy: it merges the OneNote outline (second export, 17 December 2026) with the answers given afterwards. Places marked *outline only* have no 3D buildings or planets yet.
+
+## Major places
+
+The galaxy is called **Eclipse**.
+
+| System | What is there |
+|---|---|
+| **Amor** | Expectation, the biggest Tellurian city. |
+| **Helion** | Regal, the capital city of Telluria (*outline only*), where the Senate meets to vote in a large government building. Style: slick and expensive, light gold and white with some rich purple. |
+| **Seraph** | Home of the Vaelith. |
+| **Vesper** | Home of Bastion Station. |
+| **Char** | Where the Kull landed in this galaxy. Their homeworld is far away, in another galaxy. |
+
+## Factions
+
+| Faction | Who they are | War goal |
+|---|---|---|
+| **Telluria** | The "human" race (the little orbs) and the name of their nation. Ruled directly by the Hegemony, and indirectly by Tel Civic, the three megacorporations and possibly the player. The player's race is never stated, but they fit in with Tellurian culture. | — |
+| **The Hegemony** | The Tellurian government. Its capital is a city on **Regal**, a planet in the Helion system (*outline only*). Heavily influenced by the factions, with some corruption (bribes, officials in Euclid's pocket). Fairly large fleet and army. Its mission is whatever the factions that control it decide, through democracy, representation and corruption. | Set by the Senate |
+| **Tel Civic** | Represents the people against an oppressive government. Led by **Tigony**. Has political power and has put people in office. Always competing with the megacorporations. Mission: break the megacorporations' power to improve Tellurian lives, through political power and anti-trust breakups. Much weaker than the corporations: wins 1–2 Senate seats now and then. | End the Swarm war, but not eradicate the Kull (Pragmatic Plan). Good relations with the Vaelith. |
+| **Runga Kutta** | Megacorporation led by **Ray Kutta**: sharp, cunning, reasonable, and the easiest for the player to work with. Many kinds of holdings; controls most spaceship production. Big in shipping and freight. Best relations with the Vaelith. | Terminus |
+| **Euclid-Creon** | The biggest Tellurian faction, led by **Euclid**. Greedy: wealth and power. Large political sway. Biggest weapons maker. Property, spaceships, factories, outposts and mines. Profits from the war, so wants it to go on forever. Not above hiring illegal assassins. | Blasé |
+| **Dirac Sun** | The smallest megacorporation, led by **Magnus Dirac**. Greedy: wealth and power. Freight, property and mining. | Terminus, to protect its operations |
+| **Small companies** | Several small competitors of the three megacorporations (Tallis Combine, Orrin & Vale, Sunward Mercantile and others). | — |
+| **Vaelith** | Aloof and stubborn; protect their way of life. Hate the Kull but don't want to fight them yet. Can be convinced to fight, but only if the Tellurians fight too. Displeased with Tellurian expansion. Very powerful but cautious. Will work with Tellurians in good standing, but are reluctant to make concessions. | — |
+| **Kull** | Unreasonable. Want to infest and destroy the galaxy as a swarm. Goal: complete annihilation of the Tellurians and the Vaelith. They landed in the **Char** system; their homeworld is in another galaxy. | Annihilation |
+
+**Balance of power.** The three megacorporations are locked together: Euclid-Creon alone is about as strong as Runga Kutta and Dirac Sun together, so the officials stay roughly balanced between the two war goals.
+
+## Holdings (mostly under Tellurian influence)
+
+| Holding | Details |
+|---|---|
+| **Property** | Buy, sell, rent, rent out, lease and lease out rooms in buildings and stations, long or short term. The same for hangars and depots. |
+| **Spaceship production** | Factories build each type of spaceship, freighters included. Designs are proprietary: Runga Kutta and Euclid-Creon build different types. If you own a production line, you can lease the right to build their designs. Ships and freighters can be sold, and can be very lucrative. |
+| **Collection sites** | Planets hold resources that fit their look. On suitable planets you can open farms, lumber mills, and iron, coal, gold and salt mines. A mine starts as a mineable location; you ship and land the equipment, then set it up. |
+| **Shipping and freight** | Each planet and station has its own market, so you ship cargo to get better prices. Take shipping contracts from companies such as Dirac Sun or Runga Kutta to carry their cargo to their other holdings. Losing their cargo (destroyed, robbed, or stolen by you) hurts your standing with them. Lots of freight to pick up from collection and production sites. |
+| **Production sites** | Factories, mills and similar turn materials into products: ships of every type, computer chips (an ingredient in ships), lumber from logs, and so on. They can be inside a city or station, or built on a planet. |
+
+All commodities (ores, crops, logs, products) share one list.
+
+## Operations
+
+| Topic | Details |
+|---|---|
+| **Control** | Run your operations from coms units: in your business offices, in high-quality private rooms you control, or in the Coms Hub for a small business. From a coms unit you can queue freighter journeys and buy or sell commodities, but hiring, firing and selling large holdings need a business office. You can queue orders (cargo loading and unloading, freighter journeys, firing and swapping crew) and see the status of collection sites, production, depots, freighters and property, split by company (you can own several) and personal holdings. |
+| **Market** | A live market driven by supply and demand, with a real count of every item. Besides the starting counts, items are created by collection and production and used up by normal consumption. Items with no way to make them yet (such as warp crystals) appear on their own when supply runs too low. |
+| **Freight** | Carry cargo in your own ship, or much more in freighters. Buy freighters and hire crews. Deckhand and depot-worker quality and numbers set loading times. Pilot quality (slightly) and freighter type set journey speed. Freighters can land at collection and production sites on planets away from cities and stations. |
+| **Depots** | Deckhands move cargo between freighters and depots. From a depot, your cargo can be bought or sold anywhere in that city or station. Depots are another kind of holding. |
+| **Hangars** | Buy, sell and rent hangars. |
+| **Employees** | Hire every kind of worker needed: freighter crew, factory, depot and more. |
+| **Corporation** | Hiring more than 20 employees needs a physical office and a business manager. You can run the business from there. |
+
+There is no limit on how many companies you own, and personal money has no special advantage yet.
+
+## Galaxy politics
+
+| Topic | Details |
+|---|---|
+| **Reputation** | Each faction forms an opinion of you once you've met them. They weigh what you've done for or against them, their enemies and their interests, and how you stand on their main goal (the Swarm war). They can see you as an ally, a respected neutral party, powerful, a competitor, or someone working against their goal. |
+| **Mission** | A faction's ultimate goal and ideology. It decides what pleases or displeases them. |
+| **Terminus** | Eradicating the Kull by pursuing them into their own galaxy. Supported by Runga Kutta and Dirac Sun. The game continues afterwards; for a player who tried to prevent it, it is a moral defeat. The Kull homeworld may be built later. |
+| **Pragmatic Plan** | Driving the Kull out of the galaxy to end the Swarm war, without pursuing them home to eradicate them. Supported by Tel Civic. |
+| **Blasé** | The Tellurian fleet only protects Expectation and Regal and holds back, so the Swarm war goes on forever. Supported by Euclid-Creon. |
+| **Laissez-faire** | The megacorporations' goal of little or no government oversight and corporate tax. |
+
+### The Swarm war
+
+The war shows up as Kull raids on mines, outposts and freighters, plus occasional space battles against Kull that fly like ships. Alerts announce raids and battles, and you can join in: in your own ship, or on foot with hand weapons in surface battles. Your own freighters can be defended by you or by soldiers and security ships you hire.
+
+### Shipping routes and robbery
+
+Routes inside one system, and between Amor and Helion, are safer. Routes between Seraph and Vesper, and anything touching the Char system, are dangerous.
+
+## Tellurian politics
+
+| Topic | Details |
+|---|---|
+| **Elections** | A new election every week, on Dawnday at 10:00 (the outline also says "every 4 days"; with 5-day weeks, weekly on Dawnday is used). The office holder (a Senator or the Emperor Elect) who has served longest is up for re-election. Elections are held in person in the capital building, and results are public. |
+| **Eclipse** | If a Senator or the Emperor Elect dies in office, an emergency election called an **Eclipse** is held the next morning. If several die, there is one Eclipse each morning until every seat is filled, then regular elections resume. No vote can happen without a full Senate and a sitting Emperor Elect. |
+| **Political parties** | The four Tellurian factions, plus the player's company. Any company can register as a party at any time, but it takes a lot of power to sway elections. Office holders are mostly loyal to their party; dishonest ones can be bribed. Parties campaign for their own candidates, or for candidates who share their mission (for example, Dirac Sun backs some Runga Kutta senators because both want Terminus). |
+| **What the player can do** | Mainly fund campaigns. You can also run for office and vote. Bribes can't buy an election outright, but you can make deals: give an organization something (for example Tel Civic) in exchange for its votes. You can also bribe sitting officials to vote a certain way. |
+| **What the Senate votes on** | Fleet orders (Terminus, the Pragmatic Plan, Blasé). Corporate tax, resident tax, anti-trust breakups and tariffs. Taxes and tariffs can be set separately for each part of the economy (property, mining, shipping, production and so on), which changes sales tax, shipping tax and the rest. |
+| **Assassinations** | NPCs (such as Euclid) can arrange assassinations before influential votes, for example a vote to break up companies or sharply raise corporate taxes. They don't happen early in the game, and for now they are news events only. |
+| **Original politics** | At the start of the game Euclid-Creon holds the Emperor Elect and 5 Senate seats, Runga Kutta 4, Dirac Sun 3 and Tel Civic none. |
+| **Politicians** | There are more politicians than seats, so voters have a choice. Each has quality stats (loyalty, honesty, stubbornness) and ideology stats (how much they want Terminus, the Pragmatic Plan or Blasé). |
+
+### Political offices
+
+| Office | Details |
+|---|---|
+| **Emperor Elect** | Once powerful, now a puppet. Can veto any vote with fewer than 9 senators behind it. Their vote is needed to order the fleet. (The outline row ends with "Terminus", which may be unfinished.) |
+| **Senator** | There are 12. Sending the fleet to carry out Terminus or the Pragmatic Plan needs 9 of 12 plus the Emperor Elect. |
+
+### Political figures
+
+| Name | Role |
+|---|---|
+| Tigony | Leader of Tel Civic |
+| Ray Kutta | Leader of Runga Kutta |
+| Euclid | Leader of Euclid-Creon |
+| Magnus Dirac | Leader of Dirac Sun |
+
+### Terms
+
+| Term | Meaning |
+|---|---|
+| **Tellurian Fleet** | The large fleet, ordered only by the Emperor Elect plus a 9-of-12 Senate majority. It could end the Swarm war, and could achieve Terminus if strengthened enough. |
+
+## Game time
+
+| Topic | Details |
+|---|---|
+| **Weeks** | 5 days: Dawnday, Tideday, Goldday, Duskday, Restday. (The outline also lists PrimeDay; it was dropped to keep five days.) The bazaar cuts prices on Goldday. |
+| **Months and years** | Months are 6 weeks (30 days). Years are 12 months (360 days). |
+| **Rest** | Players need to sleep about once a week. |
+| **Clock** | Single-player for now. Time runs only while someone is playing. |
+
+## Build stages
+
+1. Factions, reputation and the new calendar.
+2. The real-count market and production (factories, mills, farms, new collection sites).
+3. Property, depots, hangars and business offices.
+4. Politics and elections.
+5. The Swarm war.
+
+## To add later
+
+- **Robbery of your freighters.** For now: an alert, and a dice roll against each hired security ship if you aren't there; only hired ships are robbed, never you personally. Later: a real space battle. If you can't stop it, the raiders destroy the security ships, empty the freighter and drain its fuel, so you have to send fuel; some crew may die.
+- **Stealing cargo yourself**, from contracts or by raiding other freighters. Factions lose trust in you if they believe you did it.
+- **Assassinations as physical events**, and the player hiring assassins or killing officials (high risk).
+- **Multiplayer**: other players in the same galaxy, or a fresh galaxy of your own.
+- **The Kull homeworld**, the target of Terminus.
+- **3D buildings and places**: Regal and its capital building, business offices, factories, mills, farms, depots and hangars.
+- **An advantage for personal money** over company money.
