@@ -947,8 +947,8 @@ Object.assign(GOODS,{
   eq_saw:{name:'Logging Camp',base:5600,size:40,desc:'Fells trees on forest worlds and stacks the logs. Uses one power slot.'},
   eq_mill:{name:'Lumber Mill',base:9800,size:60,desc:'Saws 3 logs into 2 lumber, twice an hour. Uses one power slot.'},
   eq_smelt:{name:'Foundry',base:14500,size:80,desc:'Smelts 3 iron and 1 coal into 2 refined alloys, twice an hour. Uses one power slot.'},
-  eq_fab:{name:'Chip Fab',base:22000,size:70,desc:'Etches 8 silica, 2 copper and 1 gold into 4 computer chips every two hours. Uses one power slot.'}});
-const EQ_IDS=Object.keys(GOODS).filter(k=>k.startsWith('eq_')),sizeOf=g=>GOODS[g].size||1,fitQ=(g,room)=>Math.max(0,Math.floor(room/sizeOf(g)));
+  eq_fab:{name:'Chip Fab',base:22000,size:70,desc:'No longer allowed on planet surfaces: chips are made in city and station factories now. Return it for 70%.'}});
+const EQ_IDS=Object.keys(GOODS).filter(k=>k.startsWith('eq_')&&k!=='eq_fab'),sizeOf=g=>GOODS[g].size||1,fitQ=(g,room)=>Math.max(0,Math.floor(room/sizeOf(g)));
 // m: price multiplier at that market (below 1 = cheap here). sells: what the market stocks; everything can be sold anywhere
 const MARKETS={
   bastion:{name:'Bastion Exchange',sells:['water','food','ore','he3','alloys'],
@@ -1060,7 +1060,7 @@ const VENDORS={
   ou:{site:'bastion',style:'corp',col:0x3fd28a,name:'Orrin & Vale Pre-Owned Hulls',short:'ORRIN & VALE USED',tag:'Used hulls · best trade-in prices',keeper:'Broker Calder',used:1,buy:.64},
   kadb:{site:'bastion',style:'corp',col:0xff6a3d,name:'Euclid-Creon Berths',short:'EUCLID-CREON BERTHS',tag:'Hangar berths · 7-day leases',keeper:'Dockmaster Ruel',berth:[[7,300]],fee:0,terms:'Lease: 7 days per berth, paid up front. Retrieve your ship any time the lease is current.'},
   ovb:{site:'bastion',style:'corp',col:0x3fd28a,name:'Dirac Sun Docks',short:'DIRAC SUN DOCKS',tag:'Hangar berths · cheaper weeks',keeper:'Dockmaster Pell',berth:[[7,240]],fee:40,terms:'Lease: 7 days per berth, paid up front, plus a 40 cr handling fee each time a ship leaves the berth.'},
-  hb:{site:'bastion',style:'kiosk',col:0xffc46b,name:'Euclid-Creon Housing',short:'EUCLID-CREON HOUSING',tag:'Unit 7C · leases',keeper:'the bureau terminal',hotel:'league'},
+  hb:{site:'bastion',style:'kiosk',col:0xffc46b,name:'Euclid-Creon Housing',short:'EUCLID-CREON HOUSING',tag:'Unit 7C · company depots and offices',keeper:'the bureau terminal',hotel:'league',prop:1},
   // Zenith Skyport, Expectation: a crowded covered bazaar. Everyone shouts, everyone haggles.
   lune:{site:'zenith',style:'bazaar',col:0xff4fa8,name:'Lune’s Silk House',short:'LUNE’S SILK',keeper:'Lune',sells:['silk'],f:{silk:.97},buys:['relics','shards'],bf:1.03},
   nine:{site:'zenith',style:'bazaar',col:0x4ff0ff,name:'Ninefold Circuits',short:'NINEFOLD',keeper:'Teo',sells:['circuits'],f:{circuits:.98},buys:['alloys','ore'],bf:1.06},
@@ -1095,12 +1095,12 @@ const VENDORS={
   kmhq:{site:'bastion',style:'corp',col:0xff6a3d,name:'Euclid-Creon · Charter desk',short:'EUCLID-CREON HQ',tag:'Corporate charters · ore, alloys, He-3',keeper:'Charter officer Vey',charter:'kad'},
   kmy:{site:'bastion',style:'corp',col:0xff6a3d,name:'Euclid-Creon Freight Yards',short:'EC FREIGHT YARDS',tag:'Freighters · Leviathan',keeper:'Yardmaster Oduya',freighters:['leviathan'],ff:.97},
   kmlx:{site:'bastion',style:'corp',col:0xffc46b,name:'Bastion Hiring Hall',short:'HIRING HALL',tag:'Freighter crew for hire',keeper:'Placement clerk Juhl',labour:1},
-  reg:{site:'zenith',style:'corp',col:0xeaf2ff,name:'Registry of Companies',short:'REGISTRY OF COMPANIES',tag:'Incorporation · company records',keeper:'Registrar Okafor',registry:1},
+  reg:{site:'zenith',style:'corp',col:0xeaf2ff,name:'Registry of Companies',short:'REGISTRY OF COMPANIES',tag:'Incorporation · company records',keeper:'Registrar Okafor',registry:1,prop:1},
   zlx:{site:'zenith',style:'corp',col:0x7dffb0,name:'Expectation Labour Exchange',short:'LABOUR EXCHANGE',tag:'Freighter crew for hire',keeper:'Placement officer Brannagh',labour:1},
   ays:{site:'zenith',style:'corp',col:0xff4fa8,name:'Runga Kutta · Amor Shipyards',short:'AMOR SHIPYARDS',tag:'New hulls · freighters · Runga Kutta designs',keeper:'Broker Castellane',ships:['vessel','kestrel','corsair','rambler','herald'],pf:{vessel:1.04,kestrel:1.02,corsair:1.03,rambler:1.02},buy:.54,own:.6,freighters:['drover','carrack'],ff:1.02},
   sunhq:{site:'zenith',style:'corp',col:0xffc46b,name:'Dirac Sun · Charter desk',short:'DIRAC SUN HQ',tag:'Corporate charters · ore, fuel and luxury freight',keeper:'Charter officer Lisette',charter:'sun'},
   sunz:{site:'zenith',style:'corp',col:0xffc46b,name:'Sunward Mercantile · Flagship store',short:'SUNWARD FLAGSHIP',tag:'Silk · relics · warp crystals',keeper:'Clerk Amadi',sells:['silk','relics'],f:{silk:1.02,relics:1.05},buys:['shards','circuits'],bf:1.03,crystals:['std']},
-  halq:{site:'ring',style:'corp',col:0x4f9dff,name:'Runga Kutta · Charter desk',short:'RUNGA KUTTA HQ',tag:'Corporate charters · provisions and parts',keeper:'Charter officer Brekke',charter:'hal'},
+  halq:{site:'ring',style:'corp',col:0x4f9dff,name:'Runga Kutta · Charter desk',short:'RUNGA KUTTA HQ',tag:'Corporate charters · provisions and parts',keeper:'Charter officer Brekke',charter:'hal',prop:1},
   halr:{site:'ring',style:'corp',col:0x4f9dff,name:'Runga Kutta · Company store',short:'RUNGA KUTTA STORE',tag:'Provisions · fuel · warp crystals',keeper:'Clerk Sigrun',sells:['food','water','he3'],f:{food:.96,water:.97,he3:1.02},buys:'*',bf:.98,fuel:3.2,crystals:['std']},
   hyr:{site:'ring',style:'corp',col:0x4f9dff,name:'Runga Kutta Yards · Ring branch',short:'RUNGA KUTTA YARDS',tag:'Hulls · freighters',keeper:'Broker Aasen',ships:['vessel','kestrel','corsair','rambler','herald'],pf:{vessel:1,kestrel:1.02,corsair:1.03},buy:.55,own:.62,freighters:['drover','carrack'],ff:1},
   helm:{site:'ring',style:'bazaar',col:0x7dff6a,name:'Helion Growers’ Co-op',short:'GROWERS’ CO-OP',keeper:'Maren',sells:['food','water'],f:{food:.94,water:.98},buys:['meds','circuits'],bf:1.03},
@@ -1196,7 +1196,7 @@ const hubSells=site=>[...new Set(Object.values(VENDORS).filter(v=>v.site===site)
 const berthOf=e=>prof.berths.find(b=>b.id===e.berth);
 const berthShip=b=>prof.fleet.find(e=>e.berth===b.id);
 const berthOk=b=>b.until>=today();
-const freeBerth=site=>prof.berths.find(b=>b.site===site&&berthOk(b)&&!berthShip(b));
+const freeBerth=site=>prof.berths.find(b=>b.site===site&&berthOk(b)&&!berthShip(b)&&!b.let);
 function newShipEntry(type){const u=prof.nextUid++;return {uid:u,type,paint:'std',reg:'ECL-'+(100+u),fuel:Math.round(fuelCap(type)*.5),crystal:null,berth:null}}
 const dealBerth=v=>freeBerth(v.site)||freeBerth('bastion'),dealsWith=(v,b)=>b&&(b.site==='bastion'||b.site===v.site);
 const shipPrice=(v,t)=>Math.round(SHIPS[t].price*((v.pf&&v.pf[t])||1)*repBuyMul(v.fac));
@@ -2908,17 +2908,18 @@ function vendorBody(v){const cr=prof.credits,A=act();let B='';
     const stored=prof.fleet.filter(e=>{const b=berthOf(e);return dealsWith(v,b)&&!inTransit(e)});
     B+=`<h4>SELL TO ${v.short||v.name.toUpperCase()}</h4><p class="note" style="text-align:left">They’ll pay ${fmtC(offer)} cr for your ${shipLabel(A)} as a trade-in. Ships in your berths at ${at} can be sold outright.</p>`+
       (stored.length?'<div class="grid">'+stored.map(e=>`<div class="it own"><h3>${shipLabel(e)}</h3><p>In ${vendorName(berthOf(e).v)}</p>`+sbtn('Sell · '+fmtC(shipOffer(v,e))+' cr','shipS',e.uid,false,true)+'</div>').join('')+'</div>':'<p class="note" style="text-align:left">No ships in berths at '+at+'.</p>')}
-  if(v.berth){const mine=prof.berths.filter(b=>b.v===v.id);
+  if(v.berth){const mine=prof.berths.filter(b=>b.v===v.id&&!b.hg);
     B+=`<h4>BERTHS</h4><p class="note" style="text-align:left">${v.terms}</p>`+(mine.length?'<div class="grid">'+mine.map(b=>{const s=berthShip(b),ok=berthOk(b);
       return `<div class="it own"><h3>Berth ${b.id}</h3><p>${s?shipLabel(s):'Empty'}<br>${ok?'Paid through day '+b.until:'<b style="color:#ff8a6b">Lapsed</b> · ship clamped until renewed'}</p>`+v.berth.map(([d,p],i)=>sbtn('+'+d+' day'+(d>1?'s':'')+' · '+fmtC(p)+' cr','bRen',b.id+':'+i,cr<p)).join(' ')+(s?'':' '+sbtn('Give it up','bEnd',b.id))+'</div>'}).join('')+'</div>':'')+
       '<div style="margin-top:8px">'+v.berth.map(([d,p],i)=>sbtn('Lease a berth · '+d+' day'+(d>1?'s':'')+' · '+fmtC(p)+' cr','bNew',i,cr<p,true)).join(' ')+'</div>'}
+  if(v.berth&&PROP_AT.includes(v.site))B+=hangarBody(v);
   if(v.hotel)B+=hotelBody(v);
   if(v.rooms==='zenith'){const due=lockerDue();
     B+=`<h4>CAPSULE STACKS</h4><p class="quote">“No lease, no deposit, no questions. ${CAPSULE} a night, pay at the hatch. Lockers ${LOCKER} a day, and if you don’t pay, it doesn’t open.” · Warden Iska</p><p class="note" style="text-align:left">Your capsule is number 14, along the pod wall. Day locker: ${STASH_CAP.zenith} units.</p>`+
       (prof.locker?`<p class="note" style="text-align:left">Locker rented · ${stashUsed('zenith')} units inside${due?' · <b>'+due+' cr owed</b>':''}</p>`+sbtn(stashUsed('zenith')?'Empty it to give it back':'Give the locker back'+(due?' · pay '+due+' cr':''),'kEnd','',!!stashUsed('zenith')||cr<due)
         :sbtn('Rent a day locker · '+LOCKER+' cr','kNew','',cr<LOCKER,true))}
   if(v.freight)B+='<h4>FREIGHT</h4>'+sbtn('Open the freight board','frt','',false,true);
-  if(v.registry)B+=registryBody();if(v.labour)B+=labourBody(v);if(v.charter)B+=charterBody(v);if(v.freighters)B+=freighterSaleBody(v);if(v.mining)B+=miningShop(v);if(v.arms)B+=armsBody(v);
+  if(v.registry)B+=registryBody();if(v.prop)B+=propDeskBody(v);if(v.labour)B+=labourBody(v);if(v.charter)B+=charterBody(v);if(v.freighters)B+=freighterSaleBody(v);if(v.mining)B+=miningShop(v);if(v.arms)B+=armsBody(v);
   return B}
 function fleetBody(){const here=curSite.id;
   return '<p class="note" style="text-align:left">Ships berthed here can be swapped onto your pad. Any berthed ship can be moved to another free, paid-up berth: within a hub you pay only the old berth’s release fee; across hubs a Hegemony ferry takes it there for '+FERRY_FEE+' cr and '+FERRY_H+' hours.</p><div class="grid">'+prof.fleet.map(e=>{const b=berthOf(e),s=SHIPS[e.type];let where,btn='';
@@ -2939,6 +2940,7 @@ function acquireShip(t,price,mode){const A=act(),P=prof;
   return true}
 function hubAct(a,id){const P=prof,v=curV,A=act();
   if(a.slice(0,2)==='cx'){const r=coAct(a,id);if(r!==null)return r}
+  {const r=hangarAct(a,id,v);if(r!==null)return r}
   switch(a){
     case 'vb':{const [g,q]=id.split(':'),n=vBuyGood(v,g,+q);if(!n)return false;toast('Bought '+n+' × '+GOODS[g].name);tone(660,880,.1,'triangle',.05);return true}
     case 'vs':{const [g,q]=id.split(':'),n=vSellGood(v,g,+q);if(!n)return false;toast('Sold '+n+' × '+GOODS[g].name);tone(880,1320,.12,'triangle',.06);return true}
@@ -2984,13 +2986,13 @@ const stashTitle=s=>s==='zenith'?'Capsule Stacks · day locker':((UNITS.find(u=>
 const unitStash=u=>u.stash||u.id;
 // one pass per day that has gone by: owners pay upkeep, let rooms earn what the hotel collects
 function settleUnits(){const P=prof;if(P.incDay===undefined)P.incDay=today();if(P.incDay>=today())return;let net=0,n=0;
-  while(P.incDay<today()){const d=++P.incDay;
+  while(P.incDay<today()){const d=++P.incDay;{const hn=hangarDaily(d);if(P.berths.some(b=>b.hg)){net+=hn;n++}}
     for(const u of UNITS){const r=P.units[u.id];if(!r||!r.own)continue;const T=ROOMTYPES[u.type];let amt=-T.up;
       if(r.let){const hol=holidayOf(d),occ=Math.min(1,T.occ+(isMarketDay(d)&&u.site==='zenith'?.1:0)+(hol?.35:0));if(unitHash(d,u.id+'g')<occ)amt+=Math.round(T.let*(hol?1.5:1))}
       net+=amt;n++;P.ledger.unshift({d,u:u.id,amt});}
   }
   P.ledger.length=Math.min(P.ledger.length,40);
-  if(n){P.credits+=net;P.earned+=Math.max(0,net);toast((net>=0?'Room income · +':'Room upkeep · ')+fmtC(net)+' cr',3);save()}}
+  if(n){P.credits+=net;P.earned+=Math.max(0,net);toast((net>=0?'Property income · +':'Property upkeep · ')+fmtC(net)+' cr',3);save()}}
 // ---------- building it: doors, furniture, floating markers ----------
 const MK_GLYPH={sleep:['Zz','#b8a8ff'],stash:['▤','#ffc46b'],use:['◈','#7fd8ff'],look:['◉','#ffd27a'],talk:['…','#ff9ad0']},mkTex={};
 function addMarker(x,z,kind,y=2.25){const [gl,col]=MK_GLYPH[kind]||MK_GLYPH.use;
@@ -3066,7 +3068,7 @@ function unitAct(a,id){const P=prof;const [uid,opt]=id.split(':'),u=UNIT(uid);if
 // ---------- moving ships between berths, and the holdings ledger ----------
 const FERRY_FEE=450,FERRY_H=18;
 const inTransit=e=>e.arrive&&e.arrive>prof.clock;
-function moveTargets(e){const b1=berthOf(e);return prof.berths.filter(b=>b!==b1&&berthOk(b)&&!berthShip(b))}
+function moveTargets(e){const b1=berthOf(e);return prof.berths.filter(b=>b!==b1&&berthOk(b)&&!berthShip(b)&&!b.let)}
 function holdBody(){const P=prof,d0=today();let h='<div class="holdGrid">';
   h+='<div><h4>SHIPS · '+P.fleet.length+'</h4><ul>'+P.fleet.map(e=>{const b=berthOf(e);return `<li><b>${shipLabel(e)}</b> · ${!b?'<span style="color:#7dffb0">active</span>'+(inStation?' on your pad at '+curSite.name:' · flying'):inTransit(e)?'in transit to '+siteName(b.site)+' · arrives '+dayStr(Math.floor(e.arrive/1440)):siteName(b.site)+' · '+vendorName(b.v)+(berthOk(b)?'':' · <span style="color:#ff8a6b">berth lapsed</span>')}<br><span>fuel ${Math.floor(e.fuel)}/${fuelCap(e.type)} · ${e.crystal?e.crystal.c+' warp jumps':'no crystal'}</span></li>`}).join('')+'</ul>';
   h+='<h4>BERTHS · '+P.berths.length+'</h4>'+(P.berths.length?'<ul>'+P.berths.map(b=>{const s=berthShip(b);return `<li><b>${vendorName(b.v)}</b> · ${siteName(b.site)} · ${berthOk(b)?'through '+dayStr(b.until)+' ('+(b.until-d0)+' days)':'<span style="color:#ff8a6b">lapsed '+dayStr(b.until)+'</span>'}<br><span>${s?shipLabel(s):'empty'}</span></li>`}).join('')+'</ul>':'<p>None.</p>')+'</div>';
@@ -3075,14 +3077,14 @@ function holdBody(){const P=prof,d0=today();let h='<div class="holdGrid">';
   if(P.locker)h+=`<p><b>Capsule Stacks day locker</b> · ${stashUsed('zenith')} units${lockerDue()?' · '+lockerDue()+' cr owed':''}</p>`;
   const wk=P.ledger.filter(l=>l.d>d0-7).reduce((a,l)=>a+l.amt,0);
   if(rooms.some(u=>uRec(u).own))h+=`<h4>ROOM INCOME</h4><p>Last 7 days: <b style="color:${wk>=0?'#7dffb0':'#ff8a6b'}">${wk>=0?'+':''}${fmtC(wk)} cr</b></p><ul>`+P.ledger.slice(0,8).map(l=>`<li>${dayStr(l.d)} · ${UNIT(l.u)?UNIT(l.u).name:l.u} · <b style="color:${l.amt>=0?'#7dffb0':'#ff8a6b'}">${l.amt>=0?'+':''}${l.amt}</b></li>`).join('')+'</ul>';
-  if(P.co){const C=P.co;h+='<h4>COMPANY · '+C.name+'</h4><p>Treasury <b style="color:'+(C.cash>=0?'#7dffb0':'#ff8a6b')+'">'+fmtC(C.cash)+' cr</b> · '+C.crew.length+' crew · costs '+fmtC(coDaily())+' cr/day</p><ul>'+C.ships.map(s=>'<li><b>'+s.name+'</b> · '+FREIGHTERS[s.type].name+'<br><span>'+fStatus(s)+' · crew '+shipCrew(s).length+'/'+Object.values(FREIGHTERS[s.type].crew).reduce((a,b)=>a+b,0)+'</span></li>').join('')+'</ul>'}
+  if(P.co){const C=P.co;h+='<h4>COMPANY · '+C.name+'</h4><p>Treasury <b style="color:'+(C.cash>=0?'#7dffb0':'#ff8a6b')+'">'+fmtC(C.cash)+' cr</b> · '+C.crew.length+' crew · costs '+fmtC(coDaily())+' cr/day</p><ul>'+C.ships.map(s=>'<li><b>'+s.name+'</b> · '+FREIGHTERS[s.type].name+'<br><span>'+fStatus(s)+' · crew '+shipCrew(s).length+'/'+Object.values(FREIGHTERS[s.type].crew).reduce((a,b)=>a+b,0)+'</span></li>').join('')+'</ul>'+propSummary()}
   h+='</div><div><h4>FREIGHT CONTRACTS · '+P.jobs.length+'</h4>'+(P.jobs.length?'<ul>'+P.jobs.map(j=>`<li><b>${j.name}</b> · ${j.units}u<br><span>${siteName(j.from)} → ${siteName(j.to)} · pays ${fmtC(j.pay)} cr</span></li>`).join('')+'</ul>':'<p>None.</p>');
   h+='<h4>COMBAT CONTRACTS</h4><ul>'+ZONES.map(z=>`<li><b>${z.name}</b> · ${SYS_NAMES[z.sys]}<br><span>next: wave ${z.level} · ${200+z.level*100} cr bonus</span></li>`).join('')+'</ul>';
   const st=Object.entries(P.stash).filter(([k,v])=>Object.keys(v).length);
   h+='<h4>STORED GOODS</h4>'+(st.length?'<ul>'+st.map(([k,v])=>`<li><b>${stashTitle(k)}</b><br><span>${Object.entries(v).map(([g,q])=>q+' '+GOODS[g].name).join(', ')}</span></li>`).join('')+'</ul>':'<p>Nothing stored.</p>')+'</div></div>';
   return h}
 // ---------- shipping companies: incorporate, hire crew, buy freighters, fly corporate charters ----------
-const ROLES={captain:{n:'Captain',w:140},pilot:{n:'Pilot',w:95},engineer:{n:'Engineer',w:85},deckhand:{n:'Deckhand',w:45}};
+const ROLES={captain:{n:'Captain',w:140,ship:1},pilot:{n:'Pilot',w:95,ship:1},engineer:{n:'Engineer',w:85,ship:1},deckhand:{n:'Deckhand',w:45,ship:1},depot:{n:'Depot worker',w:40},factory:{n:'Factory worker',w:55},manager:{n:'Business manager',w:240}};
 const CORPS={kad:{fac:'ec',name:'Euclid-Creon',short:'Euclid-Creon',hq:'bastion',col:'#ff6a3d',goods:['ore','alloys','he3'],pitch:'Foundry output, reactor fuel and raw ore for the biggest company in Telluria. Heavy, steady, and always late.'},
   sun:{fac:'ds',name:'Dirac Sun',short:'Dirac Sun',hq:'zenith',col:'#ffc46b',goods:['silk','meds','circuits','he3'],pitch:'Dirac Sun moves fine goods and fuel between its properties. Smaller loads, better rates, no excuses.'},
   hal:{fac:'rk',name:'Runga Kutta',short:'Runga Kutta',hq:'ring',col:'#4f9dff',goods:['food','water','he3','alloys'],pitch:'Provisions and parts for Runga Kutta’s yards and stations. Ray Kutta’s people pay on time and remember who helped.'}};
@@ -3104,7 +3106,7 @@ let fStatus=s=>s.job?'On charter to '+siteName(s.job.to)+' · arrives '+dayStr(M
 const coDaily=()=>{const C=CO();return C.crew.reduce((a,c)=>a+c.wage,0)+C.ships.filter(s=>!atSea(s)).reduce((a,s)=>a+(isP(s.site)?0:FREIGHTERS[s.type].dock),0)+mineCost()};
 function coLog(text,amt){const C=CO();C.ledger.unshift({d:today(),t:text,amt});C.ledger.length=Math.min(C.ledger.length,40)}
 function candidates(site){const C=CO(),d=today(),R=lcg(d*7919+site.charCodeAt(0)*131+site.length*17),out=[];
-  for(let i=0;i<8;i++){const x=R(),role=x<.34?'deckhand':x<.56?'pilot':x<.78?'engineer':'captain',skill=Math.min(5,1+Math.floor(Math.pow(R(),1.5)*5)),name=FIRSTN[Math.floor(R()*FIRSTN.length)]+' '+LASTN[Math.floor(R()*LASTN.length)];
+  for(let i=0;i<8;i++){const x=R(),role=x<.26?'deckhand':x<.42?'pilot':x<.58?'engineer':x<.68?'captain':x<.82?'depot':x<.95?'factory':'manager',skill=Math.min(5,1+Math.floor(Math.pow(R(),1.5)*5)),name=FIRSTN[Math.floor(R()*FIRSTN.length)]+' '+LASTN[Math.floor(R()*LASTN.length)];
     out.push({id:d+'-'+site+'-'+i,name,role,skill,wage:coWage(role,skill)})}
   return out.filter(c=>!C||!C.hired.includes(c.id))}
 function charterOffers(corp){const C=CO(),d=today(),ci=Object.keys(CORPS).indexOf(corp),K=CORPS[corp],R=lcg(d*104729+ci*7+13),out=[];
@@ -3114,12 +3116,12 @@ function charterOffers(corp){const C=CO(),d=today(),ci=Object.keys(CORPS).indexO
   return out.filter(o=>!C||!C.taken.includes(o.id))}
 // every frame: ships arriving; once per game day: wages and dock fees
 function settleCo(){const C=CO();if(!C)return;
-  if(!coFixed){coFixed=true;fixCo()}
+  if(!coFixed){coFixed=true;fixCo();propFix()}
   for(const s of C.ships){const L=legOf(s);if(!L||L.helm)continue;
     if(!L.dockAt&&prof.clock>=L.arrive)L.dockAt=queueEta(L.to,L.arrive,s);
     if(L.dockAt&&prof.clock>=L.dockAt)completeLeg(s)}
-  settleMines();if(C.payDay===undefined)C.payDay=today();
-  while(C.payDay<today()){C.payDay++;const cost=coDaily();if(!cost)continue;C.cash-=cost;coLog('Wages and dock fees',-cost);
+  settleMines();settleFacts();if(C.payDay===undefined)C.payDay=today();
+  while(C.payDay<today()){C.payDay++;propFix();propDaily(C.payDay);const cost=coDaily();if(!cost)continue;C.cash-=cost;coLog('Wages and dock fees',-cost);
     if(C.cash<0){C.unpaid=(C.unpaid||0)+1;toast(C.name+' is '+fmtC(-C.cash)+' cr in debt · deposit funds or the crew will walk',4);
       if(C.unpaid>=3){const gone=C.crew.filter(c=>{const s=c.ship&&fShip(c.ship);return !(s&&atSea(s))});C.crew=C.crew.filter(c=>!gone.includes(c));if(gone.length){coLog(gone.length+' crew quit over unpaid wages',0);toast(gone.length+' crew quit '+C.name+' over unpaid wages',4)}C.unpaid=0}}
     else C.unpaid=0}
@@ -3136,13 +3138,13 @@ function registryBody(){const C=CO(),cr=prof.credits;let B='<h4>REGISTRY OF COMP
   B+='<h4>RECORDS</h4><input id="coName" maxlength="28" placeholder="New name" style="width:60%;padding:8px;margin:4px 0;background:rgba(10,16,30,.8);border:1px solid #3a4a6a;color:#eaf2ff;font:inherit;border-radius:8px"> '+sbtn('Rename · '+RENAME_FEE+' cr','cxRen','',cr<RENAME_FEE)+' '+
     sbtn(C.ships.length||C.crew.length?'Sell ships and let crew go to dissolve':'Dissolve the company · treasury paid to you','cxDis','',!!(C.ships.length||C.crew.length))+' '+coBtn();
   return B}
-function labourBody(v){const C=CO(),list=candidates(v.site);let B=`<h4>LABOUR EXCHANGE · ${siteName(v.site).toUpperCase()}</h4><p class="note" style="text-align:left">Freighter crew looking for a berth. The board changes every morning. Hiring costs a signing bonus of two days’ wages, paid from your company treasury; wages are paid daily after that. Captains and engineers make runs faster and safer.</p>`;
+function labourBody(v){const C=CO(),list=candidates(v.site);let B=`<h4>LABOUR EXCHANGE · ${siteName(v.site).toUpperCase()}</h4><p class="note" style="text-align:left">Freighter crew, depot and factory workers, and now and then a business manager, looking for work. The board changes every morning. Hiring costs a signing bonus of two days’ wages, paid from your company treasury; wages are paid daily after that. Captains and engineers make runs faster and safer.</p>`;
   if(!C)return B+noCoNote();
-  B+=treasuryRow()+'<div class="grid">'+list.map(c=>`<div class="it"><h3>${c.name}</h3><p>${ROLES[c.role].n} · ${skillStars(c.skill)}<br>${c.wage} cr a day · signing ${c.wage*2} cr</p>${sbtn('Hire','cxHire',v.site+'|'+c.id,C.cash<c.wage*2,true)}</div>`).join('')+'</div>'+(list.length?'':'<p class="note">Everyone on today’s board has been hired. Come back tomorrow.</p>');
+  B+=treasuryRow()+staffLine()+'<div class="grid">'+list.map(c=>`<div class="it"><h3>${c.name}</h3><p>${ROLES[c.role].n} · ${skillStars(c.skill)}<br>${c.wage} cr a day · signing ${c.wage*2} cr</p>${sbtn('Hire','cxHire',v.site+'|'+c.id,C.cash<c.wage*2||C.crew.length>=staffCap(),true)}</div>`).join('')+'</div>'+(list.length?'':'<p class="note">Everyone on today’s board has been hired. Come back tomorrow.</p>');
   return B+'<h4>YOUR CREW · '+C.crew.length+'</h4>'+crewTable()+coBtn()}
 function crewTable(){const C=CO();if(!C.crew.length)return '<p class="note" style="text-align:left">Nobody on the payroll yet.</p>';
   return '<table class="mk"><tr><th>Name</th><th>Role</th><th>Skill</th><th>Wage</th><th>Assigned</th><th></th></tr>'+C.crew.map(c=>{const s=c.ship&&fShip(c.ship),sea=s&&atSea(s);
-    return `<tr><td>${c.name}</td><td>${ROLES[c.role].n}</td><td>${skillStars(c.skill)}</td><td>${c.wage}</td><td>${s?s.name:'—'}</td><td>${sbtn(sea?'At sea':'Let go · '+c.wage*3+' cr','cxFire',c.id,sea||C.cash<c.wage*3)}</td></tr>`}).join('')+'</table>'}
+    return `<tr><td>${c.name}</td><td>${ROLES[c.role].n}</td><td>${skillStars(c.skill)}</td><td>${c.wage}</td><td>${s?s.name:c.post?postName(c.post):'—'}</td><td>${sbtn(sea?'At sea':'Let go · '+c.wage*3+' cr','cxFire',c.id,sea||C.cash<c.wage*3||!canManage())}</td></tr>`}).join('')+'</table>'}
 function fleetCards(filter){const C=CO(),list=C.ships.filter(filter||(()=>true));if(!list.length)return '<p class="note" style="text-align:left">No freighters. Buy one at Amor Shipyards (Expectation, Runga Kutta), Runga Kutta Yards (Bastion) or Runga Kutta Yards (the Ring).</p>';
   return '<div class="grid">'+list.map(s=>{const F=FREIGHTERS[s.type],need=crewNeed(s),nk=Object.keys(need),crew=shipCrew(s);let btn='';
     if(!atSea(s)){btn=sbtn(nk.length?'Auto-assign crew':'Crew complete','cxAuto',s.id,!nk.length,!!nk.length)+' '+sbtn('Release crew','cxRel',s.id,!crew.length);
@@ -3163,12 +3165,12 @@ function freighterSaleBody(v){const C=CO();let B='<h4>FREIGHTERS</h4><p class="n
   if(here.length)B+='<h4>SELL</h4><div class="grid">'+here.map(s=>`<div class="it own"><h3>${s.name} · ${FREIGHTERS[s.type].name}</h3><p>${shipCrew(s).length} crew aboard (they stay on your payroll)</p>${sbtn('Sell · '+fmtC(Math.round(FREIGHTERS[s.type].price*.6))+' cr','cxSell',s.id)}</div>`).join('')+'</div>';
   return B+coBtn()}
 function companyBody(){const C=CO();if(!C)return noCoNote();
-  return `<p class="note" style="text-align:left"><b>${C.name}</b> (${C.tag}) · registered ${dayStr(C.day)} · lifetime revenue ${fmtC(C.earned||0)} cr${C.unpaid?' · <span style="color:#ff8a6b">wages unpaid '+C.unpaid+' day(s)</span>':''}</p>`+treasuryRow()+
+  return `<p class="note" style="text-align:left"><b>${C.name}</b> (${C.tag}) · registered ${dayStr(C.day)} · lifetime revenue ${fmtC(C.earned||0)} cr${C.unpaid?' · <span style="color:#ff8a6b">wages unpaid '+C.unpaid+' day(s)</span>':''}</p>`+(atOffice?'<p class="note" style="text-align:left"><b>Your office</b> · '+(OFFICE_AT[atOffice]||siteName(atOffice))+'</p>':'')+treasuryRow()+staffLine()+
     '<h4>FREIGHTERS · '+C.ships.length+'</h4>'+fleetCards()+'<h4>CREW · '+C.crew.length+'</h4>'+crewTable()+
-    '<h4>LEDGER</h4>'+(C.ledger.length?'<table class="mk">'+C.ledger.slice(0,12).map(l=>`<tr><td>${dayStr(l.d)}</td><td style="text-align:left">${l.t}</td><td style="color:${l.amt>=0?'#7dffb0':'#ff8a6b'}">${l.amt?(l.amt>0?'+':'')+fmtC(l.amt):''}</td></tr>`).join('')+'</table>':'<p class="note">Nothing yet.</p>')}
+    (atOffice?'<h4>PROPERTY</h4>'+propBody():'<p class="note" style="text-align:left">Depots, offices and factories are in the <b>Property</b> tab of any Coms Hub.</p>')+'<h4>LEDGER</h4>'+(C.ledger.length?'<table class="mk">'+C.ledger.slice(0,12).map(l=>`<tr><td>${dayStr(l.d)}</td><td style="text-align:left">${l.t}</td><td style="color:${l.amt>=0?'#7dffb0':'#ff8a6b'}">${l.amt?(l.amt>0?'+':'')+fmtC(l.amt):''}</td></tr>`).join('')+'</table>':'<p class="note">Nothing yet.</p>')}
 // ---------- actions ----------
 function coAct(a,id){const P=prof,C=CO();
-  if(a==='cxOpen'){panelKind='company';return true}
+  if(a==='cxOpen'){panelKind='company';atOffice=null;return true}
   if(a==='cxInc'){const el=$('coName'),nm=(el&&el.value||'').trim().replace(/[<>&"]/g,'');if(C||nm.length<3){toast('Type a company name first (3 letters or more)',2.5);return false}if(P.credits<INC_FEE)return false;
     P.credits-=INC_FEE;const ws=nm.toUpperCase().replace(/[^A-Z ]/g,'').split(/\s+/).filter(Boolean),tag=(ws.length>1?ws.map(w=>w[0]).join('').slice(0,4):(ws[0]||'CO').slice(0,3))||'CO';
     P.co={name:nm,tag,day:today(),cash:0,crew:[],ships:[],taken:[],hired:[],ledger:[],nid:1,earned:0,payDay:today()};coLog('Incorporated at the Registry of Companies',0);toast(nm+' is registered. Deposit credits into its treasury to get started.',4);tone(880,1320,.3,'triangle',.07);return true}
@@ -3179,10 +3181,11 @@ function coAct(a,id){const P=prof,C=CO();
     case 'cxWd':{const n=Math.min(+id,Math.floor(C.cash));if(n<=0)return false;C.cash-=n;P.credits+=n;coLog('Withdrawal to owner',-n);return true}
     case 'cxRen':{const el=$('coName'),nm=(el&&el.value||'').trim().replace(/[<>&"]/g,'');if(nm.length<3||P.credits<RENAME_FEE){toast('Type the new name first',2);return false}P.credits-=RENAME_FEE;coLog('Renamed from '+C.name,0);C.name=nm;return true}
     case 'cxDis':if(C.ships.length||C.crew.length)return false;if(HUBS.some(x=>stockUsed(whOf(x.id)))){toast('Sell the goods in your company warehouses first',3);return false}P.credits+=Math.max(0,Math.floor(C.cash));toast(C.name+' is dissolved',3);P.co=null;return true;
-    case 'cxHire':{const [site,cid]=id.split('|'),c=candidates(site).find(x=>x.id===cid);if(!c||C.cash<c.wage*2)return false;C.cash-=c.wage*2;repTrickle('civ',1,3,'Gave Tellurians work');repTrickle('heg',1,6,'Gave Tellurians work');C.hired.push(c.id);if(C.hired.length>200)C.hired.splice(0,100);
+    case 'cxHire':{const [site,cid]=id.split('|'),c=candidates(site).find(x=>x.id===cid);if(!c||C.cash<c.wage*2)return false;if(C.crew.length>=staffCap()){toast(staffCap()>SMALL_STAFF?'Your offices are full · move up to a bigger office':'To grow past '+SMALL_STAFF+' employees you need a business office and a business manager',4);return false}C.cash-=c.wage*2;repTrickle('civ',1,3,'Gave Tellurians work');repTrickle('heg',1,6,'Gave Tellurians work');C.hired.push(c.id);if(C.hired.length>200)C.hired.splice(0,100);
       C.crew.push({id:C.nid++,name:c.name,role:c.role,skill:c.skill,wage:c.wage,ship:null});coLog('Hired '+c.name+' ('+ROLES[c.role].n+')',-c.wage*2);
+      if(!ROLES[c.role].ship){assignFree();const p=C.crew[C.crew.length-1].post;toast(c.name+(p?' starts at '+postName(p):' is on the payroll · they start once you have a '+(c.role==='depot'?'depot':c.role==='factory'?'factory':'business office')),3);return true}
       const s=C.ships.find(x=>!atSea(x)&&crewNeed(x)[c.role]);if(s){C.crew[C.crew.length-1].ship=s.id;toast(c.name+' joins the crew of '+s.name,2.5)}else toast(c.name+' is on the payroll',2.5);return true}
-    case 'cxFire':{const c=C.crew.find(x=>x.id===+id),s=c&&c.ship&&fShip(c.ship);if(!c||(s&&atSea(s))||C.cash<c.wage*3)return false;C.cash-=c.wage*3;C.crew=C.crew.filter(x=>x!==c);repTrickle('civ',-1,2,'Let workers go');coLog('Let '+c.name+' go (severance)',-c.wage*3);return true}
+    case 'cxFire':{if(!canManage()){toast('Letting staff go must be done from your business office',3);return false}const c=C.crew.find(x=>x.id===+id),s=c&&c.ship&&fShip(c.ship);if(!c||(s&&atSea(s))||C.cash<c.wage*3)return false;C.cash-=c.wage*3;C.crew=C.crew.filter(x=>x!==c);repTrickle('civ',-1,2,'Let workers go');coLog('Let '+c.name+' go (severance)',-c.wage*3);return true}
     case 'cxAuto':{const s=fShip(id);if(!s||atSea(s))return false;const need=crewNeed(s);let n=0;
       for(const r in need)for(let k=0;k<need[r];k++){const c=C.crew.filter(x=>x.role===r&&!x.ship).sort((a,b)=>b.skill-a.skill)[0];if(c){c.ship=s.id;n++}}
       if(!n){toast('No free crew in those roles · hire at a labour exchange',3);return false}toast(n+' crew assigned to '+s.name+(crewReady(s)?' · ready to fly':''),2.5);return true}
@@ -3292,7 +3295,7 @@ const unitPrice=(site,g,side)=>priceAt(site,g,side);
 const whOf=site=>{const C=CO();C.store=C.store||{};return C.store[site]||(C.store[site]={})};
 const holdOf=s=>s.hold||(s.hold={});
 const stockQ=(b,g)=>b[g]?b[g].q:0,stockUsed=b=>Object.entries(b).reduce((a,[g,e])=>a+e.q*sizeOf(g),0),stockCost=b=>Object.values(b).reduce((a,e)=>a+e.q*e.c,0);
-const holdRoom=s=>FREIGHTERS[s.type].cap-stockUsed(holdOf(s)),whRoom=site=>(isP(site)?mineCap(pOf(site)):WCAP)-stockUsed(whOf(site));
+const holdRoom=s=>FREIGHTERS[s.type].cap-stockUsed(holdOf(s)),whRoom=site=>(isP(site)?mineCap(pOf(site)):depCap(site))-stockUsed(whOf(site));
 const stockStr=b=>Object.entries(b).map(([g,e])=>fmtC(e.q)+' '+GOODS[g].name).join(', ');
 function stockPut(b,g,q,c){if(q<=0)return;const e=b[g]||(b[g]={q:0,c:0});e.c=(e.c*e.q+c*q)/(e.q+q);e.q+=q}
 function stockTake(b,g,q){const e=b[g],c=e.c;e.q-=q;if(e.q<=0)delete b[g];return c}
@@ -3313,13 +3316,14 @@ function npcWait(site,t){const h=t/60,si=SITES.findIndex(s=>s.id===site);
 const npcCount=(site,t)=>Math.ceil(npcWait(site,t)*QBAYS[site]/70);
 function ownAhead(site,t,ex){let m=0;for(const s of CO().ships){const L=legOf(s);if(!L||s===ex||L.helm||L.to!==site||!L.dockAt||L.dockAt<=t)continue;m+=L.dockAt-t}return m}
 // when a freighter reaching the holding area at time t will have docked and unloaded
-const queueEta=(site,t,s)=>Math.round(t+npcWait(site,t)+ownAhead(site,t,s)/QBAYS[site]+FSERVE[s.type]);
-function legState(s){const L=legOf(s);if(!L)return 'idle';if(L.helm)return 'helm';if(!L.dockAt||prof.clock<L.arrive)return 'transit';return prof.clock<L.dockAt-FSERVE[s.type]?'queued':'unloading'}
+const queueEta=(site,t,s)=>{const sv=Math.round(FSERVE[s.type]*depMul(site)),L=legOf(s);if(L&&L.to===site)L.sv=sv;return Math.round(t+npcWait(site,t)+ownAhead(site,t,s)/QBAYS[site]+sv)};
+const svOf=s=>{const L=legOf(s);return L&&L.sv||FSERVE[s.type]};
+function legState(s){const L=legOf(s);if(!L)return 'idle';if(L.helm)return 'helm';if(!L.dockAt||prof.clock<L.arrive)return 'transit';return prof.clock<L.dockAt-svOf(s)?'queued':'unloading'}
 fStatus=s=>{const L=legOf(s),st=legState(s);if(st==='idle')return 'Idle at '+siteName(s.site);
   if(st==='helm')return 'You are at the helm · bound for '+siteName(L.to);
   const what=s.job?(s.job.trade?'Cargo run':'On charter'):'Repositioning';
   if(st==='transit')return what+' to '+siteName(L.to)+' · reaches the holding area '+whenStr(L.arrive)+' · then about '+hmDur(npcWait(L.to,L.arrive))+' in the queue';
-  if(st==='queued')return 'In the freight queue at '+siteName(L.to)+' · docks '+whenStr(L.dockAt-FSERVE[s.type]);
+  if(st==='queued')return 'In the freight queue at '+siteName(L.to)+' · docks '+whenStr(L.dockAt-svOf(s));
   return 'Unloading at '+siteName(L.to)+' · done '+hmOf(L.dockAt)};
 // ---------- where things are in space ----------
 const _fa=new V3(),_fb=new V3(),_fc=new V3(),_fd=new V3(),_fe=new V3();
@@ -3331,7 +3335,7 @@ function siteFrame(id){const F=siteFrame.c[id]||(siteFrame.c[id]={a:new V3(),hub
 siteFrame.c={};
 // slot k in the queue line (q) or on the moorings beside it (m)
 function slotPos(id,kind,k,out){const F=siteFrame(id);out.copy(F.a).addScaledVector(F.d,k*230);if(kind==='m')out.addScaledVector(F.s,460).addScaledVector(F.d,60);return out}
-const qSlot=s=>{const L=legOf(s);return Math.max(0,Math.round((L.dockAt-FSERVE[s.type]-prof.clock)*QBAYS[L.to]/70))};
+const qSlot=s=>{const L=legOf(s);return Math.max(0,Math.round((L.dockAt-svOf(s)-prof.clock)*QBAYS[L.to]/70))};
 function mooredIdx(s){let k=0;for(const x of CO().ships){if(x===s)break;if(!legOf(x)&&x.site===s.site)k++}return k}
 // world position of a freighter and the point it faces; null while it is inside a dock or you are flying it
 function fleetPos(s,out,look){const L=legOf(s),st=legState(s);
@@ -3429,12 +3433,12 @@ function helmArrive(){if(isP(legOf(HELM).to)){const n=pOf(legOf(HELM).to);endHel
   state='paused';vel.set(0,0,0);
   fadeTo(()=>{HELM=null;prof.helm=null;L.helm=false;prof.clock=dockAt;fleetTgt.hold=null;if(targets[target]===fleetTgt)target=-1;
     completeLeg(s,early);setShipModel();recalc();curSite=site;prof.visits++;save();enterStation(site);
-    banner('Docked at '+site.name,'Waited '+hmDur(wait-FSERVE[s.type])+' in the freight queue and '+hmDur(FSERVE[s.type])+' unloading · your own ship is on the pad')})}
+    banner('Docked at '+site.name,'Waited '+hmDur(wait-svOf(s))+' in the freight queue and '+hmDur(svOf(s))+' unloading · your own ship is on the pad')})}
 // ---------- the Coms Hub panel (also every suite office) ----------
-function openComs(where){comsWhere=where;openPanel('coms')}
+function openComs(where){comsWhere=where;atOffice=null;openPanel('coms')}
 function shipList(){return '<table class="mk"><tr><th>Ship</th><th>Where</th><th>Fuel</th></tr>'+prof.fleet.map(e=>{const b=berthOf(e);return `<tr><td>${shipLabel(e)}</td><td style="text-align:left">${!b?'Active · '+(inStation?'on your pad at '+curSite.name:'flying'):inTransit(e)?'Hegemony ferry to '+siteName(b.site)+' · arrives '+dayStr(Math.floor(e.arrive/1440)):siteName(b.site)+' · '+vendorName(b.v)+(berthOk(b)?'':' · berth lapsed')}</td><td>${Math.floor(e.fuel)}/${fuelCap(e.type)}</td></tr>`}).join('')+'</table>'}
 function comsBody(){const C=CO();if(C)fixCo();
-  let B='<div class="devTabs">'+[['fleet','Fleet'],['market','Buy and sell'],['orders','Load and launch'],['mining','Mines and sites'],['prices','Prices'],['eco','Economy'],['queues','Dock queues']].map(([k,l])=>sbtn(l,'cxTab',k,false,comsTab===k)).join(' ')+'</div>';
+  let B='<div class="devTabs">'+[['fleet','Fleet'],['market','Buy and sell'],['orders','Load and launch'],['mining','Mines and sites'],['prop','Property'],['prices','Prices'],['eco','Economy'],['queues','Dock queues']].map(([k,l])=>sbtn(l,'cxTab',k,false,comsTab===k)).join(' ')+'</div>';
   if(comsTab==='prices')return B+pricesBody();
   if(comsTab==='queues')return B+queuesBody();
   if(comsTab==='eco')return B+ecoBody();
@@ -3442,6 +3446,7 @@ function comsBody(){const C=CO();if(C)fixCo();
   if(comsTab==='market')return B+marketBody();
   if(comsTab==='orders')return B+ordersBody();
   if(comsTab==='mining')return B+mineBody();
+  if(comsTab==='prop')return B+propBody();
   B+=treasuryRow()+'<h4>FREIGHTERS · '+C.ships.length+'</h4>';
   if(!C.ships.length)B+='<p class="note" style="text-align:left">No freighters yet. Buy one at Amor Shipyards (Expectation, Runga Kutta), Runga Kutta Yards (Bastion) or Runga Kutta Yards (the Ring).</p>';
   else B+='<table class="mk"><tr><th>Freighter</th><th>Status</th><th>Fuel</th><th>Cargo</th><th></th></tr>'+C.ships.map(s=>{const F=FREIGHTERS[s.type],st=legState(s);
@@ -3454,9 +3459,9 @@ const amtRow=()=>'<div class="devRow" style="align-items:center"><span class="no
 const amtN=()=>comsAmt==='max'?1e9:comsAmt;
 const gainTxt=n=>`<span style="color:${n>=0?'#7dffb0':'#ff8a6b'}">${n>=0?'+':'−'}${fmtC(Math.abs(n))}</span>`;
 function marketBody(){const C=CO(),site=comsHub,w=whOf(site),room=whRoom(site),ships=C.ships.filter(s=>!legOf(s)&&s.site===site);
-  let B=`<p class="note" style="text-align:left">Buy and sell at any hub from here. Goods go into your company warehouse at that hub until you sell them or load them onto a freighter. Every exchange has a real stock: buying takes from it and pushes the price up, selling adds to it and pulls the price down. Producers and haulers bring it back over a few days. Treasury <b>${fmtC(C.cash)} cr</b></p><div class="devRow">`+
+  let B=`<p class="note" style="text-align:left">Buy and sell at any hub from here. Goods go into your company depot at that hub until you sell them or load them onto a freighter. Every exchange has a real stock: buying takes from it and pushes the price up, selling adds to it and pulls the price down. Producers and haulers bring it back over a few days. Treasury <b>${fmtC(C.cash)} cr</b></p><div class="devRow">`+
     HUBS.map(x=>{const n=stockUsed(whOf(x.id));return sbtn(x.name+(n?' · '+fmtC(n)+' stored':''),'cxHub',x.id,false,x.id===site)}).join('')+'</div>'+
-    `<h4>${siteName(site).toUpperCase()} · WAREHOUSE ${fmtC(WCAP-room)} / ${fmtC(WCAP)}</h4>`+amtRow()+
+    `<h4>${siteName(site).toUpperCase()} · DEPOT ${fmtC(Math.max(0,depCap(site)-room))} / ${fmtC(depCap(site))}</h4>`+(depCap(site)?'':'<p class="note" style="text-align:left;color:#ffd27a">You have no depot at '+siteName(site)+'. Rent one in the <b>Property</b> tab to buy into storage here.</p>')+amtRow()+
     '<table class="mk"><tr><th>Good</th><th>In warehouse</th><th>Buy</th><th></th><th>Sell</th><th></th></tr>';
   for(const g of GOOD_IDS){const stocked=MARKETS[site].sells.includes(g),have=stockQ(w,g),bq=buyMax(site,g,amtN(),room),sq=Math.min(amtN(),have),best=HUBS.reduce((a,x)=>unitPrice(x.id,g,'sell')>unitPrice(a.id,g,'sell')?x:a,HUBS[0]),sr=sq?sellQuote(site,g,sq):0;
     B+=`<tr><td>${GOODS[g].name}<small>Sells best at ${best.name} · ${fmtC(unitPrice(best.id,g,'sell'))}</small></td><td>${have?fmtC(have)+`<small>paid ${fmtC(w[g].c)} each</small>`:'—'}<small>exchange stock ${fmtC(stk(site,g))}</small></td>`+
@@ -3503,9 +3508,9 @@ function queuesBody(){const C=CO(),t=prof.clock;
   let B='<p class="note" style="text-align:left">Freighters are too big for landing pads. They wait in line in each hub’s holding area for a freight dock, then unload. Waits rise and fall through the day as traffic comes and goes. Your own ships in line count too.</p><div class="grid">';
   for(const x of HUBS){const id=x.id,mine=C?C.ships.filter(s=>{const L=legOf(s);return L&&L.to===id&&legState(s)!=='transit'&&legState(s)!=='helm'}):[],idle=C?C.ships.filter(s=>!legOf(s)&&s.site===id):[];
     B+=`<div class="it"><h3>${x.name}</h3><p>${QBAYS[id]} freight dock${QBAYS[id]>1?'s':''} · <b>${npcCount(id,t)+mine.length}</b> freighter${npcCount(id,t)+mine.length===1?'':'s'} in line now<br>Wait if you arrive now: <b>${hmDur(npcWait(id,t)+(C?ownAhead(id,t)/QBAYS[id]:0))}</b>, then unloading (Drover ${FSERVE.drover} min · Carrack ${FSERVE.carrack} · Leviathan ${FSERVE.leviathan})<br>Next 12 hours: ${[3,6,9,12].map(h=>'+'+h+'h '+hmDur(npcWait(id,t+h*60))).join(' · ')}`+
-      (mine.length?'<br>Yours here: '+mine.map(s=>s.name+' ('+(legState(s)==='queued'?'docks '+hmOf(legOf(s).dockAt-FSERVE[s.type]):'unloading')+')').join(', '):'')+(idle.length?'<br>Moored: '+idle.map(s=>s.name).join(', '):'')+'</p></div>'}
+      (mine.length?'<br>Yours here: '+mine.map(s=>s.name+' ('+(legState(s)==='queued'?'docks '+hmOf(legOf(s).dockAt-svOf(s)):'unloading')+')').join(', '):'')+(idle.length?'<br>Moored: '+idle.map(s=>s.name).join(', '):'')+'</p></div>'}
   return B+'</div>'}
-function comsAct(a,id){const P=prof,C=CO();{const r=C&&mineAct(a,id);if(r!==null&&r!==undefined)return r}
+function comsAct(a,id){const P=prof,C=CO();{const r=C&&mineAct(a,id);if(r!==null&&r!==undefined)return r}{const r=C&&propAct(a,id);if(r!==null&&r!==undefined)return r}
   switch(a){
     case 'cxTab':comsTab=id;return true;
     case 'cxPick':comsSel=+id||null;comsTab='orders';return true;
@@ -3534,7 +3539,7 @@ function drawFleetMap(g){const C=CO();if(!C)return;g.font='600 10px "Chakra Petc
     const p=s===HELM?mapPosOf(ship.position):st?mapPosOf(_fa):mapPosOf(siteFrame(L?L.to:s.site).a);
     if(L&&(st==='transit'||st==='helm')){const q=mapPosOf(siteFrame(L.to).a);g.setLineDash([3,5]);g.strokeStyle='rgba(255,196,107,.75)';g.lineWidth=1.2;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke();g.setLineDash([])}
     g.fillStyle=s===HELM?'#9dff9d':'#ffc46b';g.beginPath();g.moveTo(p[0],p[1]-5);g.lineTo(p[0]+4.5,p[1]+4);g.lineTo(p[0]-4.5,p[1]+4);g.closePath();g.fill();
-    const tag=!L?'moored':st==='helm'?'you are flying':st==='transit'?'ETA '+hmOf(L.arrive)+' → '+siteName(L.to):st==='queued'?'in queue · docks '+hmOf(L.dockAt-FSERVE[s.type]):'unloading';
+    const tag=!L?'moored':st==='helm'?'you are flying':st==='transit'?'ETA '+hmOf(L.arrive)+' → '+siteName(L.to):st==='queued'?'in queue · docks '+hmOf(L.dockAt-svOf(s)):'unloading';
     g.textAlign='left';g.fillText(s.name+' · '+tag,p[0]+7,p[1]+(i%2?13:-5));mapHits.push({x:p[0],y:p[1],r:8,fs:s.id,label:s.name})})}
 function fleetSide(){const C=CO();if(!C||!C.ships.length)return '';return '<h4>YOUR FREIGHTERS</h4><ul>'+C.ships.map(s=>`<li><b>${s.name}</b> · ${fStatus(s)}</li>`).join('')+'</ul><p>Click a freighter on the map to track it. Give orders at the Coms Hub in Bastion, or from the office in a grand suite.</p>'}
 // ---------- the Coms Hub room in Bastion, and the office in every grand suite ----------
@@ -4414,7 +4419,7 @@ for(const n of MINE_AT){QBAYS['p:'+n]=2;QBUSY['p:'+n]=0}
 const EQ_AT=['bastion','ring'],DIG=['iron','coal','gold','salt'];
 // what each module does. Every module takes one power slot: a base core gives 2, each reactor pack 3 more
 const MODS={rig:{n:'Drill Rig',pl:'drill rigs'},farm:{n:'Farm Dome',pl:'farm domes',res:'grain',per:3},saw:{n:'Logging Camp',pl:'logging camps',res:'logs',per:3},
-  mill:{n:'Lumber Mill',pl:'lumber mills',use:{logs:3},make:{lumber:2},per:2},smelt:{n:'Foundry',pl:'foundries',use:{iron:3,coal:1},make:{alloys:2},per:2},fab:{n:'Chip Fab',pl:'chip fabs',use:{silica:8,copper:2,gold:1},make:{chips:4},per:.5}};
+  mill:{n:'Lumber Mill',pl:'lumber mills',use:{logs:3},make:{lumber:2},per:2},smelt:{n:'Foundry',pl:'foundries',use:{iron:3,coal:1},make:{alloys:2},per:2}};
 const MOD_IDS=Object.keys(MODS);
 const mineOf=n=>{const C=CO();return C&&C.mines&&C.mines[n]||null};
 const mineCap=n=>{const m=mineOf(n);return m&&m.core?400+(m.silo||0)*1500:0};
@@ -4433,7 +4438,7 @@ const mineCost=()=>{const C=CO();let c=0;for(const n in (C&&C.mines)||{}){const 
 function settleMines(){const C=CO();if(!C||!C.mines)return;for(const n in C.mines){const m=C.mines[n],h=(prof.clock-m.t)/60;if(h<.02)continue;m.t=prof.clock;
     if(typeof m.acc!=='object')m.acc={};const w=whOf('p:'+n),cap=mineCap(n),R=mineRates(n),r=mineRuns(m);
     for(const g in R){m.acc[g]=(m.acc[g]||0)+R[g]*h;const q=Math.min(Math.floor(m.acc[g]),cap-mineStock(n));m.acc[g]-=Math.floor(m.acc[g]);if(q>0){stockPut(w,g,q,0);m.tot=(m.tot||0)+q}}
-    for(const k of ['mill','smelt','fab']){const M=MODS[k];if(!r[k])continue;m.acc[k]=(m.acc[k]||0)+r[k]*M.per*h;let b=Math.floor(m.acc[k]);m.acc[k]-=b;
+    for(const k of ['mill','smelt']){const M=MODS[k];if(!r[k])continue;m.acc[k]=(m.acc[k]||0)+r[k]*M.per*h;let b=Math.floor(m.acc[k]);m.acc[k]-=b;
       for(const g in M.use)b=Math.min(b,Math.floor(stockQ(w,g)/M.use[g]));const out=Object.values(M.make).reduce((x,y)=>x+y,0)-Object.values(M.use).reduce((x,y)=>x+y,0);
       if(out>0)b=Math.min(b,Math.floor((cap-mineStock(n))/out));if(b<=0)continue;let c=0;for(const g in M.use)c+=stockTake(w,g,b*M.use[g])*b*M.use[g];
       const mk=Object.values(M.make).reduce((x,y)=>x+y,0);for(const g in M.make)stockPut(w,g,b*M.make[g],c/(b*mk));m.made=(m.made||0)+b}
@@ -4441,7 +4446,7 @@ function settleMines(){const C=CO();if(!C||!C.mines)return;for(const n in C.mine
 function mineState(n){const m=mineOf(n);if(!m)return '';if(!m.core)return 'Waiting for a base core';if(!modCount(m))return 'Waiting for drill rigs, farm domes or other modules';
   if(mineStock(n)>=mineCap(n))return 'Storage full · work stopped';const R=mineRates(n),r=mineRuns(m),w=whOf('p:'+n),out=[];
   for(const g in R)out.push((g==='grain'?'growing ':g==='logs'?'felling ':'digging ')+(+R[g].toFixed(1))+' '+GOODS[g].name.toLowerCase()+' an hour');
-  for(const k of ['mill','smelt','fab'])if(r[k]){const M=MODS[k],miss=Object.keys(M.use).filter(g=>stockQ(w,g)<M.use[g]);out.push(r[k]+' '+(r[k]>1?M.pl:M.n.toLowerCase())+(miss.length?' waiting for '+miss.map(g=>GOODS[g].name.toLowerCase()).join(' and '):' running'))}
+  for(const k of ['mill','smelt'])if(r[k]){const M=MODS[k],miss=Object.keys(M.use).filter(g=>stockQ(w,g)<M.use[g]);out.push(r[k]+' '+(r[k]>1?M.pl:M.n.toLowerCase())+(miss.length?' waiting for '+miss.map(g=>GOODS[g].name.toLowerCase()).join(' and '):' running'))}
   const unp=modCount(m)-MOD_IDS.reduce((a,k)=>a+r[k],0);if(unp>0)out.push(unp+' module'+(unp>1?'s':'')+' without power');
   return out.join(' · ').replace(/^./,c=>c.toUpperCase())}
 // a freighter reaches a planet: crews unpack equipment and unload supplies, or load the site's goods if that was the order
@@ -4462,7 +4467,7 @@ function landFreight(s,L){const C=CO(),n=pOf(L.to),h=holdOf(s);C.mines=C.mines||
 let eqSite='bastion';
 function eqShop(site){const C=CO(),w=whOf(site),room=whRoom(site);return `<h4>SITE EQUIPMENT · ${siteName(site).toUpperCase()}</h4><p class="note" style="text-align:left">Paid for by your company and stored in its ${siteName(site)} warehouse. Load it onto a freighter and send it to a planet, where the crew sets it up. Treasury <b>${fmtC(C.cash)} cr</b></p><div class="grid">`+EQ_IDS.map(k=>{const E=GOODS[k],have=stockQ(w,k);
   return `<div class="it${have?' own':''}"><h3>${E.name}</h3><p>${E.desc}<br>Takes <b>${E.size}</b> units of hold${have?' · <b>'+have+'</b> in the warehouse':''}</p>${[1,3].map(n=>sbtn((n>1?n+' · ':'Buy · ')+fmtC(E.base*n)+' cr','cxEq',site+'|'+k+'|'+n,C.cash<E.base*n||room<E.size*n,n===1)).join(' ')}${have?' '+sbtn('Return one · '+fmtC(Math.round(E.base*.7)),'cxEqR',site+'|'+k):''}</div>`}).join('')+'</div>'}
-function miningShop(v){return CO()?treasuryRow()+eqShop(v.site)+'<p class="note" style="text-align:left">Every site needs one base core first. Then add drill rigs, farm domes, logging camps, mills, foundries or chip fabs. The <b>Mines and sites</b> tab at any Coms Hub shows what each planet holds.</p>':'<h4>SITE EQUIPMENT</h4>'+noCoNote()}
+function miningShop(v){return CO()?treasuryRow()+eqShop(v.site)+'<p class="note" style="text-align:left">Every site needs one base core first. Then add drill rigs, farm domes, logging camps, lumber mills or foundries. Chip factories go in cities and stations (Property tab). The <b>Mines and sites</b> tab at any Coms Hub shows what each planet holds.</p>':'<h4>SITE EQUIPMENT</h4>'+noCoNote()}
 const resCell=n=>{const R=RES_OF[n]||{},c=g=>R[g]?`<span style="color:${R[g]===3?'#7dffb0':R[g]===2?'#ffd27a':'#9fb4d0'}">${GOODS[g].name}</span> ${'●'.repeat(R[g])}`:'';return DIG.concat(['grain','logs']).filter(g=>R[g]).map(c).join(' · ')||'—'};
 function mineBody(){const C=CO(),mines=MINE_AT.filter(mineOf);settleMines();
   let B='<p class="note" style="text-align:left">Buy equipment here, then use <b>Load and launch</b> to put it on a freighter and send it to a planet. The crew sets it up on arrival, and any other cargo is unloaded into the site’s storage (factories draw their inputs from there). Send any freighter to <b>fetch</b> the goods, or land and load some into your own ship.</p>';
@@ -4471,7 +4476,7 @@ function mineBody(){const C=CO(),mines=MINE_AT.filter(mineOf);settleMines();
       (m.rig&&digs.length>1?'<div class="devRow" style="align-items:center"><span class="note" style="margin:0">Drills dig</span>'+digs.map(g=>sbtn(GOODS[g].name,'cxDig',n+'|'+g,false,digOf(n)===g)).join('')+'</div>':'')+
       (here.length?here.map(s=>sbtn('Load '+s.name,'cxPick',s.id,false,true)).join(' '):'')+ready.map(s=>{const fu=fuelNeed(s,id);return sbtn('Send '+s.name+' to fetch goods for '+siteName(s.site)+' · fuel '+fu+(s.fuel<fu?' (refuel first)':''),'cxFetch',s.id+'|'+n,s.fuel<fu,true)}).join(' ')+'</div>'}).join('')+'</div>':'<p class="note" style="text-align:left">None yet. Buy a base core and a drill rig, farm dome or logging camp below to start one.</p>');
   B+='<h4>WHERE TO BUILD</h4><table class="mk"><tr><th>Planet</th><th>What can be collected</th><th></th></tr>'+MINE_AT.map(n=>`<tr><td>${n}</td><td style="text-align:left;white-space:normal">${resCell(n)}</td><td style="text-align:left">${n==='Strive'?'<span style="color:#ff8a6b">Kull territory</span>':mineOf(n)?'yours':'open claim'}</td></tr>`).join('')+'</table>'+
-    '<p class="note" style="text-align:left">Each drill rig digs '+(2.5).toFixed(1)+' units an hour per ● of the ore it is set to. Farm domes and logging camps make 3 an hour per ●. Mills, foundries and chip fabs work anywhere, using goods in the site’s storage.</p>';
+    '<p class="note" style="text-align:left">Each drill rig digs '+(2.5).toFixed(1)+' units an hour per ● of the ore it is set to. Farm domes and logging camps make 3 an hour per ●. Lumber mills and foundries work anywhere, using goods in the site’s storage.</p>';
   B+='<div class="devRow">'+EQ_AT.map(s=>sbtn('Equipment at '+siteName(s),'cxEqAt',s,false,eqSite===s)).join('')+'</div>'+eqShop(eqSite);
   B+='<h4>PLANETARY SURVEY</h4><p class="note" style="text-align:left">●●● rich · ●● fair · ● traces. Drill rigs can dig iron, coal, gold and salt; farm domes grow grain; logging camps fell logs. Other resources can be traded but not yet collected.</p><table class="mk">'+Object.keys(RES_OF).map(n=>`<tr><td>${n}</td><td style="text-align:left;white-space:normal">${resLine(n)}</td></tr>`).join('')+'</table>';
   return B}
@@ -4484,6 +4489,143 @@ function mineAct(a,id){const C=CO();switch(a){
   case 'cxEqR':{const [site,k]=id.split('|'),w=whOf(site),c=Math.round(GOODS[k].base*.7);if(!stockQ(w,k))return false;stockTake(w,k,1);C.cash+=c;coLog('Returned 1 × '+GOODS[k].name,c);return true}
   case 'cxFetch':{const [sid,n]=id.split('|'),s=fShip(sid),to='p:'+n;if(!s||legOf(s)||!crewReady(s)||s.fuel<fuelNeed(s,to))return false;const back=s.site;if(!startLeg(s,to,{trade:1,plan:'sell',fetch:1,back}))return false;coLog(s.name+' left '+siteName(back)+' to fetch goods from '+n,0);toast(s.name+' is on its way to '+n+' to collect',3);tone(660,990,.2,'triangle',.06);return true}}
   return null}
+/* ---------- property: depots, business offices, factories in cities and stations ----------
+   Depots hold a company's goods at a hub. Offices let a company grow past 20 employees and are where it is run from.
+   Chip factories work in stations and in Expectation; shipworks lines only in the city. Low-tech work stays on planets. */
+const DEPOTS={s:{n:'Small depot',cap:2000,rent:[[5,450],[30,2100]],buy:38000,up:25,let:70,work:3},
+  m:{n:'Depot hall',cap:6000,rent:[[5,1100],[30,5200]],buy:95000,up:60,let:170,work:6},
+  l:{n:'Freight terminal',cap:15000,rent:[[5,2400],[30,11500]],buy:210000,up:130,let:380,work:12}};
+const OFFICES={s:{n:'Office suite',staff:60,rent:[[5,900],[30,4200]],buy:120000,up:50,let:150},
+  f:{n:'Office floor',staff:250,rent:[[5,2600],[30,12000]],buy:380000,up:140,let:420}};
+const OFFICE_AT={bastion:'Euclid-Creon Tower',zenith:'the Civic Towers of Expectation',ring:'the Runga Kutta ring offices'};
+const FACTS={chips:{n:'Chip factory',at:['bastion','zenith','ring'],rent:[[30,9000]],buy:260000,up:120,let:300,work:8,use:{silica:8,copper:2,gold:1},make:{chips:4},per:1.5,
+    desc:'Etches 8 silica, 2 copper and 1 gold into 4 computer chips, about 1.5 times an hour with a full crew. Takes its inputs from your depot here and puts the chips back.'},
+  ships:{n:'Shipworks line',at:['zenith'],rent:[[30,22000]],buy:650000,up:300,let:700,work:14,
+    desc:'Builds ships and freighters from refined alloys, computer chips and circuitry in your depot here. Each design must be licensed from Runga Kutta or Euclid-Creon.'}};
+const SMALL_STAFF=20,PROP_AT=['bastion','zenith','ring'];
+let atOffice=null;
+const propOk=r=>!!r&&(r.own||r.until>=today())&&!r.let;
+const depOf=site=>{const C=CO();return C&&C.depots&&C.depots[site]||null};
+const depCap=site=>{const d=depOf(site);return propOk(d)?DEPOTS[d.t].cap:0};
+const offOf=site=>{const C=CO();return C&&C.offices&&C.offices[site]||null};
+const offAny=()=>PROP_AT.find(s=>propOk(offOf(s)))||null;
+const hasManager=()=>{const C=CO();return !!C&&C.crew.some(c=>c.role==='manager')};
+const staffCap=()=>{const C=CO();if(!C)return 0;if(!hasManager())return SMALL_STAFF;let n=SMALL_STAFF;for(const s of PROP_AT){const o=offOf(s);if(propOk(o))n=Math.max(n,OFFICES[o.t].staff)}return n};
+const bigCo=()=>{const C=CO();return !!C&&C.crew.length>SMALL_STAFF};
+const canManage=()=>!bigCo()||(!!atOffice&&propOk(offOf(atOffice)));
+const postWorkers=p=>{const C=CO();return C?C.crew.filter(c=>c.post===p):[]};
+const factOf=id=>{const C=CO();return C&&(C.facts||[]).find(f=>f.id===+id)};
+const postName=p=>{if(!p)return '';if(p==='o')return 'Head office';if(p[0]==='d')return 'Depot · '+siteName(p.slice(2));const f=factOf(p.slice(2));return f?FACTS[f.k].n+' · '+siteName(f.site):'—'};
+const postNeed=p=>{if(p[0]==='d'){const d=depOf(p.slice(2));return d?DEPOTS[d.t].work:0}const f=factOf(p.slice(2));return f?FACTS[f.k].work:0};
+const crewFactor=p=>{const w=postWorkers(p),need=postNeed(p);if(!need)return 0;return Math.min(1.2,w.reduce((a,c)=>a+.7+.1*c.skill,0)/need)};
+// freighters unload faster at hubs where you have a staffed depot
+const depMul=site=>{if(isP(site))return 1;if(!propOk(depOf(site)))return 1.25;return 1.15-.5*crewFactor('d:'+site)};
+// what a design takes to build
+const hullPrice=t=>(SHIPS[t]||FREIGHTERS[t]).price,hullName=t=>(SHIPS[t]||FREIGHTERS[t]).name,hullMaker=t=>(SHIPS[t]||FREIGHTERS[t]).maker;
+const hullNeed=t=>{const p=hullPrice(t);return {alloys:Math.ceil(p/250),chips:Math.ceil(p/1200),circuits:Math.ceil(p/1500)}};
+const hullHours=t=>Math.round(6+hullPrice(t)/4000);
+const ipFee=t=>Math.round(hullPrice(t)*1.5),ipMin=t=>hullMaker(t)==='ec'?20:-20,royalty=t=>Math.round(hullPrice(t)*.08);
+const hullSale=t=>Math.round(hullPrice(t)*.95*repSellMul(hullMaker(t)||'ind'));
+function propFix(){const C=CO();if(!C)return;C.depots=C.depots||{};C.offices=C.offices||{};C.facts=C.facts||[];C.hulls=C.hulls||[];C.ip=C.ip||{};
+  // the old free warehouses become a free month in a small depot
+  for(const h of HUBS)if(!C.depots[h.id]&&stockUsed(whOf(h.id))){C.depots[h.id]={t:'s',own:0,until:today()+30};coLog('Warehouse at '+h.name+' became a small depot · first 30 days free',0)}}
+// per game day: upkeep on what you own, rent from what you let out
+function propDaily(d){const C=CO();let up=0,inc=0;const each=(r,T,key)=>{if(!r||!r.own)return;up+=T.up;if(r.let&&unitHash(d,key)<.75)inc+=T.let};
+  for(const s in C.depots)each(C.depots[s],DEPOTS[C.depots[s].t],'dep'+s);for(const s in C.offices)each(C.offices[s],OFFICES[C.offices[s].t],'off'+s);for(const f of C.facts)each(f,FACTS[f.k],'fac'+f.id);
+  if(up){C.cash-=up;coLog('Upkeep on company property',-up)}if(inc){C.cash+=inc;C.earned=(C.earned||0)+inc;coLog('Rent from property let to other companies',inc)}}
+// factories: chips by the batch, ships hull by hull
+function settleFacts(){const C=CO();if(!C||!C.facts)return;for(const f of C.facts){const h=(prof.clock-(f.t||prof.clock))/60;f.t=prof.clock;if(h<=0||!propOk(f))continue;const F=FACTS[f.k],w=whOf(f.site),k=crewFactor('f:'+f.id);if(!k){f.state='No workers';continue}
+    if(f.k==='chips'){f.acc=(f.acc||0)+F.per*k*h;let b=Math.floor(f.acc);f.acc-=b;for(const g in F.use)b=Math.min(b,Math.floor(stockQ(w,g)/F.use[g]));
+      const miss=Object.keys(F.use).filter(g=>stockQ(w,g)<F.use[g]);f.state=miss.length?'Waiting for '+miss.map(g=>GOODS[g].name.toLowerCase()).join(' and ')+' in your depot':'Running · '+Math.round(k*100)+'% crew';
+      if(b<=0)continue;let c=0;for(const g in F.use)c+=stockTake(w,g,b*F.use[g])*b*F.use[g];stockPut(w,'chips',b*4,c/(b*4));f.made=(f.made||0)+b*4;continue}
+    if(!f.line){f.state='Pick a design to build';continue}
+    if(!f.line.go){const need=hullNeed(f.line.t),miss=Object.keys(need).filter(g=>stockQ(w,g)<need[g]);if(miss.length){f.state='Waiting for '+miss.map(g=>fmtC(need[g])+' '+GOODS[g].name.toLowerCase()).join(', ')+' in your depot';continue}
+      for(const g in need)stockTake(w,g,need[g]);f.line.go=1;f.line.left=hullHours(f.line.t)}
+    f.line.left-=h*k;f.state='Building a '+hullName(f.line.t)+' · '+Math.max(0,Math.ceil(f.line.left))+' h to go';
+    if(f.line.left<=0){const t=f.line.t,r=royalty(t),m=hullMaker(t);C.cash-=r;C.hulls.push({t,site:f.site,id:C.nid++});f.made=(f.made||0)+1;coLog('Finished a '+hullName(t)+' · royalty to '+FACTIONS[m].name,-r);repAdd(m,1,'Built one of their designs under licence',true);
+      toast('Your shipworks finished a '+hullName(t)+' · sell it or put it to work',4);f.line.go=0;f.state='Finished a '+hullName(t)+(f.line.rep?' · starting the next':'');if(!f.line.rep)f.line=null}}}
+function rentBtns(kind,key,T,r){const C=CO();return T.rent.map(([d,p],i)=>sbtn((r&&!r.own?'Renew ':'Rent ')+d+' days · '+fmtC(p)+' cr','cxPRent',kind+'|'+key+'|'+i,C.cash<p,!r)).join(' ')}
+function propCard(kind,site){const C=CO(),isD=kind==='d',R=isD?depOf(site):offOf(site),TT=isD?DEPOTS:OFFICES,T=R&&TT[R.t],mg=canManage();
+  let h=`<div class="it${propOk(R)?' own':''}"><h3>${isD?'Depot':'Office'} · ${siteName(site)}</h3><p>`;
+  if(!R){h+=isD?'None. Without a depot your freighters must sell their cargo straight to the exchange, and you cannot buy into storage here.':'None. Business offices are in '+(OFFICE_AT[site]||siteName(site))+'.';h+='</p><div>'+Object.entries(TT).map(([k,X])=>`<div style="margin:6px 0"><b>${X.n}</b> · ${isD?fmtC(X.cap)+' units · needs '+X.work+' depot workers':'room for '+X.staff+' employees'}<br>`+X.rent.map(([d,p],i)=>sbtn('Rent '+d+' days · '+fmtC(p),'cxPNew',kind+'|'+site+'|'+k+'|'+i,C.cash<p)).join(' ')+' '+sbtn('Buy · '+fmtC(X.buy),'cxPBuy',kind+'|'+site+'|'+k,C.cash<X.buy)+'</div>').join('')+'</div></div>';return h}
+  h+=`<b>${T.n}</b> · ${R.own?'owned · upkeep '+T.up+' cr a day':R.until>=today()?'rented through '+dayStr(R.until):'<span style="color:#ff8a6b">rent lapsed '+dayStr(R.until)+'</span>'}${R.let?' · <span style="color:#ffd27a">let to another company</span>':''}`;
+  if(isD){const w=postWorkers('d:'+site);h+=`<br>Stored ${fmtC(stockUsed(whOf(site)))} / ${fmtC(T.cap)} · ${w.length} of ${T.work} depot workers · unloading ${Math.round(100/depMul(site))}% speed`}
+  h+='</p>'+(R.own?'':rentBtns(kind,site,T,R)+' ')+(R.own?sbtn(R.let?'Stop letting it':'Let it out · about '+T.let+' cr a day','cxPLet',kind+'|'+site,!R.let&&isD&&stockUsed(whOf(site))>0):'')+
+    (R.own?' '+sbtn('Sell · '+fmtC(Math.round(T.buy*.7)),'cxPSell',kind+'|'+site,!mg||(isD&&stockUsed(whOf(site))>0)):(R.until>=today()?' '+sbtn('Give it up','cxPEnd',kind+'|'+site,!mg||(isD&&stockUsed(whOf(site))>0)):''))+
+    (!isD&&propOk(R)&&atOffice!==site&&inStation&&curSite.id===site?' '+sbtn('Go up to your office','cxPOff',site,false,true):'')+
+    (isD&&!R.own?' '+sbtn('Buy it outright · '+fmtC(T.buy),'cxPBuy',kind+'|'+site+'|'+R.t,C.cash<T.buy):'')+
+    (isD&&R.t!=='l'&&propOk(R)?' '+sbtn('Move up to a '+DEPOTS[R.t==='s'?'m':'l'].n.toLowerCase(),'cxPUp',site,false):'');
+  return h+'</div>'}
+function factCard(f){const C=CO(),F=FACTS[f.k],w=postWorkers('f:'+f.id),mg=canManage();
+  let h=`<div class="it${propOk(f)?' own':''}"><h3>${F.n} · ${siteName(f.site)}</h3><p>${f.own?'Owned · upkeep '+F.up+' cr a day':f.until>=today()?'Rented through '+dayStr(f.until):'<span style="color:#ff8a6b">Rent lapsed</span>'}${f.let?' · let to another company':''}<br>${w.length} of ${F.work} factory workers · ${f.state||'Starting up'}${f.made?' · '+fmtC(f.made)+' made so far':''}</p>`;
+  if(f.k==='ships'){const types=Object.keys(SHIPS).concat(Object.keys(FREIGHTERS)).filter(t=>hullMaker(t));
+    h+='<p class="note" style="text-align:left;margin:4px 0">'+(f.line?'Building: <b>'+hullName(f.line.t)+'</b>'+(f.line.rep?' (repeating)':'')+' · each takes '+Object.entries(hullNeed(f.line.t)).map(([g,n])=>fmtC(n)+' '+GOODS[g].name).join(', ')+' and about '+hullHours(f.line.t)+' crew-hours':'Choose a licensed design:')+'</p><div class="devRow" style="flex-wrap:wrap">'+
+      types.map(t=>C.ip[t]?sbtn(hullName(t),'cxPLine',f.id+'|'+t,false,f.line&&f.line.t===t):'').join('')+(f.line?sbtn(f.line.rep?'Stop after this one':'Keep building','cxPRep',f.id):'')+'</div>'}
+  h+=(f.own?sbtn(f.let?'Stop letting it':'Let it out · about '+F.let+' cr a day','cxPLetF',f.id)+' '+sbtn('Sell · '+fmtC(Math.round(F.buy*.7)),'cxPSellF',f.id,!mg):F.rent.map(([d,p],i)=>sbtn('Renew '+d+' days · '+fmtC(p),'cxPRenF',f.id+'|'+i,C.cash<p)).join(' ')+' '+sbtn('Give it up','cxPEndF',f.id,!mg));
+  return h+'</div>'}
+function staffLine(){const C=CO(),cap=staffCap();return `<p class="note" style="text-align:left">Employees <b>${C.crew.length} / ${cap}</b>${cap===SMALL_STAFF?' · to grow past '+SMALL_STAFF+' you need a business office and a business manager (hire one at a labour exchange)':' · '+(hasManager()?'business manager on staff':'')}. ${bigCo()?(canManage()?'<b style="color:#7dffb0">You are in your office: full control.</b>':'Firing staff and selling property must be done from your business office.'):'As a small business you can run everything from any Coms Hub or company desk.'}</p>`}
+function propBody(onlySite){const C=CO();if(!C)return noCoNote();propFix();settleFacts();
+  let B=staffLine()+treasuryRow();
+  for(const s of (onlySite?[onlySite]:HUBS.map(h=>h.id))){const fs=C.facts.filter(f=>f.site===s);B+=`<h4>${siteName(s).toUpperCase()}</h4><div class="grid">`+propCard('d',s)+(PROP_AT.includes(s)?propCard('o',s):'')+fs.map(factCard).join('');
+    const can=Object.entries(FACTS).filter(([k,F])=>F.at.includes(s));
+    if(can.length)B+='<div class="it"><h3>Factory space</h3><p>'+can.map(([k,F])=>`<b>${F.n}</b> · ${F.desc} Needs ${F.work} factory workers.<br>`+F.rent.map(([d,p],i)=>sbtn('Rent '+d+' days · '+fmtC(p),'cxPFac',k+'|'+s+'|'+i,C.cash<p)).join(' ')+' '+sbtn('Buy · '+fmtC(F.buy),'cxPFac',k+'|'+s+'|b',C.cash<F.buy)).join('<br><br>')+'</p></div>';
+    B+='</div>'}
+  const hs=C.hulls;B+='<h4>FINISHED HULLS · '+hs.length+'</h4>'+(hs.length?'<div class="grid">'+hs.map(x=>`<div class="it own"><h3>${hullName(x.t)}</h3><p>At ${siteName(x.site)} · a ${facChip(hullMaker(x.t))} design</p>${sbtn('Sell to the dealers · '+fmtC(hullSale(x.t))+' cr','cxPHSell',x.id,false,true)}${FREIGHTERS[x.t]?' '+sbtn('Put it in your fleet','cxPHFleet',x.id):''}</div>`).join('')+'</div>':'<p class="note" style="text-align:left">None waiting.</p>');
+  const lic=Object.keys(SHIPS).concat(Object.keys(FREIGHTERS)).filter(t=>hullMaker(t));
+  B+='<h4>DESIGN LICENCES</h4><p class="note" style="text-align:left">Designs belong to the megacorporations. A licence is a one-time fee plus a royalty of 8% on every hull you finish. Runga Kutta licenses to anyone it doesn’t distrust; Euclid-Creon only to companies it respects.</p><table class="mk"><tr><th>Design</th><th>Owner</th><th>Each hull needs</th><th>Sells for</th><th></th></tr>'+
+    lic.map(t=>{const m=hullMaker(t),ok=repOf(m)>=ipMin(t);return `<tr><td style="text-align:left">${hullName(t)}</td><td style="text-align:left">${facChip(m)}</td><td style="text-align:left;white-space:normal">${Object.entries(hullNeed(t)).map(([g,n])=>fmtC(n)+' '+GOODS[g].name).join(', ')}</td><td>${fmtC(hullSale(t))}</td><td>${C.ip[t]?'licensed':sbtn(ok?'License · '+fmtC(ipFee(t)):'Needs '+repWord(ipMin(t)+1).toLowerCase()+' standing','cxPIP',t,!ok||C.cash<ipFee(t))}</td></tr>`}).join('')+'</table>';
+  return B}
+function propDeskBody(v){return '<h4>COMPANY PROPERTY · '+siteName(v.site).toUpperCase()+'</h4><p class="note" style="text-align:left">Depots, business offices and factory space here. Rent short or long term, or buy outright and pay upkeep; anything you own can be let to other companies.</p>'+propBody(v.site)}
+function assignFree(){const C=CO();let n=0;for(const c of C.crew){if(c.post||c.ship)continue;
+    if(c.role==='depot'){const s=HUBS.map(h=>h.id).find(s=>propOk(depOf(s))&&postWorkers('d:'+s).length<postNeed('d:'+s));if(s){c.post='d:'+s;n++}}
+    else if(c.role==='factory'){const f=C.facts.find(f=>propOk(f)&&postWorkers('f:'+f.id).length<postNeed('f:'+f.id));if(f){c.post='f:'+f.id;n++}}
+    else if(c.role==='manager'&&!C.crew.some(x=>x.post==='o')){c.post='o';n++}}return n}
+function propAct(a,id){const C=CO();if(!a.startsWith('cxP'))return null;propFix();id=String(id);const P=id.split('|');
+  const pay=c=>{if(C.cash<c)return false;C.cash-=c;return true},bag=k=>k==='d'?C.depots:C.offices,TT=k=>k==='d'?DEPOTS:OFFICES,label=k=>k==='d'?'depot':'office';
+  switch(a){
+    case 'cxPNew':{const [k,s,t,i]=P,T=TT(k)[t],[d,c]=T.rent[+i];if(bag(k)[s]&&propOk(bag(k)[s])||!pay(c))return false;bag(k)[s]={t,own:0,until:today()+d};coLog('Rented a '+T.n.toLowerCase()+' at '+siteName(s),-c);repTrickle(k==='o'&&s==='bastion'?'ec':s==='ring'?'rk':'ind',c,3000,'Rented their property');assignFree();toast(T.n+' at '+siteName(s)+' is yours through '+dayStr(today()+d),3);return true}
+    case 'cxPRent':{const [k,s,i]=P,r=bag(k)[s];if(!r||r.own)return false;const [d,c]=TT(k)[r.t].rent[+i];if(!pay(c))return false;r.until=Math.max(r.until,today()-1)+d;coLog('Renewed the '+label(k)+' at '+siteName(s),-c);return true}
+    case 'cxPBuy':{const [k,s,t]=P,T=TT(k)[t],r=bag(k)[s];if(r&&r.own||!pay(T.buy))return false;bag(k)[s]={t,own:1,until:0};coLog('Bought a '+T.n.toLowerCase()+' at '+siteName(s),-T.buy);assignFree();toast('You own the '+T.n.toLowerCase()+' at '+siteName(s),3);return true}
+    case 'cxPUp':{const s=id,r=depOf(s);if(!propOk(r)||r.t==='l')return false;const n=r.t==='s'?'m':'l',c=r.own?DEPOTS[n].buy-Math.round(DEPOTS[r.t].buy*.7):DEPOTS[n].rent[0][1];if(!pay(c))return false;r.t=n;if(!r.own)r.until=Math.max(r.until,today()+DEPOTS[n].rent[0][0]);coLog('Moved up to a '+DEPOTS[n].n.toLowerCase()+' at '+siteName(s),-c);return true}
+    case 'cxPLet':{const [k,s]=P,r=bag(k)[s];if(!r||!r.own)return false;if(!r.let&&k==='d'&&stockUsed(whOf(s))){toast('Empty the depot before letting it',3);return false}r.let=!r.let;toast(r.let?'Let to another company · rent arrives daily':'Back in your own use',2.5);return true}
+    case 'cxPSell':case 'cxPEnd':{const [k,s]=P,r=bag(k)[s];if(!r||!canManage())return false;if(k==='d'&&stockUsed(whOf(s))){toast('Empty the depot first',3);return false}
+      if(a==='cxPSell'){if(!r.own)return false;const c=Math.round(TT(k)[r.t].buy*.7);C.cash+=c;coLog('Sold the '+label(k)+' at '+siteName(s),c)}else coLog('Gave up the '+label(k)+' at '+siteName(s),0);
+      delete bag(k)[s];for(const c of C.crew)if(c.post===(k==='d'?'d:'+s:'o')&&!(k==='o'&&offAny()))c.post=null;if(atOffice===s&&k==='o')atOffice=null;return true}
+    case 'cxPOff':{const s=id;if(!propOk(offOf(s))||!inStation||curSite.id!==s)return false;atOffice=s;comsWhere='Your office · '+siteName(s);panelKind='company';toast('Your office at '+(OFFICE_AT[s]||siteName(s)),2);return true}
+    case 'cxPFac':{const [k,s,i]=P,F=FACTS[k];if(!F||!F.at.includes(s))return false;const own=i==='b',[d,c]=own?[0,F.buy]:F.rent[+i];if(!pay(c))return false;const f={id:C.nid++,k,site:s,own:own?1:0,until:own?0:today()+d,t:prof.clock};C.facts.push(f);
+      coLog((own?'Bought':'Rented')+' a '+F.n.toLowerCase()+' at '+siteName(s),-c);repTrickle(s==='bastion'?'ec':s==='ring'?'rk':'ind',c,4000,'Rented their property');assignFree();toast(F.n+' at '+siteName(s)+(propOk(depOf(s))?'':' · it needs a depot here for its inputs'),3.5);return true}
+    case 'cxPRenF':{const [fid,i]=P,f=factOf(fid);if(!f||f.own)return false;const [d,c]=FACTS[f.k].rent[+i];if(!pay(c))return false;f.until=Math.max(f.until,today()-1)+d;coLog('Renewed the '+FACTS[f.k].n.toLowerCase(),-c);return true}
+    case 'cxPLetF':{const f=factOf(id);if(!f||!f.own)return false;f.let=!f.let;return true}
+    case 'cxPSellF':case 'cxPEndF':{const f=factOf(id);if(!f||!canManage())return false;if(a==='cxPSellF'){if(!f.own)return false;const c=Math.round(FACTS[f.k].buy*.7);C.cash+=c;coLog('Sold the '+FACTS[f.k].n.toLowerCase(),c)}
+      C.facts=C.facts.filter(x=>x!==f);for(const c of C.crew)if(c.post==='f:'+f.id)c.post=null;return true}
+    case 'cxPLine':{const [fid,t]=P,f=factOf(fid);if(!f||f.k!=='ships'||!C.ip[t])return false;if(f.line&&f.line.go){toast('Finish the hull on the line first',2.5);return false}f.line={t,rep:1};return true}
+    case 'cxPRep':{const f=factOf(id);if(!f||!f.line)return false;f.line.rep=!f.line.rep;return true}
+    case 'cxPIP':{const t=id,m=hullMaker(t);if(!m||C.ip[t]||repOf(m)<ipMin(t)||!pay(ipFee(t)))return false;C.ip[t]=1;coLog('Licensed the '+hullName(t)+' design from '+FACTIONS[m].name,-ipFee(t));repAdd(m,3,'Licensed one of their designs');return true}
+    case 'cxPHSell':{const x=C.hulls.find(h=>h.id===+id);if(!x)return false;const c=hullSale(x.t);C.cash+=c;C.earned=(C.earned||0)+c;C.hulls=C.hulls.filter(h=>h!==x);coLog('Sold a new '+hullName(x.t)+' to the dealers',c);repTrickle(hullMaker(x.t),c,8000,'Supplied hulls to their dealers');toast('Sold · +'+fmtC(c)+' cr',2.5);return true}
+    case 'cxPHFleet':{const x=C.hulls.find(h=>h.id===+id);if(!x||!FREIGHTERS[x.t])return false;C.hulls=C.hulls.filter(h=>h!==x);const s={id:C.nid++,type:x.t,name:C.tag+' '+(C.ships.length+1)+' Homegrown',site:x.site,job:null,ferry:null,runs:0,fuel:FTANK[x.t]};C.ships.push(s);coLog(s.name+' joined the fleet from your own shipworks',0);toast(s.name+' joins your fleet · it needs a crew',3);return true}
+    case 'cxPAssign':{const n=assignFree();toast(n?n+' workers assigned':'No free workers to assign · hire depot or factory workers at a labour exchange',2.5);return true}}
+  return null}
+// private hangars: bought at a berth counter, bays that never lapse, and empty bays can be let to other pilots
+const HANGARS={2:{n:'Two-bay hangar',buy:42000,up:14,let:38},4:{n:'Four-bay hangar',buy:78000,up:24,let:38}};
+const hangarBays=hid=>prof.berths.filter(b=>b.hg===hid);
+function hangarBody(v){const cr=prof.credits,mine=[...new Set(prof.berths.filter(b=>b.v===v.id&&b.hg).map(b=>b.hg))];
+  return '<h4>PRIVATE HANGARS</h4><p class="note" style="text-align:left">Buy a hangar of your own: its bays never lapse, you pay a little upkeep each day, and any empty bay can be let to other pilots. Sold back at 70%.</p>'+
+    (mine.length?'<div class="grid">'+mine.map(h=>{const bays=hangarBays(h),used=bays.filter(berthShip).length,nl=bays.filter(b=>b.let).length,T=HANGARS[bays.length]||HANGARS[2];
+      return `<div class="it own"><h3>${T.n} ${h}</h3><p>${bays.length} bays · ${used} in use · ${nl} let to other pilots · upkeep ${T.up} cr a day</p>`+sbtn(nl<bays.length-used?'Let an empty bay · about '+T.let+' cr a day':'No empty bay to let','hgLet',h,nl>=bays.length-used)+' '+sbtn('Take a bay back','hgUnlet',h,!nl)+' '+sbtn('Sell · '+fmtC(Math.round(T.buy*.7)),'hgSell',h,used>0)+'</div>'}).join('')+'</div>':'')+
+    '<div style="margin-top:8px">'+Object.entries(HANGARS).map(([n,T])=>sbtn('Buy a '+T.n.toLowerCase()+' · '+fmtC(T.buy)+' cr','hgBuy',n,cr<T.buy,true)).join(' ')+'</div>'}
+function hangarAct(a,id,v){const P=prof;if(!a.startsWith('hg'))return null;
+  switch(a){
+    case 'hgBuy':{const n=+id,T=HANGARS[n];if(!T||!v||!v.berth||P.credits<T.buy)return false;P.credits-=T.buy;const h=P.nextUid++;for(let i=0;i<n;i++)P.berths.push({id:P.nextUid++,site:v.site,v:v.id,until:99999,fee:0,hg:h,own:1});toast(T.n+' bought at '+siteName(v.site)+' · '+n+' bays, yours for good',3);tone(880,1320,.3,'triangle',.07);return true}
+    case 'hgLet':{const b=hangarBays(+id).find(b=>!b.let&&!berthShip(b));if(!b)return false;b.let=1;return true}
+    case 'hgUnlet':{const b=hangarBays(+id).find(b=>b.let);if(!b)return false;b.let=0;return true}
+    case 'hgSell':{const bays=hangarBays(+id);if(!bays.length||bays.some(berthShip))return false;const T=HANGARS[bays.length]||HANGARS[2],c=Math.round(T.buy*.7);P.credits+=c;P.berths=P.berths.filter(b=>b.hg!==+id);toast('Hangar sold · +'+fmtC(c)+' cr',2.5);return true}}
+  return null}
+function hangarDaily(d){const P=prof,hs=[...new Set(P.berths.filter(b=>b.hg).map(b=>b.hg))];let net=0;
+  for(const h of hs){const bays=hangarBays(h),T=HANGARS[bays.length]||HANGARS[2];net-=T.up;for(const b of bays)if(b.let&&unitHash(d,'hg'+b.id)<.7)net+=T.let}
+  if(hs.length)P.ledger.unshift({d,u:'Private hangars',amt:net});return net}
+function propSummary(){const C=CO();if(!C)return '';propFix();const L=[];for(const s in C.depots){const r=C.depots[s];L.push(DEPOTS[r.t].n+' · '+siteName(s)+(r.own?' (owned)':propOk(r)?' (rented)':' (lapsed)'))}
+  for(const s in C.offices){const r=C.offices[s];L.push(OFFICES[r.t].n+' · '+siteName(s)+(r.own?' (owned)':propOk(r)?' (rented)':' (lapsed)'))}for(const f of C.facts)L.push(FACTS[f.k].n+' · '+siteName(f.site));
+  return L.length?'<p><b>Property</b><br><span>'+L.join('<br>')+'</span></p>':''}
 /* ---------- the mine itself, down on the planet ---------- */
 // a flat patch of ground not far from where you arrive; the same one every time
 function mineSpot(D){if(D.ms!==undefined)return D.ms;const n=SURF_NAMES.find(k=>SURF_DEF[k]===D);if(!MINE_AT.includes(n))return D.ms=null;D.ms=null;const [sx,sz]=D.start||[2600,1800];let best=null,bs=1e9;

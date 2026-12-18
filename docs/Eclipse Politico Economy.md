@@ -42,6 +42,8 @@ The galaxy is called **Eclipse**.
 
 All commodities (ores, crops, logs, products) share one list.
 
+**Where production happens.** Most factories are built on other planets’ surfaces: low-tech work such as lumber milling and refining is done there. The only production inside stations is chip factories (and other technical production added later). Ship production and chip production can be done in cities.
+
 ## Operations
 
 | Topic | Details |
@@ -123,7 +125,7 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 
 1. Factions, reputation and the new calendar. *(Built.)*
 2. The real-count market and production (factories, mills, farms, new collection sites). *(Built; see below.)*
-3. Property, depots, hangars and business offices.
+3. Property, depots, hangars and business offices. *(Built; see below.)*
 4. Politics and elections.
 5. The Swarm war.
 
@@ -136,6 +138,17 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 - **Player sites on planets**: drill rigs (iron, coal, gold or salt), farm domes (grain), logging camps (logs), lumber mills, foundries and chip fabs, powered by a base core and reactor packs. Freighters deliver equipment and factory inputs, and fetch what the site makes.
 - **Economy tab** at every Coms Hub, showing stock at each exchange and every production site.
 
+### What stage 3 built
+
+- **Depots** at every hub (small depot, depot hall, freight terminal): rent for 5 or 30 days, or buy and pay upkeep. Company goods at a hub need a depot. Depot workers speed up freighter unloading. The old free warehouses became a free month in a small depot.
+- **Business offices** at Bastion (Euclid-Creon Tower), Expectation (the Civic Towers) and the Ring. A company needs an office and a business manager to grow past 20 employees. A company that big must be in its office to fire staff or sell or give up property. You enter your office from the property desk at that hub (Euclid-Creon Housing, the Registry of Companies, the Runga Kutta desk on the Ring).
+- **New workers** at the labour exchanges: depot workers, factory workers and business managers.
+- **Chip factories** in any station or in Expectation, and **shipworks lines** in Expectation only. Shipworks build licensed designs: a one-time licence fee plus an 8% royalty per hull. Runga Kutta licenses to anyone it doesn’t distrust; Euclid-Creon only to companies it respects. Finished hulls sell to the dealers for a profit, and freighters can join your fleet.
+- **Chip fabs removed from planet surfaces** (planets keep the low-tech work).
+- **Private hangars** (two or four bays) at the berth counters of Bastion, Expectation and the Ring. Bays never lapse; empty bays can be let to other pilots.
+- **Letting out**: owned depots, offices and factories can be let to other companies for daily rent.
+- A **Property** tab at every Coms Hub, and property in the holdings view (B).
+
 ## To add later
 
 - **Robbery of your freighters.** For now: an alert, and a dice roll against each hired security ship if you aren't there; only hired ships are robbed, never you personally. Later: a real space battle. If you can't stop it, the raiders destroy the security ships, empty the freighter and drain its fuel, so you have to send fuel; some crew may die.
@@ -145,6 +158,7 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 - **The Kull homeworld**, the target of Terminus.
 - **3D buildings and places**: Regal and its capital building, business offices, factories, mills, farms, depots and hangars.
 - **An advantage for personal money** over company money.
-- **Real counts of ships**: shipyards holding a stock of finished ships, and player ship production lines that lease Runga Kutta or Euclid-Creon designs (with stage 3 property).
-- **Production sites inside cities and stations** (with stage 3 property).
+- **Real counts of ships**: shipyards holding a counted stock of finished ships (your hulls would add to it).
+- **Taking delivery of a personal ship** built in your own shipworks (for now they are sold to the dealers).
+- **3D interiors** for offices, depots, hangars and factories (they are run from counters and the Coms Hub for now).
 - **Collecting the other resources** (copper, nickel, silica, lithium and so on) and more recipes.
