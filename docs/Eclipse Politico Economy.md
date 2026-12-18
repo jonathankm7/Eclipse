@@ -121,11 +121,20 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 
 ## Build stages
 
-1. Factions, reputation and the new calendar.
-2. The real-count market and production (factories, mills, farms, new collection sites).
+1. Factions, reputation and the new calendar. *(Built.)*
+2. The real-count market and production (factories, mills, farms, new collection sites). *(Built; see below.)*
 3. Property, depots, hangars and business offices.
 4. Politics and elections.
 5. The Swarm war.
+
+### What stage 2 built
+
+- **One commodity list** with new goods: coal, gold ore, salt, grain, logs, lumber and computer chips.
+- **Real stock at every exchange.** Buying takes units out and selling puts them in; prices rise as stock runs low and fall as it piles up.
+- **Faction production sites** that run every game hour: Euclid-Creon foundries, mines and shipworks; Runga Kutta chip fabs, sawmills, timber and yards; Dirac Sun ration plants, pharmaceuticals, mines and gas skimmers; independent circuit works, silk towers, prospectors, salt works, farms and ice haulers; the Vaelith gardens. They slow down when their goods pile up, speed up when they run short, and stop without inputs. Shipyards use alloys, chips and circuitry to build hulls.
+- **Haulers** move stock between exchanges. Goods with no producer appear on their own when supply gets very low.
+- **Player sites on planets**: drill rigs (iron, coal, gold or salt), farm domes (grain), logging camps (logs), lumber mills, foundries and chip fabs, powered by a base core and reactor packs. Freighters deliver equipment and factory inputs, and fetch what the site makes.
+- **Economy tab** at every Coms Hub, showing stock at each exchange and every production site.
 
 ## To add later
 
@@ -136,3 +145,6 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 - **The Kull homeworld**, the target of Terminus.
 - **3D buildings and places**: Regal and its capital building, business offices, factories, mills, farms, depots and hangars.
 - **An advantage for personal money** over company money.
+- **Real counts of ships**: shipyards holding a stock of finished ships, and player ship production lines that lease Runga Kutta or Euclid-Creon designs (with stage 3 property).
+- **Production sites inside cities and stations** (with stage 3 property).
+- **Collecting the other resources** (copper, nickel, silica, lithium and so on) and more recipes.

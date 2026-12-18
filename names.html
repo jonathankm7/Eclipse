@@ -137,6 +137,7 @@ const D=[
  ['goods','Trade goods',['Name','Cheap at','Notes'],[
   ['Ice Water','Bastion, Vigil','Base 22 cr'],['Ration Packs','Bastion','Base 38'],['Raw Ore','Bastion','Base 48'],['Helium-3','Bastion','Base 70'],['Refined Alloys','Bastion','Base 115'],
   ['Medical Kits','Zenith','Base 150'],['Circuitry','Zenith','Base 180'],['Amor Silk','Zenith','Base 260, the Vaelith pay most'],['Aether Shards','Vigil','Base 330, living crystal'],['Vaelith Relics','Vigil','Base 540, only sold at the Vigil'],
+  ['Coal','Bastion','Base 26, fuel for foundries'],['Gold Ore','Halvorsen Ring','Base 210, for computer chips'],['Salt','Halvorsen Ring','Base 14'],['Grain','Halvorsen Ring','Base 12, made into ration packs'],['Logs','Halvorsen Ring','Base 20, sawn into lumber'],['Lumber','Halvorsen Ring','Base 46'],['Computer Chips','Zenith','Base 150, needed for ships and circuits'],
   ['Freight loads','Any freight board','Sealed medical crates, Diplomatic pouches, Colonist luggage, Seed vault samples, Machine parts, Data cores, Survey drones, Archive tapes, Embassy furnishings, Hydroponic racks, Spare reactor rods, Wedding gifts']]],
  ['resources','Natural resources',['Resource','Found on','Notes'],[
   ['Iron Ore','Korrin, Longing, Strive, Cinder, Veyra, Pale, Morrow, Ardent, Gnarl, Rime, Thalassa, Tarn, Sable, Expectation, Cantor','Base 34, can be mined'],
@@ -175,11 +176,15 @@ const D=[
   ['Strive','Iron Ore (rich), Sulfur (rich), Titanium Ore (fair), Uranium Ore (traces)','Yes'],
   ['Sorrow','Helium-3 (fair), Sulfur (traces)',''],
   ['Rime','Ice Water (rich), Nickel Ore (fair), Iron Ore (fair), Lithium Salts (traces)','Yes']]],
- ['mining','Mining equipment',['Name','Sold at','Notes'],[
-  ['Base Core','Bastion, Halvorsen Ring','Mining equipment, 16,000 cr'],
-  ['Drill Rig','Bastion, Halvorsen Ring','Mining equipment, 7,500 cr'],
-  ['Reactor Pack','Bastion, Halvorsen Ring','Mining equipment, 5,200 cr'],
-  ['Ore Silo','Bastion, Halvorsen Ring','Mining equipment, 3,400 cr']]],
+ ['mining','Site equipment',['Name','Sold at','Notes'],[
+  ['Base Core','Bastion, Halvorsen Ring','Site equipment, 16,000 cr'],
+  ['Drill Rig','Bastion, Halvorsen Ring','Site equipment, 7,500 cr'],
+  ['Reactor Pack','Bastion, Halvorsen Ring','Site equipment, 5,200 cr'],
+  ['Ore Silo','Bastion, Halvorsen Ring','Site equipment, 3,400 cr'],
+  ['Farm Dome','Bastion, Halvorsen Ring','Grows grain, 6,800 cr'],['Logging Camp','Bastion, Halvorsen Ring','Fells logs, 5,600 cr'],['Lumber Mill','Bastion, Halvorsen Ring','3 logs → 2 lumber, 9,800 cr'],['Foundry','Bastion, Halvorsen Ring','3 iron + 1 coal → 2 alloys, 14,500 cr'],['Chip Fab','Bastion, Halvorsen Ring','8 silica + 2 copper + 1 gold → 4 chips, 22,000 cr']]],
+ ['production','Production sites',['Name','Owner','What it does'],[
+  ['Euclid-Creon Foundries','Euclid-Creon','Iron and coal into refined alloys'],['Runga Kutta Chip Fabs','Runga Kutta','Silica, copper and gold into computer chips'],['Ninefold Circuit Works','Independent','Chips and copper into circuitry'],['Dirac Sun Ration Plants','Dirac Sun','Grain, water and salt into ration packs'],['Dirac Sun Pharmaceuticals','Dirac Sun','Bio-resin and water into medical kits'],['Expectation Silk Towers','Independent','Bio-resin into Amor silk'],['Ring Sawmills','Runga Kutta','Logs into lumber'],
+  ['Euclid-Creon Shipworks, Runga Kutta Yards, Amor Shipyards','Euclid-Creon, Runga Kutta','Alloys, chips and circuitry into ship hulls'],['Euclid-Creon Korrin Mines','Euclid-Creon','Iron, nickel, coal'],['Dirac Sun Longing Mines','Dirac Sun','Iron, copper, gold, coal'],['Helion Belt Prospectors','Independent','Raw ore and rare metals'],['Veyra Sand and Salt Works','Independent','Silica, salt, lithium'],['Thalassa Farms','Independent','Grain and bio-resin'],['Thalassa Timber','Runga Kutta','Logs'],['Dirac Sun Gas Skimmers','Dirac Sun','Helium-3'],['Comet Ice Haulers','Independent','Ice water'],['Cinder Sulfur Pits','Euclid-Creon','Sulfur'],['The Vigil’s Gardens','Vaelith','Aether shards and relics']]],
  ['vendors','Shops and services',['Name','Where · keeper','Owner · what they do'],[
   ['Tallis Combine','Bastion · Clerk Ammon','Independent · Provisions · fuel · independent'],
   ['Euclid-Creon Heavy Industries','Bastion · Clerk Riya','Euclid-Creon · Foundry direct · bulk fuel'],
