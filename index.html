@@ -4896,21 +4896,37 @@ const POL_FLEET={ec:{blase:1,term:-.6,prag:-.8},rk:{term:1,prag:.2,blase:-.8},ds
 const POL_CARE={ec:['prop','prod','mine'],rk:['ship','prod'],ds:['ship','mine','prop'],civ:[],ind:[],co:[]};
 const POL_TAXBASE={prop:300,mine:800,ship:600,prod:900,farm:150},POL_RUN_FEE=25000,POL_PARTY_FEE=150000,POL_TURNOUT=2600000;
 let polView='floor',facTab='f';
+// every politician feels for and against each party; only ties earned by campaigning, bribing or befriending them make them vote with it
+const POL_PARTIES=['ec','rk','ds','civ','co'],POL_PLEDGE=30;
+function polRelRoll(L,f,R){const r=(a,b)=>Math.round(a+R()*(b-a)),M=x=>MEGA.includes(x);
+  if(f==='co')return [r(10,40),r(5,30)];if(f===L)return [r(55,90),r(0,12)];if(L==='ind')return [r(10,50),r(5,40)];
+  if((L==='rk'&&f==='ds')||(L==='ds'&&f==='rk'))return [r(30,60),r(5,25)];if(M(L)&&M(f))return [r(10,45),r(10,45)];
+  if((M(L)&&f==='civ')||(L==='civ'&&M(f)))return [r(0,20),r(40,80)];return [r(10,40),r(10,40)]}
+function polGiveRel(p,R,office){p.pro={};p.con={};p.bond={};for(const f of POL_PARTIES){const [a,b]=polRelRoll(p.p,f,R);p.pro[f]=a;p.con[f]=b;p.bond[f]=0}
+  if(p.p!=='ind')p.bond[p.p]=Math.round(office?35+R()*30:5+R()*30);delete p.loy}
+const polTie=(p,f)=>p.bond?(p.bond[f]||0)+.3*(p.pro[f]||0)-.6*(p.con[f]||0):0;
+const polPledged=(p,f)=>!p.me&&polTie(p,f)>=POL_PLEDGE;
+const polPledges=p=>p.me?[]:POL_PARTIES.filter(f=>polPledged(p,f)).sort((a,b)=>p.bond[b]-p.bond[a]);
+const polWho=f=>f==='co'?(PP().party?polParty('co').short:'you'):polParty(f).short;
+const polBondAdd=(p,f,n)=>{if(!p||p.me||!p.bond)return;p.bond[f]=clamp((p.bond[f]||0)+n*(n>0?1-p.stub/200:1),0,100)};
+const polPledgeCount=f=>{const P=PP();return P.seats.concat([P.emp]).filter(id=>id!=null&&id!=='me'&&polPledged(polP(id),f)).length};
+function polMigrate(P){P.nb=P.nb||{};P.fr=P.fr||{};if(P.pols[0]&&P.pols[0].pro)return;const R=lcg(991);for(const p of P.pols)polGiveRel(p,R,P.emp===p.id||P.seats.includes(p.id))}
 const polHash=(a,b)=>{let h=Math.imul((a==='me'?997:a)+1,2654435761)^Math.imul(b+7,40503);h^=h>>>13;return ((Math.imul(h,1274126177)>>>0)%1000)/1000};
 function polInit(){const R=lcg(4127),pols=[],parties=[];for(const [p,n] of [['ec',14],['rk',11],['ds',9],['civ',9],['ind',5]])for(let i=0;i<n;i++)parties.push(p);
   for(let i=parties.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[parties[i],parties[j]]=[parties[j],parties[i]]}
   for(let i=0;i<48;i++){const p=parties[i],lean=POL_IDEO[p]||['term','prag','blase'][Math.floor(R()*3)],w={term:R()*.6,prag:R()*.6,blase:R()*.6};w[lean]+=.7+R()*.5;const s=w.term+w.prag+w.blase;for(const k in w)w[k]=Math.round(w[k]/s*100);
-    const hon=Math.round(clamp(20+R()*75+(p==='civ'?15:p==='ec'?-15:0),5,98));pols.push({id:i,n:POL_FIRST[i]+' '+POL_LAST[(i*29+11)%48],p,loy:Math.round(35+R()*60),hon,stub:Math.round(10+R()*85),fame:Math.round(20+R()*60),ideo:w,alive:true})}
+    const hon=Math.round(clamp(20+R()*75+(p==='civ'?15:p==='ec'?-15:0),5,98));pols.push({id:i,n:POL_FIRST[i]+' '+POL_LAST[(i*29+11)%48],p,hon,stub:Math.round(10+R()*85),fame:Math.round(20+R()*60),ideo:w,alive:true})}
   const best=(p,n,skip)=>pols.filter(x=>x.p===p&&!skip.includes(x.id)).sort((a,b)=>b.fame-a.fame).slice(0,n).map(x=>x.id);
   const emp=best('ec',1,[])[0],seats=[...best('ec',5,[emp]),...best('rk',4,[]),...best('ds',3,[])];
   const order=[seats[0],seats[5],emp,seats[9],seats[1],seats[6],seats[10],seats[2],seats[7],seats[3],seats[11],seats[8],seats[4]],since={};const d0=today();order.forEach((id,k)=>since[id]=d0-64+k*5);
-  const P={v:1,pols,seats,emp,since,vac:[],next:null,bill:null,votes:[],hist:[],news:[],funds:{},boost:{},stance:{},lob:{},bribe:{},whip:{},voted:null,myVote:null,run:false,party:false,tax:null,shipAcc:0,resp:-1,ep:1,bid:1,first:d0+3,h:Math.floor(prof.clock/60),
+  for(const x of pols)polGiveRel(x,R,x.id===emp||seats.includes(x.id));
+  const P={v:1,pols,seats,emp,since,vac:[],nb:{},fr:{},next:null,bill:null,votes:[],hist:[],news:[],funds:{},boost:{},stance:{},lob:{},bribe:{},whip:{},voted:null,myVote:null,run:false,party:false,tax:null,shipAcc:0,resp:-1,ep:1,bid:1,first:d0+3,h:Math.floor(prof.clock/60),
     laws:{corp:{prop:12,mine:10,ship:10,prod:12,farm:8},res:3,sales:2,shipT:2,tariff:{prop:0,mine:0,ship:0,prod:0,farm:0},trust:false,fleet:'blase'}};
   prof.pol=P;polPrepNext(d0);polNews('The Senate of Telluria opens its session. Euclid-Creon holds the Emperor Elect and five seats, Runga Kutta four and Dirac Sun three.');return P}
-const PP=()=>prof.pol||polInit();
+const PP=()=>{if(!prof.pol)return polInit();if(!prof.pol.nb)polMigrate(prof.pol);return prof.pol};
 const polEpoch=()=>prof&&prof.pol?prof.pol.ep:0;
 const polSeat=i=>PP().seats[i];
-function polMe(){const P=PP(),C=CO();return {id:'me',n:'You',p:P.party?'co':'ind',loy:100,hon:100,stub:50,fame:Math.round(clamp(10+worthOf()/50000+(repOf('heg')+repOf('civ'))/8,5,90)),ideo:{term:34,prag:33,blase:33},alive:true,me:1}}
+function polMe(){const P=PP(),C=CO();return {id:'me',n:'You',p:P.party?'co':'ind',hon:100,stub:50,fame:Math.round(clamp(10+worthOf()/50000+(repOf('heg')+repOf('civ'))/8,5,90)),ideo:{term:34,prag:33,blase:33},alive:true,me:1}}
 const polP=id=>id==='me'?polMe():PP().pols[id];
 function polParty(p){if(p==='co'){const C=CO();return {name:C?C.name:'Your party',short:C?C.name.split(' ')[0]:'Your party',col:'#ff9df0'}}return FACTIONS[p]||FACTIONS.ind}
 const polChip=p=>{const F=polParty(p);return `<span style="color:${F.col}">${F.short}</span>`};
@@ -4934,13 +4950,15 @@ function polCands(seat){const P=PP(),inc=seat==='emp'?P.emp:P.seats[seat],c=[],R
 function polPrepNext(d){const P=PP();if(P.vac.length){const v=P.vac[0];if(!(P.next&&P.next.ecl&&P.next.seat===v.seat))P.next={seat:v.seat,d:Math.max(d,v.from)+1,ecl:true,c:polCands(v.seat)};return}
   const seat=polLongest();if(seat==null){P.next=null;return}const day=polNextDawn(Math.max(d+1,P.first));if(P.next&&!P.next.ecl&&P.next.seat===seat&&P.next.d===day)return;P.next={seat,d:day,ecl:false,c:polCands(seat)};P.ep++}
 // how a candidate would do: party strength, fame, being in office, and campaign money
-function polWeight(id,E){const P=PP(),p=polP(id),inc=(E.seat==='emp'?P.emp:P.seats[E.seat])===id,str=id==='me'?(P.party?polStr('co'):.18+Math.min(.5,worthOf()/4e6)):polStr(p.p);
-  return str*(.55+p.fame/100)*(inc?1.15:1)*(1+Math.sqrt((P.funds[id]||0)/30000)*.6)}
-function polPoll(E){const w=E.c.map(id=>polWeight(id,E)),s=w.reduce((a,b)=>a+b,0)||1;return E.c.map((id,i)=>[id,w[i]/s])}
-function polRunElection(E,d){const P=PP();if(!E||!E.c.length)return;const R=Math.random,gs=()=>Math.sqrt(-2*Math.log(R()||1e-9))*Math.cos(TAU*R()),w=E.c.map(id=>polWeight(id,E)*Math.exp(gs()*.42)),s=w.reduce((a,b)=>a+b,0),tot=Math.round(POL_TURNOUT*(.9+.2*R()));
+function polBackers(E){const P=PP(),out={};for(const f of ['ec','rk','ds','civ']){let best=null,bs=15;for(const id of E.c){if(id==='me')continue;const p=polP(id),sc=polTie(p,f)+(p.p===f?40:0);if(sc>bs){bs=sc;best=id}}if(best!=null)out[f]=best}return out}
+function polWeight(id,E,bk){const P=PP(),p=polP(id),inc=(E.seat==='emp'?P.emp:P.seats[E.seat])===id,str=id==='me'?(P.party?polStr('co'):.18+Math.min(.5,worthOf()/4e6)):polStr(p.p);
+  bk=bk||polBackers(E);let help=0;for(const f in bk)if(bk[f]===id&&f!==p.p)help+=.3*polStr(f);
+  return (str+help)*(.55+p.fame/100)*(inc?1.15:1)*(1+Math.sqrt((P.funds[id]||0)/30000)*.6)}
+function polPoll(E){const bk=polBackers(E),w=E.c.map(id=>polWeight(id,E,bk)),s=w.reduce((a,b)=>a+b,0)||1;return E.c.map((id,i)=>[id,w[i]/s])}
+function polRunElection(E,d){const P=PP();if(!E||!E.c.length)return;const R=Math.random,gs=()=>Math.sqrt(-2*Math.log(R()||1e-9))*Math.cos(TAU*R()),bk=polBackers(E),w=E.c.map(id=>polWeight(id,E,bk)*Math.exp(gs()*.42)),s=w.reduce((a,b)=>a+b,0),tot=Math.round(POL_TURNOUT*(.9+.2*R()));
   const res=E.c.map((id,i)=>[id,Math.round(tot*w[i]/s)+(P.voted&&P.voted.d===d&&P.voted.id===id?1:0)]).sort((a,b)=>b[1]-a[1]),win=res[0][0],old=E.seat==='emp'?P.emp:P.seats[E.seat];
   if(E.seat==='emp')P.emp=win;else P.seats[E.seat]=win;P.since[win]=d;if(old!=null&&old!==win)delete P.since[old];
-  for(const [id] of res){if(id!=='me'){const p=polP(id);p.fame=clamp(p.fame+(id===win?5:-3),5,99)}delete P.funds[id]}
+  for(const [id] of res){if(id!=='me'){const p=polP(id);p.fame=clamp(p.fame+(id===win?5:-3),5,99);for(const f in bk)if(bk[f]===id)polBondAdd(p,f,id===win?22:8);if(P.backed&&P.backed[id])polBondAdd(p,'co',id===win?12:4)}delete P.funds[id]}
   P.hist.unshift({d,seat:E.seat,ecl:!!E.ecl,res,tot:res.reduce((a,r)=>a+r[1],0),win});if(P.hist.length>30)P.hist.length=30;P.ep++;
   const W=polP(win),F=polParty(W.p),pct=Math.round(res[0][1]/P.hist[0].tot*100);
   polNews((E.ecl?'Eclipse election':'Election')+' · '+polSeatName(E.seat)+': '+(win==='me'?'you win':W.n+' ('+F.short+') wins')+' with '+pct+'%'+(old!=null&&old!==win&&polP(old).alive?', unseating '+polP(old).n:old===win?', re-elected':''),true);
@@ -4976,16 +4994,21 @@ function polStance(p,b){const mega=MEGA.includes(p),up=b.to>b.from;if(POL_SCALE[
   case 'trust':return mega?(b.to?-1:1):p==='civ'?(b.to?1:-1):p==='ind'?(b.to?.7:-.7):(b.to?(bigCo()?-1:.3):(bigCo()?1:-.3));
   case 'fleet':{const F=POL_FLEET[p]||{};return clamp((F[b.to]||0)-(F[b.from]||0)*.5,-1,1)}}return 0}
 // how strongly someone leans towards yes; above zero, they vote yes
-function polScore(id,b){const P=PP(),p=polP(id),my=P.stance[b.id],dir=my==='y'?1:my==='n'?-1:0,wh=(P.whip[b.id]||{})[p.p];
-  const ps=(wh||p.p==='co')&&dir?dir:polStance(p.p,b),loy=p.loy/100,L0=POL_SCALE[b.k]?polLawAt(POL_LAW0,b.k,b.s):null,duty=L0==null?0:clamp((Math.abs(b.from-L0)-Math.abs(b.to-L0))/POL_SCALE[b.k],-1,1)*p.hon/100,
-    own=b.k==='fleet'?clamp(((p.ideo[b.to]||0)-(p.ideo[b.from]||0))/40,-1,1):clamp(ps*.4+duty*.9+(polHash(id,b.id)-.5)*1.3,-1,1);
-  let s=loy*ps+(1-loy)*own-(p.stub/100)*.25+.05;if(dir){s+=dir*((P.lob[b.id]||{})[id]||0);if((P.bribe[b.id]||{})[id]===1)s+=dir*2.5}return s}
+function polScore(id,b){const P=PP(),p=polP(id),my=P.stance[b.id],dir=my==='y'?1:my==='n'?-1:0,W=P.whip[b.id]||{};
+  const ps=polStance(p.p,b),L0=POL_SCALE[b.k]?polLawAt(POL_LAW0,b.k,b.s):null,duty=L0==null?0:clamp((Math.abs(b.from-L0)-Math.abs(b.to-L0))/POL_SCALE[b.k],-1,1)*p.hon/100,
+    own=b.k==='fleet'?clamp(((p.ideo[b.to]||0)-(p.ideo[b.from]||0))/40,-1,1):clamp(ps*.5+duty*.9+(polHash(id,b.id)-.5)*1.3,-1,1);
+  // their own mind, then every party they are tied to pulls them its way; a pledge pulls hard, a loose tie a little
+  let s=own*.7-(p.stub/100)*.25+.05;const give=1-p.stub/250;
+  for(const f of POL_PARTIES){const t=polTie(p,f);if(t<=0)continue;const st=f==='co'?dir:(W[f]&&dir?dir:polStance(f,b));if(st)s+=st*(t>=POL_PLEDGE?.55+Math.min(60,p.bond[f])/100:t/150)*give}
+  const nb=(P.nb[b.id]||{})[id];if(nb)s+=nb.d*1.8;if(dir){s+=dir*((P.lob[b.id]||{})[id]||0);if((P.bribe[b.id]||{})[id]===1)s+=dir*2.5}return s}
 const polLean=s=>s>.2?['Yes','#7dffb0']:s<-.2?['No','#ff9a80']:['Undecided','#ffd27a'];
 function polTally(b){const P=PP();let yes=0;const roll={};P.seats.forEach(id=>{let v;if(id==='me')v=P.myVote&&P.myVote.b===b.id?P.myVote.v:'a';else v=polScore(id,b)>0?'y':'n';roll[id]=v;if(v==='y')yes++});
   const ev=P.emp==='me'?(P.myVote&&P.myVote.b===b.id?P.myVote.v:'a'):polScore(P.emp,b)>0?'y':'n';return {yes,roll,ev}}
 function polPropose(d){const P=PP();if(P.bill||!polFull()||d<2||calOf(d).wd===0||Math.random()<.45)return;const n={};for(const id of P.seats){const p=polP(id).p;n[p]=(n[p]||0)+1}n[polP(P.emp).p]=(n[polP(P.emp).p]||0)+1;
   let t=Object.values(n).reduce((a,b)=>a+b,0)*Math.random(),by='ec';for(const p in n){t-=n[p];if(t<=0){by=p;break}}if(by==='co'&&!P.party)by='ind';
   let b=null;for(let k=0;k<4&&!b;k++){const x=polMakeBill(by,d);if(x&&!P.votes.some(v=>v.title===x.title&&!v.pass&&d-v.d<12))b=x}if(!b)return;P.bill=b;P.ep++;
+  const NB=P.nb[b.id]={};for(const f of MEGA){const st=polStance(f,b);if(Math.abs(st)<.6)continue;let n=f==='ec'?2:1;
+    for(const id of P.seats.concat([P.emp]).filter(x=>x!=null&&x!=='me'&&!NB[x])){const p=polP(id);if(n<=0)break;if(p.hon>=45||polPledged(p,f)||Math.sign(polScore(id,b))===Math.sign(st)||Math.random()>.5)continue;NB[id]={f,d:Math.sign(st)};polBondAdd(p,f,5);n--}}
   polNews(polParty(by).short+' brings a bill before the Senate: “'+b.title+'”. The vote is at 15:00.')}
 function polVote(d){const P=PP(),b=P.bill;if(!b)return;if(!polFull()){P.bill=null;return}const T=polTally(b);let pass=b.fleet?T.yes>=9&&T.ev==='y':T.yes>=7,veto=false;
   if(pass&&!b.fleet&&T.yes<9&&T.ev!=='y'){pass=false;veto=true}
@@ -4996,7 +5019,7 @@ function polVote(d){const P=PP(),b=P.bill;if(!b)return;if(!polFull()){P.bill=nul
   P.bill=null;P.ep++}
 // Euclid-Creon does not let an influential vote go the wrong way, once the game is under way
 function polPlot(d){const P=PP(),b=P.bill;if(!b||d<30||!polFull())return;const infl=(b.k==='trust'&&b.to)||(b.k==='corp'&&b.to-b.from>=3&&POL_CARE.ec.includes(b.s))||(b.k==='fleet'&&b.to!=='blase');if(!infl||polStance('ec',b)>=0)return;
-  const T=polTally(b);if(!(b.fleet?T.yes>=9:T.yes>=7)||Math.random()>.3)return;const v=P.seats.filter(id=>id!=='me'&&T.roll[id]==='y'&&polP(id).p!=='ec').sort((a,c)=>polScore(c,b)-polScore(a,b))[0];if(v==null)return;
+  const T=polTally(b);if(!(b.fleet?T.yes>=9:T.yes>=7)||Math.random()>.3)return;const v=P.seats.filter(id=>id!=='me'&&T.roll[id]==='y'&&!polPledged(polP(id),'ec')).sort((a,c)=>polScore(c,b)-polScore(a,b))[0];if(v==null)return;
   const p=polP(v);polKill(v,d,'Senator '+p.n+' ('+polParty(p.p).short+') was found dead at their Regal residence this morning, the day of the vote on “'+b.title+'”. The Hegemony Guard calls it an accident. An Eclipse is called for tomorrow.')}
 // ---- taxes: every midnight ----
 function polDaily(d){const P=PP(),L=P.laws,C=CO();let res=0,corp=0;
@@ -5004,7 +5027,11 @@ function polDaily(d){const P=PP(),L=P.laws,C=CO();let res=0,corp=0;
   if(C){const hg=new Set(prof.berths.filter(b=>b.hg).map(b=>b.hg)).size,n={prop:Object.keys(C.depots||{}).length+Object.keys(C.offices||{}).length+hg,mine:Object.keys(C.mines||{}).length,ship:C.ships.length,prod:(C.facts||[]).length,farm:Object.values(C.mines||{}).reduce((a,m)=>a+(m.farm||0),0)};
     for(const s in n)corp+=Math.round(POL_TAXBASE[s]*n[s]*(L.corp[s]+(L.trust&&bigCo()?5:0))/100);if(corp>0){C.cash-=corp;coLog('Hegemony corporate tax',-corp)}}
   P.tax={d,res,corp,ship:P.shipAcc||0};P.shipAcc=0;for(const p in P.boost)if(P.boost[p].until<d)delete P.boost[p];
-  for(const k of ['stance','lob','bribe','whip'])for(const id in P[k])if(+id<P.bid-6)delete P[k][id]}
+  for(const k of ['stance','lob','bribe','whip','nb'])for(const id in P[k])if(+id<P.bid-6)delete P[k][id];
+  const reach=P.seats.concat([P.emp],P.next?P.next.c:[]).filter((x,i,a)=>x!=null&&x!=='me'&&a.indexOf(x)===i).map(polP);
+  for(const p of P.pols)if(p.alive)for(const f of POL_PARTIES)p.bond[f]=Math.max(0,p.bond[f]*.98-.1);
+  for(const f of ['ec','rk','ds','civ']){let n=f==='ec'?3:f==='civ'?1:2;const L=reach.filter(p=>{const t=polTie(p,f),top=Math.max(...POL_PARTIES.map(g=>polTie(p,g)));return p.bond[f]<70&&p.pro[f]>=p.con[f]&&t>=top-15}).sort((a,b)=>polTie(b,f)-polTie(a,f));
+    for(const p of L){if(n--<=0)break;polBondAdd(p,f,2+Math.random()*3)}}}
 const polShipTax=pay=>{const P=prof.pol;if(!P||pay<=0)return 0;const t=Math.round(pay*P.laws.shipT/100);P.shipAcc=(P.shipAcc||0)+t;return t};
 const polBuyMul=g=>{const P=prof.pol;if(!P)return 1;return (1+P.laws.sales/100)*(1+(P.laws.tariff[GOOD_SECT(g)]||0)/100)};
 function settlePol(){const P=PP(),now=Math.floor(prof.clock/60);let n=0;while(P.h<now&&n++<240){P.h++;const d=Math.floor(P.h/24),hr=P.h%24;if(hr===0)polDaily(d);if(hr===9)polPropose(d);if(hr===10)polElectionHour(d);if(hr===12)polPlot(d);if(hr===15)polVote(d)}if(P.h<now)P.h=now;
@@ -5016,7 +5043,8 @@ function polBillLabel(){const P=PP();return P.bill?'today: '+P.bill.title:'no bi
 function polOpen(v){polView=v;openPanel('pol')}
 // ---- what you see ----
 const polBar=(v,c)=>`<span style="display:inline-block;width:46px;height:6px;background:#2a2a3a;border-radius:3px;vertical-align:middle;margin-left:4px"><i style="display:block;height:6px;width:${Math.round(v*.46)}px;background:${c};border-radius:3px"></i></span>`;
-function polStats(p){return p.me?'':`loyalty ${p.loy}${polBar(p.loy,'#8fb8ff')} · honesty ${p.hon}${polBar(p.hon,'#7dffb0')} · stubbornness ${p.stub}${polBar(p.stub,'#ffb070')}<br>wants Terminus ${p.ideo.term}% · Pragmatic Plan ${p.ideo.prag}% · Blasé ${p.ideo.blase}% · fame ${p.fame}`}
+function polVotesWith(p){const L=polPledges(p);return L.length?'votes with '+L.map(f=>`<b style="color:${polParty(f).col}">${polWho(f)}</b>`).join(', '):'<i>pledged to nobody: votes their own mind</i>'}
+function polStats(p){return p.me?'':`${polVotesWith(p)}<br>honesty ${p.hon}${polBar(p.hon,'#7dffb0')} · stubbornness ${p.stub}${polBar(p.stub,'#ffb070')}<br>wants Terminus ${p.ideo.term}% · Pragmatic Plan ${p.ideo.prag}% · Blasé ${p.ideo.blase}% · fame ${p.fame}`}
 function polLawsTable(){const L=PP().laws;return '<table class="mk"><tr><th style="text-align:left">Law</th><th>In force</th></tr>'+
   Object.keys(POL_SECT).map(s=>`<tr><td style="text-align:left">Corporate tax · ${POL_SECT[s]}</td><td>${L.corp[s]}%</td></tr>`).join('')+
   Object.keys(POL_SECT).filter(s=>L.tariff[s]).map(s=>`<tr><td style="text-align:left">Tariff · ${POL_SECT[s]} goods</td><td>${L.tariff[s]}%</td></tr>`).join('')+
@@ -5024,9 +5052,9 @@ function polLawsTable(){const L=PP().laws;return '<table class="mk"><tr><th styl
 function polSeatsTable(btn){const P=PP(),b=P.bill;const row=(lab,id)=>{if(id==null)return `<tr><td style="text-align:left">${lab}</td><td style="text-align:left" colspan="4"><i>Vacant · an Eclipse is called</i></td></tr>`;const p=polP(id),ln=b&&!p.me?polLean(polScore(id,b)):null;
     return `<tr><td style="text-align:left">${lab}</td><td style="text-align:left"><b>${p.n}</b><br>${polChip(p.p)} · ${p.me?'that’s you':Math.max(0,today()-P.since[id])+' days in office'}</td><td style="text-align:left;font-size:12px;white-space:normal">${polStats(p)}</td><td>${ln?`<b style="color:${ln[1]}">${ln[0]}</b>`:''}</td><td>${btn&&!p.me?sbtn('Profile','plView','p:'+id):''}</td></tr>`};
   return '<table class="mk"><tr><th style="text-align:left">Office</th><th style="text-align:left">Holder</th><th style="text-align:left">Character</th><th>'+(b?'Lean':'')+'</th><th></th></tr>'+row('Emperor Elect',P.emp)+P.seats.map((id,i)=>row('Seat '+(i+1),id)).join('')+'</table>'}
-function polElectionCard(fund){const P=PP(),N=P.next;if(!N)return '<p class="note" style="text-align:left">No election is called.</p>';const poll=polPoll(N),inc=N.seat==='emp'?P.emp:P.seats[N.seat];
+function polElectionCard(fund){const P=PP(),N=P.next;if(!N)return '<p class="note" style="text-align:left">No election is called.</p>';const poll=polPoll(N),inc=N.seat==='emp'?P.emp:P.seats[N.seat],bk=polBackers(N),backs=id=>Object.keys(bk).filter(f=>bk[f]===id).map(polChip).join(', ');
   return `<div class="it" style="text-align:left"><h3>${N.ecl?'Eclipse election':'Next election'} · ${polSeatName(N.seat)}</h3><p>${dateStr(N.d)}, polls close at 10:00 in the Capitol rotunda.${inc!=null?' The holder, '+polP(inc).n+', has served longest.':''}</p><table class="mk"><tr><th style="text-align:left">Candidate</th><th>Poll</th><th>Campaign funds</th><th></th></tr>`+
-    poll.map(([id,s])=>{const p=polP(id);return `<tr><td style="text-align:left"><b>${p.n}</b>${id===inc?' (in office)':''}<br>${polChip(p.p)}</td><td>${Math.round(s*100)}%</td><td>${fmtC(P.funds[id]||0)} cr</td><td>${fund?[5000,25000,100000].map(a=>sbtn('+'+fmtC(a),'plFund',id+':'+a,prof.credits<a)).join(' '):''}</td></tr>`}).join('')+'</table></div>'}
+    poll.map(([id,s])=>{const p=polP(id);return `<tr><td style="text-align:left"><b>${p.n}</b>${id===inc?' (in office)':''}<br>runs for ${polChip(p.p)}${backs(id)?' · backed by '+backs(id):''}</td><td>${Math.round(s*100)}%</td><td>${fmtC(P.funds[id]||0)} cr</td><td>${fund?[5000,25000,100000].map(a=>sbtn('+'+fmtC(a),'plFund',id+':'+a,prof.credits<a)).join(' '):''}</td></tr>`}).join('')+'</table></div>'}
 function polNewsList(n){const P=PP();return P.news.length?'<table class="mk">'+P.news.slice(0,n).map(e=>`<tr><td style="text-align:left;white-space:nowrap">${dateStr(e.d)} ${e.h}</td><td style="text-align:left;white-space:normal">${e.t}</td></tr>`).join('')+'</table>':'<p class="note">No news yet.</p>'}
 function polBillCard(act){const P=PP(),b=P.bill;if(!b)return '<p class="note" style="text-align:left">No bill is before the Senate. Bills come up at 09:00 most days and are voted on at 15:00 (never on Dawnday, election day).</p>';
   const my=P.stance[b.id],T=polTally(b),st=['ec','rk','ds','civ'].map(f=>{const s=polStance(f,b);return polChip(f)+' '+(s>.2?'for':s<-.2?'against':'split')}).join(' · ');
@@ -5047,17 +5075,20 @@ function polPanel(){const P=PP(),v=polView,cr=prof.credits;
     (off!=null?`<p>You hold ${polSeatName(off)}. When you have served longest, your seat comes up like anyone’s.</p>`:P.run?`<p>You are registered to stand in the next election.</p>`+sbtn('Withdraw','plRun','0'):`<p>Filing fee ${fmtC(POL_RUN_FEE)} cr. You stand in the next regular election${P.party?' for your own party':' as an independent'}. Your standing with the Hegemony must be at least Distrustful (now ${repWord(hr)}).</p>`+sbtn('Register as a candidate · '+fmtC(POL_RUN_FEE)+' cr','plRun','1',cr<POL_RUN_FEE||hr<-60))+'</div>']}
   if(v==='party'){const C=CO();if(!C)return ['Party registry','Any company may register as a political party','<p class="note" style="text-align:left">Incorporate a company first (company office on any station).</p>'];
     if(!P.party){const ok=worthOf()>=1e6;return ['Party registry','Any company may register as a political party','<div class="it" style="text-align:left"><h3>Register '+C.name+' as a party</h3><p>It takes real power to sway voters: a net worth of at least 1,000,000 cr (yours is '+fmtC(Math.round(worthOf()))+'). Registration costs '+fmtC(POL_PARTY_FEE)+' cr. Your party fields candidates in elections, and politicians can be signed to it.</p>'+sbtn('Register the party · '+fmtC(POL_PARTY_FEE)+' cr','plParty','',!ok||cr<POL_PARTY_FEE,true)+'</div>']}
-    const free=P.pols.filter(p=>p.alive&&p.p!=='co'&&polOffice(p.id)==null&&p.loy<70).sort((a,b)=>a.loy-b.loy).slice(0,12);
-    return ['Party registry',C.name+' is a registered party · strength '+Math.round(polStr('co')*100),'<h4>SIGN A POLITICIAN</h4><p class="note" style="text-align:left">The less loyal they are to their party, the likelier they are to switch. The fee is paid either way.</p><table class="mk">'+free.map(p=>{const c=Math.round(20000*(1+p.fame/40));return `<tr><td style="text-align:left"><b>${p.n}</b> · ${polChip(p.p)}<br><span style="font-size:12px">${polStats(p)}</span></td><td>${sbtn('Offer · '+fmtC(c)+' cr','plSign',p.id,cr<c)}</td></tr>`}).join('')+'</table>']}
+    const ch=p=>clamp((polTie(p,'co')-polTie(p,p.p))/80+(p.p==='ind'?.3:.1),.03,.95),free=P.pols.filter(p=>p.alive&&p.p!=='co'&&polOffice(p.id)==null).sort((a,b)=>ch(b)-ch(a)).slice(0,12);
+    return ['Party registry',C.name+' is a registered party · strength '+Math.round(polStr('co')*100),'<h4>SIGN A POLITICIAN</h4><p class="note" style="text-align:left">The closer your ties and the weaker theirs to their own party, the likelier they are to run under your name. Running under your name still doesn’t make them vote with you; ties do. The fee is paid either way.</p><table class="mk">'+free.map(p=>{const c=Math.round(20000*(1+p.fame/40));return `<tr><td style="text-align:left"><b>${p.n}</b> · ${polChip(p.p)} · chance ${Math.round(ch(p)*100)}%<br><span style="font-size:12px">${polStats(p)}</span></td><td>${sbtn('Offer · '+fmtC(c)+' cr','plSign',p.id,cr<c)}</td></tr>`}).join('')+'</table>']}
   if(v==='envoy'){const b=P.bill,my=b&&P.stance[b.id];return ['Faction envoys','Deals with the parties: money for goodwill, or for votes','<div class="grid">'+['civ','ec','rk','ds'].map(f=>{const F=FACTIONS[f],x=repOf(f),bo=P.boost[f]&&P.boost[f].until>=today(),ws=b&&my?(Math.sign(polStance(f,b))===(my==='y'?1:-1)?6000:x>=20?45000:0):0,done=b&&(P.whip[b.id]||{})[f];
-    return `<div class="it" style="text-align:left"><h3 style="color:${F.col}">${F.name}</h3><p>They see you as <b style="color:${repCol(x)}">${repWord(x)}</b>. ${F.seats?'In office: '+polSeatsOf(f)+'.':''}</p>`+sbtn(bo?'Campaigns backed until '+dateStr(P.boost[f].until):'Back their campaigns · 30,000 cr','plBack',f,bo||cr<30000)+
-      (b?(my?(done?'<p>Their senators vote your way today.</p>':ws?sbtn('Whip their senators your way · '+fmtC(ws)+' cr','plWhip',f,cr<ws):'<p class="note" style="text-align:left">They won’t vote against their own line for you. Earn their respect first.</p>'):'<p class="note" style="text-align:left">Pick a side on today’s bill to ask for their votes.</p>'):'')+'</div>'}).join('')+'</div>']}
+    return `<div class="it" style="text-align:left"><h3 style="color:${F.col}">${F.name}</h3><p>They see you as <b style="color:${repCol(x)}">${repWord(x)}</b>. Running under their name: ${polSeatsOf(f)}. Pledged to vote with them: ${polPledgeCount(f)} of 13.</p>`+sbtn(bo?'Campaigns backed until '+dateStr(P.boost[f].until):'Back their campaigns · 30,000 cr','plBack',f,bo||cr<30000)+
+      (b?(my?(done?'<p>Their senators vote your way today.</p>':ws?sbtn('Have their pledged senators vote your way · '+fmtC(ws)+' cr','plWhip',f,cr<ws):'<p class="note" style="text-align:left">They won’t vote against their own line for you. Earn their respect first.</p>'):'<p class="note" style="text-align:left">Pick a side on today’s bill to ask for their votes.</p>'):'')+'</div>'}).join('')+'</div>']}
   if(v==='emp'){const id=P.emp;if(id==null)return ['Chambers of the Emperor Elect','The chair is empty until the Eclipse','<p class="note">Nobody receives you.</p>'];return polProfile(id,'Chambers of the Emperor Elect')}
   if(v.startsWith('p:'))return polProfile(v.slice(2)==='me'?'me':+v.slice(2));
   return ['The Senate','',polBody()]}
+function polRelTable(p){if(p.me)return '';return '<table class="mk"><tr><th style="text-align:left">Party</th><th>For</th><th>Against</th><th>Ties earned</th><th></th></tr>'+POL_PARTIES.map(f=>`<tr><td style="text-align:left">${f==='co'?'<b style="color:'+polParty('co').col+'">'+(PP().party?polParty('co').name:'You')+'</b>':polChip(f)}</td><td>${p.pro[f]}${polBar(p.pro[f],'#7dffb0')}</td><td>${p.con[f]}${polBar(p.con[f],'#ff9a80')}</td><td>${Math.round(p.bond[f])}${polBar(p.bond[f],'#ffd27a')}</td><td>${polPledged(p,f)?'<b>Pledged</b>':''}</td></tr>`).join('')+'</table><p class="note" style="text-align:left">Running under a party’s name doesn’t bind anyone. They vote with a party only once it has earned their pledge by campaigning for them, bribing them or befriending them. Ties fade unless kept up.</p>'}
+function polFriendCost(p){return Math.round(1500*(1+p.fame/50))}
 function polProfile(id,title){const P=PP(),p=polP(id),o=polOffice(id),b=P.bill,my=b&&P.stance[b.id],cr=prof.credits,cost=Math.round(6000*(1+p.fame/40)*(o==='emp'?3:1)),lob=b&&(P.lob[b.id]||{})[id]!==undefined,br=b&&(P.bribe[b.id]||{})[id];
   const N=P.next,cand=N&&N.c.includes(id),ln=b?polLean(polScore(id,b)):null;
   let h=`<div class="it" style="text-align:left"><h3>${p.n}</h3><p>${polChip(p.p)} · ${o!=null?polSeatName(o)+' since '+dateStr(P.since[id]):p.alive?'out of office':'dead'}<br>${polStats(p)}</p>${ln?`<p>On “${b.title}”: <b style="color:${ln[1]}">${ln[0]}</b></p>`:''}</div>`;
+  if(!p.me&&p.alive){const fc=polFriendCost(p),fr=P.fr[id]!=null&&today()-P.fr[id]<3;h+='<h4>FOR AND AGAINST</h4>'+polRelTable(p)+'<h4>FRIENDSHIP</h4><p>'+(fr?'You dined together on '+dateStr(P.fr[id])+'. Give it a few days.':'Invite them to dinner. Friendship is not bribery: even honest politicians accept.')+'</p>'+sbtn('Invite to dinner · '+fmtC(fc)+' cr','plFriend',id,fr||cr<fc)}
   if(o!=null&&b){h+='<h4>TODAY’S BILL</h4>'+(my?`<p>You ${my==='y'?'support':'oppose'} it.</p>`+(lob?'<p class="note" style="text-align:left">You have made your case.</p>':sbtn('Make your case (free)','plLobby',id))+' '+(br===1?'<b style="color:#7dffb0">They took your money.</b>':br===0?'<span class="note">They turned you down.</span>':sbtn('Offer a bribe · '+fmtC(cost)+' cr','plBribe',id,cr<cost)):sbtn('Support the bill','plStance','y')+' '+sbtn('Oppose the bill','plStance','n'))}
   if(o==='emp')h+='<h4>COURTESIES</h4>'+sbtn(P.resp===today()?'You paid your respects today':'Pay your respects','plResp','',P.resp===today());
   if(cand)h+='<h4>CAMPAIGN</h4><p>Standing for '+polSeatName(N.seat)+' on '+dateStr(N.d)+' · campaign funds '+fmtC(P.funds[id]||0)+' cr</p>'+[5000,25000,100000].map(a=>sbtn('Fund · '+fmtC(a)+' cr','plFund',id+':'+a,cr<a)).join(' ');
@@ -5069,17 +5100,20 @@ function polAct(a,id){const P=PP(),b=P.bill,cr=prof.credits,pid=x=>x==='me'?'me'
     case 'plFloor':if(!b||polOffice('me')==null||!CAP.in)return false;P.myVote={b:b.id,v:id};toast('Your vote is recorded: '+(id==='y'?'yes':'no'),2);return true;
     case 'plLobby':{const i=pid(id),p=polP(i);if(!b||!P.stance[b.id])return false;const L=P.lob[b.id]||(P.lob[b.id]={});if(L[i]!==undefined)return false;L[i]=Math.max(.05,.3*(1-p.stub/100)*(1+repOf(p.p==='co'?'heg':p.p)/100));toast(p.n+' hears you out'+(p.stub>70?', unmoved':p.stub<35?' and nods along':''),2.5);return true}
     case 'plBribe':{const i=pid(id),p=polP(i),o=polOffice(i),cost=Math.round(6000*(1+p.fame/40)*(o==='emp'?3:1));if(!b||!P.stance[b.id]||cr<cost)return false;const B=P.bribe[b.id]||(P.bribe[b.id]={});if(B[i]!==undefined)return false;
-      if(p.hon>=60){B[i]=0;repAdd('heg',-3,'Offered a bribe to an honest official');repAdd(p.p==='co'?'heg':p.p,-2,'Tried to bribe one of theirs');toast(p.n+' is offended and has you shown out',3);return true}
+      if(p.hon>=60){B[i]=0;p.con.co=Math.min(100,p.con.co+15);repAdd('heg',-3,'Offered a bribe to an honest official');repAdd(p.p==='co'?'heg':p.p,-2,'Tried to bribe one of theirs');toast(p.n+' is offended and has you shown out',3);return true}
       if(Math.random()>clamp((70-p.hon)/60,.15,1)){B[i]=0;toast(p.n+' smiles and says, “Not this time.”',3);return true}
-      prof.credits-=cost;B[i]=1;if(Math.random()<p.hon/200+.05){repAdd('heg',-12,'Caught bribing a senator');repAdd(p.p==='co'?'heg':p.p,-6,'Bribed one of theirs');p.fame=Math.max(5,p.fame-10);polNews('Scandal in Regal: '+p.n+' is caught taking money from a starship captain to vote on “'+b.title+'”.',true)}else toast(p.n+' pockets the credits. They’ll vote your way.',3);return true}
-    case 'plFund':{const [x,n]=id.split(':'),i=pid(x),amt=+n,p=polP(i);if(cr<amt)return false;prof.credits-=amt;P.funds[i]=(P.funds[i]||0)+amt;(P.backed||(P.backed={}))[i]=1;if(i!=='me'&&p.p!=='co'&&p.p!=='ind')repTrickle(p.p,amt,3000,'Funded their candidates');toast('+'+fmtC(amt)+' cr to '+p.n+'’s campaign',2);return true}
+      prof.credits-=cost;B[i]=1;polBondAdd(p,'co',10);if(Math.random()<p.hon/200+.05){repAdd('heg',-12,'Caught bribing a senator');repAdd(p.p==='co'?'heg':p.p,-6,'Bribed one of theirs');p.fame=Math.max(5,p.fame-10);polNews('Scandal in Regal: '+p.n+' is caught taking money from a starship captain to vote on “'+b.title+'”.',true)}else toast(p.n+' pockets the credits. They’ll vote your way.',3);return true}
+    case 'plFund':{const [x,n]=id.split(':'),i=pid(x),amt=+n,p=polP(i);if(cr<amt)return false;prof.credits-=amt;P.funds[i]=(P.funds[i]||0)+amt;(P.backed||(P.backed={}))[i]=1;polBondAdd(p,'co',Math.min(15,amt/2500));if(i!=='me'&&p.p!=='co'&&p.p!=='ind')repTrickle(p.p,amt,3000,'Funded their candidates');toast('+'+fmtC(amt)+' cr to '+p.n+'’s campaign',2);return true}
     case 'plVote':{const N=P.next,i=pid(id);if(!N||!polPollsOpen()||!CAP.in||(P.voted&&P.voted.d===N.d))return false;P.voted={d:N.d,id:i};const p=polP(i);if(i!=='me'&&p.p!=='co'&&p.p!=='ind')repAdd(p.p,1,'Voted for their candidate',true);toast('You drop your ballot in the box. Results at 10:00.',3);return true}
     case 'plRun':if(id==='1'){if(cr<POL_RUN_FEE||repOf('heg')<-60||polOffice('me')!=null)return false;prof.credits-=POL_RUN_FEE;P.run=true;if(P.next&&!P.next.ecl&&!P.next.c.includes('me'))P.next.c.push('me');toast('You are a candidate for '+(P.next?polSeatName(P.next.seat):'the next seat'),3)}else{P.run=false;if(P.next)P.next.c=P.next.c.filter(x=>x!=='me')}return true;
     case 'plParty':if(!CO()||P.party||worthOf()<1e6||cr<POL_PARTY_FEE)return false;prof.credits-=POL_PARTY_FEE;P.party=true;for(const f of MEGA)repAdd(f,-3,'Registered a rival party');polNews(CO().name+' registers as a political party.',true);return true;
-    case 'plSign':{const p=polP(+id),c=Math.round(20000*(1+p.fame/40));if(!P.party||cr<c||polOffice(p.id)!=null)return false;prof.credits-=c;if(Math.random()<(100-p.loy)/100+(p.p==='ind'?.25:0)){const was=p.p;p.p='co';P.ep++;if(was!=='ind')repAdd(was,-4,'Poached one of their politicians');polNews(p.n+' leaves '+polParty(was).short+' for '+CO().name+'.',true)}else toast(p.n+' keeps your money and stays put',3);return true}
+    case 'plSign':{const p=polP(+id),c=Math.round(20000*(1+p.fame/40));if(!P.party||cr<c||polOffice(p.id)!=null)return false;prof.credits-=c;if(Math.random()<clamp((polTie(p,'co')-polTie(p,p.p))/80+(p.p==='ind'?.3:.1),.03,.95)){const was=p.p;p.p='co';polBondAdd(p,'co',10);P.ep++;if(was!=='ind')repAdd(was,-4,'Poached one of their politicians');polNews(p.n+' leaves '+polParty(was).short+' for '+CO().name+'.',true)}else toast(p.n+' keeps your money and stays put',3);return true}
     case 'plBack':{if(cr<30000)return false;prof.credits-=30000;P.boost[id]={a:.12,until:today()+10};repAdd(id,4,'Backed their campaigns');for(const f of (id==='civ'?MEGA:['civ']))repAdd(f,-1,'Backed a rival’s campaigns',true);toast(FACTIONS[id].short+' will remember this',2);return true}
     case 'plWhip':{if(!b||!P.stance[b.id])return false;const my=P.stance[b.id],x=repOf(id),ws=Math.sign(polStance(id,b))===(my==='y'?1:-1)?6000:x>=20?45000:0;if(!ws||cr<ws)return false;prof.credits-=ws;(P.whip[b.id]||(P.whip[b.id]={}))[id]=1;repAdd(id,ws>6000?-2:1,'Bought their votes',true);toast(FACTIONS[id].short+' will whip its senators your way',3);return true}
-    case 'plResp':if(P.resp===today())return false;P.resp=today();repAdd('heg',1,'Paid respects to the Emperor Elect');return true}
+    case 'plResp':if(P.resp===today())return false;P.resp=today();repAdd('heg',1,'Paid respects to the Emperor Elect');if(P.emp!=null)polBondAdd(polP(P.emp),'co',1);return true;
+    case 'plFriend':{const i=pid(id),p=polP(i),c=polFriendCost(p);if(p.me||!p.alive||cr<c||(P.fr[i]!=null&&today()-P.fr[i]<3))return false;P.fr[i]=today();
+      if(p.con.co>p.pro.co+30){p.con.co=Math.max(0,p.con.co-3);toast(p.n+' sends their regrets. They don’t care for you, but they noticed the invitation.',3);return true}
+      prof.credits-=c;polBondAdd(p,'co',(5+p.pro.co/10)*(1-p.stub/300));p.pro.co=Math.min(100,p.pro.co+2);p.con.co=Math.max(0,p.con.co-1);toast('A long dinner with '+p.n+(polPledged(p,'co')?'. They will vote with you.':'. You are getting closer.'),3);return true}}
   return null}
 const polSeatsOf=f=>{const P=PP(),n=P.seats.filter(id=>id!=null&&polP(id).p===f).length,e=P.emp!=null&&polP(P.emp).p===f;return (e?'the Emperor Elect and ':'')+(n?n+' Senator'+(n>1?'s':''):e?'no Senate seats':'no seats')};
 /* ---------- the mine itself, down on the planet ---------- */
