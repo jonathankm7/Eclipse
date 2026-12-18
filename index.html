@@ -1173,7 +1173,7 @@ function repTags(f){const C=CO(),t=[];if(f==='kull')return t;if(worthOf()>=1e6)t
 const facChip=f=>{const F=FACTIONS[f];return F?`<span style="color:${F.col}">${F.name}</span>`:''};
 function facHoldings(f){const by={};for(const k in VENDORS){const v=VENDORS[k];if(v.fac===f)(by[v.site]=by[v.site]||[]).push(v.name)}
   return Object.entries(by).map(([site,n])=>'<b>'+siteName(site)+'</b>: '+n.join(', ')).join('<br>')}
-function facBody(){if(facTab==='s')return facTabs()+polBody();const L=prof.repLog||[];
+function facBody(){if(facTab==='s')return facTabs()+polBody();if(facTab==='x')return facTabs()+mktBody();const L=prof.repLog||[];
   let h=facTabs()+'<div class="facTop"><p><b>Telluria</b> is the nation of the Tellurians, the orb-shaped people of the <b>Eclipse</b> galaxy. The Hegemony governs it from Regal, but Tel Civic and the three megacorporations pull its strings, and a powerful enough company could too. The great question is the <b>Swarm war</b> against the Kull:</p><ul>'+
     Object.values(WAR_GOALS).map(([n,d])=>`<li><b>${n}</b>: ${d}</li>`).join('')+'</ul></div><div class="grid facGrid">';
   for(const f of FAC_IDS){const F=FACTIONS[f],x=repOf(f),met=(prof.met||{})[f]||f==='ind',tags=repTags(f),W=F.war?WAR_GOALS[F.war][0]:'',H=facHoldings(f);
@@ -1185,7 +1185,7 @@ function facBody(){if(facTab==='s')return facTabs()+polBody();const L=prof.repLo
 const vBuys=(v,g)=>v.buys==='*'||(v.buys||[]).includes(g);
 // what a vendor charges you (buy) or pays you (sell); never pays more than the hub's cheapest seller asks, so no same-hub loops
 function vPrice(v,g,side){const gi=GOOD_IDS.indexOf(g),drift=1+.035*Math.sin(prof.visits*1.3+v.seed*2.7+gi*1.9);
-  if(side==='buy')return Math.max(1,Math.round(priceAt(v.site,g,'buy')*((v.f&&v.f[g])||1)*drift*(v.style==='bazaar'&&isMarketDay()?.92:1)*repBuyMul(v.fac)*polBuyMul(g)));
+  if(side==='buy')return Math.max(1,Math.round(priceAt(v.site,g,'buy')*((v.f&&v.f[g])||1)*drift*(v.style==='bazaar'&&isMarketDay()?.92:1)*repBuyMul(v.fac)*polBuyMul(g)*(MEGA.includes(v.fac)?1-.06*trustP():1)));
   let p=priceAt(v.site,g,'sell')*((v.bfx&&v.bfx[g])||v.bf||1)*drift*repSellMul(v.fac);
   for(const k in VENDORS){const o=VENDORS[k];if(o.site===v.site&&(o.sells||[]).includes(g))p=Math.min(p,vPrice(o,g,'buy')*.92)}
   return Math.max(1,Math.round(p))}
@@ -3387,7 +3387,7 @@ function ecoHour(E){
 let ecoReady=false;
 function settleEco(){if(!prof)return;const E=ecoReady?prof.eco:(ecoReady=true,ecoInit());let h=Math.floor((prof.clock-E.t)/60);if(h<1)return;
   if(h>480){E.t+=(h-480)*60;h=480}for(let i=0;i<h;i++)ecoHour(E);E.t+=h*60;
-  const d=today();pmDaily();if(E.day!==d){E.day=d;E.prev={};for(const g of DEPTH_IDS())E.prev[g]=Math.round(ecoRatio(g)*1000)/1000}}
+  const d=today();pmDaily();mktDaily();if(E.day!==d){E.day=d;E.prev={};for(const g of DEPTH_IDS())E.prev[g]=Math.round(ecoRatio(g)*1000)/1000}}
 const recipeStr=f=>{const L=o=>Object.entries(o).map(([g,n])=>n+' '+GOODS[g].name).join(' + ');
   return f.raw?'Collects '+Object.keys(f.make).map(g=>GOODS[g].name).join(', '):L(f.use)+' → '+(f.ships?'ship hulls':L(f.make))};
 function ecoBody(){settleEco();const E=prof.eco;
@@ -3427,7 +3427,7 @@ function stockMove(a,b,g,q){if(q>0&&stockQ(a,g)>=q)stockPut(b,g,q,stockTake(a,g,
 function buyMax(site,g,want,room){const C=CO();let hi=Math.floor(Math.min(want,room,DEPTH[g]-pressOf(site,g))),lo=0;if(hi<=0||!mkSells(site).includes(g))return 0;
   if(buyQuote(site,g,hi)<=C.cash)return hi;while(hi-lo>1){const m=(lo+hi)>>1;if(buyQuote(site,g,m)<=C.cash)lo=m;else hi=m}return lo}
 function coBuy(site,g,q,into){const C=CO(),c=buyQuote(site,g,q);pmTrade(site,c);C.cash-=c;pressAdd(site,g,q);stockPut(into,g,q,c/q);return c}
-function coSell(site,g,q,from){const C=CO(),r=sellQuote(site,g,q),_pm=pmTrade(site,r),paid=stockTake(from,g,q)*q;pressAdd(site,g,-q);C.cash+=r;C.earned=(C.earned||0)+Math.max(0,r-paid);return {r,gain:r-paid}}
+function coSell(site,g,q,from){const C=CO(),r=sellQuote(site,g,q),_pm=pmTrade(site,r),paid=stockTake(from,g,q)*q;pressAdd(site,g,-q);secAdd(GOOD_SECT(g),r);C.cash+=r;C.earned=(C.earned||0)+Math.max(0,r-paid);return {r,gain:r-paid}}
 const PLANS={sell:'Sell it on arrival',store:'Unload into our depot',keep:'Keep it aboard'};
 // older saves carried a single good inside the job
 function fixHold(s){const j=s.job;if(j&&j.trade&&j.good){stockPut(holdOf(s),j.good,j.units,j.cost/j.units);delete j.good;delete j.units;delete j.cost;j.plan='sell'}}
@@ -3561,10 +3561,10 @@ function helmArrive(){if(isP(legOf(HELM).to)){const n=pOf(legOf(HELM).to);endHel
 function openComs(where){comsWhere=where;atOffice=null;openPanel('coms')}
 function shipList(){return '<table class="mk"><tr><th>Ship</th><th>Where</th><th>Fuel</th></tr>'+prof.fleet.map(e=>{const b=berthOf(e);return `<tr><td>${shipLabel(e)}</td><td style="text-align:left">${!b?'Active · '+(inStation?'on your pad at '+curSite.name:'flying'):inTransit(e)?'Hegemony ferry to '+siteName(b.site)+' · arrives '+dayStr(Math.floor(e.arrive/1440)):siteName(b.site)+' · '+vendorName(b.v)+(berthOk(b)?'':' · berth lapsed')}</td><td>${Math.floor(e.fuel)}/${fuelCap(e.type)}</td></tr>`}).join('')+'</table>'}
 function comsBody(){const C=CO();if(C)fixCo();
-  let B='<div class="devTabs">'+[['co','Company'],['fleet','Fleet'],['market','Depots and trading'],['orders','Load, launch and routes'],['mining','Mines and sites'],['prop','Property'],['prices','Prices'],['eco','Economy'],['queues','Dock queues']].map(([k,l])=>sbtn(l,'cxTab',k,false,comsTab===k)).join(' ')+'</div>';
+  let B='<div class="devTabs">'+[['co','Company'],['fleet','Fleet'],['market','Depots and trading'],['orders','Load, launch and routes'],['mining','Mines and sites'],['prop','Property'],['prices','Prices'],['eco','Economy'],['queues','Dock queues'],['exch','Regal Exchange']].map(([k,l])=>sbtn(l,'cxTab',k,false,comsTab===k)).join(' ')+'</div>';
   if(comsTab==='prices')return B+pricesBody();
   if(comsTab==='queues')return B+queuesBody();
-  if(comsTab==='eco')return B+ecoBody();
+  if(comsTab==='eco')return B+ecoBody();if(comsTab==='exch')return B+mktBody();
   if(!C)return B+'<h4>YOUR SHIPS</h4>'+shipList()+noCoNote();
   if(comsTab==='co')return B+companyBody();
   if(comsTab==='market')return B+marketBody();
@@ -4996,7 +4996,7 @@ function propFix(){const C=CO();if(!C)return;C.depots=C.depots||{};C.offices=C.o
 // per game day: upkeep on what you own, rent from what you let out
 function propDaily(d){const C=CO();let up=0,inc=0;const each=(r,T,key)=>{if(!r||!r.own)return;up+=T.up;if(r.let&&unitHash(d,key)<.75)inc+=T.let};
   propFix();for(const s in C.depots)for(const r of C.depots[s])each(r,pxAt(DEPOTS[r.t],s),'dep'+r.id);for(const s in C.offices)for(const r of C.offices[s])each(r,pxAt(OFFICES[r.t],s),'off'+r.id);for(const k in C.bld)each({own:1,let:C.bld[k].use==='let'},pxAt(TOWERS[k],'zenith'),'bld'+k);for(const f of C.facts)each(f,pxAt(FACTS[f.k],f.site),'fac'+f.id);
-  if(up){C.cash-=up;coLog('Upkeep on company property',-up)}if(inc){C.cash+=inc;C.earned=(C.earned||0)+inc;coLog('Rent from property let to other companies',inc)}}
+  if(up){C.cash-=up;coLog('Upkeep on company property',-up)}if(inc){secAdd('prop',inc);C.cash+=inc;C.earned=(C.earned||0)+inc;coLog('Rent from property let to other companies',inc)}}
 // factories: chips by the batch, ships hull by hull
 function settleFacts(){const C=CO();if(!C||!C.facts)return;for(const f of C.facts){const h=(prof.clock-(f.t||prof.clock))/60;f.t=prof.clock;if(h<=0||!propOk(f))continue;const F=FACTS[f.k],w=whOf(f.site),k=crewFactor('f:'+f.id);if(!k){f.state='No workers';continue}
     if(f.k==='chips'){f.acc=(f.acc||0)+F.per*k*h;let b=Math.floor(f.acc);f.acc-=b;for(const g in F.use)b=Math.min(b,Math.floor(stockQ(w,g)/F.use[g]));
@@ -5081,7 +5081,7 @@ function propAct(a,id){const C=CO();if(!a.startsWith('cxP'))return null;propFix(
     case 'cxPLine':{const [fid,t]=P,f=factOf(fid);if(!f||f.k!=='ships'||!C.ip[t])return false;if(f.line&&f.line.go){toast('Finish the hull on the line first',2.5);return false}f.line={t,rep:1};return true}
     case 'cxPRep':{const f=factOf(id);if(!f||!f.line)return false;f.line.rep=!f.line.rep;return true}
     case 'cxPIP':{const t=id,m=hullMaker(t);if(!m||C.ip[t]||repOf(m)<ipMin(t)||!pay(ipFee(t)))return false;C.ip[t]=1;coLog('Licensed the '+hullName(t)+' design from '+FACTIONS[m].name,-ipFee(t));repAdd(m,3,'Licensed one of their designs');return true}
-    case 'cxPHSell':{const x=C.hulls.find(h=>h.id===+id);if(!x||x.ship||!shipDealerAt(x.site,x.t))return false;const c=hullSaleAt(x.t,x.site);shipDemAdd(x.site,x.t,-1);C.cash+=c;C.earned=(C.earned||0)+c;C.hulls=C.hulls.filter(h=>h!==x);coLog('Sold a new '+hullName(x.t)+' to the dealers',c);repTrickle(hullMaker(x.t),c,8000,'Supplied hulls to their dealers');toast('Sold · +'+fmtC(c)+' cr',2.5);return true}
+    case 'cxPHSell':{const x=C.hulls.find(h=>h.id===+id);if(!x||x.ship||!shipDealerAt(x.site,x.t))return false;const c=hullSaleAt(x.t,x.site);shipDemAdd(x.site,x.t,-1);secAdd('prod',c);C.cash+=c;C.earned=(C.earned||0)+c;C.hulls=C.hulls.filter(h=>h!==x);coLog('Sold a new '+hullName(x.t)+' to the dealers',c);repTrickle(hullMaker(x.t),c,8000,'Supplied hulls to their dealers');toast('Sold · +'+fmtC(c)+' cr',2.5);return true}
     case 'cxPHFleet':{const x=C.hulls.find(h=>h.id===+id);if(!x||x.ship||!FREIGHTERS[x.t])return false;C.hulls=C.hulls.filter(h=>h!==x);const s={id:C.nid++,type:x.t,name:C.tag+' '+(C.ships.length+1)+' Homegrown',site:x.site,job:null,ferry:null,runs:0,fuel:FTANK[x.t]};C.ships.push(s);coLog(s.name+' joined the fleet from your own shipworks',0);toast(s.name+' joins your fleet · it needs a crew',3);return true}
     case 'cxPAssign':{const n=assignFree();toast(n?n+' workers assigned':'No free workers to assign · hire depot or factory workers at a labour exchange',2.5);return true}}
   return null}
@@ -5157,7 +5157,7 @@ const polOffice=id=>{const P=PP();if(P.emp===id)return 'emp';const i=P.seats.ind
 const polFull=()=>{const P=PP();return P.emp!=null&&P.seats.every(x=>x!=null)};
 const polEmpName=()=>{const P=PP();return P.emp==null?'the chair is empty':polP(P.emp).n};
 function polNews(t,big){const P=prof.pol;if(!P)return;P.news.unshift({d:today(),h:hhmm(),t});if(P.news.length>40)P.news.length=40;if(big)toast(t,5)}
-function polStr(p){const P=PP();let s=p==='co'?.15+Math.min(.75,worthOf()/3e6):POL_BASE[p]||.2;const b=P.boost[p];if(b&&b.until>=today())s*=1+b.a;if(P.laws.trust&&MEGA.includes(p))s*=.92;
+function polStr(p){const P=PP();let s=p==='co'?.15+Math.min(.75,worthOf()/3e6):POL_BASE[p]||.2;const b=P.boost[p];if(b&&b.until>=today())s*=1+b.a;if(MEGA.includes(p))s*=1-.25*trustP();
   // a party far below its usual share fights harder; one far above it gets complacent
   if(p in POL_TARGET){const held=P.seats.concat([P.emp]).filter(id=>id!=null&&polP(id).p===p).length;s*=clamp(1+.12*(POL_TARGET[p]-held),.6,1.6)}return s}
 const polNextDawn=d=>{while(calOf(d).wd!==0)d++;return d};
@@ -5257,7 +5257,7 @@ function polDaily(d){const P=PP(),L=P.laws,C=CO();let res=0,corp=0;
   for(const p of P.pols)if(p.alive)for(const f of POL_PARTIES)p.bond[f]=Math.max(0,p.bond[f]*.98-.1);
   for(const f of ['ec','rk','ds','civ']){let n=f==='ec'?3:f==='civ'?1:2;const L=reach.filter(p=>{const t=polTie(p,f),top=Math.max(...POL_PARTIES.map(g=>polTie(p,g)));return p.bond[f]<70&&p.pro[f]>=p.con[f]&&t>=top-15}).sort((a,b)=>polTie(b,f)-polTie(a,f));
     for(const p of L){if(n--<=0)break;polBondAdd(p,f,2+Math.random()*3)}}}
-const polShipTax=pay=>{const P=prof.pol;if(!P||pay<=0)return 0;const t=Math.round(pay*P.laws.shipT/100);P.shipAcc=(P.shipAcc||0)+t;return t};
+const polShipTax=pay=>{const P=prof.pol;if(!P||pay<=0)return 0;const t=Math.round(pay*P.laws.shipT/100);secAdd('ship',pay);P.shipAcc=(P.shipAcc||0)+t;return t};
 const polBuyMul=g=>{const P=prof.pol;if(!P)return 1;return (1+P.laws.sales/100)*(1+(P.laws.tariff[GOOD_SECT(g)]||0)/100)};
 function settlePol(){const P=PP(),now=Math.floor(prof.clock/60);let n=0;while(P.h<now&&n++<240){P.h++;const d=Math.floor(P.h/24),hr=P.h%24;if(hr===0)polDaily(d);if(hr===9)polPropose(d);if(hr===10)polElectionHour(d);if(hr===12)polPlot(d);if(hr===15)polVote(d)}if(P.h<now)P.h=now;
   if(CAP.in&&CAP.ep!==P.ep)capRefresh()}
@@ -5288,7 +5288,7 @@ function polBillCard(act){const P=PP(),b=P.bill;if(!b)return '<p class="note" st
 // read-only, on the Factions screen (Y)
 function polBody(){const P=PP(),t=P.tax;return '<div class="facTop"><p>The Senate of Telluria meets in the Capitol on <b>Regal</b> in the Helion system. Land there and walk up the Capitol steps to vote in elections, fund campaigns, lobby and bribe senators, make deals with the parties, or run for office yourself.</p>'+
   (t?`<p>Hegemony taxes you paid on ${dateStr(t.d)}: resident ${fmtC(t.res)} cr · corporate ${fmtC(t.corp)} cr · shipping ${fmtC(t.ship)} cr</p>`:'')+'</div><h4>TODAY IN THE SENATE</h4>'+polBillCard(false)+'<h4>THE OFFICES</h4>'+polSeatsTable(false)+'<h4>ELECTIONS</h4>'+polElectionCard(false)+'<h4>LAWS IN FORCE</h4>'+polLawsTable()+'<h4>NEWS FROM REGAL</h4>'+polNewsList(12)}
-const facTabs=()=>`<div class="devTabs"><button class="sb${facTab==='f'?' alt':''}" data-ptab="f">Factions</button> <button class="sb${facTab==='s'?' alt':''}" data-ptab="s">The Senate</button></div>`;
+const facTabs=()=>`<div class="devTabs"><button class="sb${facTab==='f'?' alt':''}" data-ptab="f">Factions</button> <button class="sb${facTab==='s'?' alt':''}" data-ptab="s">The Senate</button> <button class="sb${facTab==='x'?' alt':''}" data-ptab="x">Regal Exchange</button></div>`;
 // the panels in the Capitol and at senators' houses
 function polPanel(){const P=PP(),v=polView,cr=prof.credits;
   if(v==='floor')return ['Senate chamber',P.bill?'Today’s bill is voted on at 15:00':'No bill before the Senate today','<h4>TODAY’S BILL</h4>'+polBillCard(true)+(P.bill&&P.stance[P.bill.id]?'<p class="note" style="text-align:left">Open a senator’s profile to lobby them (free, once a bill) or offer a bribe. Party envoys in the lobby can whip a whole party.</p>':P.bill?'<p class="note" style="text-align:left">Pick a side to lobby or bribe senators.</p>':'')+polPropBody()+'<h4>THE SENATE</h4>'+polSeatsTable(true)];
@@ -5629,7 +5629,7 @@ function hullLoadTable(s){const at=hullsAt(s.site).filter(x=>SHIPS[x.t]),on=hull
     (!on.length&&!at.length?'<p class="note" style="text-align:left">No company ships here to load.</p>':'');
   return B}
 function hullArrive(s,to,plan){const C=CO(),hs=hullsOn(s);if(!hs.length)return;const what=hullCount(hs);
-  if(plan==='sell'&&hs.every(x=>shipDealerAt(to,x.t))){let rev=0,paid=0;for(const x of hs){const r=hullSaleAt(x.t,to);rev+=r;paid+=x.c||0;shipDemAdd(to,x.t,-1)}C.hulls=C.hulls.filter(x=>!hs.includes(x));C.cash+=rev;C.earned=(C.earned||0)+Math.max(0,rev-paid);
+  if(plan==='sell'&&hs.every(x=>shipDealerAt(to,x.t))){let rev=0,paid=0;for(const x of hs){const r=hullSaleAt(x.t,to);rev+=r;paid+=x.c||0;shipDemAdd(to,x.t,-1)}C.hulls=C.hulls.filter(x=>!hs.includes(x));secAdd('prod',rev);C.cash+=rev;C.earned=(C.earned||0)+Math.max(0,rev-paid);
     coLog(s.name+' sold '+what+' at '+siteName(to)+' · '+(rev>=paid?'profit ':'loss ')+fmtC(Math.abs(rev-paid))+' cr',rev);toast(s.name+' sold '+what+' at '+siteName(to)+' · '+fmtC(rev)+' cr',4);return}
   if(plan==='keep'){toast(s.name+' has docked at '+siteName(to)+' with its ships aboard',3);return}
   for(const x of hs){x.ship=null;x.site=to}coLog(s.name+' unloaded '+what+' into the '+siteName(to)+' yard'+(plan==='sell'?' · no yard there deals in all of them':''),0);toast(s.name+' unloaded '+what+' at '+siteName(to),3.5)}
@@ -5657,7 +5657,7 @@ function routeBody(s){const R=s.route||[];
 // ---------- the company menu (K), from anywhere ----------
 let panelPrev=null;
 function openCompany(){if(fading)return;const C=CO();if(!C){toast('You have no company yet · incorporate at the Registry of Companies in Zenith Skyport',3.5);return}
-  if(!(state==='fly'||state==='surf'||state==='walk'||state==='inside'))return;comsWhere=C.name+' · company';if(!['co','fleet','market','orders','mining','prop','prices','eco','queues'].includes(comsTab))comsTab='co';openPanel('coms')}
+  if(!(state==='fly'||state==='surf'||state==='walk'||state==='inside'))return;comsWhere=C.name+' · company';if(!['co','fleet','market','orders','mining','prop','prices','eco','queues','exch'].includes(comsTab))comsTab='co';openPanel('coms')}
 // shops trade through the company depot at that hub
 const vDepot=v=>{const C=CO();return C&&!isP(v.site)&&depCap(v.site)>0?whOf(v.site):null};
 // what the company holds, hub by hub
@@ -5753,6 +5753,60 @@ function polPropAct(a,id){const P=PP(),L=P.laws,cr=prof.credits;
       const b={by:P.party?'co':'ind',k,s,to,from,title:polTitle(k,s,to,from),fleet:k==='fleet',mine:1,sp:spId};
       if(polCanBringToday())polBring(b,today());else{P.queue=b;toast('Your bill waits for the next free day on the floor',3)}return true}}
   return null}
+// ---------- the Regal Exchange: what the megacorporations earn and what they are worth ----------
+// Each game day every megacorporation books revenue in the sectors it works in. The size of each sector's market is fixed;
+// a corporation's take depends on its base share, how busy its own works are, the property market, the fleet's orders,
+// taxes and tariffs in force, how much of the sector your company has taken from it, and the Anti-Trust Act.
+const MKT_MS={prop:4e6,mine:6e6,ship:5e6,prod:8e6,farm:3e6};
+const MKT_SHARE={ec:{prop:.35,prod:.32,mine:.34},rk:{ship:.38,prod:.26,farm:.08},ds:{ship:.28,mine:.22,prop:.18,farm:.30}};
+const MKT_SHARES={ec:100e6,rk:80e6,ds:60e6},MKT_OPEX=.7;
+const MKT_SPIN={ec:'Creon Metals and Korrin Holdings',rk:'Kutta Yards Group and Ringline Freight',ds:'Sunward Logistics and Longing Minerals'};
+const siteSect=f=>f.raw?(Object.keys(f.make).filter(g=>GOOD_SECT(g)==='farm').length>Object.keys(f.make).length/2?'farm':'mine'):'prod';
+function secAdd(s,v){const C=CO();if(!C||!(v>0))return;(C.sec||(C.sec={}))[s]=(C.sec[s]||0)+v}
+const mySecShare=s=>{const C=CO();return C&&C.secE?Math.min(.6,(C.secE[s]||0)/MKT_MS[s]):0};
+function MK(){const M=prof.mkt||(prof.mkt={day:today(),tp:0,c:{}});for(const f of MEGA)if(!M.c[f])M.c[f]={h:[],pe:1,ema7:0,ema30:0,last:null};return M}
+const trustP=()=>prof&&prof.mkt?prof.mkt.tp||0:0;
+// one corporation's books for a day
+function mktBook(f){const P=PP(),L=P.laws,E=prof.eco,tp=trustP(),out={rev:0,tax:0,sec:{},why:[]};
+  const fleet=1+.06*((POL_FLEET[f]||{})[L.fleet]||0);
+  for(const s in MKT_SHARE[f]){let base=MKT_MS[s]*MKT_SHARE[f][s],act=1;
+    const sites=ECO_SITES.filter(x=>x.fac===f&&siteSect(x)===s);if(sites.length&&E&&E.run)act=.6+.4*sites.reduce((a,x)=>a+(E.run[x.n]===undefined?1:E.run[x.n]),0)/sites.length;
+    if(s==='prop')act=HUBS.reduce((a,h)=>a+pv(h.id),0)/HUBS.length;
+    const tar=(L.tariff[s]||0)/100,tarF=f==='ec'&&(s==='prod'||s==='mine')?1+tar*.5:1-tar*.3;
+    const mine=mySecShare(s),r=base*act*(1-mine)*tarF*fleet*(1-.4*tp);
+    const tax=r*(1-MKT_OPEX)*L.corp[s]/100*1.5;
+    out.sec[s]={r,share:MKT_SHARE[f][s]*(1-mine)*(1-.4*tp),act,mine};out.rev+=r;out.tax+=tax}
+  out.opex=out.rev*MKT_OPEX+(tp>0&&tp<1?out.rev*.03:0);out.profit=out.rev-out.opex-out.tax;out.fleet=fleet;out.spin=tp>0?out.rev/(1-.4*tp)*.4*tp:0;return out}
+function mktDaily(){const M=MK();let n=Math.min(60,today()-M.day);if(n<=0)return;M.day=today();const C=CO();
+  while(n-->0){
+    // the Anti-Trust Commission takes 20 days to break them up; repealed, they buy the pieces back over 30
+    const tr=PP().laws.trust;M.tp=clamp(M.tp+(tr?1/20:-1/30),0,1);
+    if(tr&&M.tp>=1&&!M.done){M.done=1;polNews('The Anti-Trust Commission completes its work: '+MEGA.map(f=>FACTIONS[f].short+' gives up '+MKT_SPIN[f]).join('; ')+'.',true)}if(!tr&&M.tp<=0)M.done=0;
+    if(C){C.secE=C.secE||{};for(const s in MKT_MS){C.secE[s]=.8*(C.secE[s]||0)+.2*((C.sec||{})[s]||0)}C.sec={}}
+    for(const f of MEGA){const K=M.c[f],b=mktBook(f);K.last=b;if(!K.ema30){K.ema30=K.ema7=b.profit}K.ema7=.75*K.ema7+.25*b.profit;K.ema30=.93*K.ema30+.07*b.profit;
+      const g=clamp(K.ema7/Math.max(1,K.ema30)-1,-.3,.3);K.pe=clamp(K.pe*(1+(Math.random()-.5)*.04)+.05*(1-K.pe),.7,1.4);
+      K.v=Math.max(0,K.ema30)*365*10*(1+g)*K.pe;K.price=K.v/MKT_SHARES[f];K.h.push(Math.round(K.price*100)/100);if(K.h.length>30)K.h.shift()}}}
+function mktInit(){const M=MK();for(const f of MEGA){const K=M.c[f];if(K.v)continue;const b=mktBook(f);K.last=b;K.ema7=K.ema30=b.profit;K.v=b.profit*3650*K.pe;K.price=K.v/MKT_SHARES[f];K.h=[Math.round(K.price*100)/100]}}
+const mktChg=K=>K.h.length>1?K.price/K.h[0]-1:0;
+function spark(h,col){if(h.length<2)return '';const lo=Math.min(...h),hi=Math.max(...h),w=80,ht=24,sp=hi-lo||1;return `<svg width="${w}" height="${ht}" style="vertical-align:middle"><polyline fill="none" stroke="${col}" stroke-width="1.6" points="${h.map((v,i)=>(i/(h.length-1)*w).toFixed(1)+','+(ht-2-(v-lo)/sp*(ht-4)).toFixed(1)).join(' ')}"/></svg>`}
+const fmtB=v=>v>=1e9?(v/1e9).toFixed(2)+' bn':v>=1e6?(v/1e6).toFixed(1)+' M':fmtC(Math.round(v));
+const pct=x=>(x>=0?'+':'−')+Math.abs(x*100).toFixed(1)+'%';
+function mktBody(){mktInit();const M=MK(),P=PP(),L=P.laws,C=CO(),tp=M.tp;
+  let h='<div class="facTop"><p>The <b>Regal Exchange</b> lists the three megacorporations. Their value follows what they earn: how busy their works are, the property market, the fleet’s orders, taxes and tariffs, and how much of each market your company takes from them. Use it to see whether you are winning.</p></div>';
+  h+='<div style="overflow-x:auto"><table class="mk"><tr><th style="text-align:left">Corporation</th><th>Share price</th><th>30 days</th><th>Valuation</th><th>Revenue a day</th><th>Profit a day</th><th>Margin</th></tr>'+MEGA.map(f=>{const K=M.c[f],b=K.last,ch=mktChg(K),F=FACTIONS[f];
+    return `<tr><td style="text-align:left"><b style="color:${F.col}">${F.name}</b><br><span style="font-size:12px">${polSeatsOf(f)}</span></td><td>${K.price.toFixed(2)}</td><td>${spark(K.h,ch>=0?'#7dffb0':'#ff8a6b')} <span style="color:${ch>=0?'#7dffb0':'#ff8a6b'}">${pct(ch)}</span></td><td>${fmtB(K.v)}</td><td>${fmtB(b.rev)}</td><td style="color:${b.profit>=0?'#7dffb0':'#ff8a6b'}">${fmtB(b.profit)}</td><td>${Math.round(b.profit/Math.max(1,b.rev)*100)}%</td></tr>`}).join('')+
+    (tp>0?`<tr><td style="text-align:left"><b>Spin-off companies</b><br><span style="font-size:12px">broken off by the Anti-Trust Act</span></td><td colspan="3" style="white-space:normal;text-align:left;font-size:13px">${MEGA.map(f=>MKT_SPIN[f]).join(', ')}</td><td>${fmtB(MEGA.reduce((a,f)=>a+M.c[f].last.spin,0))}</td><td colspan="2"></td></tr>`:'')+
+    (C?`<tr><td style="text-align:left"><b style="color:#ff9df0">${C.name}</b> <span style="font-size:12px">(yours, private)</span></td><td colspan="3">net worth ${fmtB(worthOf())}</td><td>${(v=>v>=1?fmtB(v):'—')(Object.values(C.secE||{}).reduce((a,b)=>a+b,0))}</td><td colspan="2"></td></tr>`:'')+'</table></div>';
+  h+='<h4>MARKET SHARE BY SECTOR</h4><div style="overflow-x:auto"><table class="mk"><tr><th style="text-align:left">Sector</th><th>Market a day</th>'+MEGA.map(f=>`<th style="color:${FACTIONS[f].col}">${FACTIONS[f].short}</th>`).join('')+(tp>0?'<th>Spin-offs</th>':'')+'<th style="color:#ff9df0">You</th><th>Others</th></tr>'+Object.keys(MKT_MS).map(s=>{const sh=MEGA.map(f=>(M.c[f].last.sec[s]||{}).share||0),sp=MEGA.reduce((a,f)=>a+(MKT_SHARE[f][s]||0)*(1-mySecShare(s))*.4*tp,0),me=mySecShare(s),oth=Math.max(0,1-sh.reduce((a,b)=>a+b,0)-sp-me);
+    return `<tr><td style="text-align:left">${POL_SECT[s]}</td><td>${fmtB(MKT_MS[s])}</td>${sh.map(x=>`<td>${x?Math.round(x*100)+'%':'—'}</td>`).join('')}${tp>0?`<td>${Math.round(sp*100)}%</td>`:''}<td>${me>=.005?(me*100).toFixed(1)+'%':'—'}</td><td>${Math.round(oth*100)}%</td></tr>`}).join('')+'</table></div>';
+  h+='<h4>WHAT MOVES THEM</h4><div class="grid">'+MEGA.map(f=>{const b=M.c[f].last,F=FACTIONS[f],L2=[];
+    for(const s in b.sec){const x=b.sec[s];L2.push(POL_SECT[s]+': '+(s==='prop'?'property values '+pct(x.act-1):'works running at '+Math.round((x.act-.6)/.4*100)+'%')+(x.mine>=.005?' · you have taken '+(x.mine*100).toFixed(1)+'%':''))}
+    L2.push('Fleet orders ('+WAR_GOALS[L.fleet][0]+'): '+pct(b.fleet-1)+' on revenue');L2.push('Corporate tax paid: '+fmtB(b.tax)+' a day');if(tp>0)L2.push('Anti-Trust: '+Math.round(tp*40)+'% of the business spun off');
+    return `<div class="it" style="text-align:left"><h3 style="color:${F.col}">${F.short}</h3><p style="font-size:13px">${L2.join('<br>')}</p></div>`}).join('')+'</div>';
+  h+='<h4>THE ANTI-TRUST ACT</h4><div class="it" style="text-align:left"><p>'+(L.trust?(tp<1?'<b style="color:#7dffb0">In force.</b> The Anti-Trust Commission is breaking up the megacorporations: '+Math.round(tp*100)+'% done.':'<b style="color:#7dffb0">In force.</b> The megacorporations have been broken up.'):(tp>0?'Repealed. The megacorporations are buying their spin-offs back: '+Math.round(tp*100)+'% still independent.':'Not law.'))+
+    '</p><p>When it passes, a commission spends 20 days splitting each megacorporation: '+MEGA.map(f=>FACTIONS[f].short+' gives up '+MKT_SPIN[f]).join('; ')+'. Fully broken up, each keeps 60% of its business, its political strength falls by a quarter, and its shops sell up to 6% cheaper against the new competition. Big companies (over 20 staff), yours included, pay 5% more corporate tax while it is law. Tel Civic backs it; the megacorporations fight it, sometimes by any means. Bring it as a bill in the Senate chamber, or win support for someone else’s.</p></div>';
+  return h}
+
 setTimeout(()=>artReady('suit.js','ART_SUIT'),1200);
 /* ---------- on foot: set the ship down, step out, look around, climb back in ---------- */
 const FOOT={hp:100,hurtT:0,cd:0,t:0,p0:new V3(),p1:new V3(),q0:new THREE.Quaternion(),q1:new THREE.Quaternion(),act:null,acts:[],pool:[],got:new Set(),mm:null,legs:null};
