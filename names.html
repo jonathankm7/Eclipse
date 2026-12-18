@@ -80,12 +80,12 @@ tr.hide{display:none}
 {
 const D=[
  ['systems','Star systems and stars',['Name','What it is','Notes'],[
-  ['Helion','Home system and its orange star','Origin; 10 planets, asteroid belt, Skirmish Zone'],
+  ['Helion','Home system and its orange star','Origin; 11 planets including Regal, asteroid belt, Skirmish Zone'],
   ['Vesper','Second system, blue-white star','Bastion Station, Picket Zone'],
   ['Amor','Third system, rose-coloured star','Planet Expectation and the Zenith Skyport'],
   ['Seraph','Fourth system, violet-white star','Home of the Vaelith; the Radiant Vigil mothership'],['Char','Fifth system, red star','Home of the Kull; 120k above the plane of the other four']]],
  ['factions','Factions',['Name','Who','War goal or aim'],[
-  ['The Hegemony','The government of Telluria, seated on Regal (Helion system, not built yet)','Run by 12 Senators and the Emperor Elect; its war policy follows the Senate'],
+  ['The Hegemony','The government of Telluria, seated in the Capitol on Regal (Helion system)','Run by 12 Senators and the Emperor Elect; its war policy follows the Senate'],
   ['Tel Civic','The people’s movement, led by Tigony','Pragmatic Plan; anti-trust breakups; good relations with the Vaelith'],
   ['Runga Kutta','Megacorporation led by Ray Kutta: spaceships, shipping, freight. Owns Halvorsen Ring','Terminus'],
   ['Euclid-Creon','The biggest megacorporation, led by Euclid: weapons, property, ships, factories, mines. Owns most of Bastion','Blasé: keep the war going forever'],
@@ -96,7 +96,7 @@ const D=[
   ['Kull','The swarm. Want to annihilate the Tellurians and the Vaelith','']]],
  ['planets','Planets',['Name','System','Type','Moons'],[
   ['Cinder','Helion','Lava world',''],['Veyra','Helion','Desert of dunes and mesas; you can land','Ash'],['Thalassa','Helion','Fertile ocean world with clouds; you can descend to its green hills, forests and snowy peaks','Lumen, Pell'],['Korrin','Helion','Red desert of dry rivers; you can land','Orra, Kest'],
-  ['Ossia','Helion','Ringed gas giant','Vane, Iolo, Mott, Sere'],['Halcyon','Helion','Cyan gas giant','Quill, Bryn, Dace'],['Nyx','Helion','Ringed violet gas giant','Fen, Hale'],['Pale','Helion','Airless, cratered, low gravity; you can land','Juno'],['Tarn','Helion','Green rock','Rook'],['Rime','Helion','Frozen world on the edge of the system; you can land on its snowfields and frozen lakes','None'],
+  ['Ossia','Helion','Ringed gas giant','Vane, Iolo, Mott, Sere'],['Halcyon','Helion','Cyan gas giant','Quill, Bryn, Dace'],['Nyx','Helion','Ringed violet gas giant','Fen, Hale'],['Pale','Helion','Airless, cratered, low gravity; you can land','Juno'],['Tarn','Helion','Green rock','Rook'],['Rime','Helion','Frozen world on the edge of the system; you can land on its snowfields and frozen lakes','None'],['Regal','Helion','Seat of the Hegemony: a white-and-gold city on lawns and lavender hills, with the Capitol of Telluria; you can land','Crown'],
   ['Morrow','Vesper','Lava world',''],['Sable','Vesper','Violet marshes and giant fungus; you can land','Tine'],['Aurel','Vesper','Ringed teal gas giant (seen from the Bastion plaza)','Wren, Zell, Cael'],['Glass','Vesper','Ice rock','Dross'],
   ['Ardent','Amor','Lava world',''],['Longing','Amor','Painted canyons; you can land','Ember'],['Expectation','Amor','Huge planet-wide city (ecumenopolis); you can land here','Promise, Vow'],['Reverie','Amor','Ringed pink gas giant','Gale, Ires'],
   ['Cantor','Seraph','Blue rock','Lark'],['Reliquary','Seraph','Terran world with clouds','Myr'],['Choir','Seraph','Ringed gold-and-blue gas giant (seen from the Vigil skylights)','Nell, Oro, Pyx'],['Gnarl','Char','Red-brown rock','Burr'],['Strive','Char','World of the Kull: dark purple crust split by lava; you can descend to its volcanoes and charred plains','None'],['Sorrow','Char','Ringed crimson gas giant','Weal, Scar']]],
@@ -182,6 +182,16 @@ const D=[
   ['Reactor Pack','Bastion, Halvorsen Ring','Site equipment, 5,200 cr'],
   ['Ore Silo','Bastion, Halvorsen Ring','Site equipment, 3,400 cr'],
   ['Farm Dome','Bastion, Halvorsen Ring','Grows grain, 6,800 cr'],['Logging Camp','Bastion, Halvorsen Ring','Fells logs, 5,600 cr'],['Lumber Mill','Bastion, Halvorsen Ring','3 logs → 2 lumber, 9,800 cr'],['Foundry','Bastion, Halvorsen Ring','3 iron + 1 coal → 2 alloys, 14,500 cr']]],
+ ['politics','Regal and the Senate',['Name','What it is','Notes'],[
+  ['The Capitol of Telluria','Regal','Senate chamber, rotunda with ballot booths and the results board, lobby, and the Chambers of the Emperor Elect'],
+  ['Senate of Telluria','12 Senators','Votes on taxes, tariffs, anti-trust and fleet orders; 7 votes pass a bill, 9 beat the veto'],
+  ['Emperor Elect','One office holder','Can veto bills with fewer than 9 votes; needed for fleet orders'],
+  ['Senators’ villas','Regal','Twelve homes around the city, one for each seat, with the holder’s name at the gate'],
+  ['Elections','Dawnday 10:00','The longest-serving office holder is up; results are public'],
+  ['Eclipse','Emergency election','The morning after an office holder dies, one seat a morning'],
+  ['Politicians','48 candidates','Euclid-Creon, Runga Kutta, Dirac Sun, Tel Civic and independents, each with loyalty, honesty, stubbornness and war views'],
+  ['Clerk Avenel, Page Torvin, Aide Mirelle, Lobbyist Dace, Clerk Ondine, Guard Hollis, Aide Peregrine, Page Lisbet, Notary Fenn, Archivist Moll','Capitol staff (orb bots)','The Capitol, Regal'],
+  ['The Founders’ orb, the obelisk','Monuments','The Capitol rotunda and the Regal plaza']]],
  ['property','Company property',['Name','Where','Notes'],[
   ['Small depot','Every hub','2,000 units · 450 cr for 5 days, 2,100 for 30, or 38,000 to buy'],['Depot hall','Every hub','6,000 units · 95,000 to buy'],['Freight terminal','Every hub','15,000 units · 210,000 to buy'],
   ['Office suite','Bastion, Expectation, the Ring','Room for 60 employees · 120,000 to buy'],['Office floor','Bastion, Expectation, the Ring','Room for 250 employees · 380,000 to buy'],

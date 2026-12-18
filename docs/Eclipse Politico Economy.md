@@ -126,7 +126,7 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 1. Factions, reputation and the new calendar. *(Built.)*
 2. The real-count market and production (factories, mills, farms, new collection sites). *(Built; see below.)*
 3. Property, depots, hangars and business offices. *(Built; see below.)*
-4. Politics and elections.
+4. Politics and elections. *(Built; see below.)*
 5. The Swarm war.
 
 ### What stage 2 built
@@ -149,6 +149,18 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 - **Letting out**: owned depots, offices and factories can be let to other companies for daily rent.
 - A **Property** tab at every Coms Hub, and property in the holdings view (B).
 
+### What stage 4 built
+
+- **Regal**, a new planet in the Helion system (moon Crown): a small white-and-gold city on a lawn plain. Descend and land like any planet. The city has the Capitol on its podium and steps, a plaza with a reflecting pool, fountains and an obelisk, glass towers with gold crowns, gold sky-cars, and twelve senators' villas with lawns, hedges and gate nameplates that always show the current holder of that seat.
+- **The Capitol of Telluria**, entered from its doors: the **Senate chamber** (twelve seats on an arc facing the Emperor Elect's throne and dais, a tally board, a public gallery behind a rail), the **rotunda** (ballot booths, the election results board, the Founders' orb), the **lobby** (campaign office, party registry, faction envoys) and the **Chambers of the Emperor Elect**. Senators sit in their seats as orbs coloured by party; walk up to one to see their record.
+- **48 politicians** (Euclid-Creon 14, Runga Kutta 11, Dirac Sun 9, Tel Civic 9, independents 5), each with loyalty, honesty, stubbornness, fame and weights for Terminus, the Pragmatic Plan and Blasé. The game starts with Euclid-Creon holding the Emperor Elect and 5 seats, Runga Kutta 4 and Dirac Sun 3.
+- **Weekly elections** on Dawnday at 10:00 for the longest-serving office holder, with the incumbent and two or three challengers (Tel Civic stands in about half the races and wins a seat now and then). Parties fund their own and like-minded candidates; parties far below their usual share fight harder. Results are public on the board and in the news.
+- **Eclipses**: when an office holder dies there is an emergency election the next morning, one seat per morning until the Senate and the Emperor Elect are all in place. Bills are suspended until then.
+- **Bills and votes**: on most days (never Dawnday) a party brings a bill at 09:00 and the Senate votes at 15:00. Bills cover corporate tax per sector (property, mining, shipping, production, farming), resident tax, sales tax, shipping tax, tariffs per sector, the Anti-Trust Act and fleet orders. 7 votes pass a bill; the Emperor Elect can veto one with fewer than 9; fleet orders need 9 and the Emperor Elect. Senators weigh party loyalty, their own views, honesty (honest ones defend the founding laws), stubbornness, lobbying and bribes.
+- **Assassinations** (news only): from day 30, before an influential vote that Euclid-Creon opposes and would lose, an office holder may be killed, which triggers an Eclipse.
+- **What you can do**: fund campaigns, vote in person in the rotunda on election morning, run for office (fee 25,000 cr), register your company as a party once it is worth 1,000,000 cr (150,000 cr), back faction campaigns through their envoys, lobby senators, bribe dishonest ones, and, once elected, vote on the floor, whip your party or (as Emperor Elect) veto. Taking sides changes how the factions see you.
+- **Taxes are real**: resident tax every day, corporate tax by the sector of each site you own, sales tax and tariffs on what you buy, and shipping tax taken from freight pay. The Senate tab of the Factions screen (Y) shows the laws, the seats, today's bill, the next election and the news.
+
 ## To add later
 
 - **Robbery of your freighters.** For now: an alert, and a dice roll against each hired security ship if you aren't there; only hired ships are robbed, never you personally. Later: a real space battle. If you can't stop it, the raiders destroy the security ships, empty the freighter and drain its fuel, so you have to send fuel; some crew may die.
@@ -156,7 +168,7 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 - **Assassinations as physical events**, and the player hiring assassins or killing officials (high risk).
 - **Multiplayer**: other players in the same galaxy, or a fresh galaxy of your own.
 - **The Kull homeworld**, the target of Terminus.
-- **3D buildings and places**: Regal and its capital building, business offices, factories, mills, farms, depots and hangars.
+- **3D buildings and places**: more of Regal, business offices, factories, mills, farms, depots and hangars.
 - **An advantage for personal money** over company money.
 - **Real counts of ships**: shipyards holding a counted stock of finished ships (your hulls would add to it).
 - **Taking delivery of a personal ship** built in your own shipworks (for now they are sold to the dealers).

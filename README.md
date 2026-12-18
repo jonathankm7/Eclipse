@@ -2,11 +2,11 @@
 
 A 3D space flight and trading game that runs in the browser as a single HTML file.
 
-Fly between the five star systems of the Eclipse galaxy, trade goods, dock at stations, rent and buy rooms, and run your own shipping company with crewed freighters. Fly close to Thalassa, Strive, Rime, Korrin, Longing, Sable, Veyra, Pale or Expectation and press Enter to descend, then land and walk around in your spacesuit. Buy hand weapons at the stations to deal with the Kull on Strive.
+Fly between the five star systems of the Eclipse galaxy, trade goods, dock at stations, rent and buy rooms, and run your own shipping company with crewed freighters. Fly close to Thalassa, Strive, Rime, Regal, Korrin, Longing, Sable, Veyra, Pale or Expectation and press Enter to descend, then land and walk around in your spacesuit. Buy hand weapons at the stations to deal with the Kull on Strive.
 
 Every exchange keeps a real count of each good: mines, farms, factories and shipyards owned by the factions produce and use goods every hour, haulers move stock between hubs, and prices follow the stock (see the Economy tab at any Coms Hub). Your company can build its own sites on planets: buy a base core plus drill rigs (iron, coal, gold or salt), farm domes, logging camps, lumber mills or foundries at Bastion Station or Halvorsen Ring, ship them out by freighter, and haul the goods back to sell. In the Property tab you can rent or buy depots, business offices, chip factories and (in Expectation) shipworks lines that build licensed ship designs; berth counters sell private hangars. Growing past 20 employees takes an office and a business manager. Other natural resources can be traded but not yet collected.
 
-Telluria is run by the Hegemony, but three megacorporations (Runga Kutta, Euclid-Creon and Dirac Sun) and the people’s movement Tel Civic pull the strings, while the Kull swarm presses in. Every faction keeps track of how it sees you (press Y). Weeks are five days long (Dawnday, Tideday, Goldday, Duskday, Restday), and you need to sleep about once a week.
+Telluria is run by the Hegemony, but three megacorporations (Runga Kutta, Euclid-Creon and Dirac Sun) and the people’s movement Tel Civic pull the strings, while the Kull swarm presses in. Every faction keeps track of how it sees you (press Y). On Regal, in the Helion system, the Senate of Telluria meets in the Capitol: 48 politicians stand in weekly elections for 12 Senate seats and the Emperor Elect, and the Senate votes on taxes, tariffs, anti-trust and fleet orders. You can fund campaigns, vote, lobby, bribe, register your company as a party and run for office yourself. Weeks are five days long (Dawnday, Tideday, Goldday, Duskday, Restday), and you need to sleep about once a week.
 
 The design outline for factions, the economy and politics, with the list of features still to come, is in [docs/Eclipse Politico Economy.md](docs/Eclipse%20Politico%20Economy.md).
 
@@ -61,6 +61,9 @@ Everything below was resized, re-baked or recoloured for the game. Sketchfab ite
 - The player's spacesuit and the hand weapons, all by Quaternius (quaternius.com) · CC0 1.0, public domain
 - Spacesuit ("Astronaut") https://poly.pizza/m/3hC2i0CTuO
 - Weapons https://poly.pizza/m/uw4B33Mm0d · https://poly.pizza/m/NHYaHnTNIM · https://poly.pizza/m/j40c8VDdAQ · https://poly.pizza/m/JqdHbURERk · https://poly.pizza/m/TuHM3CURcC · https://poly.pizza/m/VU7QiZYae0 · https://poly.pizza/m/r10Gkf9yDs
+
+### `assets/regal.js`
+- Senate and throne chairs in the Capitol, simplified and recoloured from "Sci-fi Chairs x4" by Jungle Jim (jungle_jim) · CC BY 4.0 · https://sketchfab.com/models/f643bd323b6841028e7f99c180f4b7cb
 
 ### `assets/strive.js`
 - Strive, resampled from "Brimstone Valley - Terrain" by artfromheath · CC BY 4.0 · https://sketchfab.com/3d-models/brimstone-valley-terrain-83ef99152ed64c5eaee56922661c08f2
