@@ -140,8 +140,8 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 
 ### What stage 3 built
 
-- **Depots** at every hub (small depot, depot hall, freight terminal): rent for 5 or 30 days, or buy and pay upkeep. Company goods at a hub need a depot. Depot workers speed up freighter unloading. The old free warehouses became a free month in a small depot.
-- **Business offices** at Bastion (Euclid-Creon Tower), Expectation (the Civic Towers) and the Ring. A company needs an office and a business manager to grow past 20 employees. A company that big must be in its office to fire staff or sell or give up property. You enter your office from the property desk at that hub (Euclid-Creon Housing, the Registry of Companies, the Runga Kutta desk on the Ring).
+- **Depots** at every hub (small depot, depot hall, freight terminal): rent for 5 or 30 days, or buy and pay upkeep. Company goods at a hub need a depot. Depot workers speed up freighter unloading. The old free warehouses became a free month in a small depot. A company can hold up to eight depots at one hub: they share one store, their space adds up, and so do the depot workers they need.
+- **Business offices** at Bastion (Euclid-Creon Tower), Expectation (its office towers) and the Ring, up to eight per hub; each adds room for more employees. A company needs an office and a business manager to grow past 20 employees. A company that big must be in its office to fire staff or sell or give up property. You enter your office from the property desk at that hub (Euclid-Creon Housing, the Registry of Companies, the Runga Kutta desk on the Ring).
 - **New workers** at the labour exchanges: depot workers, factory workers and business managers.
 - **Chip factories** in any station or in Expectation, and **shipworks lines** in Expectation only. Shipworks build licensed designs: a one-time licence fee plus an 8% royalty per hull. Runga Kutta licenses to anyone it doesn’t distrust; Euclid-Creon only to companies it respects. Finished hulls sell to the dealers for a profit, and freighters can join your fleet.
 - **Chip fabs removed from planet surfaces** (planets keep the low-tech work).
@@ -170,6 +170,35 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 - **Old saves**: each old composite mine becomes one finished site per kind, at the old spot, with the planet's average richness. Base cores, farm domes and reactor packs, no longer sold, are refunded in full.
 - **Expectation is one place**: the Skyport tower on the streets is Zenith Skyport. Walk in through its street doors on the south side to reach the bazaar, Civic Hall, labour exchange and hangar; take the **street lift** inside to come back down, and your ship sets down on the Skyport street pad.
 - **The shipyard district**: east of the tower a plaza and nine cleared blocks hold the Amor Shipyards showroom (walk in to buy hulls and freighters), display pads, the hull exchange and shipworks leasing offices, Amor Shipyards' own works with a carrack on the slipway under gantry cranes, and six plots for company shipworks lines that light up and fill with a hull when you lease one.
+
+### Map and menus
+
+- **3D galaxy map** (M): the real layout of the five systems in 3D, with each system enlarged around its star so its worlds can be told apart. Drag to turn, right-drag to pan, wheel to zoom, double-click a system or world to fly in; buttons jump to each system, to you, or back to the whole galaxy. Lines drop from each star to the galactic plane to show height (Char sits 120k above it). Planets, stations, combat zones, your freighters and their routes, and you are marked; click to set a target or track a freighter.
+- The map, calendar (L), holdings (B) and factions (Y) open on planet surfaces too (in low flight over a planet L still lands, so open the calendar from the map's tabs).
+- The calendar and HUD show day names as Dawn, Tide, Gold, Dusk and Rest.
+- **Escape** closes whatever menu is open; only with no menu open does it bring up the pause menu.
+
+### Company property
+
+- Once you have a company, all property is held in its name and paid from its treasury: hotel rooms (rented or bought), berths, hangars, depots, offices, factories and whole buildings. Rent, upkeep, letting income and sales go through the treasury and show in the company ledger. If the company is dissolved, the property returns to you.
+- **Ship prices follow demand, not standing.** Each ship or freighter bought at a hub pushes that hub's price for it up 6%; each one sold to a yard pulls it down. The effect fades by about a fifth each game day. Standing with the seller still rises when you buy, but it no longer changes the price: it matters later, when you ask factions to back you in government.
+
+### Freight and cargo
+
+- **Company cargo lives in depots.** With a company and a depot at a hub, goods bought at any shop there go straight into the depot and are paid from the treasury. Selling at a shop takes from the depot. Anything still in your own ship's hold can be moved into the depot from the shop.
+- **The company menu (K)** opens anywhere: on foot, inside, flying low over a planet, and from the map's Company tab in space. It holds the company overview, fleet, depots and trading, load-and-launch, mines, property, prices, economy and dock queues.
+- **Route queues.** Give a freighter a list of stops. At each stop it sells its cargo, unloads it into the depot or keeps it aboard. With "pick up" it then loads everything waiting in the depot there. Then it leaves for the next stop, buying fuel from the treasury on the way.
+- **Starship carriers.** Any freighter can be refitted at a freighter yard (a quarter of its price, reversible) to carry starships instead of goods. Each ship takes hold space by its size: a Drover carries two small ships, a Leviathan about twenty. Shipyards sell ships to the company as well as to you; company ships wait in that hub's yard. Carriers load them, take them to another hub, and sell them to a yard there or leave them in its yard.
+- **Holdings (B)** lists the company's cargo at every hub and mine, and what each freighter has aboard.
+- Opening a menu in flight now freezes the scene behind it, as menus already stopped the clock.
+
+### Expectation's towers
+
+Expectation's blocks around the Skyport were remapped for eleven named towers you can walk into from the street:
+
+- **Hotels**: The Spire Hotel (luxury, 41st-floor sky rooms), Halcyon Tower (mid-range) and the Starlight Inn (budget). Each has a lobby with a reception desk, lifts and a floor of six rooms with city views. Rent rooms by the night or week, or buy them and let them through the hotel, like the Skyport hotels.
+- **Office towers**: Civic Tower One, Exchange Tower and Amor Plaza Offices. Lease offices at each tower's front desk. Tenants pass a security gate to an office floor with desks, a meeting table and a corner desk where the company is run from. Desks fill with your employees, and a sign over the gate shows your company name.
+- **Whole buildings for sale**: the Ostrava Block (750,000 cr), Halvard House (1.1M), the Corvell Building (1.8M), The Lumen (2.9M) and Pinnacle One (4.6M). Use one as company headquarters (it holds hundreds of employees and adds storage to your Expectation depots, and its executive floor is your office), or let it to tenants for daily rent. Upkeep either way; it sells back for 75%. Your company's name goes up on the facade.
 
 ## To add later
 

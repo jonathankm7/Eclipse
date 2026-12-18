@@ -196,7 +196,8 @@ table.mk button.sb{margin:0 3px 0 0;padding:5px 9px;min-height:30px;font-size:12
 @media(max-width:600px){.calD{min-height:52px;font-size:10px}.calD i{padding:0 2px}}
 .mapCard{width:min(1180px,100%);max-height:92vh;overflow:auto;background:rgba(6,9,20,.96);border:1px solid rgba(127,216,255,.25);border-radius:16px;padding:16px 18px;text-align:left}
 .mapWrap{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
-#mapC{flex:1 1 560px;min-width:0;width:100%;max-width:780px;aspect-ratio:780/560;border-radius:12px;background:#02040c;cursor:pointer}
+#mapBox{position:relative;flex:1 1 640px;min-width:0;width:100%;max-width:880px;aspect-ratio:880/600;border-radius:12px;overflow:hidden;background:#02040c}#mapGL,#mapC{position:absolute;inset:0;width:100%;height:100%;display:block}#mapC{cursor:grab;touch-action:none}#mapC:active{cursor:grabbing}
+#mapCtl{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 20px)}#mapCtl button{background:rgba(6,10,22,.75);border:1px solid rgba(127,216,255,.3);color:var(--ink);border-radius:8px;padding:4px 10px;font:600 12px "Chakra Petch",sans-serif;cursor:pointer}#mapCtl button:hover{border-color:var(--cy)}
 #mapSide{flex:1 1 260px;font-size:13px;color:var(--dim)}
 #mapSide h4{margin:4px 0 6px;color:var(--cy);font-size:13px;letter-spacing:.1em}
 #mapSide ul{margin:0 0 12px;padding-left:16px}#mapSide li{margin:2px 0}#mapSide b{color:var(--ink)}
@@ -290,7 +291,7 @@ table.mk button.sb{margin:0 3px 0 0;padding:5px 9px;min-height:30px;font-size:12
     <p class="note">Click the game to capture the mouse. Without mouse capture, or on touch, drag anywhere to steer.</p>
   </div>
 </div>
-<div id="map" class="ov" hidden><div class="mapCard"><div class="shopHead"><h2 id="mapTitle">ECLIPSE GALAXY</h2><button id="mapTabG" class="ghost">Galaxy · M</button><button id="mapTabC" class="ghost">Calendar · L</button><button id="mapTabH" class="ghost">Holdings · B</button><button id="mapTabF" class="ghost">Factions and Senate · Y</button><span id="mapHint" style="color:var(--dim);font-size:13px">Click a system or destination to set it as your target</span><button id="mapX" class="ghost">Close</button></div><div class="mapWrap"><canvas id="mapC" width="780" height="560"></canvas><div id="mapSide"></div></div><div id="calV"></div><div id="holdV"></div><div id="facV"></div></div></div>
+<div id="map" class="ov" hidden><div class="mapCard"><div class="shopHead"><h2 id="mapTitle">ECLIPSE GALAXY</h2><button id="mapTabG" class="ghost">Galaxy · M</button><button id="mapTabC" class="ghost">Calendar · L</button><button id="mapTabH" class="ghost">Holdings · B</button><button id="mapTabF" class="ghost">Factions and Senate · Y</button><button id="mapTabK" class="ghost">Company · K</button><span id="mapHint" style="color:var(--dim);font-size:13px">Click a system or destination to set it as your target</span><button id="mapX" class="ghost">Close</button></div><div class="mapWrap"><div id="mapBox"><canvas id="mapGL"></canvas><canvas id="mapC"></canvas><div id="mapCtl"></div></div><div id="mapSide"></div></div><div id="calV"></div><div id="holdV"></div><div id="facV"></div></div></div>
 <div id="dev" class="ov" hidden><div class="mapCard"><div class="shopHead"><h2>DEVELOPER</h2><span id="devCr" style="color:var(--gold);font-size:14px"></span><button id="devX" class="ghost">Close · `</button></div><div id="devBody"></div></div></div>
 <div id="pause" class="ov" hidden>
   <div class="card">
@@ -314,8 +315,8 @@ const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
 const rr=(a,b)=>a+(b-a)*rnd();
 
 /* ---------- controls list ---------- */
-const KEYS=[['Pitch (stick)','W / S · mouse Y'],['Roll','A / D · mouse X'],['Yaw','Q / E'],['Throttle','R / F'],['Fire','Left click · Space'],['Missile','Right click · Z'],['Boost','Shift'],['Brake','X'],['Warp drive','J · uses 1 crystal charge'],['Call a tow','K twice'],['Take or hand back a freighter’s helm','U · near your freighter'],['Flight assist','V'],['Descend to a planet, or leave it','Enter'],['Land and step out on a planet','L'],['On foot: fire · change weapon','Click · 1–7 or wheel'],['Target','T'],['Camera','C'],['Drift path','G'],['Invert pitch','I'],['Orbit lines','O'],['Galaxy map · cargo','M'],['Calendar','L'],['Holdings: ships, rooms, contracts','B'],['Factions and your standing','Y'],['Sound','N'],['Pause','P / Esc'],['Developer tools','` or F2']];
-const KEYS_IN=[['Move','W A S D'],['Look','Mouse · ← →'],['Jump','Space (hold to hop)'],['Sprint','Shift'],['First or third person','C'],['Sleep · stash','E at your bed or locker'],['Interact','E'],['Galaxy map · cargo','M'],['Calendar','L'],['Holdings: ships, rooms, contracts','B'],['Factions and your standing','Y'],['Sound','N'],['Pause','P / Esc'],['Developer tools','` or F2']];
+const KEYS=[['Pitch (stick)','W / S · mouse Y'],['Roll','A / D · mouse X'],['Yaw','Q / E'],['Throttle','R / F'],['Fire','Left click · Space'],['Missile','Right click · Z'],['Boost','Shift'],['Brake','X'],['Warp drive','J · uses 1 crystal charge'],['Call a tow','K twice'],['Take or hand back a freighter’s helm','U · near your freighter'],['Flight assist','V'],['Descend to a planet, or leave it','Enter'],['Land and step out on a planet','L'],['On foot: fire · change weapon','Click · 1–7 or wheel'],['Target','T'],['Camera','C'],['Drift path','G'],['Invert pitch','I'],['Orbit lines','O'],['Galaxy map (3D: drag, right-drag, wheel) · cargo','M'],['Calendar','L'],['Holdings: ships, rooms, contracts','B'],['Factions and your standing','Y'],['Sound','N'],['Pause','P / Esc'],['Developer tools','` or F2']];
+const KEYS_IN=[['Move','W A S D'],['Look','Mouse · ← →'],['Jump','Space (hold to hop)'],['Sprint','Shift'],['First or third person','C'],['Sleep · stash','E at your bed or locker'],['Interact','E'],['Galaxy map (3D: drag, right-drag, wheel) · cargo','M'],['Calendar','L'],['Holdings: ships, rooms, contracts','B'],['Factions and your standing','Y'],['Sound','N'],['Pause','P / Esc'],['Developer tools','` or F2']];
 const keyList=L=>L.map(([a,b])=>`<div><span>${a}</span><kbd>${b}</kbd></div>`).join('');
 $('keys1').innerHTML=keyList(KEYS);$('keys2').innerHTML=keyList(KEYS);$('keys3').innerHTML=keyList(KEYS_IN);
 
@@ -1013,7 +1014,7 @@ const isMarketDay=(d=today())=>calOf(d).wd===2;
 const vaelSpan=d=>({span:Math.floor((d-1)/14)+1,day:(d-1)%14+1});
 const hhmm=()=>{const m=Math.floor(prof.clock)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const partOfDay=()=>{const h=Math.floor(prof.clock%1440/60);return h<5?'Night':h<12?'Morning':h<17?'Afternoon':h<21?'Evening':'Night'};
-const dateStr=(d=today(),long)=>{const c=calOf(d);return (long?WEEKDAYS[c.wd]:WEEKDAYS[c.wd].slice(0,3))+' '+c.dm+' '+MONTHS[c.m]+(long?', Year '+c.y:'')};
+const dateStr=(d=today(),long)=>{const c=calOf(d);return (long?WEEKDAYS[c.wd]:WEEKDAYS[c.wd].replace(/day$/,''))+' '+c.dm+' '+MONTHS[c.m]+(long?', Year '+c.y:'')};
 let calView=null;
 function calBody(){const d0=today(),c0=calOf(d0);if(!calView)calView={y:c0.y,m:c0.m};const {y,m}=calView,first=dayOf(y,m,1),lead=calOf(first).wd;
   const ev={};const add=(d,t,cls)=>{(ev[d]=ev[d]||[]).push([t,cls])};
@@ -1021,7 +1022,7 @@ function calBody(){const d0=today(),c0=calOf(d0);if(!calView)calView={y:c0.y,m:c
   for(const b of prof.berths)add(b.until,'Berth '+b.id+' ('+vendorName(b.v)+') ends','due');
   if(prof.locker)add(prof.locker.paid,'Locker paid to here','due');
   let h=`<div class="calMain"><div class="calHead"><button class="ghost" data-cal="-1">‹</button><div><b>${MONTHS[m]}</b> · Year ${y} of the Hegemony</div><button class="ghost" data-cal="1">›</button><button class="ghost" data-cal="0">Today</button></div>`;
-  h+='<div class="calGrid">'+WEEKDAYS.map(w=>`<div class="calWd">${w.slice(0,3)}</div>`).join('')+'<div class="calPad"></div>'.repeat(lead);
+  h+='<div class="calGrid">'+WEEKDAYS.map(w=>`<div class="calWd">${w.replace(/day$/,'')}</div>`).join('')+'<div class="calPad"></div>'.repeat(lead);
   for(let i=1;i<=30;i++){const d=first+i-1,hol=holidayOf(d),cls=['calD'];if(d===d0)cls.push('today');if(d<d0)cls.push('past');
     let tags='';if(isMarketDay(d))tags+='<i class="mk">Bazaar</i>';if(hol)tags+=`<i class="hol">${hol[0]}</i>`;for(const [t,c] of ev[d]||[])tags+=`<i class="${c}">${t}</i>`;
     h+=`<div class="${cls.join(' ')}"><b>${i}</b>${tags}</div>`}
@@ -1165,7 +1166,7 @@ function repAdd(f,amt,why,quiet){if(!FACTIONS[f]||f==='kull'||!amt)return;const 
 // small things add up: one point for every "per" worth of x
 function repTrickle(f,x,per,why){const a=prof.repAcc||(prof.repAcc={}),k=f+':'+why;a[k]=(a[k]||0)+x/per;const n=Math.trunc(a[k]);if(n){a[k]-=n;repAdd(f,n,why,true)}}
 function repMeet(f){if(!FACTIONS[f]||f==='ind')return;const m=prof.met||(prof.met={});if(m[f])return;m[f]=1;toast('First dealings with '+FACTIONS[f].name+' · they see you as '+repWord(repOf(f)).toLowerCase()+' · Y shows every faction',4)}
-function worthOf(){const C=CO();let w=prof.credits;for(const e of prof.fleet)w+=SHIPS[e.type].price*.5;if(C){w+=C.cash;for(const sh of C.ships)w+=FREIGHTERS[sh.type].price*.6;for(const q of C.sites||[])if(q.st==='done')w+=60000}return w}
+function worthOf(){const C=CO();let w=prof.credits;for(const e of prof.fleet)w+=SHIPS[e.type].price*.5;if(C){w+=C.cash;for(const sh of C.ships)w+=FREIGHTERS[sh.type].price*.6;for(const q of C.sites||[])if(q.st==='done')w+=60000;for(const k in C.bld||{})w+=TOWERS[k].price*.75}return w}
 function repTags(f){const C=CO(),t=[];if(f==='kull')return t;if(worthOf()>=1e6)t.push('Powerful');
   const fr=C?C.ships.length:0,mines=C?(C.sites||[]).filter(q=>q.st==='done').length:0;
   if((f==='rk'||f==='ds')&&fr>=3)t.push('Competitor in shipping');if((f==='ec'||f==='ds')&&mines>=1)t.push('Competitor in mining');return t}
@@ -1188,9 +1189,9 @@ function vPrice(v,g,side){const gi=GOOD_IDS.indexOf(g),drift=1+.035*Math.sin(pro
   let p=priceAt(v.site,g,'sell')*((v.bfx&&v.bfx[g])||v.bf||1)*drift*repSellMul(v.fac);
   for(const k in VENDORS){const o=VENDORS[k];if(o.site===v.site&&(o.sells||[]).includes(g))p=Math.min(p,vPrice(o,g,'buy')*.92)}
   return Math.max(1,Math.round(p))}
-function vBuyGood(v,g,q){const p=vPrice(v,g,'buy');q=Math.min(q,cargoCap()-cargoUsed(),Math.floor(prof.credits/p),Math.floor(stk(v.site,g)));if(q<=0||!(v.sells||[]).includes(g))return 0;
+function vBuyGood(v,g,q){const p=vPrice(v,g,'buy'),W=vDepot(v);if(W){const C=CO();q=Math.min(q,fitQ(g,whRoom(v.site)),Math.floor(C.cash/p),Math.floor(stk(v.site,g)));if(q<=0||!(v.sells||[]).includes(g))return 0;stockPut(W,g,q,p);C.cash-=p*q;stkAdd(v.site,g,-q);coLog('Bought '+fmtC(q)+' '+GOODS[g].name+' at '+v.name+' · into the depot',-p*q);repTrickle(v.fac,p*q,1500,'Traded at their counters');return q}q=Math.min(q,cargoCap()-cargoUsed(),Math.floor(prof.credits/p),Math.floor(stk(v.site,g)));if(q<=0||!(v.sells||[]).includes(g))return 0;
   const have=prof.cargo[g]||0;prof.cost[g]=((prof.cost[g]||0)*have+p*q)/(have+q);prof.cargo[g]=have+q;prof.credits-=p*q;stkAdd(v.site,g,-q);repTrickle(v.fac,p*q,1500,'Traded at their counters');return q}
-function vSellGood(v,g,q){const have=prof.cargo[g]||0;q=Math.min(q,have);if(q<=0||!vBuys(v,g))return 0;const p=vPrice(v,g,'sell');
+function vSellGood(v,g,q){const W=vDepot(v);if(W&&stockQ(W,g)){const C=CO(),p=vPrice(v,g,'sell');q=Math.min(q,stockQ(W,g));if(q<=0||!vBuys(v,g))return 0;const paid=stockTake(W,g,q)*q,r=p*q;C.cash+=r;C.earned=(C.earned||0)+Math.max(0,r-paid);stkAdd(v.site,g,q);coLog('Sold '+fmtC(q)+' '+GOODS[g].name+' at '+v.name+' · '+(r>=paid?'profit ':'loss ')+fmtC(Math.abs(r-paid))+' cr',r);repTrickle(v.fac,r,1500,'Traded at their counters');return q}const have=prof.cargo[g]||0;q=Math.min(q,have);if(q<=0||!vBuys(v,g))return 0;const p=vPrice(v,g,'sell');
   prof.credits+=p*q;const gain=(p-(prof.cost[g]||p))*q;if(gain>0){prof.earned+=gain;prof.traded+=gain}
   prof.cargo[g]=have-q;if(!prof.cargo[g]){delete prof.cargo[g];delete prof.cost[g]}stkAdd(v.site,g,q);repTrickle(v.fac,p*q,1500,'Traded at their counters');return q}
 const hubSells=site=>[...new Set(Object.values(VENDORS).filter(v=>v.site===site).flatMap(v=>v.sells||[]))];
@@ -1201,8 +1202,8 @@ const berthOk=b=>b.until>=today();
 const freeBerth=site=>prof.berths.find(b=>b.site===site&&berthOk(b)&&!berthShip(b)&&!b.let);
 function newShipEntry(type){const u=prof.nextUid++;return {uid:u,type,paint:'std',reg:'ECL-'+(100+u),fuel:Math.round(fuelCap(type)*.5),crystal:null,berth:null}}
 const dealBerth=v=>freeBerth(v.site)||freeBerth('bastion'),dealsWith=(v,b)=>b&&(b.site==='bastion'||b.site===v.site);
-const shipPrice=(v,t)=>Math.round(SHIPS[t].price*((v.pf&&v.pf[t])||1)*repBuyMul(v.fac));
-const shipOffer=(v,e)=>Math.round(SHIPS[e.type].price*(v.used?v.buy:(v.ships||[]).includes(e.type)?v.own:v.buy)/10)*10;
+const shipPrice=(v,t)=>Math.round(SHIPS[t].price*((v.pf&&v.pf[t])||1)*shipDemMul(v.site,t));
+const shipOffer=(v,e)=>Math.round(SHIPS[e.type].price*(v.used?v.buy:(v.ships||[]).includes(e.type)?v.own:v.buy)*shipDemMul(v.site,e.type)/10)*10;
 function usedStock(v){const R=lcg(prof.visits*131+7),types=['vessel','kestrel','bulwark','corsair','mule','rambler','lancer'],out=[];
   for(let i=0;i<3;i++){const t=types[Math.floor(R()*types.length)],k=.74+R()*.12;out.push({i,type:t,price:Math.round(SHIPS[t].price*k/10)*10,note:['Low hours, one careful owner','Repainted twice. Ask no questions','Ex-courier, tired seats','Hull patched, engines rebuilt'][Math.floor(R()*4)]})}
   return out.filter(o=>!(prof.boughtUsed||[]).includes(prof.visits+':'+o.i))}
@@ -2993,12 +2994,12 @@ function sleep(where){const f=$('fade');f.style.opacity=1;state='busy';if(docume
 function cryLine(c){return c?`<b>${c.n}</b> · ${c.c} of ${c.max} jumps left`:'<b>No warp crystal fitted</b> · you cannot warp'}
 function vendorBody(v){const cr=prof.credits,A=act();let B='';
   const goods=GOOD_IDS.filter(g=>(v.sells||[]).includes(g)||vBuys(v,g));
-  if(goods.length){const used=cargoUsed(),cap=cargoCap();
-    B+=`<h4>GOODS · HOLD ${used} / ${cap}</h4><table class="mk"><tr><th>Good</th><th>Hold</th><th>They sell</th><th></th><th>They pay</th><th></th></tr>`+goods.map(g=>{const G=GOODS[g],have=prof.cargo[g]||0,s=(v.sells||[]).includes(g),b=vBuys(v,g),bp=s?vPrice(v,g,'buy'):0,sp=b?vPrice(v,g,'sell'):0,cost=prof.cost[g];
+  if(goods.length){const W=vDepot(v),used=W?stockUsed(W):cargoUsed(),cap=W?depCap(v.site):cargoCap(),cr=W?CO().cash:prof.credits;
+    B+=(W?`<h4>GOODS · ${CO().name.toUpperCase()} DEPOT ${fmtC(used)} / ${fmtC(cap)}</h4><p class="note" style="text-align:left">Goods you buy here go straight into your company depot at ${siteName(v.site)}, paid from the treasury (${fmtC(cr)} cr). Load them onto freighters from the company menu (K).</p>`:`<h4>GOODS · HOLD ${used} / ${cap}</h4>`)+`<table class="mk"><tr><th>Good</th><th>${W?'Depot':'Hold'}</th><th>They sell</th><th></th><th>They pay</th><th></th></tr>`+goods.map(g=>{const G=GOODS[g],have=W?stockQ(W,g):prof.cargo[g]||0,s=(v.sells||[]).includes(g),b=vBuys(v,g),bp=s?vPrice(v,g,'buy'):0,sp=b?vPrice(v,g,'sell'):0,cost=W?(W[g]?W[g].c:0):prof.cost[g];
       const cls=have&&cost&&b?(sp>cost?' class="up"':sp<cost?' class="dn"':''):'';
       return `<tr><td><b>${G.name}</b><small>${G.desc}</small></td><td>${have||'·'}${have&&cost?`<small>paid ${fmtC(cost)}</small>`:''}</td>`+
         (s?`<td>${fmtC(bp)}</td><td>${sbtn('+1','vb',g+':1',cr<bp||used>=cap)}${sbtn('+5','vb',g+':5',cr<bp||used>=cap)}${sbtn('Max','vb',g+':999',cr<bp||used>=cap,true)}</td>`:'<td class="na" colspan="2">not stocked</td>')+
-        (b?`<td${cls}>${fmtC(sp)}</td><td>${sbtn('−1','vs',g+':1',!have)}${sbtn('All','vs',g+':999',!have,true)}</td>`:'<td class="na" colspan="2">not buying</td>')+'</tr>'}).join('')+'</table>'}
+        (b?`<td${cls}>${fmtC(sp)}</td><td>${sbtn('−1','vs',g+':1',!have)}${sbtn('All','vs',g+':999',!have,true)}</td>`:'<td class="na" colspan="2">not buying</td>')+'</tr>'}).join('')+'</table>'+(W&&cargoUsed()?'<p class="note" style="text-align:left">Still in your own ship’s hold: '+Object.entries(prof.cargo).map(([g,q])=>q+' '+GOODS[g].name).join(', ')+' '+sbtn('Move it into the company depot','vMv','0',whRoom(v.site)<=0)+'</p>':'')}
   if(v.fuel){const cap=fuelCap(),room=Math.max(0,Math.floor(cap-A.fuel)),p=v.fuel;
     B+=`<h4>FUEL · ${p.toFixed(1)} CR PER UNIT</h4><p class="note" style="text-align:left">${shipLabel(A)} tank: <b>${Math.floor(A.fuel)} / ${cap}</b></p>`+
       [10,25].map(n=>sbtn('+'+n+' · '+fmtC(Math.ceil(Math.min(n,room)*p))+' cr','fuel',n,!room||cr<Math.ceil(Math.min(n,room)*p))).join(' ')+
@@ -3011,8 +3012,8 @@ function vendorBody(v){const cr=prof.credits,A=act();let B='';
     B+=`<h4>${v.used?'PRE-OWNED HULLS':'NEW HULLS'}</h4><p class="note" style="text-align:left">Hulls come without a warp crystal and with half a tank. To keep your current ship you need a free, paid-up berth at ${at}${fb?' · you have one free ('+vendorName(fb.v)+')':' · <b>you have none free</b>: lease one '+(v.site==='vigil'?'from the Keeper of the Cradle here':'at Euclid-Creon Berths or Dirac Sun Docks')+', or trade your ship in'}.</p><div class="grid">`;
     const offer=shipOffer(v,A),fit=t=>cargoUsed()<=capFor(t);
     const card=(t,price,id,note)=>{const s=SHIPS[t],n=prof.fleet.filter(e=>e.type===t).length;
-      return `<div class="it${n?' own':''}"><h3>${s.name}</h3><p>${note||s.desc}${n?`<br>You own ${n}.`:''}${s.maker?'<br><small>A '+facChip(s.maker)+' design</small>':''}</p>${statBar('Hull',s.hull,230)}${statBar('Shield',s.shield,380)}${statBar('Cargo',s.cargo,60)}${statBar('Fuel tank',s.fuel,220)}${statBar('Thrust',s.thrust,1.3)}`+
-        sbtn('Buy & fly · '+fmtC(price)+' cr','shipB',id+':fly',!fb||cr<price||!fit(t),true)+' '+sbtn('Buy & store','shipB',id+':store',!fb||cr<price)+' '+sbtn('Trade in yours · '+fmtC(price-offer)+' cr','shipB',id+':trade',cr<price-offer||!fit(t))+'</div>'};
+      return `<div class="it${n?' own':''}"><h3>${s.name}</h3><p>${demNote(v.site,t)}${note||s.desc}${n?`<br>You own ${n}.`:''}${s.maker?'<br><small>A '+facChip(s.maker)+' design</small>':''}</p>${statBar('Hull',s.hull,230)}${statBar('Shield',s.shield,380)}${statBar('Cargo',s.cargo,60)}${statBar('Fuel tank',s.fuel,220)}${statBar('Thrust',s.thrust,1.3)}`+
+        sbtn('Buy & fly · '+fmtC(price)+' cr','shipB',id+':fly',!fb||cr<price||!fit(t),true)+' '+sbtn('Buy & store','shipB',id+':store',!fb||cr<price)+' '+sbtn('Trade in yours · '+fmtC(price-offer)+' cr','shipB',id+':trade',cr<price-offer||!fit(t))+(CO()&&id[0]==='n'?' '+sbtn('Buy for '+CO().name+' · '+fmtC(price)+' cr','shipCo',t,CO().cash<price):'')+'</div>'};
     if(v.ships)B+=v.ships.map(t=>card(t,shipPrice(v,t),'n'+t)).join('');
     else{const st=usedStock(v);B+=st.length?st.map(o=>card(o.type,o.price,'u'+o.i,o.note+'.')).join(''):'<p class="note">Sold out until your next landing.</p>'}
     B+='</div>';
@@ -3020,9 +3021,9 @@ function vendorBody(v){const cr=prof.credits,A=act();let B='';
     B+=`<h4>SELL TO ${v.short||v.name.toUpperCase()}</h4><p class="note" style="text-align:left">They’ll pay ${fmtC(offer)} cr for your ${shipLabel(A)} as a trade-in. Ships in your berths at ${at} can be sold outright.</p>`+
       (stored.length?'<div class="grid">'+stored.map(e=>`<div class="it own"><h3>${shipLabel(e)}</h3><p>In ${vendorName(berthOf(e).v)}</p>`+sbtn('Sell · '+fmtC(shipOffer(v,e))+' cr','shipS',e.uid,false,true)+'</div>').join('')+'</div>':'<p class="note" style="text-align:left">No ships in berths at '+at+'.</p>')}
   if(v.berth){const mine=prof.berths.filter(b=>b.v===v.id&&!b.hg);
-    B+=`<h4>BERTHS</h4><p class="note" style="text-align:left">${v.terms}</p>`+(mine.length?'<div class="grid">'+mine.map(b=>{const s=berthShip(b),ok=berthOk(b);
-      return `<div class="it own"><h3>Berth ${b.id}</h3><p>${s?shipLabel(s):'Empty'}<br>${ok?'Paid through day '+b.until:'<b style="color:#ff8a6b">Lapsed</b> · ship clamped until renewed'}</p>`+v.berth.map(([d,p],i)=>sbtn('+'+d+' day'+(d>1?'s':'')+' · '+fmtC(p)+' cr','bRen',b.id+':'+i,cr<p)).join(' ')+(s?'':' '+sbtn('Give it up','bEnd',b.id))+'</div>'}).join('')+'</div>':'')+
-      '<div style="margin-top:8px">'+v.berth.map(([d,p],i)=>sbtn('Lease a berth · '+d+' day'+(d>1?'s':'')+' · '+fmtC(p)+' cr','bNew',i,cr<p,true)).join(' ')+'</div>'}
+    B+=`<h4>BERTHS</h4><p class="note" style="text-align:left">${v.terms}</p>`+ownNote()+(mine.length?'<div class="grid">'+mine.map(b=>{const s=berthShip(b),ok=berthOk(b);
+      return `<div class="it own"><h3>Berth ${b.id}</h3><p>${s?shipLabel(s):'Empty'}<br>${ok?'Paid through day '+b.until:'<b style="color:#ff8a6b">Lapsed</b> · ship clamped until renewed'}</p>`+v.berth.map(([d,p],i)=>sbtn('+'+d+' day'+(d>1?'s':'')+' · '+fmtC(p)+' cr','bRen',b.id+':'+i,ownCash()<p)).join(' ')+(s?'':' '+sbtn('Give it up','bEnd',b.id))+'</div>'}).join('')+'</div>':'')+
+      '<div style="margin-top:8px">'+v.berth.map(([d,p],i)=>sbtn('Lease a berth · '+d+' day'+(d>1?'s':'')+' · '+fmtC(p)+' cr','bNew',i,ownCash()<p,true)).join(' ')+'</div>'}
   if(v.berth&&PROP_AT.includes(v.site))B+=hangarBody(v);
   if(v.hotel)B+=hotelBody(v);
   if(v.rooms==='zenith'){const due=lockerDue();
@@ -3030,7 +3031,7 @@ function vendorBody(v){const cr=prof.credits,A=act();let B='';
       (prof.locker?`<p class="note" style="text-align:left">Locker rented · ${stashUsed('zenith')} units inside${due?' · <b>'+due+' cr owed</b>':''}</p>`+sbtn(stashUsed('zenith')?'Empty it to give it back':'Give the locker back'+(due?' · pay '+due+' cr':''),'kEnd','',!!stashUsed('zenith')||cr<due)
         :sbtn('Rent a day locker · '+LOCKER+' cr','kNew','',cr<LOCKER,true))}
   if(v.freight)B+='<h4>FREIGHT</h4>'+sbtn('Open the freight board','frt','',false,true);
-  if(v.registry)B+=registryBody();if(v.prop)B+=propDeskBody(v);if(v.labour)B+=labourBody(v);if(v.charter)B+=charterBody(v);if(v.freighters)B+=freighterSaleBody(v);if(v.mining)B+=miningShop(v);if(v.arms)B+=armsBody(v);
+  if(v.registry)B+=registryBody();if(v.prop)B+=propDeskBody(v);if(v.tower)B+=towerDeskBody(v);if(v.bld)B+=bldBody(v);if(v.labour)B+=labourBody(v);if(v.charter)B+=charterBody(v);if(v.freighters)B+=freighterSaleBody(v);if(v.mining)B+=miningShop(v);if(v.arms)B+=armsBody(v);
   return B}
 function fleetBody(){const here=curSite.id;
   return '<p class="note" style="text-align:left">Ships berthed here can be swapped onto your pad. Any berthed ship can be moved to another free, paid-up berth: within a hub you pay only the old berth’s release fee; across hubs a Hegemony ferry takes it there for '+FERRY_FEE+' cr and '+FERRY_H+' hours.</p><div class="grid">'+prof.fleet.map(e=>{const b=berthOf(e),s=SHIPS[e.type];let where,btn='';
@@ -3054,16 +3055,19 @@ function hubAct(a,id){const P=prof,v=curV,A=act();
   {const r=hangarAct(a,id,v);if(r!==null)return r}
   switch(a){
     case 'vb':{const [g,q]=id.split(':'),n=vBuyGood(v,g,+q);if(!n)return false;toast('Bought '+n+' × '+GOODS[g].name);tone(660,880,.1,'triangle',.05);return true}
+    case 'vMv':{const W=vDepot(v);if(!W)return false;let n=0;for(const g of Object.keys(prof.cargo)){const q=Math.min(prof.cargo[g],fitQ(g,whRoom(v.site)));if(q<=0)continue;stockPut(W,g,q,prof.cost[g]||priceAt(v.site,g,'buy'));prof.cargo[g]-=q;n+=q;if(!prof.cargo[g]){delete prof.cargo[g];delete prof.cost[g]}}if(!n)return false;coLog('Owner moved '+fmtC(n)+' units into the '+siteName(v.site)+' depot',0);toast(fmtC(n)+' units moved into the depot',2.5);return true}
     case 'vs':{const [g,q]=id.split(':'),n=vSellGood(v,g,+q);if(!n)return false;toast('Sold '+n+' × '+GOODS[g].name);tone(880,1320,.12,'triangle',.06);return true}
     case 'fuel':{const room=Math.max(0,Math.floor(fuelCap()-A.fuel));let n=id==='fill'?room:id==='b'?v.bulk:+id,p=v.fuel*(id==='b'?.9:1);n=Math.min(n,room,Math.floor(P.credits/p));if(n<=0)return false;P.credits-=Math.ceil(n*p);A.fuel+=n;toast('+'+n+' fuel');tone(300,500,.25,'sine',.05);return true}
     case 'gunBuy':{const G=HANDGUNS[id];if(!G||P.credits<G.price||myGuns().includes(id))return false;P.credits-=G.price;P.guns.push(id);P.gun=id;repAdd(v.fac,2,'Bought weapons from them');toast(G.name+' is yours · it is in your hands next time you step out on a planet',3);tone(880,1320,.2,'triangle',.07);return true}
     case 'gunUse':if(!myGuns().includes(id))return false;P.gun=id;return true;
     case 'cry':{const C=CRYSTALS[id],c=Math.max(0,C.price-crystalTrade(A.crystal));if(P.credits<c)return false;P.credits-=c;A.crystal={n:C.n,c:C.c,max:C.c};toast(C.n+' fitted · '+C.c+' jumps',2.5);return true}
-    case 'shipB':{const [k,m]=id.split(':');if(k[0]==='n'){const ok=acquireShip(k.slice(1),shipPrice(v,k.slice(1)),m);if(ok){repAdd(v.fac,5,'Bought a ship from them');if(SHIPS[k.slice(1)].maker&&SHIPS[k.slice(1)].maker!==v.fac)repAdd(SHIPS[k.slice(1)].maker,1,'Flew one of their designs',true)}return ok}
+    case 'shipB':{const [k,m]=id.split(':');if(k[0]==='n'){const ok=acquireShip(k.slice(1),shipPrice(v,k.slice(1)),m);if(ok){shipDemAdd(v.site,k.slice(1),1);repAdd(v.fac,5,'Bought a ship from them');if(SHIPS[k.slice(1)].maker&&SHIPS[k.slice(1)].maker!==v.fac)repAdd(SHIPS[k.slice(1)].maker,1,'Flew one of their designs',true)}return ok}
       const o=usedStock(v).find(x=>x.i===+k.slice(1));if(!o||!acquireShip(o.type,o.price,m))return false;(P.boughtUsed=P.boughtUsed||[]).push(P.visits+':'+o.i);return true}
-    case 'shipS':{const e=P.fleet.find(x=>x.uid===+id);if(!e||!e.berth)return false;const p=shipOffer(v,e);P.credits+=p;P.fleet.splice(P.fleet.indexOf(e),1);toast('Sold '+shipLabel(e)+' for '+fmtC(p)+' cr',2.5);return true}
-    case 'bNew':{const [d,p]=v.berth[+id];if(P.credits<p)return false;P.credits-=p;P.berths.push({id:P.nextUid++,site:v.site,v:v.id,until:today()+d,fee:v.fee||0});toast('Berth leased through day '+(today()+d),2.5);return true}
-    case 'bRen':{const [bid,i]=id.split(':'),b=P.berths.find(x=>x.id===+bid),[d,p]=v.berth[+i];if(!b||P.credits<p)return false;P.credits-=p;b.until=Math.max(b.until,today()-1)+d;toast('Paid through day '+b.until);return true}
+    case 'shipCo':{const C=CO(),t=id;if(!C||!(v.ships||[]).includes(t))return false;const p=shipPrice(v,t);if(C.cash<p)return false;C.cash-=p;shipDemAdd(v.site,t,1);C.hulls=C.hulls||[];C.hulls.push({t,site:v.site,id:C.nid++,c:p});
+      coLog('Bought a '+SHIPS[t].name+' for the company at '+v.name,-p);toast('A '+SHIPS[t].name+' stands in the '+siteName(v.site)+' yard for '+C.name+' · ship it on a starship carrier or sell it on',4);tone(880,1320,.2,'triangle',.06);return true}
+    case 'shipS':{const e=P.fleet.find(x=>x.uid===+id);if(!e||!e.berth)return false;const p=shipOffer(v,e);P.credits+=p;shipDemAdd(v.site,e.type,-1);P.fleet.splice(P.fleet.indexOf(e),1);toast('Sold '+shipLabel(e)+' for '+fmtC(p)+' cr',2.5);return true}
+    case 'bNew':{const [d,p]=v.berth[+id];if(!ownPay(p,'Berth lease · '+v.name))return false;P.berths.push({id:P.nextUid++,site:v.site,v:v.id,until:today()+d,fee:v.fee||0});toast('Berth leased through day '+(today()+d),2.5);return true}
+    case 'bRen':{const [bid,i]=id.split(':'),b=P.berths.find(x=>x.id===+bid),[d,p]=v.berth[+i];if(!b||!ownPay(p,'Berth renewal · '+v.name))return false;b.until=Math.max(b.until,today()-1)+d;toast('Paid through day '+b.until);return true}
     case 'bEnd':{const b=P.berths.find(x=>x.id===+id);if(!b||berthShip(b))return false;P.berths.splice(P.berths.indexOf(b),1);return true}
 
 
@@ -3084,6 +3088,11 @@ function hubAct(a,id){const P=prof,v=curV,A=act();
 // ---------- rooms you can rent, buy and let: status, access, income ----------
 const dayStr=d=>dateStr(d,true).replace(/, Year.*/,'');
 const uRec=u=>prof.units[u.id];
+// once you have a company, rooms, berths and hangars are held in its name and paid for from its treasury
+const ownCash=()=>{const C=CO();return C?C.cash:prof.credits};
+function ownPay(c,t){const C=CO();if(C){if(C.cash<c)return false;C.cash-=c;if(t&&c)coLog(t,-c);return true}if(prof.credits<c)return false;prof.credits-=c;return true}
+function ownGet(c,t){const C=CO();if(C){C.cash+=c;if(t&&c)coLog(t,c)}else prof.credits+=c}
+const ownNote=()=>{const C=CO();return C?'<p class="note" style="text-align:left">Held in the name of <b>'+C.name+'</b> and paid from its treasury · '+fmtC(C.cash)+' cr.</p>':''};
 const unitTaken=u=>!uRec(u)&&unitHash(today(),u.id)<ROOMTYPES[u.type].others;
 function unitAccess(u){const r=uRec(u);if(!r)return false;if(r.own)return !r.let;return r.until>=today()}
 function unitStatusText(u){const r=uRec(u);
@@ -3091,7 +3100,7 @@ function unitStatusText(u){const r=uRec(u);
   if(r&&r.until>=today())return 'yours · paid through '+dayStr(r.until);
   if(r)return 'your rental lapsed · renew at the desk';
   return unitTaken(u)?'occupied tonight':'vacant · ask at '+HOTELS[ROOMTYPES[u.type].hotel]}
-function unitRoomName(p){for(const u of UNITS){if(LV!==LEVELS[u.site])continue;for(const [x0,z0,x1,z1] of u.rects)if(p.x>=x0&&p.x<=x1&&p.z>=z0&&p.z<=z1)return u.name+' · '+unitStatusText(u).split(' · ')[0]}return null}
+function unitRoomName(p){for(const u of UNITS){if(LV!==LEVELS[u.lv||u.site])continue;for(const [x0,z0,x1,z1] of u.rects)if(p.x>=x0&&p.x<=x1&&p.z>=z0&&p.z<=z1)return u.name+' · '+unitStatusText(u).split(' · ')[0]}return null}
 const stashCap=s=>s==='zenith'?25:((UNITS.find(u=>u.stash===s)||{}).type?ROOMTYPES[UNITS.find(u=>u.stash===s).type].cap:25);
 const stashTitle=s=>s==='zenith'?'Capsule Stacks · day locker':((UNITS.find(u=>u.stash===s)||{}).name||'Locker')+' · locker';
 const unitStash=u=>u.stash||u.id;
@@ -3103,7 +3112,7 @@ function settleUnits(){const P=prof;if(P.incDay===undefined)P.incDay=today();if(
       net+=amt;n++;P.ledger.unshift({d,u:u.id,amt});}
   }
   P.ledger.length=Math.min(P.ledger.length,40);
-  if(n){P.credits+=net;P.earned+=Math.max(0,net);toast((net>=0?'Property income · +':'Property upkeep · ')+fmtC(net)+' cr',3);save()}}
+  if(n){const C=CO();if(C){C.cash+=net;coLog('Rooms and hangars · '+(net>=0?'income':'upkeep'),net)}else{P.credits+=net;P.earned+=Math.max(0,net)}toast((net>=0?'Property income · +':'Property upkeep · ')+fmtC(net)+' cr',3);save()}}
 // ---------- building it: doors, furniture, floating markers ----------
 const MK_GLYPH={sleep:['Zz','#b8a8ff'],stash:['▤','#ffc46b'],use:['◈','#7fd8ff'],look:['◉','#ffd27a'],talk:['…','#ff9ad0']},mkTex={};
 function addMarker(x,z,kind,y=2.25){const [gl,col]=MK_GLYPH[kind]||MK_GLYPH.use;
@@ -3148,7 +3157,7 @@ function buildDoor(u,out){const d=u.door,X=d.ax==='x',lux=u.type==='suite';const
     act:()=>{const inside=(X?pil.pos.x-d.x:pil.pos.z-d.z)*d.side>0;if(d.auto){if(!unitAccess(u))toast('The doors stay shut · '+unitStatusText(u),2.5);return}
       if(unitAccess(u)||inside)st.open=!st.open;else{toast('Locked · '+unitStatusText(u),2.5);tone(200,150,.2,'square',.04)}}})}
 function buildUnits(lvId){const out=[];
-  for(const u of UNITS){if(u.site!==lvId)continue;const lux=u.type==='suite'||u.type==='del',M=furn(u.type==='suite');
+  for(const u of UNITS){if((u.lv||u.site)!==lvId)continue;const lux=u.type==='suite'||u.type==='del',M=furn(u.type==='suite');
     if(u.door)buildDoor(u,out);
     if(u.type!=='b7c'){buildBed(u,M);buildLocker(u,M);if(u.sofa)buildSofa(u,M);if(u.type==='suite'){buildSuiteExtras(u,M);buildOffice(u,M,out)}}
     const bp=u.type==='b7c'?[u.bed.x,u.bed.z]:L2W(u.bed.x,u.bed.z,u.bed.ry||0,0,1.75),lp=u.type==='b7c'?[u.locker.x,u.locker.z]:L2W(u.locker.x,u.locker.z,u.locker.ry||0,0,1.1);
@@ -3156,7 +3165,7 @@ function buildUnits(lvId){const out=[];
     out.push({x:lp[0],z:lp[1],r:1.8,mk:'stash',label:()=>unitAccess(u)?'Open the locker in '+u.name:'Locker · '+(uRec(u)?'held while your room is unavailable':'not yours'),act:()=>unitAccess(u)?openStash(unitStash(u)):toast('The locker stays shut',2)})}
   return out}
 // ---------- hotel desks and the Housing Bureau ----------
-function hotelBody(v){const cr=prof.credits,list=UNITS.filter(u=>ROOMTYPES[u.type].hotel===v.hotel);let B=`<h4>${HOTELS[v.hotel].toUpperCase()} · ROOMS</h4><p class="note" style="text-align:left">${HOTEL_TERMS[v.hotel]}</p>`;
+function hotelBody(v){const cr=ownCash(),list=UNITS.filter(u=>ROOMTYPES[u.type].hotel===v.hotel);let B=`<h4>${HOTELS[v.hotel].toUpperCase()} · ROOMS</h4><p class="note" style="text-align:left">${HOTEL_TERMS[v.hotel]}</p>`+ownNote();
   const types=[...new Set(list.map(u=>u.type))];
   for(const ty of types){const T=ROOMTYPES[ty];B+=`<h4>${T.kind.toUpperCase()} ${T.stars}</h4><p class="note" style="text-align:left">${T.rent.map(([n,p,l])=>l+' · '+fmtC(p)+' cr').join(' · ')}${T.deposit?' · deposit '+T.deposit+' cr':''} · buy ${fmtC(T.buy)} cr · let out for about ${fmtC(T.let)} cr a night (upkeep ${T.up} cr a day) · locker ${T.cap} units</p><div class="grid">`;
     for(const u of list.filter(x=>x.type===ty)){const r=uRec(u),taken=unitTaken(u);let btn='';
@@ -3169,12 +3178,12 @@ function hotelBody(v){const cr=prof.credits,list=UNITS.filter(u=>ROOMTYPES[u.typ
   return B}
 function unitAct(a,id){const P=prof;const [uid,opt]=id.split(':'),u=UNIT(uid);if(!u)return false;const T=ROOMTYPES[u.type];let r=P.units[uid];
   switch(a){
-    case 'uRent':{const [n,p]=T.rent[+opt],c=p+(!r&&T.deposit?T.deposit:0);if(P.credits<c||(!r&&unitTaken(u)))return false;P.credits-=c;
+    case 'uRent':{const [n,p]=T.rent[+opt],c=p+(!r&&T.deposit?T.deposit:0);if(ownCash()<c||(!r&&unitTaken(u)))return false;ownPay(c,'Rent · '+u.name);
       if(!r)r=P.units[uid]={own:false,until:today()-1,deposit:T.deposit||0};r.until=Math.max(r.until,today()-1)+n;toast(u.name+' is yours through '+dayStr(r.until),3);return true}
-    case 'uBuy':if(P.credits<T.buy)return false;P.credits-=T.buy;P.units[uid]={own:true,let:false,deposit:0,since:today()};if(r&&r.deposit)P.credits+=r.deposit;toast('You own '+u.name+'. It will never lapse.',3);tone(880,1320,.3,'triangle',.07);return true;
-    case 'uSell':if(!r||!r.own||stashUsed(unitStash(u)))return false;P.credits+=Math.round(T.buy*.8);delete P.units[uid];toast('Sold '+u.name,2.5);return true;
+    case 'uBuy':if(!ownPay(T.buy,'Bought '+u.name))return false;P.units[uid]={own:true,let:false,deposit:0,since:today()};if(r&&r.deposit)ownGet(r.deposit,'Deposit back · '+u.name);toast('You own '+u.name+'. It will never lapse.',3);tone(880,1320,.3,'triangle',.07);return true;
+    case 'uSell':if(!r||!r.own||stashUsed(unitStash(u)))return false;ownGet(Math.round(T.buy*.8),'Sold '+u.name);delete P.units[uid];toast('Sold '+u.name,2.5);return true;
     case 'uLet':if(!r||!r.own)return false;r.let=!r.let;toast(r.let?u.name+' goes into the letting pool from tonight':'You have '+u.name+' back',2.5);return true;
-    case 'uEnd':if(!r||r.own||stashUsed(unitStash(u)))return false;P.credits+=r.deposit||0;delete P.units[uid];toast('Checked out of '+u.name,2);return true}
+    case 'uEnd':if(!r||r.own||stashUsed(unitStash(u)))return false;ownGet(r.deposit||0,'Deposit back · '+u.name);delete P.units[uid];toast('Checked out of '+u.name,2);return true}
   return null}
 // ---------- moving ships between berths, and the holdings ledger ----------
 const FERRY_FEE=450,FERRY_H=18;
@@ -3183,7 +3192,9 @@ function moveTargets(e){const b1=berthOf(e);return prof.berths.filter(b=>b!==b1&
 function holdBody(){const P=prof,d0=today();let h='<div class="holdGrid">';
   h+='<div><h4>SHIPS · '+P.fleet.length+'</h4><ul>'+P.fleet.map(e=>{const b=berthOf(e);return `<li><b>${shipLabel(e)}</b> · ${!b?'<span style="color:#7dffb0">active</span>'+(inStation?' on your pad at '+curSite.name:' · flying'):inTransit(e)?'in transit to '+siteName(b.site)+' · arrives '+dayStr(Math.floor(e.arrive/1440)):siteName(b.site)+' · '+vendorName(b.v)+(berthOk(b)?'':' · <span style="color:#ff8a6b">berth lapsed</span>')}<br><span>fuel ${Math.floor(e.fuel)}/${fuelCap(e.type)} · ${e.crystal?e.crystal.c+' warp jumps':'no crystal'}</span></li>`}).join('')+'</ul>';
   h+='<h4>BERTHS · '+P.berths.length+'</h4>'+(P.berths.length?'<ul>'+P.berths.map(b=>{const s=berthShip(b);return `<li><b>${vendorName(b.v)}</b> · ${siteName(b.site)} · ${berthOk(b)?'through '+dayStr(b.until)+' ('+(b.until-d0)+' days)':'<span style="color:#ff8a6b">lapsed '+dayStr(b.until)+'</span>'}<br><span>${s?shipLabel(s):'empty'}</span></li>`}).join('')+'</ul>':'<p>None.</p>')+'</div>';
+  h+=holdCargo();
   const rooms=UNITS.filter(u=>uRec(u));
+  if(CO()&&(rooms.length||P.berths.length))h+='<p class="note" style="text-align:left">Rooms, berths and hangars are held in the name of <b>'+CO().name+'</b>; rent, upkeep and sales go through its treasury.</p>';
   h+='<div><h4>ROOMS · '+rooms.length+'</h4>'+(rooms.length?'<ul>'+rooms.map(u=>`<li><b>${u.name}</b> · ${HOTELS[ROOMTYPES[u.type].hotel]}, ${siteName(u.site)}<br><span>${unitStatusText(u)} · locker ${stashUsed(unitStash(u))}/${ROOMTYPES[u.type].cap}</span></li>`).join('')+'</ul>':'<p>None. Rent or buy at the Housing Bureau (Bastion) or the hotels of Expectation.</p>');
   if(P.locker)h+=`<p><b>Capsule Stacks day locker</b> · ${stashUsed('zenith')} units${lockerDue()?' · '+lockerDue()+' cr owed':''}</p>`;
   const wk=P.ledger.filter(l=>l.d>d0-7).reduce((a,l)=>a+l.amt,0);
@@ -3269,11 +3280,11 @@ function charterBody(v){const K=CORPS[v.charter],C=CO();let B=`<h4>${K.name.toUp
       (el.length?el.map(s=>{const fu=fuelNeed(s,o.to),dis=!crewReady(s)||s.fuel<fu;return sbtn(crewReady(s)?'Assign '+s.name+' · fuel '+fu+(s.fuel<fu?' (refuel first)':''):s.name+' needs crew','cxChar',o.id+'|'+s.id,dis,crewReady(s))+(inStation&&curSite.id===s.site?' '+sbtn('Assign · fly it yourself','cxChar',o.id+'|'+s.id+'|h',dis):'')}).join(' '):'<p class="note" style="text-align:left">No idle freighter with enough free hold space at '+siteName(o.from)+'.</p>')+'</div>'}
   B+='</div>'+(offers.length?'':'<p class="note">All of today’s charters are taken.</p>');
   return B+'<h4>YOUR FREIGHTERS</h4>'+fleetCards()+coBtn()}
-function freighterSaleBody(v){const C=CO();let B='<h4>FREIGHTERS</h4><p class="note" style="text-align:left">Big crewed hulls for registered companies. They are too large for landing pads, so they wait in line for a freight dock at each hub. Send them on charters or trade runs, fly alongside them in your own ship, or take the helm yourself. Bought and sold through your company treasury. Resale is 60%.</p>';
+function freighterSaleBody(v){const C=CO();let B='<h4>FREIGHTERS</h4><p class="note" style="text-align:left">Big crewed hulls for registered companies. They are too large for landing pads, so they wait in line for a freight dock at each hub. Send them on charters or trade runs, fly alongside them in your own ship, or take the helm yourself. Bought and sold through your company treasury. Resale is 60%. Each purchase pushes the yard’s price up for a few days; each sale pulls it down. Any freighter here can be refitted as a starship carrier: it then moves ships instead of goods.</p>';
   if(!C)return B+noCoNote();
-  B+=treasuryRow()+'<div class="grid">'+v.freighters.map(t=>{const F=FREIGHTERS[t],p=Math.round(F.price*(v.ff||1));const p2=Math.round(p*repBuyMul(v.fac));return `<div class="it"><h3>${F.name} · ${F.cls}</h3><p>${F.desc}${F.maker?' A '+facChip(F.maker)+' design.':''}<br>Hold ${fmtC(F.cap)} · crew ${Object.entries(F.crew).map(([r,n])=>n+' '+ROLES[r].n.toLowerCase()).join(', ')} · dock fee ${F.dock} cr a day idle</p>${sbtn('Buy · '+fmtC(p2)+' cr','cxBuy',v.id+'|'+t,C.cash<p2,true)}</div>`}).join('')+'</div>';
+  B+=treasuryRow()+'<div class="grid">'+v.freighters.map(t=>{const F=FREIGHTERS[t],p=Math.round(F.price*(v.ff||1));const p2=Math.round(p*shipDemMul(v.site,t));return `<div class="it"><h3>${F.name} · ${F.cls}</h3><p>${demNote(v.site,t)}${F.desc}${F.maker?' A '+facChip(F.maker)+' design.':''}<br>Hold ${fmtC(F.cap)} · crew ${Object.entries(F.crew).map(([r,n])=>n+' '+ROLES[r].n.toLowerCase()).join(', ')} · dock fee ${F.dock} cr a day idle</p>${sbtn('Buy · '+fmtC(p2)+' cr','cxBuy',v.id+'|'+t,C.cash<p2,true)}</div>`}).join('')+'</div>';
   const here=C.ships.filter(s=>!atSea(s)&&s.site===v.site);
-  if(here.length)B+='<h4>SELL</h4><div class="grid">'+here.map(s=>`<div class="it own"><h3>${s.name} · ${FREIGHTERS[s.type].name}</h3><p>${shipCrew(s).length} crew aboard (they stay on your payroll)</p>${sbtn('Sell · '+fmtC(Math.round(FREIGHTERS[s.type].price*.6))+' cr','cxSell',s.id)}</div>`).join('')+'</div>';
+  if(here.length)B+='<h4>SELL</h4><div class="grid">'+here.map(s=>`<div class="it own"><h3>${s.name} · ${FREIGHTERS[s.type].name}</h3><p>${shipCrew(s).length} crew aboard (they stay on your payroll)</p>${sbtn('Sell · '+fmtC(Math.round(FREIGHTERS[s.type].price*.6*shipDemMul(s.site,s.type)))+' cr','cxSell',s.id)} ${sbtn(s.spec==='ships'?'Refit back to a cargo hold · '+fmtC(REFIT(s.type))+' cr':'Refit as a starship carrier · '+fmtC(REFIT(s.type))+' cr','cxRefit',s.id,C.cash<REFIT(s.type)||stockUsed(holdOf(s))>0||hullsOn(s).length>0)}${s.spec==='ships'?'<p class="note" style="text-align:left;margin:4px 0">Starship carrier · carries ships, not goods</p>':''}</div>`).join('')+'</div>';
   return B+coBtn()}
 function companyBody(){const C=CO();if(!C)return noCoNote();
   return `<p class="note" style="text-align:left"><b>${C.name}</b> (${C.tag}) · registered ${dayStr(C.day)} · lifetime revenue ${fmtC(C.earned||0)} cr${C.unpaid?' · <span style="color:#ff8a6b">wages unpaid '+C.unpaid+' day(s)</span>':''}</p>`+(atOffice?'<p class="note" style="text-align:left"><b>Your office</b> · '+(OFFICE_AT[atOffice]||siteName(atOffice))+'</p>':'')+treasuryRow()+staffLine()+
@@ -3291,7 +3302,7 @@ function coAct(a,id){const P=prof,C=CO();
     case 'cxDep':{const n=Math.min(+id,P.credits);if(n<=0)return false;P.credits-=n;C.cash+=n;coLog('Deposit from owner',n);return true}
     case 'cxWd':{const n=Math.min(+id,Math.floor(C.cash));if(n<=0)return false;C.cash-=n;P.credits+=n;coLog('Withdrawal to owner',-n);return true}
     case 'cxRen':{const el=$('coName'),nm=(el&&el.value||'').trim().replace(/[<>&"]/g,'');if(nm.length<3||P.credits<RENAME_FEE){toast('Type the new name first',2);return false}P.credits-=RENAME_FEE;coLog('Renamed from '+C.name,0);C.name=nm;return true}
-    case 'cxDis':if(C.ships.length||C.crew.length)return false;if(HUBS.some(x=>stockUsed(whOf(x.id)))){toast('Sell the goods in your company warehouses first',3);return false}P.credits+=Math.max(0,Math.floor(C.cash));toast(C.name+' is dissolved',3);P.co=null;return true;
+    case 'cxDis':if(C.ships.length||C.crew.length)return false;propFix();if([C.depots,C.offices].some(B=>Object.values(B).some(L=>L.length))||C.facts.length||Object.keys(C.bld).length){toast('Sell or give up the company’s depots, offices, factories and buildings first',3.5);return false}if(HUBS.some(x=>stockUsed(whOf(x.id)))){toast('Sell the goods in your company warehouses first',3);return false}P.credits+=Math.max(0,Math.floor(C.cash));toast(C.name+' is dissolved',3);P.co=null;return true;
     case 'cxHire':{const [site,cid]=id.split('|'),c=candidates(site).find(x=>x.id===cid);if(!c||C.cash<c.wage*2)return false;if(C.crew.length>=staffCap()){toast(staffCap()>SMALL_STAFF?'Your offices are full · move up to a bigger office':'To grow past '+SMALL_STAFF+' employees you need a business office and a business manager',4);return false}C.cash-=c.wage*2;repTrickle('civ',1,3,'Gave Tellurians work');repTrickle('heg',1,6,'Gave Tellurians work');C.hired.push(c.id);if(C.hired.length>200)C.hired.splice(0,100);
       C.crew.push({id:C.nid++,name:c.name,role:c.role,skill:c.skill,wage:c.wage,ship:null,at:site});coLog('Hired '+c.name+' ('+ROLES[c.role].n+')',-c.wage*2);
       if(c.role==='builder'){toast(c.name+' waits at '+siteName(site)+' · put them aboard a freighter bound for your building site (Load and launch)',4.5);return true}
@@ -3307,10 +3318,10 @@ function coAct(a,id){const P=prof,C=CO();
     case 'cxChar':{const [oid,sid,hm]=id.split('|'),s=fShip(sid),o=Object.keys(CORPS).flatMap(k=>charterOffers(k)).find(x=>x.id===oid);if(!s||!o||atSea(s)||s.site!==o.from||!crewReady(s)||holdRoom(s)<o.units)return false;
       if(!startLeg(s,o.to,{corp:o.corp,good:o.good,units:o.units,pay:o.pay},!!hm))return false;C.taken.push(o.id);if(C.taken.length>200)C.taken.splice(0,100);coLog(s.name+' took a '+CORPS[o.corp].short+' charter to '+siteName(o.to),0);
       toast(s.name+' is loading '+fmtC(o.units)+' '+GOODS[o.good].name+' for '+siteName(o.to),3);tone(660,990,.2,'triangle',.06);if(hm)helmGo(s);return true}
-    case 'cxBuy':{const [vid,t]=id.split('|'),v=VENDORS[vid],F=FREIGHTERS[t];if(!v||!F||!(v.freighters||[]).includes(t))return false;const p=Math.round(F.price*(v.ff||1)*repBuyMul(v.fac));if(C.cash<p)return false;C.cash-=p;repAdd(v.fac,4,'Bought a freighter from them');
+    case 'cxBuy':{const [vid,t]=id.split('|'),v=VENDORS[vid],F=FREIGHTERS[t];if(!v||!F||!(v.freighters||[]).includes(t))return false;const p=Math.round(F.price*(v.ff||1)*shipDemMul(v.site,t));if(C.cash<p)return false;C.cash-=p;shipDemAdd(v.site,t,1);repAdd(v.fac,4,'Bought a freighter from them');
       const s={id:C.nid++,type:t,name:C.tag+' '+(C.ships.length+1)+' '+['Tenacity','Margin','Steady Hand','Long Haul','Good Faith','Ledger','Patience','Dividend','Old Reliable','Thrift'][C.nid%10],site:v.site,job:null,ferry:null,runs:0,fuel:FTANK[t]};C.ships.push(s);
       coLog('Bought '+s.name+' ('+F.name+')',-p);toast(s.name+' is yours · hire crew at a labour exchange',3.5);tone(880,1320,.3,'triangle',.07);return true}
-    case 'cxSell':{const s=fShip(id);if(!s||atSea(s))return false;if(stockUsed(holdOf(s))){toast('Unload '+s.name+' first · its cargo is still aboard',3);return false}for(const c of shipCrew(s))c.ship=null;const p=Math.round(FREIGHTERS[s.type].price*.6);C.cash+=p;C.ships=C.ships.filter(x=>x!==s);coLog('Sold '+s.name,p);return true}
+    case 'cxSell':{const s=fShip(id);if(!s||atSea(s))return false;if(stockUsed(holdOf(s))||hullsOn(s).length){toast('Unload '+s.name+' first · its cargo is still aboard',3);return false}for(const c of shipCrew(s))c.ship=null;const p=Math.round(FREIGHTERS[s.type].price*.6*shipDemMul(s.site,s.type));shipDemAdd(s.site,s.type,-1);C.cash+=p;C.ships=C.ships.filter(x=>x!==s);coLog('Sold '+s.name,p);return true}
   }
   return comsAct(a,id)}
 // ---------- fleet operations: freighters you can see, escort and fly; docking queues; the Coms Hub and suite offices ----------
@@ -3407,7 +3418,7 @@ const unitPrice=(site,g,side)=>priceAt(site,g,side);
 const whOf=site=>{const C=CO();C.store=C.store||{};return C.store[site]||(C.store[site]={})};
 const holdOf=s=>s.hold||(s.hold={});
 const stockQ=(b,g)=>b[g]?b[g].q:0,stockUsed=b=>Object.entries(b).reduce((a,[g,e])=>a+e.q*sizeOf(g),0),stockCost=b=>Object.values(b).reduce((a,e)=>a+e.q*e.c,0);
-const holdRoom=s=>FREIGHTERS[s.type].cap-stockUsed(holdOf(s)),whRoom=site=>(isP(site)?mineCap(pOf(site)):depCap(site))-stockUsed(whOf(site));
+const holdRoom=s=>s.spec==='ships'?0:FREIGHTERS[s.type].cap-stockUsed(holdOf(s)),whRoom=site=>(isP(site)?mineCap(pOf(site)):depCap(site))-stockUsed(whOf(site));
 const stockStr=b=>Object.entries(b).map(([g,e])=>fmtC(e.q)+' '+GOODS[g].name).join(', ');
 function stockPut(b,g,q,c){if(q<=0)return;const e=b[g]||(b[g]={q:0,c:0});e.c=(e.c*e.q+c*q)/(e.q+q);e.q+=q}
 function stockTake(b,g,q){const e=b[g],c=e.c;e.q-=q;if(e.q<=0)delete b[g];return c}
@@ -3417,7 +3428,7 @@ function buyMax(site,g,want,room){const C=CO();let hi=Math.floor(Math.min(want,r
   if(buyQuote(site,g,hi)<=C.cash)return hi;while(hi-lo>1){const m=(lo+hi)>>1;if(buyQuote(site,g,m)<=C.cash)lo=m;else hi=m}return lo}
 function coBuy(site,g,q,into){const C=CO(),c=buyQuote(site,g,q);C.cash-=c;pressAdd(site,g,q);stockPut(into,g,q,c/q);return c}
 function coSell(site,g,q,from){const C=CO(),r=sellQuote(site,g,q),paid=stockTake(from,g,q)*q;pressAdd(site,g,-q);C.cash+=r;C.earned=(C.earned||0)+Math.max(0,r-paid);return {r,gain:r-paid}}
-const PLANS={sell:'Sell it on arrival',store:'Unload to our warehouse',keep:'Keep it aboard'};
+const PLANS={sell:'Sell it on arrival',store:'Unload into our depot',keep:'Keep it aboard'};
 // older saves carried a single good inside the job
 function fixHold(s){const j=s.job;if(j&&j.trade&&j.good){stockPut(holdOf(s),j.good,j.units,j.cost/j.units);delete j.good;delete j.units;delete j.cost;j.plan='sell'}}
 const hmDur=m=>{m=Math.max(0,Math.round(m));return m<60?m+' min':Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'};
@@ -3469,8 +3480,8 @@ function startLeg(s,to,job,helm){const need=fuelNeed(s,to);if(s.fuel<need||to===
 function completeLeg(s,early){const C=CO(),L=legOf(s);
   fixHold(s);L.off=ridersOff(s,L.to);
   if(isP(L.to)){landFreight(s,L);return}
-  if(s.job&&s.job.trade){const h=holdOf(s),to=L.to,plan=s.job.plan,what=stockStr(h);
-    if(plan==='sell'){let rev=0,gain=0;for(const g of Object.keys(h)){if(GOODS[g].size){stockMove(h,whOf(to),g,Math.min(h[g].q,fitQ(g,whRoom(to))));continue}const x=coSell(to,g,h[g].q,h);rev+=x.r;gain+=x.gain}
+  if(s.job&&s.job.trade){const h=holdOf(s),to=L.to,plan=s.job.plan,what=stockStr(h);hullArrive(s,to,plan);
+    if(!what){}else if(plan==='sell'){let rev=0,gain=0;for(const g of Object.keys(h)){if(GOODS[g].size){stockMove(h,whOf(to),g,Math.min(h[g].q,fitQ(g,whRoom(to))));continue}const x=coSell(to,g,h[g].q,h);rev+=x.r;gain+=x.gain}
       coLog(s.name+' sold '+what+' at '+siteName(to)+' · '+(gain>=0?'profit ':'loss ')+fmtC(Math.abs(gain))+' cr',rev);
       toast(C.name+' · '+s.name+' sold its cargo at '+siteName(to)+' · '+(gain>=0?'+':'−')+fmtC(Math.abs(gain))+' cr profit',4)}
     else if(plan==='store'){const w=whOf(to);for(const g of Object.keys(h))stockMove(h,w,g,Math.min(h[g].q,fitQ(g,whRoom(to))));const left=stockUsed(h);
@@ -3481,7 +3492,7 @@ function completeLeg(s,early){const C=CO(),L=legOf(s);
     pay-=polShipTax(pay);C.cash+=pay;C.earned=(C.earned||0)+pay;if(j.corp&&CORPS[j.corp])repAdd(CORPS[j.corp].fac,inc?1:3,'Delivered a charter for them',true);coLog(s.name+' delivered '+fmtC(j.units)+' '+GOODS[j.good].name+' to '+siteName(j.to)+(inc?' · cargo damaged in transit':early?' · early-delivery bonus':''),pay);
     toast(C.name+' · '+s.name+' delivered to '+siteName(j.to)+' · +'+fmtC(pay)+' cr'+(inc?' (damaged cargo)':early?' (early bonus)':''),4)}
   else toast(s.name+' has docked at '+siteName(L.to),3);
-  s.site=L.to;s.job=null;s.ferry=null;s.runs=(s.runs||0)+1}
+  s.site=L.to;s.job=null;s.ferry=null;s.runs=(s.runs||0)+1;routeNext(s)}
 // ---------- freighters in the sky ----------
 const FV={},NPCQ=[];let fvTick=0;
 const fleetTgt={name:'Your freighter',pos:new V3(),R:30,fleet:true,sid:null,hold:null};targets.push(fleetTgt);
@@ -3550,11 +3561,12 @@ function helmArrive(){if(isP(legOf(HELM).to)){const n=pOf(legOf(HELM).to);endHel
 function openComs(where){comsWhere=where;atOffice=null;openPanel('coms')}
 function shipList(){return '<table class="mk"><tr><th>Ship</th><th>Where</th><th>Fuel</th></tr>'+prof.fleet.map(e=>{const b=berthOf(e);return `<tr><td>${shipLabel(e)}</td><td style="text-align:left">${!b?'Active · '+(inStation?'on your pad at '+curSite.name:'flying'):inTransit(e)?'Hegemony ferry to '+siteName(b.site)+' · arrives '+dayStr(Math.floor(e.arrive/1440)):siteName(b.site)+' · '+vendorName(b.v)+(berthOk(b)?'':' · berth lapsed')}</td><td>${Math.floor(e.fuel)}/${fuelCap(e.type)}</td></tr>`}).join('')+'</table>'}
 function comsBody(){const C=CO();if(C)fixCo();
-  let B='<div class="devTabs">'+[['fleet','Fleet'],['market','Buy and sell'],['orders','Load and launch'],['mining','Mines and sites'],['prop','Property'],['prices','Prices'],['eco','Economy'],['queues','Dock queues']].map(([k,l])=>sbtn(l,'cxTab',k,false,comsTab===k)).join(' ')+'</div>';
+  let B='<div class="devTabs">'+[['co','Company'],['fleet','Fleet'],['market','Depots and trading'],['orders','Load, launch and routes'],['mining','Mines and sites'],['prop','Property'],['prices','Prices'],['eco','Economy'],['queues','Dock queues']].map(([k,l])=>sbtn(l,'cxTab',k,false,comsTab===k)).join(' ')+'</div>';
   if(comsTab==='prices')return B+pricesBody();
   if(comsTab==='queues')return B+queuesBody();
   if(comsTab==='eco')return B+ecoBody();
   if(!C)return B+'<h4>YOUR SHIPS</h4>'+shipList()+noCoNote();
+  if(comsTab==='co')return B+companyBody();
   if(comsTab==='market')return B+marketBody();
   if(comsTab==='orders')return B+ordersBody();
   if(comsTab==='mining')return B+mineBody();
@@ -3565,7 +3577,7 @@ function comsBody(){const C=CO();if(C)fixCo();
     return `<tr><td style="text-align:left"><b>${s.name}</b><br><span style="opacity:.7">${F.name} · crew ${shipCrew(s).length}/${Object.values(F.crew).reduce((a,b)=>a+b,0)}</span></td><td style="text-align:left">${fStatus(s)}</td><td>${Math.floor(s.fuel)}/${FTANK[s.type]}</td><td style="white-space:normal">${cargoStr(s)}</td><td>${sbtn(st==='idle'?'Load and launch':'Details','cxPick',s.id,false,st==='idle')} ${sbtn('Track','cxTrack',s.id,st==='unloading'||st==='helm')}</td></tr>`}).join('')+'</table>'+
     '<p class="note" style="text-align:left">The galaxy map (M) shows every route and arrival time. “Track” makes a freighter your flight target so you can fly out and escort it. Fly within 120 m of one under way and press U to dock aboard and take the helm.</p>';
   return B+'<h4>YOUR SHIPS</h4>'+shipList()}
-const cargoStr=s=>[s.job&&!s.job.trade?fmtC(s.job.units)+' '+GOODS[s.job.good].name+' (charter)':'',stockStr(holdOf(s))].filter(Boolean).join(', ')||'Empty';
+const cargoStr=s=>[s.job&&!s.job.trade?fmtC(s.job.units)+' '+GOODS[s.job.good].name+' (charter)':'',stockStr(holdOf(s)),hullCount(hullsOn(s))].filter(Boolean).join(', ')||'Empty';
 const amtRow=()=>'<div class="devRow" style="align-items:center"><span class="note" style="margin:0">Amount per click</span>'+[10,100,500,1000].map(n=>sbtn(fmtC(n),'cxAmt',n,false,comsAmt===n)).join('')+sbtn('Max','cxAmt','max',false,comsAmt==='max')+
   `<input id="cxAmtIn" inputmode="numeric" maxlength="5" aria-label="Other amount" placeholder="Other" value="${[10,100,500,1000,'max'].includes(comsAmt)?'':comsAmt}" style="width:76px;padding:6px 8px;background:rgba(10,16,30,.8);border:1px solid #3a4a6a;color:#eaf2ff;font:inherit;font-size:13px;border-radius:8px">`+sbtn('Set','cxAmt','in')+'</div>';
 const amtN=()=>comsAmt==='max'?1e9:comsAmt;
@@ -3587,22 +3599,23 @@ function loadBody(s,ready,fly){const C=CO(),here=s.site,h=holdOf(s),w=whOf(here)
     '<table class="mk"><tr><th>Good</th><th>Aboard</th><th></th><th>Warehouse</th><th></th><th>Buy here</th></tr>'+ids.map(g=>{const a=stockQ(h,g),b=stockQ(w,g),lq=Math.min(sizeOf(g)>1&&comsAmt!=='max'?1:amtN(),b,fitQ(g,room)),uq=Math.min(sizeOf(g)>1&&comsAmt!=='max'?1:amtN(),a,fitQ(g,whRoom(here))),st=mkSells(here).includes(g),bq=st?buyMax(here,g,amtN(),room):0;
       return `<tr><td>${GOODS[g].name}${GOODS[g].size?`<small>${GOODS[g].size} units of hold each</small>`:''}</td><td>${a?`<b>${fmtC(a)}</b><small>paid ${fmtC(h[g].c)} each</small>`:'—'}</td><td>${a?sbtn('Unload '+fmtC(uq),'cxUnload',s.id+'|'+g,uq<=0):''}</td><td>${b?fmtC(b):'—'}</td><td>${b?sbtn('Load '+fmtC(lq),'cxLoad',s.id+'|'+g,lq<=0,lq>0):''}</td><td>${st?sbtn(bq?'Buy and load '+fmtC(bq)+' · '+fmtC(buyQuote(here,g,bq))+' cr':room<=0?'Hold full':DEPTH[g]-pressOf(here,g)<1?'Sold out for now':'Not enough cash','cxBLoad',s.id+'|'+g,!bq):'<span style="opacity:.5">not stocked</span>'}</td></tr>`}).join('')+'</table>'+
     (used?sbtn('Unload everything','cxUnAll',s.id,whRoom(here)<=0):'');
+  if(s.spec==='ships')B=hullLoadTable(s);
   B+=crewAboard(s);
   if(!ready)return B;
-  const cost=stockCost(h);
-  B+=`<h4>LAUNCH${used?'':' · EMPTY'}</h4>`+(used?'<div class="devRow" style="align-items:center"><span class="note" style="margin:0">When it docks</span>'+Object.entries(PLANS).map(([k,l])=>sbtn(l,'cxPlan',k,false,comsPlan===k)).join('')+'</div>':'<p class="note" style="text-align:left">The hold is empty, so this just moves the freighter.</p>')+
-    '<table class="mk"><tr><th>Destination</th>'+(used?'<th>Cargo sells for</th><th>Profit</th>':'')+'<th>Trip</th><th>Fuel</th><th></th></tr>'+HUBS.filter(x=>x.id!==here).map(x=>{const rev=Object.entries(h).reduce((a,[g,e])=>a+sellQuote(x.id,g,e.q),0),fu=fuelNeed(s,x.id),dis=s.fuel<fu;
-      return `<tr><td>${x.name}</td>${used?`<td>${fmtC(rev)}</td><td>${gainTxt(rev-cost)}</td>`:''}<td>${coHours(here,x.id)}h + queue</td><td>${fu}${dis?' <span style="color:#ff8a6b">low</span>':''}</td><td>${sbtn('Launch','cxGo',s.id+'|'+x.id,dis,true)}${fly?' '+sbtn('Fly it yourself','cxGo',s.id+'|'+x.id+'|h',dis):''}</td></tr>`}).join('')+'</table>'+mineDest(s)+
-    (used?'<p class="note" style="text-align:left">Estimates use today’s prices. The sale happens at the price when the freighter docks.</p>':'');
+  const uAll=used+hullUnits(s),cost=stockCost(h)+hullsOn(s).reduce((a,x)=>a+(x.c||0),0);
+  B+=`<h4>LAUNCH${uAll?'':' · EMPTY'}</h4>`+(uAll?'<div class="devRow" style="align-items:center"><span class="note" style="margin:0">When it docks</span>'+Object.entries(PLANS).map(([k,l])=>sbtn(l,'cxPlan',k,false,comsPlan===k)).join('')+'</div>':'<p class="note" style="text-align:left">The hold is empty, so this just moves the freighter.</p>')+
+    '<table class="mk"><tr><th>Destination</th>'+(uAll?'<th>Cargo sells for</th><th>Profit</th>':'')+'<th>Trip</th><th>Fuel</th><th></th></tr>'+HUBS.filter(x=>x.id!==here).map(x=>{const rev=Object.entries(h).reduce((a,[g,e])=>a+sellQuote(x.id,g,e.q),0)+hullsOn(s).reduce((a,x2)=>a+hullSaleAt(x2.t,x.id),0),fu=fuelNeed(s,x.id),dis=s.fuel<fu;
+      return `<tr><td>${x.name}</td>${uAll?`<td>${fmtC(rev)}</td><td>${gainTxt(rev-cost)}</td>`:''}<td>${coHours(here,x.id)}h + queue</td><td>${fu}${dis?' <span style="color:#ff8a6b">low</span>':''}</td><td>${sbtn('Launch','cxGo',s.id+'|'+x.id,dis,true)}${fly?' '+sbtn('Fly it yourself','cxGo',s.id+'|'+x.id+'|h',dis):''}</td></tr>`}).join('')+'</table>'+(s.spec==='ships'?'':mineDest(s))+
+    (uAll?'<p class="note" style="text-align:left">Estimates use today’s prices. The sale happens at the price when the freighter docks.</p>':'');
   return B}
 function ordersBody(){const C=CO(),s=comsSel&&fShip(comsSel);
   if(!s)return '<p class="note" style="text-align:left">Pick a freighter to give it orders.</p><div class="grid">'+C.ships.map(x=>`<div class="it${legOf(x)?'':' own'}"><h3>${x.name}</h3><p>${fStatus(x)}</p>${sbtn(legOf(x)?'At sea':'Give orders','cxPick',x.id,!!legOf(x),true)}</div>`).join('')+'</div>';
   const F=FREIGHTERS[s.type],here=s.site,ready=crewReady(s),fly=inStation&&curSite.id===here&&!isP(here),fp=fuelPriceAt(here),gap=Math.ceil(FTANK[s.type]-s.fuel);
   let B=`<p class="note" style="text-align:left"><b>${s.name}</b> · ${F.name} · hold ${fmtC(F.cap)} · ${fStatus(s)} · treasury <b>${fmtC(C.cash)} cr</b> ${sbtn('Back to the list','cxPick','0')}</p>`;
-  if(legOf(s))return B+'<p class="note" style="text-align:left">This freighter is under way. New orders can be given once it has docked and unloaded. Aboard: '+cargoStr(s)+'.</p>'+(s.job&&s.job.trade?'<h4>WHEN IT DOCKS</h4><div class="devRow">'+Object.entries(PLANS).map(([k,l])=>sbtn(l,'cxPlanS',s.id+'|'+k,false,s.job.plan===k)).join('')+'</div>':'');
+  if(legOf(s))return B+routeLine(s)+'<p class="note" style="text-align:left">This freighter is under way. New orders can be given once it has docked and unloaded. Aboard: '+cargoStr(s)+'.</p>'+(s.job&&s.job.trade?'<h4>WHEN IT DOCKS</h4><div class="devRow">'+Object.entries(PLANS).map(([k,l])=>sbtn(l,'cxPlanS',s.id+'|'+k,false,s.job.plan===k)).join('')+'</div>':'');
   B+=`<h4>FUEL · ${Math.floor(s.fuel)} / ${FTANK[s.type]}</h4><p class="note" style="text-align:left">Bought from ${siteName(here)}’s fuel desk at ${fp.toFixed(1)} cr a unit and pumped aboard by the dock crew. Burns ${FBURN[s.type]} units an hour under way.</p>`+
     sbtn(gap>0?'Fill the tank · '+fmtC(Math.ceil(gap*fp))+' cr':'Tank full','cxFuel',s.id+'|'+gap,gap<=0||C.cash<gap*fp,gap>0)+' '+[50,200].map(n=>sbtn('+'+n+' units · '+fmtC(Math.ceil(n*fp))+' cr','cxFuel',s.id+'|'+n,gap<n||C.cash<n*fp)).join(' ');
-  B+=loadBody(s,ready,fly);
+  B+=loadBody(s,ready,fly);if(ready&&!isP(here))B+=routeBody(s);
   if(!ready)return B+'<p class="note" style="text-align:left;color:#ff8a6b">This freighter needs a full crew before it can fly. Assign crew at a company desk or hire at a labour exchange.</p>'+fleetCards(x=>x===s);
   const flyBtn=(lbl,act,id,dis)=>fly?' '+sbtn(lbl+' · fly it yourself',act,id+'|h',dis):'';
   if(isP(here))return B;
@@ -3623,7 +3636,7 @@ function queuesBody(){const C=CO(),t=prof.clock;
     B+=`<div class="it"><h3>${x.name}</h3><p>${QBAYS[id]} freight dock${QBAYS[id]>1?'s':''} · <b>${npcCount(id,t)+mine.length}</b> freighter${npcCount(id,t)+mine.length===1?'':'s'} in line now<br>Wait if you arrive now: <b>${hmDur(npcWait(id,t)+(C?ownAhead(id,t)/QBAYS[id]:0))}</b>, then unloading (Drover ${FSERVE.drover} min · Carrack ${FSERVE.carrack} · Leviathan ${FSERVE.leviathan})<br>Next 12 hours: ${[3,6,9,12].map(h=>'+'+h+'h '+hmDur(npcWait(id,t+h*60))).join(' · ')}`+
       (mine.length?'<br>Yours here: '+mine.map(s=>s.name+' ('+(legState(s)==='queued'?'docks '+hmOf(legOf(s).dockAt-svOf(s)):'unloading')+')').join(', '):'')+(idle.length?'<br>Moored: '+idle.map(s=>s.name).join(', '):'')+'</p></div>'}
   return B+'</div>'}
-function comsAct(a,id){const P=prof,C=CO();{const r=C&&mineAct(a,id);if(r!==null&&r!==undefined)return r}{const r=C&&propAct(a,id);if(r!==null&&r!==undefined)return r}
+function comsAct(a,id){const P=prof,C=CO();{const r=C&&mineAct(a,id);if(r!==null&&r!==undefined)return r}{const r=C&&propAct(a,id);if(r!==null&&r!==undefined)return r}{const r=C&&bldAct(a,id);if(r!==null&&r!==undefined)return r}
   switch(a){
     case 'cxTab':comsTab=id;return true;
     case 'cxPick':comsSel=+id||null;comsTab='orders';return true;
@@ -3638,10 +3651,18 @@ function comsAct(a,id){const P=prof,C=CO();{const r=C&&mineAct(a,id);if(r!==null
       const am=sizeOf(g)>1&&comsAmt!=='max'?1:amtN(),q=a==='cxLoad'?Math.min(am,stockQ(w,g),fitQ(g,holdRoom(s))):Math.min(am,stockQ(h,g),fitQ(g,whRoom(s.site)));if(q<=0)return false;if(a==='cxLoad')stockMove(w,h,g,q);else stockMove(h,w,g,q);tone(440,550,.08,'triangle',.05);return true}
     case 'cxUnAll':{const s=fShip(id);if(!s||legOf(s))return false;const h=holdOf(s),w=whOf(s.site);for(const g of Object.keys(h))stockMove(h,w,g,Math.min(h[g].q,fitQ(g,whRoom(s.site))));if(stockUsed(h))toast('Warehouse full · '+fmtC(stockUsed(h))+' units still aboard',3);return true}
     case 'cxTrack':trackShip(id);return true;
+    case 'cxRPick':comsPick=!comsPick;return true;
+    case 'cxRAdd':{const [sid,to]=id.split('|'),s=fShip(sid);if(!s||!HUBS.some(x=>x.id===to))return false;(s.route=s.route||[]).push({to,plan:comsPlan,pick:comsPick});if(s.route.length>12)s.route.shift();return true}
+    case 'cxRDel':{const [sid,i]=id.split('|'),s=fShip(sid);if(!s||!s.route)return false;s.route.splice(+i,1);return true}
+    case 'cxRClr':{const s=fShip(id);if(!s)return false;s.route=[];return true}
+    case 'cxRGo':{const s=fShip(id);if(!s||legOf(s)||!s.route||!s.route.length)return false;if(!routeNext(s,true))return false;toast(s.name+' is running its route · first stop '+siteName(legOf(s).to),3);tone(660,990,.2,'triangle',.06);return true}
+    case 'cxRefit':{const s=fShip(id);if(!s||legOf(s)||stockUsed(holdOf(s))||hullsOn(s).length)return false;const c=REFIT(s.type);if(C.cash<c)return false;C.cash-=c;s.spec=s.spec==='ships'?null:'ships';coLog('Refitted '+s.name+(s.spec?' as a starship carrier':' back to a cargo hold'),-c);toast(s.name+(s.spec?' can now carry starships':' carries goods again'),3);return true}
+    case 'cxHLoad':case 'cxHUn':{const [hid,sid]=id.split('|'),s=fShip(sid),x=(C.hulls||[]).find(h=>h.id===+hid);if(!s||!x||legOf(s)||s.spec!=='ships')return false;
+      if(a==='cxHLoad'){if(x.ship||x.site!==s.site||!SHIPS[x.t]||HULL_U(x.t)>hullRoom(s))return false;x.ship=s.id;x.site=null}else{if(x.ship!==s.id)return false;x.ship=null;x.site=s.site}tone(440,550,.08,'triangle',.05);return true}
     case 'cxFuel':{const [sid,n]=id.split('|'),s=fShip(sid);if(!s||legOf(s))return false;const q=Math.min(+n,Math.ceil(FTANK[s.type]-s.fuel)),c=Math.ceil(q*fuelPriceAt(s.site));if(q<=0||C.cash<c)return false;
       C.cash-=c;s.fuel=Math.min(FTANK[s.type],s.fuel+q);coLog('Fuel for '+s.name+' at '+siteName(s.site),-c);toast(s.name+' refuelled · '+Math.floor(s.fuel)+'/'+FTANK[s.type],2.5);return true}
-    case 'cxGo':{const [sid,to,h]=id.split('|'),s=fShip(sid);if(!s||legOf(s)||!crewReady(s))return false;const n=stockUsed(holdOf(s));if(!startLeg(s,to,n?{trade:1,plan:isP(to)?'store':comsPlan}:null,!!h&&!isP(to)))return false;
-      coLog(s.name+' left '+siteName(s.site)+' for '+siteName(to)+(n?' with '+stockStr(holdOf(s)):', empty'),0);toast(s.name+' is on its way to '+siteName(to)+(n?' with '+fmtC(n)+' units':''),3);tone(660,990,.2,'triangle',.06);if(h)helmGo(s);return true}
+    case 'cxGo':{const [sid,to,h]=id.split('|'),s=fShip(sid);if(!s||legOf(s)||!crewReady(s))return false;const n=stockUsed(holdOf(s))+hullUnits(s);if(!startLeg(s,to,n?{trade:1,plan:isP(to)?'store':comsPlan}:null,!!h&&!isP(to)))return false;s.route=[];s.rPick=0;
+      coLog(s.name+' left '+siteName(s.site)+' for '+siteName(to)+(n?' with '+cargoStr(s):', empty'),0);toast(s.name+' is on its way to '+siteName(to)+(n?' with '+fmtC(n)+' units':''),3);tone(660,990,.2,'triangle',.06);if(h)helmGo(s);return true}
   }
   return null}
 function helmGo(s){closePanel();helmLaunch(s)}
@@ -3681,8 +3702,8 @@ function buildOffice(u,M,out){const c0=ZD.amaC[+u.id.slice(3)-1],C=CELL,x=(c0+2.
   const scr=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.8),new THREE.MeshBasicMaterial({color:0x5fd8ff,transparent:true,opacity:.55,side:THREE.DoubleSide}));scr.position.set(0,1.5,-.3);g.add(scr);
   addBox(x,z,1.25,.5,0,.9);lvAnim.push(t=>{scr.material.opacity=.45+.1*Math.sin(t*2)});
   out.push({x,z:z+1.5,r:1.8,label:()=>unitAccess(u)?'Office terminal · command your fleet':'Office terminal · '+unitStatusText(u),act:()=>unitAccess(u)?openComs(u.name+' · office'):toast('The terminal answers only to the guest of '+u.name,2.5)})}
-function openPanel(kind){panelKind=kind;resetArm=false;state='shop';$('shop').hidden=false;$('prompt').style.display='none';if(document.pointerLockElement)document.exitPointerLock();renderPanel();tone(700,900,.08,'sine',.04)}
-function closePanel(){$('shop').hidden=true;state=SURF.on&&!inStation?'walk':'inside';tryLock()}
+function openPanel(kind){if(state!=='shop')panelPrev=state;panelKind=kind;resetArm=false;state='shop';$('shop').hidden=false;$('prompt').style.display='none';if(document.pointerLockElement)document.exitPointerLock();renderPanel();tone(700,900,.08,'sine',.04)}
+function closePanel(){$('shop').hidden=true;state=(panelPrev==='fly'||panelPrev==='surf')?panelPrev:SURF.on&&!inStation?'walk':'inside';panelPrev=null;relock()}
 function renderPanel(){
   const k=panelKind,cr=prof.credits;let T='',S='',B='';
   if(k==='pol'){[T,S,B]=polPanel()}
@@ -3739,64 +3760,127 @@ function shopAct(act,id){if(/^pl[A-Z]/.test(act)){const r=polAct(act,id);if(r===
 $('shopBody').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled&&b.dataset.act)shopAct(b.dataset.act,b.dataset.id)});
 $('shopX').addEventListener('click',closePanel);
 
-/* ---------- galaxy map (M) ---------- */
+/* ---------- galaxy map (M): 3D, zoomable; drag to turn, right-drag to pan, wheel to zoom ---------- */
 let mapHits=[];
 const MAP_S=.00215,mapXY=p=>[390+p.x*MAP_S,462+p.z*MAP_S],MAPK=s=>54/SYS_EXT[s];
-function drawMap(){
-  const cv=$('mapC'),g=cv.getContext('2d'),W=780,H=560;g.clearRect(0,0,W,H);mapHits=[];
-  // faint galactic backdrop
-  const bg=g.createRadialGradient(W*.5,H*.55,20,W*.5,H*.55,W*.6);bg.addColorStop(0,'rgba(60,70,120,.35)');bg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=bg;g.fillRect(0,0,W,H);
-  const R=lcg(4242);for(let i=0;i<500;i++){const a=R()*TAU,r=Math.pow(R(),.6)*420,arm=a+r*.012;g.fillStyle=`rgba(200,215,255,${(.15+R()*.5).toFixed(2)})`;g.fillRect(W*.5+Math.cos(arm)*r*1.1,H*.55+Math.sin(arm)*r*.62,1.4,1.4)}
+const MU=1/1000,SYS_R=22,sysK=s=>SYS_R/(SYS_EXT[s]*MU),GAL_C=new V3(0,20,-75);
+// world → map: real galaxy layout, each system enlarged around its star so its worlds can be told apart
+function mapP(p,out=new V3()){const ns=nearestStar(p),s=ns.b.sys,S=STAR_POS[s],d=ns.d,R1=SYS_EXT[s]*1.3,K=sysK(s);
+  if(d<1e-6)return out.copy(S).multiplyScalar(MU);const r=d<R1?d*K:R1*K+(d-R1);return out.copy(p).sub(S).multiplyScalar(r*MU/d).addScaledVector(S,MU)}
+const MV={yaw:.35,pitch:.42,dist:340,f:GAL_C.clone(),gyaw:.35,gpitch:.42,gdist:340,gf:GAL_C.clone(),drag:null,seen:false};
+let M3=null;
+const SYS_SUB=['Home system · Regal, the capital','Bastion Station · 4 worlds','Expectation, the city world','Vaelith space · the Radiant Vigil','Home of the Kull · 120k above the plane'];
+function mapTex(draw){const c=document.createElement('canvas');c.width=c.height=64;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);return t}
+function bodyCol(b){const d=b.planet&&b.planet.d;if(!d)return 0xcfd8e6;if(d.type==='city')return 0xffd27a;const c=d.cols?new THREE.Color(d.cols[Math.floor(d.cols.length/2)][1]):new THREE.Color(0xcfd8e6);c.lerp(new THREE.Color(0xffffff),.3);return c.getHex()}
+function map3Init(){const cv=$('mapGL'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setClearColor(0x02040c,1);
+  const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(50,780/560,.05,12000),add=o=>(S.add(o),o);
+  const glowT=mapTex(g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.2,'rgba(255,255,255,.7)');r.addColorStop(.5,'rgba(255,255,255,.18)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}),
+    discT=mapTex(g=>{g.fillStyle='#fff';g.beginPath();g.arc(32,32,26,0,TAU);g.fill();g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=5;g.stroke()}),
+    ringT=mapTex(g=>{g.strokeStyle='#fff';g.lineWidth=5;g.beginPath();g.arc(32,32,25,0,TAU);g.stroke()}),
+    boxT=mapTex(g=>{g.fillStyle='#fff';g.fillRect(14,14,36,36);g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=4;g.strokeRect(14,14,36,36)}),
+    triT=mapTex(g=>{g.fillStyle='#fff';g.beginPath();g.moveTo(32,8);g.lineTo(56,54);g.lineTo(8,54);g.closePath();g.fill()});
+  const spr=(tex,col,sc,fixed,op=1,addB)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:col,sizeAttenuation:!fixed,transparent:true,opacity:op,depthWrite:false,blending:addB?THREE.AdditiveBlending:THREE.NormalBlending}));m.scale.setScalar(sc);return m};
+  const line=(pts,col,op,dash)=>{const g=new THREE.BufferGeometry().setFromPoints(pts),m=dash?new THREE.LineDashedMaterial({color:col,transparent:true,opacity:op,dashSize:dash,gapSize:dash*.8}):new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op});const l=new THREE.Line(g,m);if(dash)l.computeLineDistances();return l};
+  // the sky beyond the galaxy
+  {const n=3000,a=new Float32Array(n*3),r=lcg(77);for(let i=0;i<n;i++){const v=new V3(r()*2-1,r()*2-1,r()*2-1).normalize().multiplyScalar(3000+r()*2000);a[i*3]=v.x;a[i*3+1]=v.y;a[i*3+2]=v.z}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));add(new THREE.Points(g,new THREE.PointsMaterial({color:0xaab8d8,size:1.5,sizeAttenuation:false,transparent:true,opacity:.7})))}
+  // the galactic disc: a faint two-armed spiral of stars in the plane
+  {const n=14000,a=new Float32Array(n*3),c=new Float32Array(n*3),r=lcg(4242),cA=new THREE.Color(0x8fa8ff),cB=new THREE.Color(0xffb8d8),cC=new THREE.Color(0xfff0c8),t=new THREE.Color();
+    for(let i=0;i<n;i++){const arm=i%2,rad=Math.pow(r(),.7)*520+10,ang=arm*Math.PI+rad*.011+(r()-.5)*(.5+60/rad),sp=(r()-.5)*(6+rad*.02);
+      a[i*3]=GAL_C.x+Math.cos(ang)*rad+(r()-.5)*14;a[i*3+1]=-8+sp*.6;a[i*3+2]=GAL_C.z+Math.sin(ang)*rad+(r()-.5)*14;t.copy(rad<90?cC:r()<.5?cA:cB).multiplyScalar(.35+r()*.5);c[i*3]=t.r;c[i*3+1]=t.g;c[i*3+2]=t.b}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));
+    add(new THREE.Points(g,new THREE.PointsMaterial({size:3,vertexColors:true,map:glowT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.85})))}
+  // a reference grid on the galactic plane, so heights read
+  {const G=new THREE.Group();for(let r=50;r<=300;r+=50)G.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:128},(_,i)=>new V3(GAL_C.x+Math.cos(i/128*TAU)*r,0,GAL_C.z+Math.sin(i/128*TAU)*r))),new THREE.LineBasicMaterial({color:0x5a78b8,transparent:true,opacity:.13})));
+    for(let i=0;i<12;i++){const a=i/12*TAU;G.add(line([new V3(GAL_C.x+Math.cos(a)*50,0,GAL_C.z+Math.sin(a)*50),new V3(GAL_C.x+Math.cos(a)*300,0,GAL_C.z+Math.sin(a)*300)],0x5a78b8,.08))}add(G)}
   // warp lanes
-  g.setLineDash([6,8]);g.strokeStyle='rgba(127,216,255,.35)';g.lineWidth=1.5;g.beginPath();
-  for(const [a,b] of LANES){const A=mapXY(STAR_POS[a]),B=mapXY(STAR_POS[b]);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}g.stroke();g.setLineDash([]);
-  g.font='600 11px "Chakra Petch",sans-serif';g.fillStyle='rgba(127,216,255,.6)';g.textAlign='center';
-  for(const [a,b] of LANES){const A=mapXY(STAR_POS[a]),B=mapXY(STAR_POS[b]),d=STAR_POS[a].distanceTo(STAR_POS[b]);g.fillText(fmtD(d)+' · ~'+Math.round(d/WARP_V+4)+'s warp',(A[0]+B[0])/2,(A[1]+B[1])/2-5)}
-  const tb=targets[target];
-  for(let s=0;s<5;s++){const [cx,cy]=mapXY(STAR_POS[s]),k=MAPK(s),star=stars.find(b=>b.sys===s);
-    const gl=g.createRadialGradient(cx,cy,0,cx,cy,30);gl.addColorStop(0,SYS_COL[s]);gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.beginPath();g.arc(cx,cy,30,0,TAU);g.fill();
-    g.strokeStyle='rgba(125,155,210,.28)';g.lineWidth=1;for(const P of planets)if(P.sys===s){g.beginPath();g.arc(cx,cy,P.d.d*k,0,TAU);g.stroke()}
-    for(const b of bodies)if(b.planet&&b.sys===s){const x=cx+(b.pos.x-STAR_POS[s].x)*k,y=cy+(b.pos.z-STAR_POS[s].z)*k,big=b.name==='Expectation';g.fillStyle=tb===b?'#7fd8ff':big?'#ffd27a':'#cfd8e6';g.beginPath();g.arc(x,y,big?5:2.4,0,TAU);g.fill();
-      mapHits.push({x,y,r:7,b,label:b.name});if(big||tb===b){g.fillStyle=big?'#ffd27a':'#7fd8ff';g.font='600 11px "Chakra Petch",sans-serif';g.textAlign='left';g.fillText(b.name,x+7,y+4)}}
-    g.fillStyle='#fff';g.beginPath();g.arc(cx,cy,4,0,TAU);g.fill();
-    g.font='700 15px Syncopate,sans-serif';g.textAlign='center';g.fillStyle=SYS_COL[s];g.fillText(SYS_NAMES[s].toUpperCase(),cx,cy+(s===1||s===4?-58:66));
-    g.font='600 11px "Chakra Petch",sans-serif';g.fillStyle='rgba(220,230,245,.7)';g.fillText(['Home system · Regal, the capital','Bastion Station · 4 worlds','Expectation, the city world','Vaelith space · the Radiant Vigil','Home of the Kull · 120k above the plane'][s],cx,cy+(s===1||s===4?-44:80));
-    if(star)mapHits.push({x:cx,y:cy,r:16,b:star,label:star.name});
-    const so=siteOfSys(s);if(so){const p=so.body.pos,x=cx+(p.x-STAR_POS[s].x)*k,y=cy+(p.z-STAR_POS[s].z)*k;g.fillStyle=tb===so.body?'#7fd8ff':'#7dffb0';g.fillRect(x-4,y-4,8,8);g.textAlign='left';g.fillText(so.name,x+8,y+12);mapHits.push({x,y,r:9,b:so.body,label:so.name})}
-    for(const z of ZONES)if(z.sys===s){const x=cx+(z.c.x-STAR_POS[s].x)*k,y=cy+(z.c.z-STAR_POS[s].z)*k;g.strokeStyle='rgba(255,90,61,.8)';g.beginPath();g.arc(x,y,Math.max(4,z.R*k),0,TAU);g.stroke()}
-    if(tb&&tb.sun&&tb===star){g.strokeStyle='#7fd8ff';g.lineWidth=2;g.beginPath();g.arc(cx,cy,20,0,TAU);g.stroke()}
-  }
-  drawFleetMap(g);
-  // you are here
-  const here=inStation?curSite.body.pos:ship.position;const ns=nearestStar(here);let px,py;
-  if(ns.d<SYS_NEAR(ns.b.sys)){const [cx,cy]=mapXY(STAR_POS[ns.b.sys]),k=MAPK(ns.b.sys);px=cx+(here.x-ns.b.pos.x)*k;py=cy+(here.z-ns.b.pos.z)*k}else[px,py]=mapXY(here);
-  const pulse=4+2*Math.sin(performance.now()/200);g.strokeStyle='#9dff9d';g.lineWidth=2;g.beginPath();g.arc(px,py,pulse+4,0,TAU);g.stroke();g.fillStyle='#9dff9d';g.beginPath();g.arc(px,py,3.5,0,TAU);g.fill();
-  g.font='700 11px "Chakra Petch",sans-serif';g.textAlign='left';g.fillText('YOU',px+10,py-8);
-  // legend
-  g.textAlign='left';g.font='600 11px "Chakra Petch",sans-serif';[['#7dffb0','■ landing site'],['#ff5a3d','○ combat zone'],['#9dff9d','● you'],['#ffc46b','▲ your freighters · dotted: their routes'],['#7fd8ff','dashed: warp lanes']].forEach(([c,t],i)=>{g.fillStyle=c;g.fillText(t,14,H-77+i*15)});
-  // side panel: location, target, cargo, jobs, trade notes
-  const used=cargoUsed(),cap=cargoCap(),loc=inStation?curSite.name:(ns.d<SYS_NEAR(ns.b.sys)?SYS_NAMES[ns.b.sys]+' system':'Deep space between systems');
+  for(const [a,b] of LANES)add(line([mapP(STAR_POS[a]),mapP(STAR_POS[b])],0x7fd8ff,.45,3));
+  // stars: glow, core, and a drop line to the plane
+  for(let s=0;s<5;s++){const p=mapP(STAR_POS[s]),col=new THREE.Color(SYS_COL[s]);const g=add(spr(glowT,col,13,false,.9,true));g.position.copy(p);const k=add(spr(glowT,0xffffff,5,false,1,true));k.position.copy(p);
+    if(Math.abs(p.y)>1){add(line([p,new V3(p.x,0,p.z)],col.getHex(),.45,1.5));const f=add(spr(ringT,col,6,false,.5));f.position.set(p.x,0,p.z)}}
+  // orbits, worked out from each planet's own orbital plane
+  for(const P of planets){const s=P.sys,pv=P.pivot;pv.updateMatrixWorld(true);const pts=[];for(let i=0;i<=128;i++){const v=new V3(Math.cos(i/128*TAU)*P.d.d,0,Math.sin(i/128*TAU)*P.d.d).applyMatrix4(pv.matrixWorld);pts.push(mapP(v))}add(line(pts,0x7d9bd0,.32))}
+  // combat zones
+  for(const z of ZONES){const m=add(new THREE.Mesh(new THREE.IcosahedronGeometry(1,2),new THREE.MeshBasicMaterial({color:0xff5a3d,wireframe:true,transparent:true,opacity:.22})));m.position.copy(mapP(z.c));m.scale.setScalar(clamp(z.R*MU*sysK(z.sys),.4,SYS_R*.18))}
+  // live markers
+  const PL=bodies.filter(b=>b.planet).map(b=>({b,m:add(spr(discT,bodyCol(b),b.name==='Expectation'?.028:.018,true))})),
+    ST=SITES.map(x=>({x,m:add(spr(boxT,0x7dffb0,.022,true))})),
+    you=add(spr(ringT,0x9dff9d,.05,true)),youC=add(spr(discT,0x9dff9d,.014,true)),tgt=add(spr(ringT,0x7fd8ff,.042,true)),
+    youDrop=add(line([new V3(),new V3()],0x9dff9d,.5)),fleet=new THREE.Group();add(fleet);
+  M3={R,S,C,PL,ST,you,youC,tgt,youDrop,fleet,triT,spr,line,last:0,side:0,fleetT:-1,raf:0,w:0,h:0}}
+// where you are: your ship, the station you are in, or the world you are walking on
+function mapHere(){return SURF.on&&SURF.body?SURF.body.pos:inStation&&curSite?curSite.body.pos:ship.position}
+function mapGo(p,d){MV.gf.copy(p);MV.gdist=d}
+function mapFocusSys(s){mapGo(mapP(STAR_POS[s]),SYS_R*2.7)}
+function mapFrame(now){if(!M3)return;const T=M3,R=T.R,C=T.C,cv=$('mapGL'),ov=$('mapC');
+  if(!mapOpen||mapView!=='g'){T.raf=0;return}T.raf=requestAnimationFrame(mapFrame);
+  const dt=Math.min(.1,(now-(T.last||now))/1000);T.last=now;
+  const w=cv.clientWidth|0,h=cv.clientHeight|0;if(!w||!h)return;const dpr=Math.min(2,devicePixelRatio||1);
+  if(w!==T.w||h!==T.h){T.w=w;T.h=h;R.setSize(w,h,false);ov.width=w*dpr;ov.height=h*dpr;C.aspect=w/h;C.updateProjectionMatrix()}
+  // ease the camera toward where it is headed
+  const k=1-Math.exp(-dt*7);MV.yaw+=(MV.gyaw-MV.yaw)*k;MV.pitch+=(MV.gpitch-MV.pitch)*k;MV.dist*=Math.pow(MV.gdist/MV.dist,k);MV.f.lerp(MV.gf,k);
+  C.position.set(MV.f.x+Math.sin(MV.yaw)*Math.cos(MV.pitch)*MV.dist,MV.f.y+Math.sin(MV.pitch)*MV.dist,MV.f.z+Math.cos(MV.yaw)*Math.cos(MV.pitch)*MV.dist);C.lookAt(MV.f);C.updateMatrixWorld();
+  for(const o of T.PL)mapP(o.b.pos,o.m.position);for(const o of T.ST)mapP(o.x.body.pos,o.m.position);
+  const yp=mapP(mapHere()),pulse=.05+.012*Math.sin(now/200);T.you.position.copy(yp);T.youC.position.copy(yp);T.you.scale.setScalar(pulse);
+  {const a=T.youDrop.geometry.attributes.position;a.setXYZ(0,yp.x,yp.y,yp.z);a.setXYZ(1,yp.x,0,yp.z);a.needsUpdate=true;T.youDrop.visible=Math.abs(yp.y)>1.5}
+  const tb=targets[target];T.tgt.visible=!!(tb&&tb.pos);if(T.tgt.visible)mapP(tb.pos,T.tgt.position);
+  // your freighters, rebuilt twice a second
+  const CC=CO();if(now-T.fleetT>500){T.fleetT=now;const F=T.fleet;while(F.children.length){const c=F.children.pop();c.geometry&&c.geometry.dispose();c.material.dispose()}T.fl=[];
+    if(CC)for(const s of CC.ships){const L=legOf(s),st=s===HELM?'helm':fleetPos(s,_fa),p=mapP(s===HELM?ship.position:st?_fa:siteFrame(L?L.to:s.site).a);
+      const m=T.spr(T.triT,s===HELM?0x9dff9d:0xffc46b,.02,true);m.position.copy(p);F.add(m);
+      if(L&&(st==='transit'||st==='helm'))F.add(T.line([p,mapP(siteFrame(L.to).a)],0xffc46b,.7,.8));
+      T.fl.push({s,p,tag:!L?'moored':st==='helm'?'you are flying':st==='transit'?'ETA '+hmOf(L.arrive)+' → '+siteName(L.to):st==='queued'?'in queue · docks '+hmOf(L.dockAt-svOf(s)):'unloading'})}}
+  R.render(T.S,C);
+  // labels and click targets, drawn flat on top
+  const g=ov.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);mapHits=[];const v=new V3();
+  const scr=p=>{v.copy(p).project(C);return v.z<1&&v.z>-1&&Math.abs(v.x)<1.3&&Math.abs(v.y)<1.3?[(v.x+1)/2*w,(1-v.y)/2*h]:null},camD=p=>C.position.distanceTo(p);
+  const txt=(t,x,y,font,col,al='left')=>{g.font=font;g.textAlign=al;g.lineWidth=3;g.strokeStyle='rgba(2,4,12,.85)';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)};
+  const galaxy=MV.dist>140;
+  if(galaxy)for(const [a,b] of LANES){const A=mapP(STAR_POS[a]),B=mapP(STAR_POS[b]),q=scr(A.clone().add(B).multiplyScalar(.5)),d=STAR_POS[a].distanceTo(STAR_POS[b]);if(q)txt(fmtD(d)+' · ~'+Math.round(d/WARP_V+4)+'s warp',q[0],q[1]-4,'600 11px "Chakra Petch",sans-serif','rgba(127,216,255,.75)','center')}
+  for(let s=0;s<5;s++){const p=mapP(STAR_POS[s]),q=scr(p);if(!q)continue;const star=stars.find(b=>b.sys===s),near=camD(p)<SYS_R*6;
+    txt(SYS_NAMES[s].toUpperCase(),q[0],q[1]+(near?-40:30),'700 '+(near?17:14)+'px Syncopate,sans-serif',SYS_COL[s],'center');txt(SYS_SUB[s],q[0],q[1]+(near?-25:45),'600 11px "Chakra Petch",sans-serif','rgba(220,230,245,.75)','center');
+    if(star)mapHits.push({x:q[0],y:q[1],r:16,b:star,label:star.name,sys:s});if(tb===star){g.strokeStyle='#7fd8ff';g.lineWidth=2;g.beginPath();g.arc(q[0],q[1],18,0,TAU);g.stroke()}}
+  for(const o of T.PL){const q=scr(o.m.position);if(!q)continue;const b=o.b,big=b.name==='Expectation'||b.name==='Regal',show=tb===b||camD(o.m.position)<SYS_R*5||(big&&MV.dist<260);
+    if(show)txt(b.name,q[0]+8,q[1]+4,'600 '+(big?12:11)+'px "Chakra Petch",sans-serif',tb===b?'#7fd8ff':big?'#ffd27a':'#dfe6f2');mapHits.push({x:q[0],y:q[1],r:8,b,label:b.name,sys:b.sys})}
+  for(const o of T.ST){const q=scr(o.m.position);if(!q)continue;if(MV.dist<260||tb===o.x.body)txt(o.x.name,q[0]+9,q[1]+13,'600 11px "Chakra Petch",sans-serif',tb===o.x.body?'#7fd8ff':'#7dffb0');mapHits.push({x:q[0],y:q[1],r:9,b:o.x.body,label:o.x.name,sys:o.x.sys})}
+  (T.fl||[]).forEach((f,i)=>{const q=scr(f.p);if(!q)return;txt(f.s.name+' · '+f.tag,q[0]+9,q[1]+(i%2?14:-6),'600 10px "Chakra Petch",sans-serif','#ffc46b');mapHits.push({x:q[0],y:q[1],r:8,fs:f.s.id,label:f.s.name})});
+  {const q=scr(yp);if(q)txt(SURF.on?'YOU · on '+SURF.w.name:'YOU',q[0]+12,q[1]-9,'700 11px "Chakra Petch",sans-serif','#9dff9d')}
+  // legend and controls hint
+  [['#7dffb0','■ station or port'],['#ff5a3d','◌ combat zone'],['#9dff9d','◎ you'],['#ffc46b','▲ your freighters · line: their route'],['#7fd8ff','dashed: warp lanes · lines down: height above the plane']].forEach(([c,t],i)=>txt(t,12,h-80+i*15,'600 11px "Chakra Petch",sans-serif',c));
+  txt('Drag to turn · right-drag to pan · wheel to zoom · double-click a system to fly in',w-12,h-10,'600 11px "Chakra Petch",sans-serif','rgba(220,230,245,.6)','right');
+  if(now-T.side>1000){T.side=now;mapSide()}}
+function mapSide(){const tb=targets[target],ns=nearestStar(mapHere()),used=cargoUsed(),cap=cargoCap(),loc=SURF.on?'On the surface of '+SURF.w.name:inStation?curSite.name:(ns.d<SYS_NEAR(ns.b.sys)?SYS_NAMES[ns.b.sys]+' system':'Deep space between systems');
   let h=`<h4>LOCATION</h4><p><b>${loc}</b>${tb?`<br>Target: <b>${tb.name}</b>`:''}</p><h4>CARGO HOLD · ${used} / ${cap}</h4>`;
   const items=Object.entries(prof.cargo);h+=items.length?'<ul>'+items.map(([g2,q])=>`<li><b>${q}</b> × ${GOODS[g2].name}${prof.cost[g2]?` <span>(paid ${fmtC(prof.cost[g2])})</span>`:''}</li>`).join('')+'</ul>':'<p>Empty.</p>';
   h+='<h4>FREIGHT JOBS</h4>'+(prof.jobs.length?'<ul>'+prof.jobs.map(j=>`<li>${j.name} · ${j.units}u → <b>${siteName(j.to)}</b> · ${fmtC(j.pay)} cr</li>`).join('')+'</ul>':'<p>None. Freight boards at every trading hub.</p>');
   h+=fleetSide();
   h+='<h4>WHAT EACH MARKET SELLS CHEAP</h4><ul>'+HUBS.map(s=>`<li><b>${s.name}</b> (${SYS_NAMES[s.sys]}): ${hubSells(s.id).map(g2=>GOODS[g2].name).join(', ')}</li>`).join('')+'</ul><p>Buy where a good is stocked, sell where it is not.</p>';
-  $('mapSide').innerHTML=h;
-}
+  $('mapSide').innerHTML=h}
+function drawMap(){if(!M3)map3Init();if(!MV.seen){MV.seen=true;const ns=nearestStar(mapHere());if(ns.d<SYS_NEAR(ns.b.sys)){mapFocusSys(ns.b.sys);MV.f.copy(MV.gf);MV.dist=MV.gdist*3}}
+  M3.last=0;M3.fleetT=-1;M3.side=0;if(!M3.raf)M3.raf=requestAnimationFrame(mapFrame)}
+// the view buttons
+$('mapCtl').innerHTML=['<button data-mv="g">Galaxy</button>',...SYS_NAMES.map((n,s)=>`<button data-mv="${s}" style="color:${SYS_COL[s]}">${n}</button>`),'<button data-mv="you">You</button>','<button data-mv="in">+</button>','<button data-mv="out">−</button>'].join('');
+$('mapCtl').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b)return;const m=b.dataset.mv;
+  if(m==='g'){mapGo(GAL_C,340);MV.gyaw=.35;MV.gpitch=.42}else if(m==='you')mapGo(mapP(mapHere()),SYS_R*1.6);else if(m==='in')MV.gdist=Math.max(1.5,MV.gdist/1.6);else if(m==='out')MV.gdist=Math.min(1400,MV.gdist*1.6);else mapFocusSys(+m)});
+{const ov=$('mapC'),hitAt=e=>{const r=ov.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=1e9;for(const m of mapHits){const d=Math.hypot(m.x-x,m.y-y);if(d<m.r+6&&d<bd){bd=d;best=m}}return best};
+  ov.addEventListener('contextmenu',e=>e.preventDefault());
+  ov.addEventListener('pointerdown',e=>{MV.drag={x:e.clientX,y:e.clientY,b:e.button,pan:e.button===2||e.button===1||e.ctrlKey,moved:0};ov.setPointerCapture(e.pointerId)});
+  ov.addEventListener('pointermove',e=>{const D=MV.drag;if(!D)return;const dx=e.clientX-D.x,dy=e.clientY-D.y;D.x=e.clientX;D.y=e.clientY;D.moved+=Math.abs(dx)+Math.abs(dy);
+    if(D.pan){const C=M3.C,r=new V3().setFromMatrixColumn(C.matrixWorld,0),u=new V3().setFromMatrixColumn(C.matrixWorld,1),s=MV.dist*.0016;MV.gf.addScaledVector(r,-dx*s).addScaledVector(u,dy*s);MV.f.addScaledVector(r,-dx*s).addScaledVector(u,dy*s)}
+    else{MV.gyaw-=dx*.006;MV.gpitch=clamp(MV.gpitch+dy*.006,-1.5,1.5);MV.yaw=MV.gyaw;MV.pitch=MV.gpitch}});
+  ov.addEventListener('pointerup',e=>{const D=MV.drag;MV.drag=null;if(!D||D.moved>5||D.b!==0)return;const best=hitAt(e);
+    if(best&&best.fs){trackShip(best.fs);return}
+    if(best&&e.shiftKey&&devArmed){closeMap();devGoBody(best.b);return}
+    if(best){const i=targets.indexOf(best.b);if(i>=0){target=i;toast('Target set: '+best.label,2);tone(700,900,.08,'sine',.05)}}});
+  ov.addEventListener('dblclick',e=>{const best=hitAt(e);if(!best||best.fs)return;if(best.b&&best.b.sun)mapFocusSys(best.sys);else mapGo(mapP(best.b.pos),SYS_R*1.2)});
+  ov.addEventListener('wheel',e=>{e.preventDefault();MV.gdist=clamp(MV.gdist*Math.exp(e.deltaY*.0012),1.5,1400)},{passive:false})}
 let mapOpen=false,mapPrev='fly',mapView='g',devArmed=false;
-function setMapView(v){mapView=v;$('map').classList.toggle('cal',v==='cal');$('map').classList.toggle('hold',v==='hold');$('map').classList.toggle('fac',v==='fac');if(v==='fac'){$('mapTitle').textContent='FACTIONS';$('mapHint').textContent='Who runs the Eclipse galaxy, what they want, and how they see you';$('facV').innerHTML=facBody();return}if(v==='hold'){$('mapTitle').textContent='HOLDINGS';$('mapHint').textContent='Every ship, berth, room, contract and locker you have';$('holdV').innerHTML=holdBody();return}$('mapTitle').textContent=v==='cal'?'CALENDAR':'ECLIPSE GALAXY';$('mapHint').textContent=v==='cal'?'The Hegemony Reckoning · leases, berths, Golddays and holidays':devArmed?'Click to set a target · Shift-click to teleport (developer)':'Click a system or destination to set it as your target';if(v==='cal')$('calV').innerHTML=calBody();else drawMap()}
-function openMap(view='g'){if(mapOpen||fading||!(state==='fly'||state==='inside'))return;mapOpen=true;mapPrev=state;state='paused';$('map').hidden=false;if(document.pointerLockElement)document.exitPointerLock();if(view==='cal')calView=null;setMapView(view);tone(600,800,.08,'sine',.04)}
-function closeMap(){if(!mapOpen)return;mapOpen=false;$('map').hidden=true;state=mapPrev;tryLock()}
+function setMapView(v){mapView=v;$('map').classList.toggle('cal',v==='cal');$('map').classList.toggle('hold',v==='hold');$('map').classList.toggle('fac',v==='fac');if(v==='fac'){$('mapTitle').textContent='FACTIONS';$('mapHint').textContent='Who runs the Eclipse galaxy, what they want, and how they see you';$('facV').innerHTML=facBody();return}if(v==='hold'){$('mapTitle').textContent='HOLDINGS';$('mapHint').textContent='Every ship, berth, room, contract and locker you have';$('holdV').innerHTML=holdBody();return}$('mapTitle').textContent=v==='cal'?'CALENDAR':'ECLIPSE GALAXY';$('mapHint').textContent=v==='cal'?'The Hegemony Reckoning · leases, berths, Golddays and holidays':devArmed?'Click to set a target · Shift-click to teleport (developer)':'Click a world or station to set it as your target';if(v==='cal')$('calV').innerHTML=calBody();else drawMap()}
+function openMap(view='g'){if(mapOpen||fading||!(state==='fly'||state==='inside'||state==='surf'||state==='walk'))return;mapOpen=true;mapPrev=state;state='paused';$('map').hidden=false;if(document.pointerLockElement)document.exitPointerLock();if(view==='cal')calView=null;setMapView(view);tone(600,800,.08,'sine',.04)}
+function closeMap(){if(!mapOpen)return;mapOpen=false;$('map').hidden=true;state=mapPrev;relock()}
 $('mapX').addEventListener('click',closeMap);
 $('facV').addEventListener('click',e=>{const t=e.target.closest('[data-ptab]');if(t){facTab=t.dataset.ptab;$('facV').innerHTML=facBody()}});
-$('mapTabG').addEventListener('click',()=>setMapView('g'));$('mapTabH').addEventListener('click',()=>setMapView('hold'));$('mapTabF').addEventListener('click',()=>setMapView('fac'));$('mapTabC').addEventListener('click',()=>{calView=null;setMapView('cal')});
+$('mapTabG').addEventListener('click',()=>setMapView('g'));$('mapTabH').addEventListener('click',()=>setMapView('hold'));$('mapTabF').addEventListener('click',()=>setMapView('fac'));$('mapTabK').addEventListener('click',()=>{closeMap();openCompany()});$('mapTabC').addEventListener('click',()=>{calView=null;setMapView('cal')});
 $('calV').addEventListener('click',e=>{const b=e.target.closest('[data-cal]');if(!b)return;const s=+b.dataset.cal;if(!s)calView=null;else{let m=calView.m+s,y=calView.y;if(m<0){m=11;y--}if(m>11){m=0;y++}calView={y,m}}$('calV').innerHTML=calBody()});
-$('mapC').addEventListener('click',e=>{const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)*780/r.width,y=(e.clientY-r.top)*560/r.height;let best=null,bd=1e9;
-  for(const m of mapHits){const d=Math.hypot(m.x-x,m.y-y);if(d<m.r+6&&d<bd){bd=d;best=m}}
-  if(best&&best.fs){trackShip(best.fs);drawMap();return}
-  if(best&&e.shiftKey&&devArmed){closeMap();devGoBody(best.b);return}
-  if(best){const i=targets.indexOf(best.b);if(i>=0){target=i;toast('Target set: '+best.label,2);tone(700,900,.08,'sine',.05);drawMap()}}});
-setInterval(()=>{if(mapOpen&&mapView==='g')drawMap()},250);
 // ---------- developer tools: teleport anywhere, bend time, skip the grind ----------
 let devOpen=false,devPrev='fly',devTab='space';const DEV={god:false,inf:false,speed:1};
 function roomSpots(id){const L=LEVELS[id],M=L.map,acc={};
@@ -3835,7 +3919,7 @@ function devBody(){const B=(lbl,a)=>`<button class="sb alt" data-dev="${a}">${lb
     <p class="note" style="text-align:left">Jumping time keeps you awake through it, so fatigue climbs too. Use “Fully rested” on the Cheats tab.</p>`}
   return h}
 function openDev(){if(devOpen||fading||!(state==='fly'||state==='inside'))return;devOpen=true;devArmed=true;devPrev=state;state='paused';$('dev').hidden=false;if(document.pointerLockElement)document.exitPointerLock();renderDev()}
-function closeDev(){if(!devOpen)return;devOpen=false;$('dev').hidden=true;state=devPrev;tryLock()}
+function closeDev(){if(!devOpen)return;devOpen=false;$('dev').hidden=true;state=devPrev;relock()}
 function renderDev(){$('devBody').innerHTML=devBody();$('devCr').textContent=fmtC(prof.credits)+' credits'}
 function devAct(a){const P=prof,A=act(),[k,...r]=a.split(':');let go=null;
   switch(k){
@@ -3866,8 +3950,10 @@ function devAct(a){const P=prof,A=act(),[k,...r]=a.split(':');let go=null;
 $('devBody').addEventListener('click',e=>{const t=e.target.closest('[data-devtab]');if(t){devTab=t.dataset.devtab;renderDev();return}const b=e.target.closest('[data-dev]');if(b)devAct(b.dataset.dev)});
 $('devX').addEventListener('click',closeDev);
 /* ---------- input ---------- */
-function setPause(p){if(state==='title'||state==='landed'||state==='shop'||fading)return;if(p&&state!=='paused'){prevState=state;state='paused';$('pause').hidden=false;if(document.pointerLockElement)document.exitPointerLock()}else if(!p&&state==='paused'){state=prevState;$('pause').hidden=true;tryLock()}}
+function setPause(p){if(state==='title'||state==='landed'||state==='shop'||fading)return;if(p&&state!=='paused'){prevState=state;state='paused';$('pause').hidden=false;if(document.pointerLockElement)document.exitPointerLock()}else if(!p&&state==='paused'){state=prevState;$('pause').hidden=true;relock()}}
 let prevState='fly';
+let escRelock=false,escT=0;
+function relock(){if(keys.Escape){escRelock=true;return}tryLock()}
 function tryLock(){try{const r=cvs.requestPointerLock&&cvs.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 addEventListener('keydown',e=>{
   if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
@@ -3876,7 +3962,7 @@ addEventListener('keydown',e=>{
   if(state==='title'&&!$('start').hidden&&(e.code==='Enter'||e.code==='Space')){launch();return}
   if(devOpen){if(e.code==='Backquote'||e.code==='F2'||e.code==='Escape')closeDev();return}
   if((e.code==='Backquote'||e.code==='F2')&&(flying()||state==='inside')){e.preventDefault();if(state==='surf')toast('Return to orbit to use developer tools');else openDev();return}
-  if(mapOpen){if(e.code==='Escape'||(e.code==='KeyM'&&mapView==='g')||(e.code==='KeyL'&&mapView==='cal')||(e.code==='KeyB'&&mapView==='hold')||(e.code==='KeyY'&&mapView==='fac'))closeMap();else if(e.code==='KeyM')setMapView('g');else if(e.code==='KeyL')setMapView('cal');else if(e.code==='KeyB')setMapView('hold');else if(e.code==='KeyY')setMapView('fac');return}
+  if(mapOpen){if(e.code==='KeyK'){closeMap();openCompany();return}if(e.code==='Escape'||(e.code==='KeyM'&&mapView==='g')||(e.code==='KeyL'&&mapView==='cal')||(e.code==='KeyB'&&mapView==='hold')||(e.code==='KeyY'&&mapView==='fac'))closeMap();else if(e.code==='KeyM')setMapView('g');else if(e.code==='KeyL')setMapView('cal');else if(e.code==='KeyB')setMapView('hold');else if(e.code==='KeyY')setMapView('fac');return}
   if(state==='shop'){if(e.code==='KeyE'||e.code==='Escape')closePanel();return}
   if(state==='inside'||(state==='paused'&&inStation)){
     if(e.code==='KeyE'&&state==='inside')interact();
@@ -3886,15 +3972,20 @@ addEventListener('keydown',e=>{
     else if(e.code==='KeyL'&&state==='inside')openMap('cal');
     else if(e.code==='KeyB'&&state==='inside')openMap('hold');
     else if(e.code==='KeyY'&&state==='inside')openMap('fac');
+    else if(e.code==='KeyK'&&state==='inside')openCompany();
     else if(e.code==='KeyC'&&state==='inside'){fpv=!fpv;if(!fpv&&pil.pitch>-.1)pil.pitch=-.3;toast(fpv?'First-person view':'Third-person view')}
     return}
   if(state==='setdown')return;
-  if(state==='walk'){switch(e.code){case 'KeyE':footUse();break;case 'KeyG':scanToggle();break;case 'KeyT':scanMarkKey();break;case 'KeyP':case 'KeyH':case 'Escape':setPause(true);break;case 'KeyN':muted=!muted;toast(muted?'Sound off':'Sound on');break;case 'KeyC':FOOT.fp=fpv=!fpv;if(!fpv&&pil.pitch>-.1)pil.pitch=-.16;toast(fpv?'First-person view':'Third-person view');break;case 'Enter':toast('Walk back to your ship and press E to take off');break;default:if(/^Digit[1-9]$/.test(e.code))pickGun(GUN_IDS.filter(k=>myGuns().includes(k))[+e.code.slice(5)-1])}return}
+  if(state==='walk'){switch(e.code){case 'KeyE':footUse();break;case 'KeyG':scanToggle();break;case 'KeyK':openCompany();break;case 'KeyT':scanMarkKey();break;case 'KeyP':case 'KeyH':case 'Escape':setPause(true);break;case 'KeyN':muted=!muted;toast(muted?'Sound off':'Sound on');break;case 'KeyC':FOOT.fp=fpv=!fpv;if(!fpv&&pil.pitch>-.1)pil.pitch=-.16;toast(fpv?'First-person view':'Third-person view');break;case 'Enter':toast('Walk back to your ship and press E to take off');break;case 'KeyM':openMap();break;case 'KeyL':openMap('cal');break;case 'KeyB':openMap('hold');break;case 'KeyY':openMap('fac');break;default:if(/^Digit[1-9]$/.test(e.code))pickGun(GUN_IDS.filter(k=>myGuns().includes(k))[+e.code.slice(5)-1])}return}
   if(state==='surf'&&e.code==='KeyG'){scanToggle();return}
   if(state==='surf'&&e.code==='KeyT'){scanMarkKey();return}
   if(state==='surf'&&e.code==='KeyL'){landKey();return}
   if(e.code==='Enter'){planetKey();return}
-  if(state==='surf'&&['KeyJ','KeyK','KeyT','KeyU','KeyG','KeyO','KeyM','KeyL','KeyB','KeyY'].includes(e.code)){toast('Not over a planet · Enter returns to orbit');return}
+  if(state==='surf'&&e.code==='KeyM'){openMap();return}
+  if(state==='surf'&&e.code==='KeyB'){openMap('hold');return}
+  if(state==='surf'&&e.code==='KeyY'){openMap('fac');return}
+  if(state==='surf'&&e.code==='KeyK'){openCompany();return}
+  if(state==='surf'&&['KeyJ','KeyK','KeyT','KeyU','KeyG','KeyO','KeyL'].includes(e.code)){toast('Not over a planet · Enter returns to orbit');return}
   switch(e.code){
     case 'Escape':if(!locked)setPause(state!=='paused');break;
     case 'KeyC':camMode=1-camMode;break;
@@ -3914,9 +4005,9 @@ addEventListener('keydown',e=>{
     case 'KeyP':case 'KeyH':setPause(state!=='paused');break;
   }
 });
-addEventListener('keyup',e=>{keys[e.code]=false});
+addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Escape'&&escRelock){escRelock=false;escT=performance.now();tryLock()}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouseL=mouseR=false});
-document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===cvs;$('stick').style.display=locked&&!inStation&&state!=='walk'&&!(state==='paused'&&prevState==='walk')?'block':'none';if(!locked)mouseL=mouseR=false;if(was&&!locked&&(flying()||state==='dead'||state==='inside'||onFoot()))setPause(true)});
+document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===cvs;$('stick').style.display=locked&&!inStation&&state!=='walk'&&!(state==='paused'&&prevState==='walk')?'block':'none';if(!locked)mouseL=mouseR=false;if(was&&!locked&&performance.now()-escT>400&&(flying()||state==='dead'||state==='inside'||onFoot()))setPause(true)});
 document.addEventListener('mousemove',e=>{if(!locked)return;
   if(inStation||state==='walk'){pil.yaw-=e.movementX*.0025;pil.pitch=clamp(pil.pitch-e.movementY*.002,-1.45,1.35);return}
   stick.x=clamp(stick.x+e.movementX/260,-1,1);stick.y=clamp(stick.y+e.movementY/260,-1,1);const l=Math.hypot(stick.x,stick.y);if(l>1){stick.x/=l;stick.y/=l}});
@@ -4160,7 +4251,7 @@ function blockAt(i,j){const k=i+','+j;let B=cBlk.get(k);if(B)return B;if(cBlk.si
     if(big){const w=88+r(3)*24,d=88+r(4)*24,h=(70+Math.pow(r(5),2.2)*330)*(.6+hot*1.7);B.push([cx,cz,w,d,0,h*.34,m]);B.push([cx+(r(6)-.5)*14,cz+(r(7)-.5)*14,w*.68,d*.68,0,h*.78,m]);if(h>150)B.push([cx,cz,w*.4,d*.4,0,h,(m+1)%4])}
     else for(const [sx,sz,q] of [[-1,-1,8],[1,-1,12],[-1,1,16],[1,1,20]])if(r(q)>.1){const w=40+r(q+1)*12,d=40+r(q+2)*12;B.push([cx+sx*29,cz+sz*29,w,d,0,(26+Math.pow(r(q+3),2)*170)*(.6+hot*1.3),Math.floor(r(q)*3.99)])}}
   cBlk.set(k,B);return B}
-function cityH(x,z){let h=0;if(Math.hypot(x-SKYP.x,z-SKYP.z)<SKYP.r)return SKYP.h;if(x>290&&x<760&&z>-1960&&z<-1490)return yardH(x,z);for(const b of blockAt(Math.floor(x/CB),Math.floor(z/CB)))if(Math.abs(x-b[0])<b[2]/2&&Math.abs(z-b[1])<b[3]/2&&b[5]>h)h=b[5];return h}
+function cityH(x,z){let h=0;if(Math.hypot(x-SKYP.x,z-SKYP.z)<SKYP.r)return SKYP.h;{const th=townH(x,z);if(th>=0)return th}if(x>290&&x<760&&z>-1960&&z<-1490)return yardH(x,z);for(const b of blockAt(Math.floor(x/CB),Math.floor(z/CB)))if(Math.abs(x-b[0])<b[2]/2&&Math.abs(z-b[1])<b[3]/2&&b[5]>h)h=b[5];return h}
 // towers wear photographed-looking facades, laid on in metres so nothing stretches
 function cityMats(W){const o=WART.Expectation,blank=()=>cvTex(128,128,g=>{g.fillStyle='#777c88';g.fillRect(0,0,128,128);g.fillStyle='#555a66';for(let i=0;i<128;i+=16)g.fillRect(0,i,128,5)},true),win=()=>cvTex(128,128,g=>{g.fillStyle='#000';g.fillRect(0,0,128,128);for(let y=3;y<128;y+=8)for(let x=3;x<128;x+=8)if(Math.random()<.4){g.fillStyle='#ffd08a';g.fillRect(x,y,4,3)}},true);
   return ['fa','fb','fc','fd'].map((f,i)=>{const m=new THREE.MeshLambertMaterial({map:o?imgTex(o[f]):blank(),emissiveMap:o?imgTex(o[f+'e']):win(),emissive:0xffffff,emissiveIntensity:1.25,color:[0xd8d4e4,0xb8bccc,0xe4d8d0,0xa8b4cc][i]}),S=[64,52,38,58][i].toFixed(1);
@@ -4220,7 +4311,7 @@ function morePropSets(D,W,cone,cyl,ico){const R=D.rockC;if(!R&&!D.city)return nu
 function worldExtras(W,D,S,hi){W.tick=[];if(D.regal)regalCity(W,D,S);
   if(D.airless){const p=[],c=[];for(let i=0;i<2600;i++){const u=rr(-.1,1),a=rnd()*TAU,q=Math.sqrt(1-u*u);p.push(q*Math.cos(a)*7200,u*7200,q*Math.sin(a)*7200);const b=.25+Math.pow(rnd(),4)*.75;c.push(b,b,b*1.08)}const s=pointCloud(p,c,1.8,1);s.material.fog=false;hi.add(s)}
   if(!D.city)return;
-  expoYards(W,S);
+  expoYards(W,S);townBuild(W,S);
   const o=WART.Expectation,tm=new THREE.MeshLambertMaterial({color:0xd8dce8,emissive:0xffffff,emissiveIntensity:1.1});if(o){tm.map=imgTex(o.fb,THREE.RepeatWrapping,5,18);tm.emissiveMap=imgTex(o.fbe,THREE.RepeatWrapping,5,18)}else tm.emissive.setHex(0x2a2a34);
   const g=new THREE.Group();g.position.set(SKYP.x,0,SKYP.z);S.add(g);const add=(q,m,y)=>{const b=new THREE.Mesh(q,m);b.position.y=y;g.add(b);return b},gold=new THREE.MeshLambertMaterial({color:0xd8b060,emissive:0x3a2608}),grn=new THREE.MeshBasicMaterial({color:0x7dffb0});
   add(new THREE.CylinderGeometry(SKYP.r*.62,SKYP.r,SKYP.h-30,40,1),tm,(SKYP.h-30)/2);add(new THREE.CylinderGeometry(150,64,42,48),gold,SKYP.h-24);add(new THREE.TorusGeometry(152,3,8,90).rotateX(Math.PI/2),grn,SKYP.h);for(const y of [260,520,780])add(new THREE.TorusGeometry(SKYP.r*(1-.38*y/SKYP.h)+4,2,8,60).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:0xffc46b}),y);
@@ -4547,7 +4638,7 @@ function updateSurface(dt){const W=SURF.w,D=W.def;worldTime+=dt;SURF.t+=dt;W.tt.
   {const pa=dustGeo.attributes.position.array,sl=Math.min(.045,9/Math.max(1,vel.length()));for(let i=0;i<DN;i++)for(let a=0;a<3;a++){const cv=cp.getComponent(a),dr=a===1?worldTime*(D.lava?3:D.ice?-13:0):worldTime*(D.ice?9:5),w=((dustBase[i*3+a]+dr-cv)%DS+DS)%DS-DS/2+cv;pa[i*6+a]=w;pa[i*6+3+a]=w-vel.getComponent(a)*sl-(a===1?.3:0)}
     dustGeo.attributes.position.needsUpdate=true;dust.material.color.setHex(D.dust);dust.material.opacity=D.lava?.65:D.ice?.8:D.airless?0:onFoot()?(D.dry?.22:.05):clamp(vel.length()/900,.03,.25)}
   if(dmgK>0){dmgK=Math.max(0,dmgK-dt*2.2);$('dmg').style.opacity=dmgK.toFixed(2)}if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner').style.opacity=0}if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0}
-  if((W.mt=(W.mt||0)-dt)<=0){W.mt=1;settleMines();mineBuild(W);expoRefresh(W)}scanTick(dt);if(state==='walk')walkHUD();else surfHUD()}
+  if((W.mt=(W.mt||0)-dt)<=0){W.mt=1;settleMines();mineBuild(W);expoRefresh(W);townRefresh(W)}scanTick(dt);if(state==='walk')walkHUD();else surfHUD()}
 function updatePlumes(W,cp,dt){let list=[];const ci=Math.floor(cp.x/VCELL),cj=Math.floor(cp.z/VCELL);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const v=volcanoIn(ci+i,cj+j);if(v)list.push([Math.hypot(v.x-cp.x,v.z-cp.z),v])}list=list.sort((a,b)=>a[0]-b[0]).slice(0,4).map(x=>x[1]);
   for(const P of W.plumes)if(P.v&&!list.includes(P.v)){P.v=null;P.g.visible=false}
   for(const v of list)if(!W.plumes.some(P=>P.v===v)){const P=W.plumes.find(P=>!P.v);if(P){P.v=v;P.g.visible=true;P.g.position.set(v.x,v.lava,v.z);P.lake.scale.set(v.rc*.93,1,v.rc*.93);P.gl.scale.set(v.rc*5,v.rc*4,1);P.gl.position.y=60}}
@@ -4864,26 +4955,31 @@ const DEPOTS={s:{n:'Small depot',cap:2000,rent:[[5,450],[30,2100]],buy:38000,up:
   l:{n:'Freight terminal',cap:15000,rent:[[5,2400],[30,11500]],buy:210000,up:130,let:380,work:12}};
 const OFFICES={s:{n:'Office suite',staff:60,rent:[[5,900],[30,4200]],buy:120000,up:50,let:150},
   f:{n:'Office floor',staff:250,rent:[[5,2600],[30,12000]],buy:380000,up:140,let:420}};
-const OFFICE_AT={bastion:'Euclid-Creon Tower',zenith:'the Civic Towers of Expectation',ring:'the Runga Kutta ring offices'};
+const OFFICE_AT={bastion:'Euclid-Creon Tower',zenith:'the office towers of Expectation',ring:'the Runga Kutta ring offices'};
 const FACTS={chips:{n:'Chip factory',at:['bastion','zenith','ring'],rent:[[30,9000]],buy:260000,up:120,let:300,work:8,use:{silica:8,copper:2,gold:1},make:{chips:4},per:1.5,
     desc:'Etches 8 silica, 2 copper and 1 gold into 4 computer chips, about 1.5 times an hour with a full crew. Takes its inputs from your depot here and puts the chips back.'},
   ships:{n:'Shipworks line',at:['zenith'],rent:[[30,22000]],buy:650000,up:300,let:700,work:14,
     desc:'Builds ships and freighters from refined alloys, computer chips and circuitry in your depot here. Each design must be licensed from Runga Kutta or Euclid-Creon.'}};
 const SMALL_STAFF=20,PROP_AT=['bastion','zenith','ring'];
 let atOffice=null;
+// several depots and offices at one hub: each hub keeps a list of them, and their capacity adds up
+const DEP_MAX=8,OFF_MAX=8;
 const propOk=r=>!!r&&(r.own||r.until>=today())&&!r.let;
-const depOf=site=>{const C=CO();return C&&C.depots&&C.depots[site]||null};
-const depCap=site=>{const d=depOf(site);return propOk(d)?DEPOTS[d.t].cap:0};
-const offOf=site=>{const C=CO();return C&&C.offices&&C.offices[site]||null};
-const offAny=()=>PROP_AT.find(s=>propOk(offOf(s)))||null;
+function propList(B,site){if(!B)return [];let v=B[site];if(!v)return [];if(!Array.isArray(v)){const C=CO();v=B[site]=[Object.assign({id:C.nid++},v)]}return v}
+const depsOf=site=>{const C=CO();return C?propList(C.depots,site):[]};
+const offsOf=site=>{const C=CO();return C?propList(C.offices,site):[]};
+const depOf=site=>depsOf(site).find(propOk)||depsOf(site)[0]||null;
+const depCap=site=>depsOf(site).filter(propOk).reduce((a,d)=>a+DEPOTS[d.t].cap,0)+hqCap(site);
+const offOf=site=>offsOf(site).find(propOk)||offsOf(site)[0]||null;
+const offAny=()=>PROP_AT.find(s=>propOk(offOf(s))||hqOf(s))||null;
 const hasManager=()=>{const C=CO();return !!C&&C.crew.some(c=>c.role==='manager')};
-const staffCap=()=>{const C=CO();if(!C)return 0;if(!hasManager())return SMALL_STAFF;let n=SMALL_STAFF;for(const s of PROP_AT){const o=offOf(s);if(propOk(o))n=Math.max(n,OFFICES[o.t].staff)}return n};
+const staffCap=()=>{const C=CO();if(!C)return 0;if(!hasManager())return SMALL_STAFF;let n=SMALL_STAFF;for(const s of PROP_AT)for(const o of offsOf(s))if(propOk(o))n+=OFFICES[o.t].staff;return n+hqStaff()};
 const bigCo=()=>{const C=CO();return !!C&&C.crew.length>SMALL_STAFF};
-const canManage=()=>!bigCo()||(!!atOffice&&propOk(offOf(atOffice)));
+const canManage=()=>!bigCo()||(!!atOffice&&(propOk(offOf(atOffice))||!!hqOf(atOffice)));
 const postWorkers=p=>{const C=CO();return C?C.crew.filter(c=>c.post===p):[]};
 const factOf=id=>{const C=CO();return C&&(C.facts||[]).find(f=>f.id===+id)};
 const postName=p=>{if(!p)return '';if(p==='o')return 'Head office';if(p[0]==='d')return 'Depot · '+siteName(p.slice(2));const f=factOf(p.slice(2));return f?FACTS[f.k].n+' · '+siteName(f.site):'—'};
-const postNeed=p=>{if(p[0]==='d'){const d=depOf(p.slice(2));return d?DEPOTS[d.t].work:0}const f=factOf(p.slice(2));return f?FACTS[f.k].work:0};
+const postNeed=p=>{if(p[0]==='d')return depsOf(p.slice(2)).filter(propOk).reduce((a,d)=>a+DEPOTS[d.t].work,0);const f=factOf(p.slice(2));return f?FACTS[f.k].work:0};
 const crewFactor=p=>{const w=postWorkers(p),need=postNeed(p);if(!need)return 0;return Math.min(1.2,w.reduce((a,c)=>a+.7+.1*c.skill,0)/need)};
 // freighters unload faster at hubs where you have a staffed depot
 const depMul=site=>{if(isP(site))return 1;if(!propOk(depOf(site)))return 1.25;return 1.15-.5*crewFactor('d:'+site)};
@@ -4892,13 +4988,14 @@ const hullPrice=t=>(SHIPS[t]||FREIGHTERS[t]).price,hullName=t=>(SHIPS[t]||FREIGH
 const hullNeed=t=>{const p=hullPrice(t);return {alloys:Math.ceil(p/250),chips:Math.ceil(p/1200),circuits:Math.ceil(p/1500)}};
 const hullHours=t=>Math.round(6+hullPrice(t)/4000);
 const ipFee=t=>Math.round(hullPrice(t)*1.5),ipMin=t=>hullMaker(t)==='ec'?20:-20,royalty=t=>Math.round(hullPrice(t)*.08);
-const hullSale=t=>Math.round(hullPrice(t)*.95*repSellMul(hullMaker(t)||'ind'));
-function propFix(){const C=CO();if(!C)return;C.depots=C.depots||{};C.offices=C.offices||{};C.facts=C.facts||[];C.hulls=C.hulls||[];C.ip=C.ip||{};
+const hullSale=t=>Math.round(hullPrice(t)*.95);
+function propFix(){const C=CO();if(!C)return;C.depots=C.depots||{};C.offices=C.offices||{};C.facts=C.facts||[];C.hulls=C.hulls||[];C.ip=C.ip||{};C.bld=C.bld||{};
+  for(const s in C.depots)propList(C.depots,s);for(const s in C.offices)propList(C.offices,s);for(const o of C.offices.zenith||[])if(!o.b)o.b='civ';
   // the old free warehouses become a free month in a small depot
-  for(const h of HUBS)if(!C.depots[h.id]&&stockUsed(whOf(h.id))){C.depots[h.id]={t:'s',own:0,until:today()+30};coLog('Warehouse at '+h.name+' became a small depot · first 30 days free',0)}}
+  for(const h of HUBS)if(!depsOf(h.id).length&&stockUsed(whOf(h.id))&&!hqCap(h.id)){C.depots[h.id]=[{id:C.nid++,t:'s',own:0,until:today()+30}];coLog('Warehouse at '+h.name+' became a small depot · first 30 days free',0)}}
 // per game day: upkeep on what you own, rent from what you let out
 function propDaily(d){const C=CO();let up=0,inc=0;const each=(r,T,key)=>{if(!r||!r.own)return;up+=T.up;if(r.let&&unitHash(d,key)<.75)inc+=T.let};
-  for(const s in C.depots)each(C.depots[s],DEPOTS[C.depots[s].t],'dep'+s);for(const s in C.offices)each(C.offices[s],OFFICES[C.offices[s].t],'off'+s);for(const f of C.facts)each(f,FACTS[f.k],'fac'+f.id);
+  propFix();for(const s in C.depots)for(const r of C.depots[s])each(r,DEPOTS[r.t],'dep'+r.id);for(const s in C.offices)for(const r of C.offices[s])each(r,OFFICES[r.t],'off'+r.id);for(const k in C.bld)each({own:1,let:C.bld[k].use==='let'},TOWERS[k],'bld'+k);for(const f of C.facts)each(f,FACTS[f.k],'fac'+f.id);
   if(up){C.cash-=up;coLog('Upkeep on company property',-up)}if(inc){C.cash+=inc;C.earned=(C.earned||0)+inc;coLog('Rent from property let to other companies',inc)}}
 // factories: chips by the batch, ships hull by hull
 function settleFacts(){const C=CO();if(!C||!C.facts)return;for(const f of C.facts){const h=(prof.clock-(f.t||prof.clock))/60;f.t=prof.clock;if(h<=0||!propOk(f))continue;const F=FACTS[f.k],w=whOf(f.site),k=crewFactor('f:'+f.id);if(!k){f.state='No workers';continue}
@@ -4911,18 +5008,30 @@ function settleFacts(){const C=CO();if(!C||!C.facts)return;for(const f of C.fact
     f.line.left-=h*k;f.state='Building a '+hullName(f.line.t)+' · '+Math.max(0,Math.ceil(f.line.left))+' h to go';
     if(f.line.left<=0){const t=f.line.t,r=royalty(t),m=hullMaker(t);C.cash-=r;C.hulls.push({t,site:f.site,id:C.nid++});f.made=(f.made||0)+1;coLog('Finished a '+hullName(t)+' · royalty to '+FACTIONS[m].name,-r);repAdd(m,1,'Built one of their designs under licence',true);
       toast('Your shipworks finished a '+hullName(t)+' · sell it or put it to work',4);f.line.go=0;f.state='Finished a '+hullName(t)+(f.line.rep?' · starting the next':'');if(!f.line.rep)f.line=null}}}
-function rentBtns(kind,key,T,r){const C=CO();return T.rent.map(([d,p],i)=>sbtn((r&&!r.own?'Renew ':'Rent ')+d+' days · '+fmtC(p)+' cr','cxPRent',kind+'|'+key+'|'+i,C.cash<p,!r)).join(' ')}
-function propCard(kind,site){const C=CO(),isD=kind==='d',R=isD?depOf(site):offOf(site),TT=isD?DEPOTS:OFFICES,T=R&&TT[R.t],mg=canManage();
-  let h=`<div class="it${propOk(R)?' own':''}"><h3>${isD?'Depot':'Office'} · ${siteName(site)}</h3><p>`;
-  if(!R){h+=isD?'None. Without a depot your freighters must sell their cargo straight to the exchange, and you cannot buy into storage here.':'None. Business offices are in '+(OFFICE_AT[site]||siteName(site))+'.';h+='</p><div>'+Object.entries(TT).map(([k,X])=>`<div style="margin:6px 0"><b>${X.n}</b> · ${isD?fmtC(X.cap)+' units · needs '+X.work+' depot workers':'room for '+X.staff+' employees'}<br>`+X.rent.map(([d,p],i)=>sbtn('Rent '+d+' days · '+fmtC(p),'cxPNew',kind+'|'+site+'|'+k+'|'+i,C.cash<p)).join(' ')+' '+sbtn('Buy · '+fmtC(X.buy),'cxPBuy',kind+'|'+site+'|'+k,C.cash<X.buy)+'</div>').join('')+'</div></div>';return h}
-  h+=`<b>${T.n}</b> · ${R.own?'owned · upkeep '+T.up+' cr a day':R.until>=today()?'rented through '+dayStr(R.until):'<span style="color:#ff8a6b">rent lapsed '+dayStr(R.until)+'</span>'}${R.let?' · <span style="color:#ffd27a">let to another company</span>':''}`;
-  if(isD){const w=postWorkers('d:'+site);h+=`<br>Stored ${fmtC(stockUsed(whOf(site)))} / ${fmtC(T.cap)} · ${w.length} of ${T.work} depot workers · unloading ${Math.round(100/depMul(site))}% speed`}
-  h+='</p>'+(R.own?'':rentBtns(kind,site,T,R)+' ')+(R.own?sbtn(R.let?'Stop letting it':'Let it out · about '+T.let+' cr a day','cxPLet',kind+'|'+site,!R.let&&isD&&stockUsed(whOf(site))>0):'')+
-    (R.own?' '+sbtn('Sell · '+fmtC(Math.round(T.buy*.7)),'cxPSell',kind+'|'+site,!mg||(isD&&stockUsed(whOf(site))>0)):(R.until>=today()?' '+sbtn('Give it up','cxPEnd',kind+'|'+site,!mg||(isD&&stockUsed(whOf(site))>0)):''))+
-    (!isD&&propOk(R)&&atOffice!==site&&inStation&&curSite.id===site?' '+sbtn('Go up to your office','cxPOff',site,false,true):'')+
-    (isD&&!R.own?' '+sbtn('Buy it outright · '+fmtC(T.buy),'cxPBuy',kind+'|'+site+'|'+R.t,C.cash<T.buy):'')+
-    (isD&&R.t!=='l'&&propOk(R)?' '+sbtn('Move up to a '+DEPOTS[R.t==='s'?'m':'l'].n.toLowerCase(),'cxPUp',site,false):'');
+function rentBtns(kind,key,T,r){const C=CO();return T.rent.map(([d,p],i)=>sbtn((r&&!r.own?'Renew ':'Rent ')+d+' days · '+fmtC(p)+' cr','cxPRent',kind+'|'+key+'|'+r.id+'|'+i,C.cash<p,!propOk(r))).join(' ')}
+const propWhere=(kind,site,r)=>kind==='o'&&site==='zenith'&&r&&r.b&&TOWERS[r.b]?TOWERS[r.b].name:siteName(site);
+// one depot or office you hold
+function propCard(kind,site,R){const C=CO(),isD=kind==='d',T=(isD?DEPOTS:OFFICES)[R.t],mg=canManage(),k3=kind+'|'+site+'|'+R.id,rest=isD?depCap(site)-(propOk(R)?T.cap:0):0,full=isD&&stockUsed(whOf(site))>rest;
+  let h=`<div class="it${propOk(R)?' own':''}"><h3>${T.n} · ${propWhere(kind,site,R)}</h3><p>${R.own?'Owned · upkeep '+T.up+' cr a day':R.until>=today()?'Rented through '+dayStr(R.until):'<span style="color:#ff8a6b">Rent lapsed '+dayStr(R.until)+'</span>'}${R.let?' · <span style="color:#ffd27a">let to another company</span>':''}`;
+  h+=isD?`<br>${fmtC(T.cap)} units · needs ${T.work} depot workers`:`<br>Room for ${T.staff} employees`;
+  h+='</p>'+(R.own?'':rentBtns(kind,site,T,R)+' ')+(R.own?sbtn(R.let?'Stop letting it':'Let it out · about '+T.let+' cr a day','cxPLet',k3,!R.let&&full):'')+
+    (R.own?' '+sbtn('Sell · '+fmtC(Math.round(T.buy*.7)),'cxPSell',k3,!mg||full):(R.until>=today()?' '+sbtn('Give it up','cxPEnd',k3,!mg||full):''))+
+    (!isD&&propOk(R)&&site!=='zenith'&&atOffice!==site&&inStation&&curSite.id===site?' '+sbtn('Go up to your office','cxPOff',site,false,true):'')+
+    (!isD&&propOk(R)&&site==='zenith'?'<p class="note" style="text-align:left;margin:4px 0">Your offices are on the office floor of '+propWhere(kind,site,R)+' · walk in from the street.</p>':'')+
+    (!R.own?' '+sbtn('Buy it outright · '+fmtC(T.buy),'cxPBuyR',k3,C.cash<T.buy):'')+
+    (isD&&R.t!=='l'&&propOk(R)?' '+sbtn('Move up to a '+DEPOTS[R.t==='s'?'m':'l'].n.toLowerCase(),'cxPUp',site+'|'+R.id,false):'');
   return h+'</div>'}
+// taking on another depot or office here
+function propAddCard(kind,site,tw){const C=CO(),isD=kind==='d',TT=isD?DEPOTS:OFFICES,L=isD?depsOf(site):offsOf(site),n=L.length,max=isD?DEP_MAX:OFF_MAX,b=kind==='o'&&site==='zenith'?(tw||'civ'):'';
+  let h=`<div class="it"><h3>${n?(isD?'Another depot':'Another office'):(isD?'Depot':'Office')} · ${b?TOWERS[b].name:siteName(site)}</h3><p>`;
+  h+=isD?(n?'Depots here share one store: their space adds up, and so do the depot workers they need.':'None yet. Without a depot your freighters must sell their cargo straight to the exchange, and you cannot buy into storage here.')
+    :(n?'Each office adds room for more employees.':'Business offices let your company grow past '+SMALL_STAFF+' employees and are where a big company is run from.')+(b&&!tw?' Offices in Expectation are in its office towers; this desk leases in '+TOWERS[b].name+'. Lease at a tower’s own front desk to choose another.':'');
+  if(n>=max)return h+`<br><b>You hold ${max} here, the most a hub will lease to one company.</b></p></div>`;
+  h+='</p>'+Object.entries(TT).map(([k,X])=>`<div style="margin:6px 0"><b>${X.n}</b> · ${isD?fmtC(X.cap)+' units · needs '+X.work+' depot workers':'room for '+X.staff+' employees'}<br>`+X.rent.map(([d,p],i)=>sbtn('Rent '+d+' days · '+fmtC(p),'cxPNew',kind+'|'+site+'|'+k+'|'+i+'|'+b,C.cash<p)).join(' ')+' '+sbtn('Buy · '+fmtC(X.buy),'cxPBuy',kind+'|'+site+'|'+k+'|'+b,C.cash<X.buy)+'</div>').join('');
+  return h+'</div>'}
+function propCards(kind,site,tw){const L=(kind==='d'?depsOf(site):offsOf(site)).filter(r=>!tw||r.b===tw);let h='';
+  if(kind==='d'&&L.length){const w=postWorkers('d:'+site);h+=`<div class="it own"><h3>Storage at ${siteName(site)}</h3><p>Stored ${fmtC(stockUsed(whOf(site)))} / ${fmtC(depCap(site))}${hqCap(site)?' (including '+fmtC(hqCap(site))+' in your building)':''} · ${w.length} of ${postNeed('d:'+site)} depot workers · unloading ${Math.round(100/depMul(site))}% speed</p></div>`}
+  return h+L.map(r=>propCard(kind,site,r)).join('')+propAddCard(kind,site,tw)}
 function factCard(f){const C=CO(),F=FACTS[f.k],w=postWorkers('f:'+f.id),mg=canManage();
   let h=`<div class="it${propOk(f)?' own':''}"><h3>${F.n} · ${siteName(f.site)}</h3><p>${f.own?'Owned · upkeep '+F.up+' cr a day':f.until>=today()?'Rented through '+dayStr(f.until):'<span style="color:#ff8a6b">Rent lapsed</span>'}${f.let?' · let to another company':''}<br>${w.length} of ${F.work} factory workers · ${f.state||'Starting up'}${f.made?' · '+fmtC(f.made)+' made so far':''}</p>`;
   if(f.k==='ships'){const types=Object.keys(SHIPS).concat(Object.keys(FREIGHTERS)).filter(t=>hullMaker(t));
@@ -4933,11 +5042,11 @@ function factCard(f){const C=CO(),F=FACTS[f.k],w=postWorkers('f:'+f.id),mg=canMa
 function staffLine(){const C=CO(),cap=staffCap();return `<p class="note" style="text-align:left">Employees <b>${C.crew.length} / ${cap}</b>${cap===SMALL_STAFF?' · to grow past '+SMALL_STAFF+' you need a business office and a business manager (hire one at a labour exchange)':' · '+(hasManager()?'business manager on staff':'')}. ${bigCo()?(canManage()?'<b style="color:#7dffb0">You are in your office: full control.</b>':'Firing staff and selling property must be done from your business office.'):'As a small business you can run everything from any Coms Hub or company desk.'}</p>`}
 function propBody(onlySite){const C=CO();if(!C)return noCoNote();propFix();settleFacts();
   let B=staffLine()+treasuryRow();
-  for(const s of (onlySite?[onlySite]:HUBS.map(h=>h.id))){const fs=C.facts.filter(f=>f.site===s);B+=`<h4>${siteName(s).toUpperCase()}</h4><div class="grid">`+propCard('d',s)+(PROP_AT.includes(s)?propCard('o',s):'')+fs.map(factCard).join('');
+  for(const s of (onlySite?[onlySite]:HUBS.map(h=>h.id))){const fs=C.facts.filter(f=>f.site===s);B+=`<h4>${siteName(s).toUpperCase()}</h4><div class="grid">`+propCards('d',s)+(PROP_AT.includes(s)?propCards('o',s):'')+(s==='zenith'?bldCards():'')+fs.map(factCard).join('');
     const can=Object.entries(FACTS).filter(([k,F])=>F.at.includes(s));
     if(can.length)B+='<div class="it"><h3>Factory space</h3><p>'+can.map(([k,F])=>`<b>${F.n}</b> · ${F.desc} Needs ${F.work} factory workers.<br>`+F.rent.map(([d,p],i)=>sbtn('Rent '+d+' days · '+fmtC(p),'cxPFac',k+'|'+s+'|'+i,C.cash<p)).join(' ')+' '+sbtn('Buy · '+fmtC(F.buy),'cxPFac',k+'|'+s+'|b',C.cash<F.buy)).join('<br><br>')+'</p></div>';
     B+='</div>'}
-  const hs=C.hulls;B+='<h4>FINISHED HULLS · '+hs.length+'</h4>'+(hs.length?'<div class="grid">'+hs.map(x=>`<div class="it own"><h3>${hullName(x.t)}</h3><p>At ${siteName(x.site)} · a ${facChip(hullMaker(x.t))} design</p>${sbtn('Sell to the dealers · '+fmtC(hullSale(x.t))+' cr','cxPHSell',x.id,false,true)}${FREIGHTERS[x.t]?' '+sbtn('Put it in your fleet','cxPHFleet',x.id):''}</div>`).join('')+'</div>':'<p class="note" style="text-align:left">None waiting.</p>');
+  const hs=C.hulls;B+='<h4>COMPANY STARSHIPS · '+hs.length+'</h4><p class="note" style="text-align:left">Hulls from your shipworks and ships bought for the company at the yards. Sell one to a yard that deals in it, or ship it on a starship carrier to sell where it fetches more.</p>'+(hs.length?'<div class="grid">'+hs.map(x=>{const sh=x.ship&&fShip(x.ship),dl=!sh&&shipDealerAt(x.site,x.t);return `<div class="it own"><h3>${hullName(x.t)}</h3><p>${sh?'Aboard '+sh.name:'In the '+siteName(x.site)+' yard'} · a ${facChip(hullMaker(x.t))} design${x.c?' · paid '+fmtC(x.c):''}</p>${sbtn(dl?'Sell here · '+fmtC(hullSaleAt(x.t,x.site))+' cr':sh?'Aboard a carrier':'No yard here deals in it','cxPHSell',x.id,!dl,!!dl)}${FREIGHTERS[x.t]&&!sh?' '+sbtn('Put it in your fleet','cxPHFleet',x.id):''}</div>`}).join('')+'</div>':'<p class="note" style="text-align:left">None waiting.</p>');
   const lic=Object.keys(SHIPS).concat(Object.keys(FREIGHTERS)).filter(t=>hullMaker(t));
   B+='<h4>DESIGN LICENCES</h4><p class="note" style="text-align:left">Designs belong to the megacorporations. A licence is a one-time fee plus a royalty of 8% on every hull you finish. Runga Kutta licenses to anyone it doesn’t distrust; Euclid-Creon only to companies it respects.</p><table class="mk"><tr><th>Design</th><th>Owner</th><th>Each hull needs</th><th>Sells for</th><th></th></tr>'+
     lic.map(t=>{const m=hullMaker(t),ok=repOf(m)>=ipMin(t);return `<tr><td style="text-align:left">${hullName(t)}</td><td style="text-align:left">${facChip(m)}</td><td style="text-align:left;white-space:normal">${Object.entries(hullNeed(t)).map(([g,n])=>fmtC(n)+' '+GOODS[g].name).join(', ')}</td><td>${fmtC(hullSale(t))}</td><td>${C.ip[t]?'licensed':sbtn(ok?'License · '+fmtC(ipFee(t)):'Needs '+repWord(ipMin(t)+1).toLowerCase()+' standing','cxPIP',t,!ok||C.cash<ipFee(t))}</td></tr>`}).join('')+'</table>';
@@ -4950,15 +5059,19 @@ function assignFree(){const C=CO();let n=0;for(const c of C.crew){if(c.post||c.s
 function propAct(a,id){const C=CO();if(!a.startsWith('cxP'))return null;propFix();id=String(id);const P=id.split('|');
   const pay=c=>{if(C.cash<c)return false;C.cash-=c;return true},bag=k=>k==='d'?C.depots:C.offices,TT=k=>k==='d'?DEPOTS:OFFICES,label=k=>k==='d'?'depot':'office';
   switch(a){
-    case 'cxPNew':{const [k,s,t,i]=P,T=TT(k)[t],[d,c]=T.rent[+i];if(bag(k)[s]&&propOk(bag(k)[s])||!pay(c))return false;bag(k)[s]={t,own:0,until:today()+d};coLog('Rented a '+T.n.toLowerCase()+' at '+siteName(s),-c);repTrickle(k==='o'&&s==='bastion'?'ec':s==='ring'?'rk':'ind',c,3000,'Rented their property');assignFree();toast(T.n+' at '+siteName(s)+' is yours through '+dayStr(today()+d),3);return true}
-    case 'cxPRent':{const [k,s,i]=P,r=bag(k)[s];if(!r||r.own)return false;const [d,c]=TT(k)[r.t].rent[+i];if(!pay(c))return false;r.until=Math.max(r.until,today()-1)+d;coLog('Renewed the '+label(k)+' at '+siteName(s),-c);return true}
-    case 'cxPBuy':{const [k,s,t]=P,T=TT(k)[t],r=bag(k)[s];if(r&&r.own||!pay(T.buy))return false;bag(k)[s]={t,own:1,until:0};coLog('Bought a '+T.n.toLowerCase()+' at '+siteName(s),-T.buy);assignFree();toast('You own the '+T.n.toLowerCase()+' at '+siteName(s),3);return true}
-    case 'cxPUp':{const s=id,r=depOf(s);if(!propOk(r)||r.t==='l')return false;const n=r.t==='s'?'m':'l',c=r.own?DEPOTS[n].buy-Math.round(DEPOTS[r.t].buy*.7):DEPOTS[n].rent[0][1];if(!pay(c))return false;r.t=n;if(!r.own)r.until=Math.max(r.until,today()+DEPOTS[n].rent[0][0]);coLog('Moved up to a '+DEPOTS[n].n.toLowerCase()+' at '+siteName(s),-c);return true}
-    case 'cxPLet':{const [k,s]=P,r=bag(k)[s];if(!r||!r.own)return false;if(!r.let&&k==='d'&&stockUsed(whOf(s))){toast('Empty the depot before letting it',3);return false}r.let=!r.let;toast(r.let?'Let to another company · rent arrives daily':'Back in your own use',2.5);return true}
-    case 'cxPSell':case 'cxPEnd':{const [k,s]=P,r=bag(k)[s];if(!r||!canManage())return false;if(k==='d'&&stockUsed(whOf(s))){toast('Empty the depot first',3);return false}
-      if(a==='cxPSell'){if(!r.own)return false;const c=Math.round(TT(k)[r.t].buy*.7);C.cash+=c;coLog('Sold the '+label(k)+' at '+siteName(s),c)}else coLog('Gave up the '+label(k)+' at '+siteName(s),0);
-      delete bag(k)[s];for(const c of C.crew)if(c.post===(k==='d'?'d:'+s:'o')&&!(k==='o'&&offAny()))c.post=null;if(atOffice===s&&k==='o')atOffice=null;return true}
-    case 'cxPOff':{const s=id;if(!propOk(offOf(s))||!inStation||curSite.id!==s)return false;atOffice=s;comsWhere='Your office · '+siteName(s);panelKind='company';toast('Your office at '+(OFFICE_AT[s]||siteName(s)),2);return true}
+    case 'cxPNew':case 'cxPBuy':{const buy=a==='cxPBuy',[k,s,t]=P,i=buy?0:+P[3],b=buy?P[3]:P[4],T=TT(k)[t];if(!T)return false;const L=bag(k)[s]=propList(bag(k),s);
+      if(L.length>=(k==='d'?DEP_MAX:OFF_MAX))return false;const [d,c]=buy?[0,T.buy]:T.rent[i];if(!pay(c))return false;
+      const r={id:C.nid++,t,own:buy?1:0,until:buy?0:today()+d};if(k==='o'&&s==='zenith')r.b=TOWERS[b]?b:'civ';L.push(r);
+      coLog((buy?'Bought':'Rented')+' a '+T.n.toLowerCase()+' at '+propWhere(k,s,r),-c);if(!buy)repTrickle(k==='o'&&s==='bastion'?'ec':s==='ring'?'rk':'ind',c,3000,'Rented their property');assignFree();
+      toast(buy?'You own a '+T.n.toLowerCase()+' at '+propWhere(k,s,r):T.n+' at '+propWhere(k,s,r)+' is yours through '+dayStr(today()+d),3);return true}
+    case 'cxPRent':{const [k,s,rid,i]=P,r=recOf(k,s,rid);if(!r||r.own)return false;const [d,c]=TT(k)[r.t].rent[+i];if(!pay(c))return false;r.until=Math.max(r.until,today()-1)+d;coLog('Renewed the '+label(k)+' at '+propWhere(k,s,r),-c);return true}
+    case 'cxPBuyR':{const [k,s,rid]=P,r=recOf(k,s,rid);if(!r||r.own)return false;const T=TT(k)[r.t];if(!pay(T.buy))return false;r.own=1;r.until=0;coLog('Bought the '+T.n.toLowerCase()+' at '+propWhere(k,s,r),-T.buy);toast('You own the '+T.n.toLowerCase()+' at '+propWhere(k,s,r),3);return true}
+    case 'cxPUp':{const [s,rid]=P,r=recOf('d',s,rid);if(!propOk(r)||r.t==='l')return false;const n=r.t==='s'?'m':'l',c=r.own?DEPOTS[n].buy-Math.round(DEPOTS[r.t].buy*.7):DEPOTS[n].rent[0][1];if(!pay(c))return false;r.t=n;if(!r.own)r.until=Math.max(r.until,today()+DEPOTS[n].rent[0][0]);coLog('Moved up to a '+DEPOTS[n].n.toLowerCase()+' at '+siteName(s),-c);return true}
+    case 'cxPLet':{const [k,s,rid]=P,r=recOf(k,s,rid);if(!r||!r.own)return false;if(!r.let&&k==='d'&&stockUsed(whOf(s))>depCap(s)-DEPOTS[r.t].cap){toast('Make room first: your other storage here can’t hold what is stored',3);return false}r.let=!r.let;propUnpost(k,s);toast(r.let?'Let to another company · rent arrives daily':'Back in your own use',2.5);return true}
+    case 'cxPSell':case 'cxPEnd':{const [k,s,rid]=P,r=recOf(k,s,rid);if(!r||!canManage())return false;if(k==='d'&&propOk(r)&&stockUsed(whOf(s))>depCap(s)-DEPOTS[r.t].cap){toast('Empty the depot first: your other storage here can’t hold what is stored',3);return false}
+      if(a==='cxPSell'){if(!r.own)return false;const c=Math.round(TT(k)[r.t].buy*.7);C.cash+=c;coLog('Sold the '+label(k)+' at '+propWhere(k,s,r),c)}else coLog('Gave up the '+label(k)+' at '+propWhere(k,s,r),0);
+      bag(k)[s]=bag(k)[s].filter(x=>x!==r);propUnpost(k,s);return true}
+    case 'cxPOff':{const s=P[0];if(!propOk(offOf(s))||!inStation||curSite.id!==s)return false;atOffice=s;comsWhere='Your office · '+siteName(s);panelKind='company';toast('Your office at '+(OFFICE_AT[s]||siteName(s)),2);return true}
     case 'cxPFac':{const [k,s,i]=P,F=FACTS[k];if(!F||!F.at.includes(s))return false;const own=i==='b',[d,c]=own?[0,F.buy]:F.rent[+i];if(!pay(c))return false;const f={id:C.nid++,k,site:s,own:own?1:0,until:own?0:today()+d,t:prof.clock};C.facts.push(f);
       coLog((own?'Bought':'Rented')+' a '+F.n.toLowerCase()+' at '+siteName(s),-c);repTrickle(s==='bastion'?'ec':s==='ring'?'rk':'ind',c,4000,'Rented their property');assignFree();toast(F.n+' at '+siteName(s)+(propOk(depOf(s))?'':' · it needs a depot here for its inputs'),3.5);return true}
     case 'cxPRenF':{const [fid,i]=P,f=factOf(fid);if(!f||f.own)return false;const [d,c]=FACTS[f.k].rent[+i];if(!pay(c))return false;f.until=Math.max(f.until,today()-1)+d;coLog('Renewed the '+FACTS[f.k].n.toLowerCase(),-c);return true}
@@ -4968,30 +5081,32 @@ function propAct(a,id){const C=CO();if(!a.startsWith('cxP'))return null;propFix(
     case 'cxPLine':{const [fid,t]=P,f=factOf(fid);if(!f||f.k!=='ships'||!C.ip[t])return false;if(f.line&&f.line.go){toast('Finish the hull on the line first',2.5);return false}f.line={t,rep:1};return true}
     case 'cxPRep':{const f=factOf(id);if(!f||!f.line)return false;f.line.rep=!f.line.rep;return true}
     case 'cxPIP':{const t=id,m=hullMaker(t);if(!m||C.ip[t]||repOf(m)<ipMin(t)||!pay(ipFee(t)))return false;C.ip[t]=1;coLog('Licensed the '+hullName(t)+' design from '+FACTIONS[m].name,-ipFee(t));repAdd(m,3,'Licensed one of their designs');return true}
-    case 'cxPHSell':{const x=C.hulls.find(h=>h.id===+id);if(!x)return false;const c=hullSale(x.t);C.cash+=c;C.earned=(C.earned||0)+c;C.hulls=C.hulls.filter(h=>h!==x);coLog('Sold a new '+hullName(x.t)+' to the dealers',c);repTrickle(hullMaker(x.t),c,8000,'Supplied hulls to their dealers');toast('Sold · +'+fmtC(c)+' cr',2.5);return true}
-    case 'cxPHFleet':{const x=C.hulls.find(h=>h.id===+id);if(!x||!FREIGHTERS[x.t])return false;C.hulls=C.hulls.filter(h=>h!==x);const s={id:C.nid++,type:x.t,name:C.tag+' '+(C.ships.length+1)+' Homegrown',site:x.site,job:null,ferry:null,runs:0,fuel:FTANK[x.t]};C.ships.push(s);coLog(s.name+' joined the fleet from your own shipworks',0);toast(s.name+' joins your fleet · it needs a crew',3);return true}
+    case 'cxPHSell':{const x=C.hulls.find(h=>h.id===+id);if(!x||x.ship||!shipDealerAt(x.site,x.t))return false;const c=hullSaleAt(x.t,x.site);shipDemAdd(x.site,x.t,-1);C.cash+=c;C.earned=(C.earned||0)+c;C.hulls=C.hulls.filter(h=>h!==x);coLog('Sold a new '+hullName(x.t)+' to the dealers',c);repTrickle(hullMaker(x.t),c,8000,'Supplied hulls to their dealers');toast('Sold · +'+fmtC(c)+' cr',2.5);return true}
+    case 'cxPHFleet':{const x=C.hulls.find(h=>h.id===+id);if(!x||x.ship||!FREIGHTERS[x.t])return false;C.hulls=C.hulls.filter(h=>h!==x);const s={id:C.nid++,type:x.t,name:C.tag+' '+(C.ships.length+1)+' Homegrown',site:x.site,job:null,ferry:null,runs:0,fuel:FTANK[x.t]};C.ships.push(s);coLog(s.name+' joined the fleet from your own shipworks',0);toast(s.name+' joins your fleet · it needs a crew',3);return true}
     case 'cxPAssign':{const n=assignFree();toast(n?n+' workers assigned':'No free workers to assign · hire depot or factory workers at a labour exchange',2.5);return true}}
   return null}
 // private hangars: bought at a berth counter, bays that never lapse, and empty bays can be let to other pilots
 const HANGARS={2:{n:'Two-bay hangar',buy:42000,up:14,let:38},4:{n:'Four-bay hangar',buy:78000,up:24,let:38}};
 const hangarBays=hid=>prof.berths.filter(b=>b.hg===hid);
-function hangarBody(v){const cr=prof.credits,mine=[...new Set(prof.berths.filter(b=>b.v===v.id&&b.hg).map(b=>b.hg))];
+function hangarBody(v){const cr=ownCash(),mine=[...new Set(prof.berths.filter(b=>b.v===v.id&&b.hg).map(b=>b.hg))];
   return '<h4>PRIVATE HANGARS</h4><p class="note" style="text-align:left">Buy a hangar of your own: its bays never lapse, you pay a little upkeep each day, and any empty bay can be let to other pilots. Sold back at 70%.</p>'+
     (mine.length?'<div class="grid">'+mine.map(h=>{const bays=hangarBays(h),used=bays.filter(berthShip).length,nl=bays.filter(b=>b.let).length,T=HANGARS[bays.length]||HANGARS[2];
       return `<div class="it own"><h3>${T.n} ${h}</h3><p>${bays.length} bays · ${used} in use · ${nl} let to other pilots · upkeep ${T.up} cr a day</p>`+sbtn(nl<bays.length-used?'Let an empty bay · about '+T.let+' cr a day':'No empty bay to let','hgLet',h,nl>=bays.length-used)+' '+sbtn('Take a bay back','hgUnlet',h,!nl)+' '+sbtn('Sell · '+fmtC(Math.round(T.buy*.7)),'hgSell',h,used>0)+'</div>'}).join('')+'</div>':'')+
     '<div style="margin-top:8px">'+Object.entries(HANGARS).map(([n,T])=>sbtn('Buy a '+T.n.toLowerCase()+' · '+fmtC(T.buy)+' cr','hgBuy',n,cr<T.buy,true)).join(' ')+'</div>'}
 function hangarAct(a,id,v){const P=prof;if(!a.startsWith('hg'))return null;
   switch(a){
-    case 'hgBuy':{const n=+id,T=HANGARS[n];if(!T||!v||!v.berth||P.credits<T.buy)return false;P.credits-=T.buy;const h=P.nextUid++;for(let i=0;i<n;i++)P.berths.push({id:P.nextUid++,site:v.site,v:v.id,until:99999,fee:0,hg:h,own:1});toast(T.n+' bought at '+siteName(v.site)+' · '+n+' bays, yours for good',3);tone(880,1320,.3,'triangle',.07);return true}
+    case 'hgBuy':{const n=+id,T=HANGARS[n];if(!T||!v||!v.berth||!ownPay(T.buy,'Bought a '+T.n.toLowerCase()+' at '+siteName(v.site)))return false;const h=P.nextUid++;for(let i=0;i<n;i++)P.berths.push({id:P.nextUid++,site:v.site,v:v.id,until:99999,fee:0,hg:h,own:1});toast(T.n+' bought at '+siteName(v.site)+' · '+n+' bays, yours for good',3);tone(880,1320,.3,'triangle',.07);return true}
     case 'hgLet':{const b=hangarBays(+id).find(b=>!b.let&&!berthShip(b));if(!b)return false;b.let=1;return true}
     case 'hgUnlet':{const b=hangarBays(+id).find(b=>b.let);if(!b)return false;b.let=0;return true}
-    case 'hgSell':{const bays=hangarBays(+id);if(!bays.length||bays.some(berthShip))return false;const T=HANGARS[bays.length]||HANGARS[2],c=Math.round(T.buy*.7);P.credits+=c;P.berths=P.berths.filter(b=>b.hg!==+id);toast('Hangar sold · +'+fmtC(c)+' cr',2.5);return true}}
+    case 'hgSell':{const bays=hangarBays(+id);if(!bays.length||bays.some(berthShip))return false;const T=HANGARS[bays.length]||HANGARS[2],c=Math.round(T.buy*.7);ownGet(c,'Sold a hangar');P.berths=P.berths.filter(b=>b.hg!==+id);toast('Hangar sold · +'+fmtC(c)+' cr',2.5);return true}}
   return null}
 function hangarDaily(d){const P=prof,hs=[...new Set(P.berths.filter(b=>b.hg).map(b=>b.hg))];let net=0;
   for(const h of hs){const bays=hangarBays(h),T=HANGARS[bays.length]||HANGARS[2];net-=T.up;for(const b of bays)if(b.let&&unitHash(d,'hg'+b.id)<.7)net+=T.let}
   if(hs.length)P.ledger.unshift({d,u:'Private hangars',amt:net});return net}
-function propSummary(){const C=CO();if(!C)return '';propFix();const L=[];for(const s in C.depots){const r=C.depots[s];L.push(DEPOTS[r.t].n+' · '+siteName(s)+(r.own?' (owned)':propOk(r)?' (rented)':' (lapsed)'))}
-  for(const s in C.offices){const r=C.offices[s];L.push(OFFICES[r.t].n+' · '+siteName(s)+(r.own?' (owned)':propOk(r)?' (rented)':' (lapsed)'))}for(const f of C.facts)L.push(FACTS[f.k].n+' · '+siteName(f.site));
+function propSummary(){const C=CO();if(!C)return '';propFix();const L=[];
+  for(const s in C.depots)for(const r of C.depots[s])L.push(DEPOTS[r.t].n+' · '+siteName(s)+(r.own?' (owned)':propOk(r)?' (rented)':' (lapsed)'));
+  for(const s in C.offices)for(const r of C.offices[s])L.push(OFFICES[r.t].n+' · '+propWhere('o',s,r)+(r.own?' (owned)':propOk(r)?' (rented)':' (lapsed)'));
+  for(const k in C.bld)L.push(TOWERS[k].name+' · '+(C.bld[k].use==='hq'?'headquarters':'let to tenants'));for(const f of C.facts)L.push(FACTS[f.k].n+' · '+siteName(f.site));
   return L.length?'<p><b>Property</b><br><span>'+L.join('<br>')+'</span></p>':''}
 /* ---------- the Hegemony Senate: forty-eight politicians, twelve seats, the Emperor Elect, elections and laws ---------- */
 const POL_FIRST=['Aurel','Benedek','Calla','Dorian','Esme','Faustin','Galen','Hester','Isolde','Jory','Kasimir','Liora','Marek','Noemi','Octavia','Perrin','Quintus','Rosalind','Severin','Thea','Ulric','Valeria','Wendeline','Xander','Ysolde','Zoran','Amara','Bastien','Celeste','Desmond','Elodie','Florian','Gisela','Horatio','Ines','Julian','Katrin','Leopold','Mireille','Nikolai','Ottilie','Piers','Renata','Silas','Tamsin','Ugo','Vesna','Wilhelmina'];
@@ -5131,7 +5246,7 @@ function polPlot(d){const P=PP(),b=P.bill;if(!b||d<30||!polFull())return;const i
 // ---- taxes: every midnight ----
 function polDaily(d){const P=PP(),L=P.laws,C=CO();let res=0,corp=0;
   if(L.res>0){res=Math.min(Math.max(0,prof.credits),L.res);prof.credits-=res}
-  if(C){const hg=new Set(prof.berths.filter(b=>b.hg).map(b=>b.hg)).size,n={prop:Object.keys(C.depots||{}).length+Object.keys(C.offices||{}).length+hg,mine:sitesOf().filter(q=>siteDone(q)&&q.kind!=='farm').length,ship:C.ships.length,prod:(C.facts||[]).length,farm:sitesOf().filter(q=>siteDone(q)&&q.kind==='farm').reduce((a,q)=>a+(q.units||0),0)};
+  if(C){const hg=new Set(prof.berths.filter(b=>b.hg).map(b=>b.hg)).size,n={prop:[C.depots,C.offices].reduce((a,B)=>a+Object.values(B||{}).reduce((q,v)=>q+(Array.isArray(v)?v.length:1),0),0)+Object.keys(C.bld||{}).length+hg,mine:sitesOf().filter(q=>siteDone(q)&&q.kind!=='farm').length,ship:C.ships.length,prod:(C.facts||[]).length,farm:sitesOf().filter(q=>siteDone(q)&&q.kind==='farm').reduce((a,q)=>a+(q.units||0),0)};
     for(const s in n)corp+=Math.round(POL_TAXBASE[s]*n[s]*(L.corp[s]+(L.trust&&bigCo()?5:0))/100);if(corp>0){C.cash-=corp;coLog('Hegemony corporate tax',-corp)}}
   P.tax={d,res,corp,ship:P.shipAcc||0};P.shipAcc=0;for(const p in P.boost)if(P.boost[p].until<d)delete P.boost[p];
   for(const k of ['stance','lob','bribe','whip','nb'])for(const id in P[k])if(+id<P.bid-6)delete P[k][id];
@@ -5330,6 +5445,222 @@ function streetFromZenith(){if(fading)return;const b=bodies.find(q=>q.name==='Ex
   Promise.race([loadWorldArt('Expectation'),new Promise(r=>setTimeout(r,6000))]).then(()=>fadeTo(()=>{inStation=false;$('inHud').hidden=true;$('hud').hidden=false;$('shop').hidden=true;if(COARSE){$('touch').hidden=false;$('inTouch').hidden=true}
     state='fly';ship.visible=true;warp=false;enterSurface(b);const W=SURF.w,[x,z]=EXPO_PAD;ship.position.set(x,surfG(x,z)+10,z);ship.rotation.set(0,Math.PI,0);vel.set(0,0,0);rate.set(0,0,0);throttle=0;SURF.alt=10;fwd.set(0,0,-1).applyQuaternion(ship.quaternion);lastPos.copy(ship.position);camQ.copy(ship.quaternion);resetTrail();
     streamTiles(W,W.near,false,3,99);streamTiles(W,W.far,true,2,99);setTimeout(()=>{if(state==="surf")landKey()},900);banner('Expectation','Down the street lifts · your ship is on the Skyport street pad')}))}
+// ---------- Expectation's named towers: hotels with rooms to rent or buy, office towers, and whole buildings for sale ----------
+function propUnpost(k,s){const C=CO();if(k==='d'){const need=postNeed('d:'+s),w=postWorkers('d:'+s);for(const c of w.slice(need))c.post=null}else{if(!offAny())for(const c of C.crew)if(c.post==='o')c.post=null;if(atOffice===s&&!propOk(offOf(s))&&!hqOf(s))atOffice=null}}
+const recOf=(k,s,rid)=>(k==='d'?depsOf(s):offsOf(s)).find(r=>r.id===+rid);
+// [kind, block i, block j, footprint w and d, height, colour, accent]
+const TOWERS={
+  spire:{kind:'hotel',name:'The Spire Hotel',hotel:'spire',i:-1,j:-12,w:62,d:62,h:430,col:0x9fb8ff,acc:'#9fd0ff',tag:'Sky rooms high above the city · five stars',keeper:'Concierge Amadine',fl:41},
+  halcyon:{kind:'hotel',name:'Halcyon Tower',hotel:'halcyon',i:-2,j:-11,w:58,d:58,h:300,col:0xffc8a0,acc:'#ffc890',tag:'Rooms by the night or the week',keeper:'Receptionist Pell',fl:22},
+  starlight:{kind:'hotel',name:'Starlight Inn',hotel:'starlight',i:0,j:-10,w:56,d:48,h:150,col:0xff9ad8,acc:'#ff8ad0',tag:'Cheap rooms · the desk never closes',keeper:'Night manager Oso',fl:3},
+  civ:{kind:'office',name:'Civic Tower One',i:-1,j:-13,w:66,d:66,h:390,col:0xc8e0ff,acc:'#7fd8ff',tag:'Office suites and whole floors to let',keeper:'Leasing agent Morrow'},
+  exch:{kind:'office',name:'Exchange Tower',i:-2,j:-12,w:60,d:60,h:340,col:0xd8ffe8,acc:'#7dffb0',tag:'Offices beside the Skyport',keeper:'Leasing agent Quist'},
+  amorp:{kind:'office',name:'Amor Plaza Offices',i:1,j:-10,w:70,d:54,h:210,col:0xffd8f0,acc:'#ff9ad0',tag:'Offices by the shipyards',keeper:'Leasing agent Tamsin'},
+  corvell:{kind:'sale',name:'The Corvell Building',i:-2,j:-13,w:58,d:58,h:260,col:0xe8dcc8,acc:'#ffd27a',fl:46,price:1800000,up:900,let:2600,staff:400,dep:8000,keeper:'Agent Hollin'},
+  lumen:{kind:'sale',name:'The Lumen',i:-1,j:-10,w:60,d:52,h:330,col:0xb8f0ff,acc:'#7fe8ff',fl:60,price:2900000,up:1400,let:4200,staff:700,dep:12000,keeper:'Agent Sorrel'},
+  halvard:{kind:'sale',name:'Halvard House',i:-2,j:-10,w:54,d:54,h:170,col:0xd8c8b8,acc:'#ffc46b',fl:30,price:1100000,up:550,let:1600,staff:250,dep:5000,keeper:'Agent Vey'},
+  pinnacle:{kind:'sale',name:'Pinnacle One',i:2,j:-10,w:64,d:64,h:470,col:0xd0d8ff,acc:'#b8c8ff',fl:80,price:4600000,up:2200,let:6800,staff:1200,dep:20000,keeper:'Agent Castellan'},
+  ostrava:{kind:'sale',name:'The Ostrava Block',i:3,j:-10,w:66,d:50,h:120,col:0xc8b8a8,acc:'#ff9a6b',fl:22,price:750000,up:380,let:1100,staff:150,dep:4000,keeper:'Agent Pruett'}};
+const TOWER_AT={};
+for(const id in TOWERS){const T=TOWERS[id];T.id=id;T.cx=(T.i+.5)*CB;T.cz=(T.j+.5)*CB;YARD.add(T.i+','+T.j);TOWER_AT[T.i+','+T.j]=T;
+  // the door faces the Skyport
+  const dx=SKYP.x-T.cx,dz=SKYP.z-T.cz,ax=Math.abs(dx)>Math.abs(dz);T.dir=ax?[Math.sign(dx),0]:[0,Math.sign(dz)];
+  T.door=[T.cx+T.dir[0]*(T.w/2+1),T.cz+T.dir[1]*(T.d/2+1)];T.out=[T.cx+T.dir[0]*(T.w/2+9),T.cz+T.dir[1]*(T.d/2+9)];T.outYaw=Math.atan2(-T.dir[0],-T.dir[1]);T.lv='tw_'+id}
+function townH(x,z){const T=TOWER_AT[Math.floor(x/CB)+','+Math.floor(z/CB)];if(!T)return -1;return Math.abs(x-T.cx)<T.w/2&&Math.abs(z-T.cz)<T.d/2?T.h:0}
+// whole buildings you own: C.bld[id]={use:'hq'|'let'}
+const bldOf=id=>{const C=CO();return C&&C.bld&&C.bld[id]||null};
+function hqList(){const C=CO();return C&&C.bld&&Object.keys(C.bld).length?Object.keys(C.bld).filter(k=>C.bld[k].use==='hq').map(k=>TOWERS[k]):[]}
+function hqOf(site){return site==='zenith'?hqList()[0]||null:null}
+function hqStaff(){return hqList().reduce((a,T)=>a+T.staff,0)}
+function hqCap(site){return site==='zenith'?hqList().reduce((a,T)=>a+T.dep,0):0}
+// ---------- the towers seen from the street ----------
+function towerTex(T){const c=document.createElement('canvas');c.width=128;c.height=256;const g=c.getContext('2d'),R=lcg(T.id.length*977+T.h),k=new THREE.Color(T.col);
+  g.fillStyle='#0b0f1a';g.fillRect(0,0,128,256);for(let y=0;y<16;y++)for(let x=0;x<8;x++){const on=R()<(T.kind==='office'?.55:T.kind==='sale'?.3:.42),b=on?.55+R()*.45:.08+R()*.06;
+    g.fillStyle=`rgb(${Math.round(k.r*255*b)},${Math.round(k.g*255*b)},${Math.round(k.b*255*b)})`;g.fillRect(x*16+2,y*16+3,12,10)}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(T.w/16,T.h/32);return t}
+function townSign(lines,col,w,h){const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*h/w);const g=c.getContext('2d');g.fillStyle='rgba(6,9,20,.88)';g.fillRect(0,0,c.width,c.height);g.strokeStyle=col;g.lineWidth=10;g.strokeRect(5,5,c.width-10,c.height-10);
+  g.textAlign='center';g.fillStyle=col;g.font='700 '+Math.round(c.height*.36)+'px Syncopate,sans-serif';g.fillText(lines[0],512,c.height*.5,980);if(lines[1]){g.fillStyle='#e8eef8';g.font='600 '+Math.round(c.height*.17)+'px "Chakra Petch",sans-serif';g.fillText(lines[1],512,c.height*.82,980)}
+  return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}))}
+function townSig(){const C=CO();return (C?C.name:'')+'|'+Object.entries((C&&C.bld)||{}).map(([k,b])=>k+b.use).join(',')}
+function townBuild(W,S){if(W.town)S.remove(W.town);const g=W.town=new THREE.Group();S.add(g);W.townSig=townSig();const C=CO();
+  for(const id in TOWERS){const T=TOWERS[id],own=bldOf(id),ry=Math.atan2(T.dir[0],T.dir[1]),fx=T.dir[0],fz=T.dir[1];
+    const side=new THREE.MeshLambertMaterial({color:0x2a3040,emissive:0xffffff,emissiveMap:towerTex(T)}),top=new THREE.MeshLambertMaterial({color:0x1a1e28});
+    const body=new THREE.Mesh(new THREE.BoxGeometry(T.w,T.h,T.d),[side,side,top,top,side,side]);body.position.set(T.cx,T.h/2,T.cz);g.add(body);
+    // the glass lobby at street level, and a canopy over the door
+    const lob=new THREE.Mesh(new THREE.BoxGeometry(T.w+3,14,T.d+3),new THREE.MeshLambertMaterial({color:0x101828,emissive:new THREE.Color(T.col).multiplyScalar(.35),transparent:true,opacity:.92}));lob.position.set(T.cx,7,T.cz);g.add(lob);
+    const can=new THREE.Mesh(new THREE.BoxGeometry(fx?7:18,.8,fx?18:7),new THREE.MeshBasicMaterial({color:new THREE.Color(T.acc)}));can.position.set(T.door[0]+fx*2,9,T.door[1]+fz*2);g.add(can);
+    const dr=new THREE.Mesh(new THREE.PlaneGeometry(9,7.5),new THREE.MeshBasicMaterial({color:0xfff2d8}));dr.position.set(T.door[0]+fx*.4,3.75,T.door[1]+fz*.4);dr.rotation.y=ry;g.add(dr);
+    // crowns: a spire on the hotels, a beacon on the offices, plain tops on the rest
+    if(T.kind==='hotel'){const sp=new THREE.Mesh(new THREE.ConeGeometry(T.w*.18,T.h*.18,8),new THREE.MeshLambertMaterial({color:0x2a3040,emissive:new THREE.Color(T.col).multiplyScalar(.5)}));sp.position.set(T.cx,T.h+T.h*.09,T.cz);g.add(sp)}
+    else{const cr=new THREE.Mesh(new THREE.BoxGeometry(T.w*.7,12,T.d*.7),top);cr.position.set(T.cx,T.h+6,T.cz);g.add(cr)}
+    const bc=new THREE.Mesh(new THREE.SphereGeometry(2.4,10,8),new THREE.MeshBasicMaterial({color:new THREE.Color(T.acc)}));bc.position.set(T.cx,T.h+(T.kind==='hotel'?T.h*.18:12)+2,T.cz);g.add(bc);
+    // signs: the name across the top of the facade, and a board over the door
+    const nm=own?C.name.toUpperCase():T.name.toUpperCase(),sub=T.kind==='hotel'?'HOTEL':T.kind==='office'?'OFFICES':own?(own.use==='hq'?'HEADQUARTERS':'LET TO TENANTS'):'FOR SALE · '+fmtC(T.price)+' CR';
+    const big=townSign([nm,sub],own?'#7dffb0':T.kind==='sale'?'#ffd27a':T.acc,T.w*.9,T.w*.2);big.position.set(T.cx+fx*(T.w/2+.6),T.h-T.w*.16,T.cz+fz*(T.d/2+.6));big.rotation.y=ry;g.add(big);
+    const lbl=textSprite([T.name,T.kind==='hotel'?T.tag+' · walk in':T.kind==='office'?T.tag+' · walk in':own?'Your building · '+(own.use==='hq'?'company headquarters':'let to tenants'):'For sale · '+fmtC(T.price)+' cr · walk in to enquire'],own?'#7dffb0':T.kind==='sale'?'#ffd27a':T.acc,16);lbl.position.set(T.door[0]+fx*3,16,T.door[1]+fz*3);g.add(lbl)}}
+function townRefresh(W){if(W.def.city&&W.town&&W.townSig!==townSig())townBuild(W,W.scene)}
+function townUse(){const W=SURF.w;if(!W||!W.def.city)return null;const x=pil.pos.x,z=pil.pos.z;
+  for(const id in TOWERS){const T=TOWERS[id];if(Math.hypot(x-T.door[0],z-T.door[1])>8)continue;const own=bldOf(id);
+    return {t:'Enter '+T.name+' · '+(T.kind==='hotel'?'rooms to rent or buy':T.kind==='office'?'offices to let':own?'your building':'for sale · '+fmtC(T.price)+' cr'),f:()=>enterTower(id)}}
+  return null}
+// ---------- inside: hotels (lobby, lifts, a floor of rooms), office towers and whole buildings (lobby, lifts, an office floor) ----------
+const MAP_HOT=gridMap(36,30,(put,fill)=>{fill(19,27,6,29,'L');fill(28,28,16,19,'X');fill(11,18,15,20,'Q');fill(9,10,2,33,'C');
+  for(const c0 of [2,9,21,28]){fill(3,7,c0,c0+5,'R');put(8,c0+2,'R');for(let c=c0;c<=c0+5;c++)put(2,c,'%')}
+  for(const c0 of [2,28]){fill(12,16,c0,c0+5,'R');put(11,c0+2,'R');for(let r=12;r<=16;r++)put(r,c0===2?1:34,'%')}for(let r=3;r<=7;r++){put(r,1,'%');put(r,34,'%')}
+  for(const [r,c] of [[20,7],[20,28],[26,7],[26,28]])put(r,c,'o')});
+const MAP_OFF=gridMap(36,30,(put,fill)=>{fill(19,27,6,29,'L');fill(28,28,16,19,'X');fill(13,18,15,20,'Q');fill(2,12,3,32,'O');
+  for(const c of [15,16,19,20])put(12,c,'#');for(let c=3;c<=32;c++)put(1,c,'%');for(let r=2;r<=12;r++){put(r,2,'%');put(r,33,'%')}
+  for(const [r,c] of [[20,7],[20,28],[26,7],[26,28],[3,4],[3,31]])put(r,c,'o')});
+const TOWN_NAMES=['Bellhop Rennick','Guest Ardo','Courier Mayfe','Clerk Tessaly','Visitor Hume','Porter Glim','Guest Varro','Analyst Pique'];
+const TOWN_LINES=['The lifts run all night. The view from the top floors is worth the fare.','I hear someone bought a whole tower last week. Paid cash.','Rooms here cost less than the Skyport and the beds are bigger.','Companies lease whole floors up there. You can see the shipyards from the top.','If you own a building you can let it to tenants, or move your whole company in.','Expectation never sleeps. Neither does the front desk.'];
+const ROOM_SET={spire:['spr',4101],halcyon:['hcy',2201],starlight:['sli',301]};
+Object.assign(ROOMTYPES,{spr:{hotel:'spire',kind:'Sky room · floor-to-ceiling glass',stars:'★★★★★',rent:[[1,650,'1 night'],[7,3900,'7 nights']],buy:88000,let:560,occ:.7,up:45,cap:70,others:.3},
+  hcy:{hotel:'halcyon',kind:'City room',stars:'★★★',rent:[[1,240,'1 night'],[7,1440,'7 nights']],buy:30000,let:210,occ:.75,up:16,cap:40,others:.35},
+  sli:{hotel:'starlight',kind:'Budget room',stars:'★★',rent:[[1,110,'1 night'],[7,660,'7 nights']],buy:13000,let:95,occ:.85,up:8,cap:25,others:.45}});
+Object.assign(HOTELS,{spire:'The Spire Hotel',halcyon:'Halcyon Tower',starlight:'Starlight Inn'});
+Object.assign(HOTEL_TERMS,{spire:'Forty-one floors up, every room is glass from floor to ceiling. Nightly or weekly; owners may put their room in the Spire’s letting pool.',
+  halcyon:'Nightly or weekly, settled at the desk. Rooms can be bought outright and let through the hotel.',
+  starlight:'“Pay by the night, sleep by the day.” Small rooms, low prices, and you can buy one and let the desk rent it out.'});
+for(const id in TOWERS){const T=TOWERS[id],C=CELL;
+  if(T.kind==='hotel'){const [ty,n0]=ROOM_SET[id];let k=0;
+    for(const c0 of [2,9,21,28])UNITS.push({id:id+(n0+k),type:ty,site:'zenith',lv:T.lv,name:T.name+' · room '+(n0+k++),door:{x:(c0+2.5)*C,z:9*C,ax:'z',w:C,h:3.6,side:-1},bed:{x:(c0+3)*C,z:3*C+1.25,ry:0},locker:{x:c0*C+.35,z:5.5*C,ry:Math.PI/2},rects:[[c0*C,3*C,(c0+6)*C,9*C]]});
+    for(const c0 of [2,28])UNITS.push({id:id+(n0+k),type:ty,site:'zenith',lv:T.lv,name:T.name+' · room '+(n0+k++),door:{x:(c0+2.5)*C,z:11*C,ax:'z',w:C,h:3.6,side:1},bed:{x:(c0+3)*C,z:17*C-1.25,ry:Math.PI},locker:{x:c0*C+.35,z:14.5*C,ry:Math.PI/2},rects:[[c0*C,11*C,(c0+6)*C,17*C]]});
+    VENDORS['twd_'+id]={site:'zenith',style:'corp',col:parseInt(T.acc.slice(1),16),name:T.name+' · reception',short:T.name.toUpperCase(),tag:T.tag,keeper:T.keeper,hotel:T.hotel}}
+  else VENDORS['twd_'+id]={site:'zenith',style:'corp',col:parseInt(T.acc.slice(1),16),name:T.name+(T.kind==='office'?' · leasing':' · sales office'),short:T.name.toUpperCase(),tag:T.kind==='office'?T.tag:'The whole building · '+T.fl+' floors',keeper:T.keeper,tower:T.kind==='office'?id:null,bld:T.kind==='sale'?id:null};
+  const hot=T.kind==='hotel',acc=parseInt(T.acc.slice(1),16),L={name:T.name,map:hot?MAP_HOT:MAP_OFF,skin:'city',HGT:hot?{'.':4,L:9,X:6,Q:4.5,C:4,R:4}:{'.':4,L:9,X:6,Q:4.5,O:5},
+    ROOM:hot?{'.':'Passage',L:T.name+' · lobby',X:'Street doors',Q:'Lifts · floor '+T.fl,C:'Floor '+T.fl+' · corridor',R:'Guest room'}:{'.':'Passage',L:T.name+' · lobby',X:'Street doors',Q:'Lifts',O:T.kind==='office'?'Office floor':'Executive floor'},
+    TINT:{'.':[1,1,1],L:[1.08,1.04,1],X:[1.06,1.04,1],Q:[1,1,1.04],C:[1.04,1,.98],R:[1.08,1.02,.96],O:[1.02,1.04,1.08]},
+    ACC:{'.':acc,L:acc,X:acc,Q:acc,C:acc,R:acc,O:acc},
+    LDEF:hot?[[10,23,8.5,0xfff0d8,1.2,16],[18,23,8.5,0xfff0d8,1.3,18],[26,23,8.5,0xfff0d8,1.2,16],[18,15,4.2,0xe8f0ff,1,9],[6,9.5,3.8,0xffe8c8,1,9],[18,9.5,3.8,0xffe8c8,1,9],[30,9.5,3.8,0xffe8c8,1,9],
+        [5,5,3.8,0xfff0d8,1,8],[12,5,3.8,0xfff0d8,1,8],[24,5,3.8,0xfff0d8,1,8],[31,5,3.8,0xfff0d8,1,8],[5,14,3.8,0xfff0d8,1,8],[31,14,3.8,0xfff0d8,1,8]]
+      :[[10,23,8.5,0xfff0d8,1.2,16],[18,23,8.5,0xfff0d8,1.3,18],[26,23,8.5,0xfff0d8,1.2,16],[18,15.5,4.2,0xe8f0ff,1,9],[8,5,4.8,0xf0f4ff,1.1,12],[18,5,4.8,0xf0f4ff,1.1,12],[28,5,4.8,0xf0f4ff,1.1,12],[8,10,4.8,0xf0f4ff,1.1,12],[18,10,4.8,0xf0f4ff,1.1,12],[28,10,4.8,0xf0f4ff,1.1,12]],
+    open:{},noCeil:{},base:[.26,.26,.3],spawn:[18*CELL,26.5*CELL],bg:0x0a0f1e,
+    MC:{'.':'#3a4050',L:'#4a4658',X:'#4a4658',Q:'#3e4458',C:'#4a4450',R:'#544a48',O:'#3e4a5a'},
+    npc:[{ch:'L',n:hot?3:2}],names:TOWN_NAMES,lines:TOWN_LINES,hangar:'the street',vend:[['twd_'+id,9*CELL,19*CELL+2.3,0]]};
+  L.inter=()=>towerInter(id);L.extras=function(darkM){towerExtras(id,darkM)};LEVELS[T.lv]=L}
+function towerGateOk(id){const T=TOWERS[id];if(T.kind==='office')return offsOf('zenith').some(o=>o.b===id&&propOk(o));const b=bldOf(id);return !!b&&b.use==='hq'}
+function towerInter(id){const T=TOWERS[id],C=CELL,out=[{x:18*C,z:28.5*C,r:3.4,label:'Leave · out to the street of Expectation',act:leaveTower}];
+  if(T.kind==='hotel'){out.push({x:18*C,z:12*C,r:3,mk:'look',label:'Lifts · floor '+T.fl,act:()=>toast('The lift chimes. Floor '+T.fl+': your room is down the corridor, if you have one. Rent or buy at reception.',4)})}
+  else{out.push({x:18*C,z:14*C,r:3,label:()=>towerGateOk(id)?'Security gate · it opens for you':'Security gate · '+(T.kind==='office'?'tenants only · lease an office at the desk':bldOf(id)?'let to tenants':'private · this building is for sale'),act:()=>toast(towerGateOk(id)?'Walk on through':'The gate stays shut',2)});
+    out.push({x:28*C,z:4.5*C,r:3.2,label:()=>towerGateOk(id)?'Your desk · run '+(CO()?CO().name:'the company')+' from here':'An empty corner office',act:()=>{if(!towerGateOk(id))return;atOffice='zenith';comsWhere='Your office · '+T.name;openPanel('company')}})}
+  return out}
+function towerExtras(id,darkM){const T=TOWERS[id],C=CELL,acc=parseInt(T.acc.slice(1),16),accM=new THREE.MeshBasicMaterial({color:acc});
+  hangarSlot=new THREE.Group();hangarSlot.visible=false;inScene.add(hangarSlot);
+  const add=(geo,m,x,y,z,ry=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.y=ry;inScene.add(o);return o};
+  const carpet=new THREE.MeshStandardMaterial({color:T.kind==='hotel'?0x5a2a3a:0x2a3a5a,roughness:.95}),wood=new THREE.MeshStandardMaterial({color:0x4a3020,roughness:.6}),white=new THREE.MeshStandardMaterial({color:0xe8ecf2,roughness:.5});
+  // the city beyond the glass
+  const sky=cvTex(1024,256,g=>{g.fillStyle='#0a1024';g.fillRect(0,0,1024,256);const R=lcg(5);for(let i=0;i<70;i++){const x=R()*1024,w=14+R()*40,h=40+R()*200;g.fillStyle='#141a2c';g.fillRect(x,256-h,w,h);for(let k=0;k<h/8;k++)for(let q=0;q<w/7;q++)if(R()<.35){g.fillStyle=R()<.5?'#ffd8a0':'#9fd0ff';g.fillRect(x+q*7+1,256-h+k*8+2,3,3)}}});
+  for(const [x,z,ry,w] of [[18*C,-6,0,160],[18*C,36*C,Math.PI,160],[-8,15*C,Math.PI/2,120],[44*C,15*C,-Math.PI/2,120]])add(new THREE.PlaneGeometry(w,40),new THREE.MeshBasicMaterial({map:sky}),x,14,z,ry);
+  // lobby: a long carpet to the desk, a directory board and the lift doors
+  add(new THREE.BoxGeometry(6,.03,24),carpet,18*C,.02,23.5*C);
+  sign(T.name.toUpperCase(),T.kind==='hotel'?'Reception · rooms by the night, the week, or to buy':T.kind==='office'?'Leasing · suites and floors':'Sales office · the whole building',T.acc,18*C,6.4,19*C+.08,0,9);
+  {const lm=new THREE.MeshStandardMaterial({color:0xb8c0cc,metalness:.8,roughness:.25}),zs=T.kind==='hotel'?[13.5,16.5]:[15,17.5];for(const [x,ry] of [[15*C+.12,Math.PI/2],[21*C-.12,-Math.PI/2]])for(const z of zs){add(new THREE.BoxGeometry(3.2,3.8,.2),lm,x,1.9,z*C,ry);add(new THREE.BoxGeometry(3.4,.12,.25),accM,x,3.9,z*C,ry)}}
+  if(T.kind==='hotel'){
+    add(new THREE.BoxGeometry(3,.03,1.6*C),carpet,18*C,.02,9.5*C);for(let c=2;c<34;c+=4)add(new THREE.BoxGeometry(.5,.05,.5),accM,c*C,3.9,9.5*C);
+    sign('FLOOR '+T.fl,'Rooms '+ROOM_SET[id][1]+'–'+(ROOM_SET[id][1]+5),T.acc,15*C+.1,3.3,15*C,Math.PI/2,4);
+    return}
+  // office floor: rows of desks, a meeting table, your corner office and the security gate
+  const deskM=new THREE.MeshStandardMaterial({color:0xd8dce4,roughness:.4}),scrM=new THREE.MeshBasicMaterial({color:0x7fd8ff}),chairM=new THREE.MeshStandardMaterial({color:0x2a2e38,roughness:.6});
+  const X=LEVELS[T.lv].twn={desks:[],orbs:[],name:null};for(let row=0;row<3;row++)for(let col=0;col<6;col++){const x=(5.5+col*3.3)*C,z=(4.5+row*2.6)*C;add(new THREE.BoxGeometry(3.6,.08,1.6),deskM,x,1,z);add(new THREE.BoxGeometry(.1,1,1.4),darkM,x-1.7,.5,z);add(new THREE.BoxGeometry(.1,1,1.4),darkM,x+1.7,.5,z);
+    add(new THREE.BoxGeometry(1.2,.7,.06),scrM,x,1.45,z-.5);add(new THREE.BoxGeometry(.7,.9,.7),chairM,x,.45,z+1.1);boxes.push({x,z,hx:1.8,hz:.8,h:1.1,c:1,s:0});X.desks.push([x,z+1.1])}
+  add(new THREE.CylinderGeometry(2.6,2.6,.1,32),wood,26*C,1,10*C);add(new THREE.CylinderGeometry(.3,.5,1,12),darkM,26*C,.5,10*C);circles.push({x:26*C,z:10*C,r:2.8});
+  add(new THREE.BoxGeometry(5,1.1,2.2),wood,28*C,.55,3.4*C);add(new THREE.BoxGeometry(5.2,.06,2.4),accM,28*C,1.13,3.4*C);boxes.push({x:28*C,z:3.4*C,hx:2.6,hz:1.2,h:1.2,c:1,s:0});
+  add(new THREE.BoxGeometry(1.4,.8,.08),scrM,28*C,1.6,3.4*C-.6);
+  X.name=cvTex(1024,192,()=>{});add(new THREE.PlaneGeometry(14,2.6),new THREE.MeshBasicMaterial({map:X.name,transparent:true}),18*C,3.9,13*C+.16,0);
+  // the gate: glass panels that slide apart when you may pass
+  const gm=new THREE.MeshStandardMaterial({color:0x9fd8ff,transparent:true,opacity:.35,metalness:.2,roughness:.1}),pa=add(new THREE.BoxGeometry(3,2.2,.12),gm,18*C-1.5,1.1,13*C),pb=add(new THREE.BoxGeometry(3,2.2,.12),gm,18*C+1.5,1.1,13*C);
+  addBox(18*C,13*C,3,.1,0,3);const box=boxes[boxes.length-1],st={f:0};
+  lvAnim.push((t,dt)=>{const ok=towerGateOk(id),near=Math.hypot(pil.pos.x-18*C,pil.pos.z-13*C)<5;st.f+=(((ok&&near)?1:0)-st.f)*Math.min(1,(dt||.016)*5);pa.position.x=18*C-1.5-st.f*2.8;pb.position.x=18*C+1.5+st.f*2.8;box.h=st.f>.6?0:3})}
+const TWN={in:null};
+function towerRefresh(id){const T=TOWERS[id],C=CO(),X=LEVELS[T.lv].twn;if(T.kind==='hotel'||!X)return;for(const o of X.orbs)inScene.remove(o);X.orbs=[];
+  if(X.name){const g=X.name.image.getContext('2d');g.clearRect(0,0,1024,192);g.fillStyle='rgba(6,9,20,.85)';g.fillRect(0,0,1024,192);g.textAlign='center';const ok=towerGateOk(id);
+    g.fillStyle=ok?'#7dffb0':'#8a94a8';g.font='700 64px Syncopate,sans-serif';g.fillText(ok?C.name.toUpperCase():T.kind==='office'?'OFFICE FLOOR · TENANTS ONLY':'PRIVATE FLOOR',512,96,980);g.fillStyle='#dfe6f2';g.font='600 34px "Chakra Petch",sans-serif';
+    g.fillText(ok?(T.kind==='office'?offsOf('zenith').filter(o=>o.b===id&&propOk(o)).length+' office lease'+(offsOf('zenith').filter(o=>o.b===id&&propOk(o)).length>1?'s':'')+' in '+T.name:'Headquarters · '+T.name):T.name,512,160,980);X.name.needsUpdate=true}
+  if(!towerGateOk(id)||!C)return;const n=Math.min(X.desks.length,C.crew.filter(c=>!c.ship&&c.role!=='builder').length);
+  for(let i=0;i<n;i++){const [x,z]=X.desks[i],b=makeOrbBot([0x8a93a6,0xc0c6d2,0x5a6070,0xd8c8b0][i%4],[0x7fd8ff,0x7dffb0,0xffc46b][i%3]);b.scale.setScalar(.7);b.position.set(x,.9,z);b.rotation.y=Math.PI;inScene.add(b);X.orbs.push(b)}}
+function enterTower(id){if(fading)return;const T=TOWERS[id];scanBox.hidden=true;SCAN.on=false;fadeTo(()=>{const W=SURF.w;TWN.in=id;gunShow(false);if(W.bot)W.bot.visible=W.botSh.visible=false;
+    useLevel(T.lv);if(!interiorBuilt)buildInterior();towerRefresh(id);state='inside';inStation=true;$('hud').hidden=true;$('inHud').hidden=false;
+    pil.pos.set(LV.spawn[0],0,LV.spawn[1]);pil.vel.set(0,0,0);pil.y=pil.vy=pil.gnd=0;pil.yaw=0;pil.head=0;pil.pitch=fpv?0:-.3;pil.room='';
+    $('inLoc').textContent=(T.name+' · Expectation').toUpperCase();banner(T.name,T.kind==='sale'&&!bldOf(id)?'For sale · '+fmtC(T.price)+' cr':T.tag||'Your building');$('prompt').style.display='block';$('prompt').innerHTML='Click to look around'})}
+function leaveTower(){if(fading)return;const T=TOWERS[TWN.in];if(!T)return;fadeTo(()=>{const W=SURF.w;TWN.in=null;inStation=false;state='walk';$('shop').hidden=true;if(atOffice==='zenith')atOffice=null;
+  const [x,z]=T.out;pil.pos.set(x,0,z);pil.vel.set(0,0,0);pil.y=pil.gnd=footG(x,z);pil.vy=0;pil.yaw=pil.head=T.outYaw;pil.pitch=fpv?0:-.16;
+  gunShow(true);if(W.bot){W.bot.visible=W.botSh.visible=true}townRefresh(W);$('inLoc').textContent=(W.name+' · surface').toUpperCase();$('inRoom').textContent=W.name.toUpperCase();$('inRoom').style.opacity=1;roomT=3;banner('Expectation',T.name+' · '+clockStr())})}
+// ---------- the leasing desks and the sales offices ----------
+function towerDeskBody(v){const C=CO(),T=TOWERS[v.tower];if(!C)return noCoNote();propFix();return '<h4>OFFICES IN '+T.name.toUpperCase()+'</h4>'+staffLine()+'<div class="grid">'+propCards('o','zenith',v.tower)+'</div>'}
+function bldBody(v){const T=TOWERS[v.bld],C=CO(),own=bldOf(v.bld);let B=`<h4>${T.name.toUpperCase()} · ${T.fl} FLOORS</h4><p class="note" style="text-align:left">The whole building, freehold. Let it to tenants for about ${fmtC(T.let)} cr a day, or move your company in: as headquarters it holds ${fmtC(T.staff)} employees and ${fmtC(T.dep)} units of storage in Expectation, and its executive floor is your office. Upkeep ${fmtC(T.up)} cr a day either way. Sells back for 75%.</p>`;
+  if(!C)return B+noCoNote();
+  if(!own)return B+sbtn('Buy the building · '+fmtC(T.price)+' cr','cxWBuy',v.bld,C.cash<T.price,true)+(C.cash<T.price?' <span class="note">Your treasury holds '+fmtC(C.cash)+' cr</span>':'');
+  return B+`<div class="it own"><h3>Yours · ${own.use==='hq'?'company headquarters':'let to tenants'}</h3><p>Bought ${dayStr(own.day)}.</p>`+sbtn('Use it as headquarters','cxWUse',v.bld+'|hq',own.use==='hq',own.use!=='hq')+' '+sbtn('Let it to tenants','cxWUse',v.bld+'|let',own.use==='let')+' '+sbtn('Sell · '+fmtC(Math.round(T.price*.75)),'cxWSell',v.bld,!canManage())+'</div>'}
+function bldAct(a,id){const C=CO();if(!a.startsWith('cxW'))return null;propFix();const [k,u]=String(id).split('|'),T=TOWERS[k];if(!T||T.kind!=='sale')return false;
+  switch(a){
+    case 'cxWBuy':if(bldOf(k)||C.cash<T.price)return false;C.cash-=T.price;C.bld[k]={use:'hq',day:today()};coLog('Bought '+T.name,-T.price);repTrickle('ind',T.price,40000,'Bought a building in Expectation');assignFree();toast(T.name+' is yours · it is your company headquarters for now',4);tone(880,1320,.3,'triangle',.07);return true;
+    case 'cxWUse':{const b=bldOf(k);if(!b||(u!=='hq'&&u!=='let'))return false;if(u==='let'&&b.use==='hq'&&stockUsed(whOf('zenith'))>depCap('zenith')-T.dep){toast('Make room in your Expectation storage first',3);return false}b.use=u;if(u==='let'){propUnpost('d','zenith');propUnpost('o','zenith')}toast(u==='hq'?'Your company moves in':'Tenants move in from tomorrow',2.5);return true}
+    case 'cxWSell':{const b=bldOf(k);if(!b||!canManage())return false;if(b.use==='hq'&&stockUsed(whOf('zenith'))>depCap('zenith')-T.dep){toast('Make room in your Expectation storage first',3);return false}const c=Math.round(T.price*.75);C.cash+=c;delete C.bld[k];propUnpost('d','zenith');propUnpost('o','zenith');coLog('Sold '+T.name,c);toast('Sold · +'+fmtC(c)+' cr',2.5);return true}}
+  return null}
+function bldCards(){const C=CO();if(!C||!C.bld)return '';return Object.keys(C.bld).map(k=>{const T=TOWERS[k],b=C.bld[k];return `<div class="it own"><h3>${T.name}</h3><p>Your building · ${b.use==='hq'?'company headquarters · room for '+fmtC(T.staff)+' employees and '+fmtC(T.dep)+' units of storage':'let to tenants · about '+fmtC(T.let)+' cr a day'} · upkeep ${fmtC(T.up)} cr a day<br>Manage it at its sales office, on the street in Expectation.</p></div>`}).join('')}
+// ---------- ship demand: buying ships at a hub pushes its price up for a while, selling them pulls it down ----------
+const SHIP_DEM_STEP=.06,SHIP_DEM_FADE=.8; // +6% a purchase, fading by a fifth each game day
+function shipDem(site,t){const D=prof.shipDem||(prof.shipDem={}),k=site+':'+t,e=D[k];if(!e)return 0;const now=prof.clock/1440,d=now-e.t;if(d>0){e.v*=Math.pow(SHIP_DEM_FADE,d);e.t=now}if(Math.abs(e.v)<.02){delete D[k];return 0}return e.v}
+function shipDemAdd(site,t,n){const v=shipDem(site,t);(prof.shipDem||(prof.shipDem={}))[site+':'+t]={v:v+n,t:prof.clock/1440}}
+const shipDemMul=(site,t)=>Math.max(.7,1+SHIP_DEM_STEP*shipDem(site,t));
+function demNote(site,t){const m=shipDemMul(site,t);if(m>1.005)return '<b style="color:#ffd27a">+'+Math.round((m-1)*100)+'%</b> · recent buying has pushed the price up; it eases over a few days<br>';
+  if(m<.995)return '<b style="color:#7dffb0">'+Math.round((1-m)*100)+'% under list</b> · the yards have ships to clear<br>';return ''}
+// ---------- company starships as cargo: hulls stand in the yard at a hub, or ride in a starship carrier ----------
+const HULL_U=t=>Math.round(60+((SHIPS[t]&&SHIPS[t].m.len)||8)*20);
+const hullsOn=s=>{const C=CO();return C&&C.hulls?C.hulls.filter(x=>x.ship===s.id):[]};
+const hullsAt=site=>{const C=CO();return C&&C.hulls?C.hulls.filter(x=>!x.ship&&x.site===site):[]};
+const hullUnits=s=>hullsOn(s).reduce((a,x)=>a+HULL_U(x.t),0);
+const hullRoom=s=>s.spec==='ships'?FREIGHTERS[s.type].cap-hullUnits(s):0;
+const hullCount=L=>{const n={};for(const x of L)n[x.t]=(n[x.t]||0)+1;return Object.entries(n).map(([t,k])=>k+' × '+hullName(t)).join(', ')};
+const shipDealerAt=(site,t)=>Object.values(VENDORS).some(v=>v.site===site&&((v.ships||[]).includes(t)||(v.freighters||[]).includes(t)));
+function hullSaleAt(t,site){const vs=Object.values(VENDORS).filter(v=>v.site===site&&((v.ships||[]).includes(t)||(v.freighters||[]).includes(t)));if(!vs.length)return 0;
+  const pf=Math.max(...vs.map(v=>(v.pf&&v.pf[t])||v.ff||1));return Math.round(hullPrice(t)*.95*pf*shipDemMul(site,t))}
+const REFIT=t=>Math.round(FREIGHTERS[t].price*.25);
+function hullLoadTable(s){const at=hullsAt(s.site).filter(x=>SHIPS[x.t]),on=hullsOn(s),cap=FREIGHTERS[s.type].cap,used=hullUnits(s);
+  let B=`<h4>STARSHIP BAYS · ${fmtC(used)} / ${fmtC(cap)}</h4><p class="note" style="text-align:left">${s.name} is refitted to carry starships instead of goods. Each ship takes hold space by its size. Load company ships standing in the ${siteName(s.site)} yard; buy more for the company at any shipyard.</p>`;
+  B+='<table class="mk"><tr><th>Ship</th><th>Space</th><th>Where</th><th></th></tr>'+on.map(x=>`<tr><td>${hullName(x.t)}</td><td>${HULL_U(x.t)}</td><td>Aboard</td><td>${sbtn('Unload into the yard','cxHUn',x.id+'|'+s.id)}</td></tr>`).join('')+
+    at.map(x=>`<tr><td>${hullName(x.t)}</td><td>${HULL_U(x.t)}</td><td>${siteName(s.site)} yard</td><td>${sbtn('Load','cxHLoad',x.id+'|'+s.id,HULL_U(x.t)>cap-used,true)}</td></tr>`).join('')+'</table>'+
+    (!on.length&&!at.length?'<p class="note" style="text-align:left">No company ships here to load.</p>':'');
+  return B}
+function hullArrive(s,to,plan){const C=CO(),hs=hullsOn(s);if(!hs.length)return;const what=hullCount(hs);
+  if(plan==='sell'&&hs.every(x=>shipDealerAt(to,x.t))){let rev=0,paid=0;for(const x of hs){const r=hullSaleAt(x.t,to);rev+=r;paid+=x.c||0;shipDemAdd(to,x.t,-1)}C.hulls=C.hulls.filter(x=>!hs.includes(x));C.cash+=rev;C.earned=(C.earned||0)+Math.max(0,rev-paid);
+    coLog(s.name+' sold '+what+' at '+siteName(to)+' · '+(rev>=paid?'profit ':'loss ')+fmtC(Math.abs(rev-paid))+' cr',rev);toast(s.name+' sold '+what+' at '+siteName(to)+' · '+fmtC(rev)+' cr',4);return}
+  if(plan==='keep'){toast(s.name+' has docked at '+siteName(to)+' with its ships aboard',3);return}
+  for(const x of hs){x.ship=null;x.site=to}coLog(s.name+' unloaded '+what+' into the '+siteName(to)+' yard'+(plan==='sell'?' · no yard there deals in all of them':''),0);toast(s.name+' unloaded '+what+' at '+siteName(to),3.5)}
+// ---------- route queues: a list of stops a freighter runs one after another ----------
+let comsPick=false;
+function pickUp(s){const C=CO();if(s.spec==='ships'){for(const x of hullsAt(s.site).filter(x=>SHIPS[x.t]))if(HULL_U(x.t)<=hullRoom(s)){x.ship=s.id;x.site=null}return}
+  if(isP(s.site))return;const w=whOf(s.site),h=holdOf(s);for(const g of Object.keys(w))stockMove(w,h,g,Math.min(w[g].q,fitQ(g,holdRoom(s))))}
+function routeNext(s,first){const C=CO();if(!C)return false;
+  if(!first&&s.rPick){pickUp(s);const n=stockUsed(holdOf(s))+hullUnits(s);if(n)coLog(s.name+' picked up '+cargoStr(s)+' at '+siteName(s.site),0)}s.rPick=0;
+  if(!s.route||!s.route.length)return false;while(s.route.length&&s.route[0].to===s.site)s.route.shift();if(!s.route.length)return false;const st=s.route[0];
+  const need=fuelNeed(s,st.to);if(s.fuel<need){const q=Math.ceil(FTANK[s.type]-s.fuel),c=Math.ceil(q*fuelPriceAt(s.site));if(C.cash>=c){C.cash-=c;s.fuel=FTANK[s.type];coLog('Fuel for '+s.name+' at '+siteName(s.site),-c)}}
+  if(!crewReady(s)||s.fuel<need){toast(s.name+' is holding at '+siteName(s.site)+' · route paused ('+(crewReady(s)?'no money for fuel':'crew short')+')',4);return false}
+  const n=stockUsed(holdOf(s))+hullUnits(s);if(!startLeg(s,st.to,n?{trade:1,plan:st.plan}:null,false))return false;
+  s.route.shift();s.rPick=st.pick?1:0;coLog(s.name+' left '+siteName(s.site)+' for '+siteName(st.to)+(n?' with '+cargoStr(s):', empty')+(s.route.length?' · '+s.route.length+' more stop'+(s.route.length>1?'s':'')+' queued':''),0);return true}
+const RPLAN={sell:'sell',store:'unload to depot',keep:'keep aboard'};
+const routeLine=s=>s.route&&s.route.length?'<p class="note" style="text-align:left">Route queued after this: '+s.route.map(r=>siteName(r.to)+' ('+RPLAN[r.plan]+(r.pick?', pick up':'')+')').join(' → ')+' '+sbtn('Cancel the rest','cxRClr',s.id)+'</p>':'';
+function routeBody(s){const R=s.route||[];
+  let B='<h4>ROUTE QUEUE</h4><p class="note" style="text-align:left">Queue stops and the freighter runs them one after another without you. At each stop it does what you chose with the cargo (sell it, unload it into your depot, or keep it aboard). With <b>pick up</b>, it then loads everything waiting in your depot there before leaving for the next stop. Fuel is bought from the treasury along the way.</p>';
+  if(R.length)B+='<table class="mk"><tr><th>#</th><th>Stop</th><th>On arrival</th><th>Then</th><th></th></tr>'+R.map((r,i)=>`<tr><td>${i+1}</td><td>${siteName(r.to)}</td><td>${PLANS[r.plan]}</td><td>${r.pick?'pick up from the depot':'—'}</td><td>${sbtn('Remove','cxRDel',s.id+'|'+i)}</td></tr>`).join('')+'</table>';
+  B+='<div class="devRow" style="align-items:center"><span class="note" style="margin:0">New stop does</span>'+Object.entries(PLANS).map(([k,l])=>sbtn(l,'cxPlan',k,false,comsPlan===k)).join('')+sbtn(comsPick?'Then pick up: yes':'Then pick up: no','cxRPick','0',false,comsPick)+'</div>';
+  const last=R.length?R[R.length-1].to:s.site;
+  B+='<div class="devRow">'+HUBS.filter(x=>x.id!==last).map(x=>sbtn('Add '+x.name,'cxRAdd',s.id+'|'+x.id)).join('')+'</div>';
+  B+='<div class="devRow">'+sbtn('Start the route','cxRGo',s.id,!R.length||!crewReady(s),!!R.length)+' '+sbtn('Clear','cxRClr',s.id,!R.length)+'</div>';
+  return B}
+// ---------- the company menu (K), from anywhere ----------
+let panelPrev=null;
+function openCompany(){if(fading)return;const C=CO();if(!C){toast('You have no company yet · incorporate at the Registry of Companies in Zenith Skyport',3.5);return}
+  if(!(state==='fly'||state==='surf'||state==='walk'||state==='inside'))return;comsWhere=C.name+' · company';if(!['co','fleet','market','orders','mining','prop','prices','eco','queues'].includes(comsTab))comsTab='co';openPanel('coms')}
+// shops trade through the company depot at that hub
+const vDepot=v=>{const C=CO();return C&&!isP(v.site)&&depCap(v.site)>0?whOf(v.site):null};
+// what the company holds, hub by hub
+function holdCargo(){const C=CO();if(!C)return '';fixCo();
+  const sites=[...new Set(Object.keys(C.store||{}).filter(s=>stockUsed(C.store[s])).concat((C.hulls||[]).filter(x=>!x.ship).map(x=>x.site)))];
+  let h='<div><h4>COMPANY CARGO · '+C.name.toUpperCase()+'</h4>'+(sites.length?'<ul>'+sites.map(s=>`<li><b>${siteName(s)}</b>${isP(s)?' · mine storage':' · depot '+fmtC(stockUsed(whOf(s)))+' / '+fmtC(depCap(s))}<br><span>${[stockStr(whOf(s)),hullCount(hullsAt(s))].filter(Boolean).join(', ')||'empty'}</span></li>`).join('')+'</ul>':'<p>Nothing stored.</p>');
+  const sh=C.ships.filter(s=>stockUsed(holdOf(s))||hullsOn(s).length);
+  if(sh.length)h+='<p><b>Aboard freighters</b></p><ul>'+sh.map(s=>`<li><b>${s.name}</b> · ${legOf(s)?'bound for '+siteName(legOf(s).to):'at '+siteName(s.site)}<br><span>${cargoStr(s)}</span></li>`).join('')+'</ul>';
+  return h+'<p class="note" style="text-align:left">Load, launch and queue freighters in the company menu (K).</p></div>'}
 setTimeout(()=>artReady('suit.js','ART_SUIT'),1200);
 /* ---------- on foot: set the ship down, step out, look around, climb back in ---------- */
 const FOOT={hp:100,hurtT:0,cd:0,t:0,p0:new V3(),p1:new V3(),q0:new THREE.Quaternion(),q1:new THREE.Quaternion(),act:null,acts:[],pool:[],got:new Set(),mm:null,legs:null};
@@ -5356,7 +5687,7 @@ function stepOut(){const W=SURF.w,p=ship.position;state='walk';showLegs(true);rg
   pil.pos.set(x,0,z);pil.vel.set(0,0,0);pil.y=pil.gnd=footG(x,z);pil.vy=0;pil.yaw=Math.atan2(-(p.x-x)-fwd.x*6,-(p.z-z)-fwd.z*6);pil.pitch=fpv?0:-.16;pil.head=pil.yaw;FOOT.hp=100;FOOT.mm=null;FOOT.cd=.4;
   myGuns();GUNS.en=100;GUNS.hot=0;GUNS.face=0;GUNS.fp0=fpv;fpv=!!FOOT.fp;pil.pitch=fpv?0:-.16;gunShow(true);if(!W.bot){W.bot=makePlayer();W.scene.add(W.bot);W.botSh=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.7).rotateX(-Math.PI/2),W.shadow.material.clone());W.botSh.material.opacity=.8;W.scene.add(W.botSh)}W.bot.userData.want=prof.gun;W.bot.userData.gun(prof.gun);
   $('hud').hidden=true;$('inHud').hidden=false;$('stick').style.display='none';$('inLoc').textContent=(W.name+' · surface').toUpperCase();$('inRoom').textContent=W.name.toUpperCase();$('inRoom').style.opacity=1;roomT=4;pil.room='';
-  $('inHint').textContent='WASD move · Space jump · Shift sprint · click to fire · 1–7 or wheel weapon · E interact · G survey · C view · P pause';if(COARSE){$('touch').hidden=true;$('inTouch').hidden=false}
+  $('inHint').textContent='WASD move · Space jump · Shift sprint · click to fire · 1–7 or wheel weapon · E interact · G survey · M map · C view · P pause';if(COARSE){$('touch').hidden=true;$('inTouch').hidden=false}
   trail.visible=false;banner(W.name,W.def.sub);tone(500,760,.2,'sine',.05)}
 function footHome(){const W=SURF.w;gunShow(false);if(GUNS.fp0!==undefined){fpv=GUNS.fp0;GUNS.fp0=undefined}if(W.bot)W.bot.visible=W.botSh.visible=false;if(W.sct)W.sct.visible=false;for(const f of FOOT.pool)f.g.visible=false;showLegs(false);$('hud').hidden=false;$('inHud').hidden=true;$('prompt').style.display='none';$('inHint').textContent='WASD move · Space jump · mouse look · Shift sprint · E interact · C view · P pause';if(COARSE){$('touch').hidden=false;$('inTouch').hidden=true}if(locked)$('stick').style.display='block';trail.visible=true}
 function takeOff(){footHome();const A=act();if(A.fuel<6){A.fuel=6;toast('Emergency reserve · just enough fuel to reach orbit',3)}state='surf';SURF.t=10;ship.position.y+=.6;vel.set(0,16,0);fwd.set(0,0,-1).applyQuaternion(ship.quaternion);vel.addScaledVector(fwd,18);throttle=.45;stick.x=stick.y=0;camQ.copy(ship.quaternion);lastPos.copy(ship.position);resetTrail();tone(140,620,1.1,'sine',.07);banner('Lifting off','Enter returns to orbit');save()}
@@ -5402,7 +5733,7 @@ function footStep(dt){const W=SURF.w,D=W.def;
   if(hudTick%15===0||!FOOT.list)updateFinds();updateScatter(W);
   let a=null;const ds=Math.hypot(pil.pos.x-ship.position.x,pil.pos.z-ship.position.z);if(ds<7)a={t:'Board the '+SHIPS[prof.ship].name+' and take off',f:takeOff};
   for(const f of FOOT.list||[])if(Math.hypot(f.x-pil.pos.x,f.z-pil.pos.z)<2.8){a={t:f.res?'Collect '+f.q+' '+f.n+' for your hold':'Collect '+f.n+' · '+f.v+' cr',f:()=>{if(f.res){const q=Math.min(f.q,cargoCap()-cargoUsed());if(q<=0){toast('Your ship’s hold is full',2);return}FOOT.got.add(f.k);const h=prof.cargo[f.res]||0;prof.cost[f.res]=((prof.cost[f.res]||0)*h+.01*q)/(h+q);prof.cargo[f.res]=h+q;if(SURF.w.bot.userData.once)SURF.w.bot.userData.once('use',.7);burst(_c0.set(f.x,f.y+.9,f.z),18,9,f.c,.7);tone(440,880,.16,'sine',.07);toast(q+' '+f.n+' · hold '+cargoUsed()+' / '+cargoCap(),2);updateFinds();save();return}FOOT.got.add(f.k);if(SURF.w.bot.userData.once)SURF.w.bot.userData.once('use',.7);prof.credits+=f.v;prof.earned+=f.v;burst(_c0.set(f.x,f.y+.9,f.z),18,9,f.c,.7);tone(660,1320,.18,'sine',.07);toast(f.n+'  ·  +'+f.v+' credits',2);updateFinds();save()}};break}
-  if(!a)a=regalUse()||expoUse()||mineUse();FOOT.act=a;const pr=$('prompt');if(a){pr.style.display='block';pr.innerHTML='<kbd>E</kbd>'+a.t}else if(!locked&&!COARSE){pr.style.display='block';pr.innerHTML='Click to look around'}else pr.style.display='none'}
+  if(!a)a=regalUse()||townUse()||expoUse()||mineUse();FOOT.act=a;const pr=$('prompt');if(a){pr.style.display='block';pr.innerHTML='<kbd>E</kbd>'+a.t}else if(!locked&&!COARSE){pr.style.display='block';pr.innerHTML='Click to look around'}else pr.style.display='none'}
 function walkCam(){const cp=Math.cos(pil.pitch),dx=-Math.sin(pil.yaw)*cp,dy=Math.sin(pil.pitch),dz=-Math.cos(pil.yaw)*cp,W=SURF.w,bob=Math.sin(bobPh*2)*.05*Math.min(1,Math.hypot(pil.vel.x,pil.vel.z)/7);camera.up.set(0,1,0);if(Math.abs(camera.fov-70)>.1){camera.fov=70;camera.updateProjectionMatrix()}ship.visible=true;
   if(fpv){const y=pil.y+1.62+bob;camera.position.set(pil.pos.x,y,pil.pos.z);camera.lookAt(pil.pos.x+dx,y+dy,pil.pos.z+dz);W.bot.visible=false}
   else{const tx=pil.pos.x,ty=pil.y+1.95,tz=pil.pos.z,L=4.6;let f=1;for(let i=1;i<=16;i++){const s=i/16;if(footG(tx-dx*L*s,tz-dz*L*s)+.35>ty-dy*L*s){f=(i-1)/16;break}}const ox=Math.cos(pil.yaw)*.85*f,oz=-Math.sin(pil.yaw)*.85*f;camera.position.set(tx-dx*L*f+ox,ty-dy*L*f,tz-dz*L*f+oz);camera.lookAt(camera.position.x+dx,camera.position.y+dy,camera.position.z+dz);W.bot.visible=f>.2}gunView()}
@@ -5518,7 +5849,7 @@ function loop(now){
     if(state==='inside'){worldTime+=dt;updateInside(dt)}
     else if(state==='shop'&&forceMat)forceMat.map.offset.y-=dt*.15;
   }else if(SURF.on){if(state!=='paused'&&state!=='shop')updateSurface(dt)}
-  else if(state!=='paused'){worldTime+=dt;updateWorld(dt);
+  else if(state!=='paused'&&state!=='shop'){worldTime+=dt;updateWorld(dt);
     if(state==='fly'){helmTick(dt);if(state==='fly'){updateShip(dt);if(state==='fly')updateCombat(dt)}}else if(state==='dead')updateDead(dt);else if(state==='landed')updateLanded(dt);
     updateSparks(dt);updateCamera(dt);updateEffects(dt);updateHUD(dt);updateFleetVis()}
   if(ac&&engGain&&!flying()){const t=ac.currentTime;
