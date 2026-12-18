@@ -941,16 +941,16 @@ Object.assign(GOODS,{
 const GOOD_IDS=Object.keys(GOODS);
 // mining equipment travels as freight too: size is the hold space each piece takes up
 Object.assign(GOODS,{
-  eq_core:{name:'Base Core',base:16000,size:120,desc:'Habitat, control room and crew. Every mine needs one. Powers 2 rigs and stores 400 ore.'},
-  eq_rig:{name:'Drill Rig',base:7500,size:40,desc:'Digs iron, coal, gold or salt day and night. The richer the planet, the faster it fills.'},
-  eq_gen:{name:'Reactor Pack',base:5200,size:30,desc:'Power for 3 more drill rigs.'},
-  eq_silo:{name:'Ore Silo',base:3400,size:40,desc:'Room for another 1,500 units, so you can collect less often.'},
-  eq_farm:{name:'Farm Dome',base:6800,size:50,desc:'Grows grain on fertile worlds. Uses one power slot.'},
-  eq_saw:{name:'Logging Camp',base:5600,size:40,desc:'Fells trees on forest worlds and stacks the logs. Uses one power slot.'},
-  eq_mill:{name:'Lumber Mill',base:9800,size:60,desc:'Saws 3 logs into 2 lumber, twice an hour. Uses one power slot.'},
-  eq_smelt:{name:'Foundry',base:14500,size:80,desc:'Smelts 3 iron and 1 coal into 2 refined alloys, twice an hour. Uses one power slot.'},
+  eq_core:{name:'Base Core',base:16000,size:120,desc:'No longer sold: site habitats are built on the spot from raw materials. Refunded in full.'},
+  eq_rig:{name:'Drill Rig',base:7500,size:40,desc:'Prefab drill rig for a mine. Digs iron, coal, gold or salt day and night; the richer the spot, the faster it fills.'},
+  eq_gen:{name:'Reactor Pack',base:5200,size:30,desc:'No longer needed: every site habitat has its own power. Refunded in full.'},
+  eq_silo:{name:'Ore Silo',base:3400,size:40,desc:'Prefab silo for any site: room for another 1,500 units, so you can collect less often.'},
+  eq_farm:{name:'Farm Dome',base:6800,size:50,desc:'No longer sold: farm domes are built on the spot from alloys, silica and chips. Refunded in full.'},
+  eq_saw:{name:'Saw Line',base:5600,size:40,desc:'Prefab saw line for a logging camp. Fells trees and stacks the logs.'},
+  eq_mill:{name:'Mill Line',base:9800,size:60,desc:'Prefab mill line for a lumber mill. Saws 3 logs into 2 lumber, twice an hour.'},
+  eq_smelt:{name:'Furnace',base:14500,size:80,desc:'Prefab furnace for a foundry. Smelts 3 iron and 1 coal into 2 refined alloys, twice an hour.'},
   eq_fab:{name:'Chip Fab',base:22000,size:70,desc:'No longer allowed on planet surfaces: chips are made in city and station factories now. Return it for 70%.'}});
-const EQ_IDS=Object.keys(GOODS).filter(k=>k.startsWith('eq_')&&k!=='eq_fab'),sizeOf=g=>GOODS[g].size||1,fitQ=(g,room)=>Math.max(0,Math.floor(room/sizeOf(g)));
+const EQ_IDS=Object.keys(GOODS).filter(k=>k.startsWith('eq_')&&!['eq_fab','eq_core','eq_farm','eq_gen'].includes(k)),sizeOf=g=>GOODS[g].size||1,fitQ=(g,room)=>Math.max(0,Math.floor(room/sizeOf(g)));
 // m: price multiplier at that market (below 1 = cheap here). sells: what the market stocks; everything can be sold anywhere
 const MARKETS={
   bastion:{name:'Bastion Exchange',sells:['water','food','ore','he3','alloys'],
@@ -1165,9 +1165,9 @@ function repAdd(f,amt,why,quiet){if(!FACTIONS[f]||f==='kull'||!amt)return;const 
 // small things add up: one point for every "per" worth of x
 function repTrickle(f,x,per,why){const a=prof.repAcc||(prof.repAcc={}),k=f+':'+why;a[k]=(a[k]||0)+x/per;const n=Math.trunc(a[k]);if(n){a[k]-=n;repAdd(f,n,why,true)}}
 function repMeet(f){if(!FACTIONS[f]||f==='ind')return;const m=prof.met||(prof.met={});if(m[f])return;m[f]=1;toast('First dealings with '+FACTIONS[f].name+' · they see you as '+repWord(repOf(f)).toLowerCase()+' · Y shows every faction',4)}
-function worthOf(){const C=CO();let w=prof.credits;for(const e of prof.fleet)w+=SHIPS[e.type].price*.5;if(C){w+=C.cash;for(const sh of C.ships)w+=FREIGHTERS[sh.type].price*.6;for(const n in C.mines||{})w+=60000}return w}
+function worthOf(){const C=CO();let w=prof.credits;for(const e of prof.fleet)w+=SHIPS[e.type].price*.5;if(C){w+=C.cash;for(const sh of C.ships)w+=FREIGHTERS[sh.type].price*.6;for(const q of C.sites||[])if(q.st==='done')w+=60000}return w}
 function repTags(f){const C=CO(),t=[];if(f==='kull')return t;if(worthOf()>=1e6)t.push('Powerful');
-  const fr=C?C.ships.length:0,mines=C?Object.keys(C.mines||{}).length:0;
+  const fr=C?C.ships.length:0,mines=C?(C.sites||[]).filter(q=>q.st==='done').length:0;
   if((f==='rk'||f==='ds')&&fr>=3)t.push('Competitor in shipping');if((f==='ec'||f==='ds')&&mines>=1)t.push('Competitor in mining');return t}
 const facChip=f=>{const F=FACTIONS[f];return F?`<span style="color:${F.col}">${F.name}</span>`:''};
 function facHoldings(f){const by={};for(const k in VENDORS){const v=VENDORS[k];if(v.fac===f)(by[v.site]=by[v.site]||[]).push(v.name)}
@@ -2535,7 +2535,7 @@ LEVELS.bastion.inter=()=>[
 LEVELS.zenith.inter=()=>[
   {x:43*CELL,z:14.5*CELL,label:'Freight office · shipping jobs',act:()=>openPanel('freight')},
   {x:43*CELL,z:20.5*CELL,label:'Talk to Mireille, the host',act:()=>openPanel('bar')},
-  {x:33*CELL,z:5*CELL,r:3,label:'Look out over Expectation',act:()=>toast('The city runs to every horizon. Somewhere under it is a planet.',4)},
+  {x:33*CELL,z:5*CELL,r:3,label:'Street lift · down to the streets of Expectation',act:()=>streetFromZenith()},
   {x:7.2,z:93.8,r:2.4,label:'Crawl into capsule 14 and sleep · 45 cr',act:()=>{if(prof.credits<45){toast('Capsule 14 costs 45 cr a night',2.5);return}prof.credits-=45;sleep('capsule 14')}},
   {x:16,z:105.6,r:2.4,label:()=>prof.locker?'Open your day locker'+(lockerDue()?' · pay '+lockerDue()+' cr owed':''):'Day locker · rent one from Warden Iska',act:()=>{if(!prof.locker){toast('Rent a locker from Warden Iska first',2.5);return}const due=lockerDue();if(due>prof.credits){toast('Locker stays shut · you owe '+due+' cr',2.5);return}prof.credits-=due;prof.locker.paid=today();save();openStash('zenith')}},
   fleetInter(78,97),boardInter(23*CELL,31.5*CELL)];
@@ -3195,7 +3195,7 @@ function holdBody(){const P=prof,d0=today();let h='<div class="holdGrid">';
   h+='<h4>STORED GOODS</h4>'+(st.length?'<ul>'+st.map(([k,v])=>`<li><b>${stashTitle(k)}</b><br><span>${Object.entries(v).map(([g,q])=>q+' '+GOODS[g].name).join(', ')}</span></li>`).join('')+'</ul>':'<p>Nothing stored.</p>')+'</div></div>';
   return h}
 // ---------- shipping companies: incorporate, hire crew, buy freighters, fly corporate charters ----------
-const ROLES={captain:{n:'Captain',w:140,ship:1},pilot:{n:'Pilot',w:95,ship:1},engineer:{n:'Engineer',w:85,ship:1},deckhand:{n:'Deckhand',w:45,ship:1},depot:{n:'Depot worker',w:40},factory:{n:'Factory worker',w:55},manager:{n:'Business manager',w:240}};
+const ROLES={captain:{n:'Captain',w:140,ship:1},pilot:{n:'Pilot',w:95,ship:1},engineer:{n:'Engineer',w:85,ship:1},deckhand:{n:'Deckhand',w:45,ship:1},depot:{n:'Depot worker',w:40},factory:{n:'Factory worker',w:55},builder:{n:'Construction worker',w:50},manager:{n:'Business manager',w:240}};
 const CORPS={kad:{fac:'ec',name:'Euclid-Creon',short:'Euclid-Creon',hq:'bastion',col:'#ff6a3d',goods:['ore','alloys','he3'],pitch:'Foundry output, reactor fuel and raw ore for the biggest company in Telluria. Heavy, steady, and always late.'},
   sun:{fac:'ds',name:'Dirac Sun',short:'Dirac Sun',hq:'zenith',col:'#ffc46b',goods:['silk','meds','circuits','he3'],pitch:'Dirac Sun moves fine goods and fuel between its properties. Smaller loads, better rates, no excuses.'},
   hal:{fac:'rk',name:'Runga Kutta',short:'Runga Kutta',hq:'ring',col:'#4f9dff',goods:['food','water','he3','alloys'],pitch:'Provisions and parts for Runga Kutta’s yards and stations. Ray Kutta’s people pay on time and remember who helped.'}};
@@ -3217,7 +3217,7 @@ let fStatus=s=>s.job?'On charter to '+siteName(s.job.to)+' · arrives '+dayStr(M
 const coDaily=()=>{const C=CO();return C.crew.reduce((a,c)=>a+c.wage,0)+C.ships.filter(s=>!atSea(s)).reduce((a,s)=>a+(isP(s.site)?0:FREIGHTERS[s.type].dock),0)+mineCost()};
 function coLog(text,amt){const C=CO();C.ledger.unshift({d:today(),t:text,amt});C.ledger.length=Math.min(C.ledger.length,40)}
 function candidates(site){const C=CO(),d=today(),R=lcg(d*7919+site.charCodeAt(0)*131+site.length*17),out=[];
-  for(let i=0;i<8;i++){const x=R(),role=x<.26?'deckhand':x<.42?'pilot':x<.58?'engineer':x<.68?'captain':x<.82?'depot':x<.95?'factory':'manager',skill=Math.min(5,1+Math.floor(Math.pow(R(),1.5)*5)),name=FIRSTN[Math.floor(R()*FIRSTN.length)]+' '+LASTN[Math.floor(R()*LASTN.length)];
+  for(let i=0;i<8;i++){const x=R(),role=x<.23?'deckhand':x<.37?'pilot':x<.51?'engineer':x<.6?'captain':x<.71?'depot':x<.81?'factory':x<.95?'builder':'manager',skill=Math.min(5,1+Math.floor(Math.pow(R(),1.5)*5)),name=FIRSTN[Math.floor(R()*FIRSTN.length)]+' '+LASTN[Math.floor(R()*LASTN.length)];
     out.push({id:d+'-'+site+'-'+i,name,role,skill,wage:coWage(role,skill)})}
   return out.filter(c=>!C||!C.hired.includes(c.id))}
 function charterOffers(corp){const C=CO(),d=today(),ci=Object.keys(CORPS).indexOf(corp),K=CORPS[corp],R=lcg(d*104729+ci*7+13),out=[];
@@ -3249,13 +3249,13 @@ function registryBody(){const C=CO(),cr=prof.credits;let B='<h4>REGISTRY OF COMP
   B+='<h4>RECORDS</h4><input id="coName" maxlength="28" placeholder="New name" style="width:60%;padding:8px;margin:4px 0;background:rgba(10,16,30,.8);border:1px solid #3a4a6a;color:#eaf2ff;font:inherit;border-radius:8px"> '+sbtn('Rename · '+RENAME_FEE+' cr','cxRen','',cr<RENAME_FEE)+' '+
     sbtn(C.ships.length||C.crew.length?'Sell ships and let crew go to dissolve':'Dissolve the company · treasury paid to you','cxDis','',!!(C.ships.length||C.crew.length))+' '+coBtn();
   return B}
-function labourBody(v){const C=CO(),list=candidates(v.site);let B=`<h4>LABOUR EXCHANGE · ${siteName(v.site).toUpperCase()}</h4><p class="note" style="text-align:left">Freighter crew, depot and factory workers, and now and then a business manager, looking for work. The board changes every morning. Hiring costs a signing bonus of two days’ wages, paid from your company treasury; wages are paid daily after that. Captains and engineers make runs faster and safer.</p>`;
+function labourBody(v){const C=CO(),list=candidates(v.site);let B=`<h4>LABOUR EXCHANGE · ${siteName(v.site).toUpperCase()}</h4><p class="note" style="text-align:left">Freighter crew, depot, factory and construction workers, and now and then a business manager, looking for work. The board changes every morning. Hiring costs a signing bonus of two days’ wages, paid from your company treasury; wages are paid daily after that. Captains and engineers make runs faster and safer.</p>`;
   if(!C)return B+noCoNote();
   B+=treasuryRow()+staffLine()+'<div class="grid">'+list.map(c=>`<div class="it"><h3>${c.name}</h3><p>${ROLES[c.role].n} · ${skillStars(c.skill)}<br>${c.wage} cr a day · signing ${c.wage*2} cr</p>${sbtn('Hire','cxHire',v.site+'|'+c.id,C.cash<c.wage*2||C.crew.length>=staffCap(),true)}</div>`).join('')+'</div>'+(list.length?'':'<p class="note">Everyone on today’s board has been hired. Come back tomorrow.</p>');
   return B+'<h4>YOUR CREW · '+C.crew.length+'</h4>'+crewTable()+coBtn()}
 function crewTable(){const C=CO();if(!C.crew.length)return '<p class="note" style="text-align:left">Nobody on the payroll yet.</p>';
-  return '<table class="mk"><tr><th>Name</th><th>Role</th><th>Skill</th><th>Wage</th><th>Assigned</th><th></th></tr>'+C.crew.map(c=>{const s=c.ship&&fShip(c.ship),sea=s&&atSea(s);
-    return `<tr><td>${c.name}</td><td>${ROLES[c.role].n}</td><td>${skillStars(c.skill)}</td><td>${c.wage}</td><td>${s?s.name:c.post?postName(c.post):'—'}</td><td>${sbtn(sea?'At sea':'Let go · '+c.wage*3+' cr','cxFire',c.id,sea||C.cash<c.wage*3||!canManage())}</td></tr>`}).join('')+'</table>'}
+  return '<table class="mk"><tr><th>Name</th><th>Role</th><th>Skill</th><th>Wage</th><th>Assigned</th><th></th></tr>'+C.crew.map(c=>{const s=c.ship&&fShip(c.ship),rs=c.ride&&fShip(c.ride),sea=(s&&atSea(s))||(rs&&atSea(rs));
+    return `<tr><td>${c.name}</td><td>${ROLES[c.role].n}</td><td>${skillStars(c.skill)}</td><td>${c.wage}</td><td>${s?s.name:c.role==='builder'?(rs?'Aboard '+rs.name:'At '+siteName(c.at||'zenith')):c.post?postName(c.post):'—'}</td><td>${sbtn(sea?'At sea':'Let go · '+c.wage*3+' cr','cxFire',c.id,sea||C.cash<c.wage*3||!canManage())}</td></tr>`}).join('')+'</table>'}
 function fleetCards(filter){const C=CO(),list=C.ships.filter(filter||(()=>true));if(!list.length)return '<p class="note" style="text-align:left">No freighters. Buy one at Amor Shipyards (Expectation, Runga Kutta), Runga Kutta Yards (Bastion) or Runga Kutta Yards (the Ring).</p>';
   return '<div class="grid">'+list.map(s=>{const F=FREIGHTERS[s.type],need=crewNeed(s),nk=Object.keys(need),crew=shipCrew(s);let btn='';
     if(!atSea(s)){btn=sbtn(nk.length?'Auto-assign crew':'Crew complete','cxAuto',s.id,!nk.length,!!nk.length)+' '+sbtn('Release crew','cxRel',s.id,!crew.length);
@@ -3293,10 +3293,11 @@ function coAct(a,id){const P=prof,C=CO();
     case 'cxRen':{const el=$('coName'),nm=(el&&el.value||'').trim().replace(/[<>&"]/g,'');if(nm.length<3||P.credits<RENAME_FEE){toast('Type the new name first',2);return false}P.credits-=RENAME_FEE;coLog('Renamed from '+C.name,0);C.name=nm;return true}
     case 'cxDis':if(C.ships.length||C.crew.length)return false;if(HUBS.some(x=>stockUsed(whOf(x.id)))){toast('Sell the goods in your company warehouses first',3);return false}P.credits+=Math.max(0,Math.floor(C.cash));toast(C.name+' is dissolved',3);P.co=null;return true;
     case 'cxHire':{const [site,cid]=id.split('|'),c=candidates(site).find(x=>x.id===cid);if(!c||C.cash<c.wage*2)return false;if(C.crew.length>=staffCap()){toast(staffCap()>SMALL_STAFF?'Your offices are full · move up to a bigger office':'To grow past '+SMALL_STAFF+' employees you need a business office and a business manager',4);return false}C.cash-=c.wage*2;repTrickle('civ',1,3,'Gave Tellurians work');repTrickle('heg',1,6,'Gave Tellurians work');C.hired.push(c.id);if(C.hired.length>200)C.hired.splice(0,100);
-      C.crew.push({id:C.nid++,name:c.name,role:c.role,skill:c.skill,wage:c.wage,ship:null});coLog('Hired '+c.name+' ('+ROLES[c.role].n+')',-c.wage*2);
+      C.crew.push({id:C.nid++,name:c.name,role:c.role,skill:c.skill,wage:c.wage,ship:null,at:site});coLog('Hired '+c.name+' ('+ROLES[c.role].n+')',-c.wage*2);
+      if(c.role==='builder'){toast(c.name+' waits at '+siteName(site)+' · put them aboard a freighter bound for your building site (Load and launch)',4.5);return true}
       if(!ROLES[c.role].ship){assignFree();const p=C.crew[C.crew.length-1].post;toast(c.name+(p?' starts at '+postName(p):' is on the payroll · they start once you have a '+(c.role==='depot'?'depot':c.role==='factory'?'factory':'business office')),3);return true}
       const s=C.ships.find(x=>!atSea(x)&&crewNeed(x)[c.role]);if(s){C.crew[C.crew.length-1].ship=s.id;toast(c.name+' joins the crew of '+s.name,2.5)}else toast(c.name+' is on the payroll',2.5);return true}
-    case 'cxFire':{if(!canManage()){toast('Letting staff go must be done from your business office',3);return false}const c=C.crew.find(x=>x.id===+id),s=c&&c.ship&&fShip(c.ship);if(!c||(s&&atSea(s))||C.cash<c.wage*3)return false;C.cash-=c.wage*3;C.crew=C.crew.filter(x=>x!==c);repTrickle('civ',-1,2,'Let workers go');coLog('Let '+c.name+' go (severance)',-c.wage*3);return true}
+    case 'cxFire':{if(!canManage()){toast('Letting staff go must be done from your business office',3);return false}const c=C.crew.find(x=>x.id===+id),s=c&&fShip(c.ship||c.ride||0);if(!c||(s&&atSea(s))||C.cash<c.wage*3)return false;C.cash-=c.wage*3;C.crew=C.crew.filter(x=>x!==c);repTrickle('civ',-1,2,'Let workers go');coLog('Let '+c.name+' go (severance)',-c.wage*3);return true}
     case 'cxAuto':{const s=fShip(id);if(!s||atSea(s))return false;const need=crewNeed(s);let n=0;
       for(const r in need)for(let k=0;k<need[r];k++){const c=C.crew.filter(x=>x.role===r&&!x.ship).sort((a,b)=>b.skill-a.skill)[0];if(c){c.ship=s.id;n++}}
       if(!n){toast('No free crew in those roles · hire at a labour exchange',3);return false}toast(n+' crew assigned to '+s.name+(crewReady(s)?' · ready to fly':''),2.5);return true}
@@ -3466,7 +3467,7 @@ function startLeg(s,to,job,helm){const need=fuelNeed(s,to);if(s.fuel<need||to===
   L.spd=slotPos(s.site,'m',0,_fc).distanceTo(slotPos(to,'q',0,_fd))/dur;
   if(job){s.job=L;s.ferry=null}else{s.ferry=L;s.job=null}return true}
 function completeLeg(s,early){const C=CO(),L=legOf(s);
-  fixHold(s);
+  fixHold(s);L.off=ridersOff(s,L.to);
   if(isP(L.to)){landFreight(s,L);return}
   if(s.job&&s.job.trade){const h=holdOf(s),to=L.to,plan=s.job.plan,what=stockStr(h);
     if(plan==='sell'){let rev=0,gain=0;for(const g of Object.keys(h)){if(GOODS[g].size){stockMove(h,whOf(to),g,Math.min(h[g].q,fitQ(g,whRoom(to))));continue}const x=coSell(to,g,h[g].q,h);rev+=x.r;gain+=x.gain}
@@ -3586,6 +3587,7 @@ function loadBody(s,ready,fly){const C=CO(),here=s.site,h=holdOf(s),w=whOf(here)
     '<table class="mk"><tr><th>Good</th><th>Aboard</th><th></th><th>Warehouse</th><th></th><th>Buy here</th></tr>'+ids.map(g=>{const a=stockQ(h,g),b=stockQ(w,g),lq=Math.min(sizeOf(g)>1&&comsAmt!=='max'?1:amtN(),b,fitQ(g,room)),uq=Math.min(sizeOf(g)>1&&comsAmt!=='max'?1:amtN(),a,fitQ(g,whRoom(here))),st=mkSells(here).includes(g),bq=st?buyMax(here,g,amtN(),room):0;
       return `<tr><td>${GOODS[g].name}${GOODS[g].size?`<small>${GOODS[g].size} units of hold each</small>`:''}</td><td>${a?`<b>${fmtC(a)}</b><small>paid ${fmtC(h[g].c)} each</small>`:'—'}</td><td>${a?sbtn('Unload '+fmtC(uq),'cxUnload',s.id+'|'+g,uq<=0):''}</td><td>${b?fmtC(b):'—'}</td><td>${b?sbtn('Load '+fmtC(lq),'cxLoad',s.id+'|'+g,lq<=0,lq>0):''}</td><td>${st?sbtn(bq?'Buy and load '+fmtC(bq)+' · '+fmtC(buyQuote(here,g,bq))+' cr':room<=0?'Hold full':DEPTH[g]-pressOf(here,g)<1?'Sold out for now':'Not enough cash','cxBLoad',s.id+'|'+g,!bq):'<span style="opacity:.5">not stocked</span>'}</td></tr>`}).join('')+'</table>'+
     (used?sbtn('Unload everything','cxUnAll',s.id,whRoom(here)<=0):'');
+  B+=crewAboard(s);
   if(!ready)return B;
   const cost=stockCost(h);
   B+=`<h4>LAUNCH${used?'':' · EMPTY'}</h4>`+(used?'<div class="devRow" style="align-items:center"><span class="note" style="margin:0">When it docks</span>'+Object.entries(PLANS).map(([k,l])=>sbtn(l,'cxPlan',k,false,comsPlan===k)).join('')+'</div>':'<p class="note" style="text-align:left">The hold is empty, so this just moves the freighter.</p>')+
@@ -3887,7 +3889,9 @@ addEventListener('keydown',e=>{
     else if(e.code==='KeyC'&&state==='inside'){fpv=!fpv;if(!fpv&&pil.pitch>-.1)pil.pitch=-.3;toast(fpv?'First-person view':'Third-person view')}
     return}
   if(state==='setdown')return;
-  if(state==='walk'){switch(e.code){case 'KeyE':footUse();break;case 'KeyP':case 'KeyH':case 'Escape':setPause(true);break;case 'KeyN':muted=!muted;toast(muted?'Sound off':'Sound on');break;case 'KeyC':FOOT.fp=fpv=!fpv;if(!fpv&&pil.pitch>-.1)pil.pitch=-.16;toast(fpv?'First-person view':'Third-person view');break;case 'Enter':toast('Walk back to your ship and press E to take off');break;default:if(/^Digit[1-9]$/.test(e.code))pickGun(GUN_IDS.filter(k=>myGuns().includes(k))[+e.code.slice(5)-1])}return}
+  if(state==='walk'){switch(e.code){case 'KeyE':footUse();break;case 'KeyG':scanToggle();break;case 'KeyT':scanMarkKey();break;case 'KeyP':case 'KeyH':case 'Escape':setPause(true);break;case 'KeyN':muted=!muted;toast(muted?'Sound off':'Sound on');break;case 'KeyC':FOOT.fp=fpv=!fpv;if(!fpv&&pil.pitch>-.1)pil.pitch=-.16;toast(fpv?'First-person view':'Third-person view');break;case 'Enter':toast('Walk back to your ship and press E to take off');break;default:if(/^Digit[1-9]$/.test(e.code))pickGun(GUN_IDS.filter(k=>myGuns().includes(k))[+e.code.slice(5)-1])}return}
+  if(state==='surf'&&e.code==='KeyG'){scanToggle();return}
+  if(state==='surf'&&e.code==='KeyT'){scanMarkKey();return}
   if(state==='surf'&&e.code==='KeyL'){landKey();return}
   if(e.code==='Enter'){planetKey();return}
   if(state==='surf'&&['KeyJ','KeyK','KeyT','KeyU','KeyG','KeyO','KeyM','KeyL','KeyB','KeyY'].includes(e.code)){toast('Not over a planet · Enter returns to orbit');return}
@@ -4151,12 +4155,12 @@ let _mw=1;
 const CB=150,cBlk=new Map(),SKYP={x:75,z:-1725,r:46,h:1180};
 function blockAt(i,j){const k=i+','+j;let B=cBlk.get(k);if(B)return B;if(cBlk.size>9000)cBlk.clear();B=[];const r=q=>ih(i,q+3,j,707),cx=(i+.5)*CB,cz=(j+.5)*CB;
   const hot=sstep(.42,.72,f2(i/9+40,j/9,211,3));B.park=r(0)<.13;
-  if(Math.hypot(cx-SKYP.x,cz-SKYP.z)<CB*.9){B.park=true;cBlk.set(k,B);return B}
+  if(Math.hypot(cx-SKYP.x,cz-SKYP.z)<CB*.9||YARD.has(i+','+j)){B.park=true;cBlk.set(k,B);return B}
   if(!B.park){const m=Math.floor(r(1)*4),big=r(2)<.4+hot*.35;
     if(big){const w=88+r(3)*24,d=88+r(4)*24,h=(70+Math.pow(r(5),2.2)*330)*(.6+hot*1.7);B.push([cx,cz,w,d,0,h*.34,m]);B.push([cx+(r(6)-.5)*14,cz+(r(7)-.5)*14,w*.68,d*.68,0,h*.78,m]);if(h>150)B.push([cx,cz,w*.4,d*.4,0,h,(m+1)%4])}
     else for(const [sx,sz,q] of [[-1,-1,8],[1,-1,12],[-1,1,16],[1,1,20]])if(r(q)>.1){const w=40+r(q+1)*12,d=40+r(q+2)*12;B.push([cx+sx*29,cz+sz*29,w,d,0,(26+Math.pow(r(q+3),2)*170)*(.6+hot*1.3),Math.floor(r(q)*3.99)])}}
   cBlk.set(k,B);return B}
-function cityH(x,z){let h=0;if(Math.hypot(x-SKYP.x,z-SKYP.z)<SKYP.r)return SKYP.h;for(const b of blockAt(Math.floor(x/CB),Math.floor(z/CB)))if(Math.abs(x-b[0])<b[2]/2&&Math.abs(z-b[1])<b[3]/2&&b[5]>h)h=b[5];return h}
+function cityH(x,z){let h=0;if(Math.hypot(x-SKYP.x,z-SKYP.z)<SKYP.r)return SKYP.h;if(x>290&&x<760&&z>-1960&&z<-1490)return yardH(x,z);for(const b of blockAt(Math.floor(x/CB),Math.floor(z/CB)))if(Math.abs(x-b[0])<b[2]/2&&Math.abs(z-b[1])<b[3]/2&&b[5]>h)h=b[5];return h}
 // towers wear photographed-looking facades, laid on in metres so nothing stretches
 function cityMats(W){const o=WART.Expectation,blank=()=>cvTex(128,128,g=>{g.fillStyle='#777c88';g.fillRect(0,0,128,128);g.fillStyle='#555a66';for(let i=0;i<128;i+=16)g.fillRect(0,i,128,5)},true),win=()=>cvTex(128,128,g=>{g.fillStyle='#000';g.fillRect(0,0,128,128);for(let y=3;y<128;y+=8)for(let x=3;x<128;x+=8)if(Math.random()<.4){g.fillStyle='#ffd08a';g.fillRect(x,y,4,3)}},true);
   return ['fa','fb','fc','fd'].map((f,i)=>{const m=new THREE.MeshLambertMaterial({map:o?imgTex(o[f]):blank(),emissiveMap:o?imgTex(o[f+'e']):win(),emissive:0xffffff,emissiveIntensity:1.25,color:[0xd8d4e4,0xb8bccc,0xe4d8d0,0xa8b4cc][i]}),S=[64,52,38,58][i].toFixed(1);
@@ -4216,6 +4220,7 @@ function morePropSets(D,W,cone,cyl,ico){const R=D.rockC;if(!R&&!D.city)return nu
 function worldExtras(W,D,S,hi){W.tick=[];if(D.regal)regalCity(W,D,S);
   if(D.airless){const p=[],c=[];for(let i=0;i<2600;i++){const u=rr(-.1,1),a=rnd()*TAU,q=Math.sqrt(1-u*u);p.push(q*Math.cos(a)*7200,u*7200,q*Math.sin(a)*7200);const b=.25+Math.pow(rnd(),4)*.75;c.push(b,b,b*1.08)}const s=pointCloud(p,c,1.8,1);s.material.fog=false;hi.add(s)}
   if(!D.city)return;
+  expoYards(W,S);
   const o=WART.Expectation,tm=new THREE.MeshLambertMaterial({color:0xd8dce8,emissive:0xffffff,emissiveIntensity:1.1});if(o){tm.map=imgTex(o.fb,THREE.RepeatWrapping,5,18);tm.emissiveMap=imgTex(o.fbe,THREE.RepeatWrapping,5,18)}else tm.emissive.setHex(0x2a2a34);
   const g=new THREE.Group();g.position.set(SKYP.x,0,SKYP.z);S.add(g);const add=(q,m,y)=>{const b=new THREE.Mesh(q,m);b.position.y=y;g.add(b);return b},gold=new THREE.MeshLambertMaterial({color:0xd8b060,emissive:0x3a2608}),grn=new THREE.MeshBasicMaterial({color:0x7dffb0});
   add(new THREE.CylinderGeometry(SKYP.r*.62,SKYP.r,SKYP.h-30,40,1),tm,(SKYP.h-30)/2);add(new THREE.CylinderGeometry(150,64,42,48),gold,SKYP.h-24);add(new THREE.TorusGeometry(152,3,8,90).rotateX(Math.PI/2),grn,SKYP.h);for(const y of [260,520,780])add(new THREE.TorusGeometry(SKYP.r*(1-.38*y/SKYP.h)+4,2,8,60).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:0xffc46b}),y);
@@ -4480,7 +4485,7 @@ function regalUse(){const W=SURF.w;if(!W.def.regal)return null;const x=pil.pos.x
   return null}
 // in and out of the Capitol
 const CAP={in:false,ret:null};
-function enterCapitol(){if(fading)return;toast('Opening the doors…',1);artReady('regal.js','ART_REGAL').then(()=>fadeTo(()=>{const W=SURF.w;CAP.ret={x:pil.pos.x,z:pil.pos.z};gunShow(false);if(W.bot)W.bot.visible=W.botSh.visible=false;
+function enterCapitol(){if(fading)return;scanBox.hidden=true;toast('Opening the doors…',1);artReady('regal.js','ART_REGAL').then(()=>fadeTo(()=>{const W=SURF.w;CAP.ret={x:pil.pos.x,z:pil.pos.z};gunShow(false);if(W.bot)W.bot.visible=W.botSh.visible=false;
     useLevel('capitol');if(!interiorBuilt)buildInterior();capRefresh();CAP.in=true;state='inside';inStation=true;$('hud').hidden=true;$('inHud').hidden=false;
     pil.pos.set(LV.spawn[0],0,LV.spawn[1]);pil.vel.set(0,0,0);pil.y=pil.vy=pil.gnd=0;pil.yaw=0;pil.head=0;pil.pitch=fpv?0:-.3;pil.room='';
     $('inLoc').textContent='CAPITOL OF TELLURIA · REGAL';banner('The Capitol of Telluria',polLine());$('prompt').style.display='block';$('prompt').innerHTML='Click to look around'}))}
@@ -4501,7 +4506,7 @@ function surfArrive(x,z){const W=SURF.w;ship.scale.setScalar(1);ship.position.se
 function enterSurface(b){if(state!=='fly')return;clearCombat();SURF.on=true;SURF.body=b;const W=SURF.w=surfWorld(b.name);fxScene=W.scene;for(const o of FX_OBJS())W.scene.add(o);drift.visible=false;explosion.visible=false;flash.material.opacity=0;
   for(const L of labels)L.d.style.display='none';for(const id of ['tgt','tgtArrow','orbMk','orbArrow','pro'])$(id).style.display='none';$('warn').textContent='';$('wfx').style.opacity=0;$('dim').style.opacity=0;
   $('tName').textContent=b.name;$('tInfo').textContent=W.def.sub;surfArrive(...(W.def.start||[2600,1800]));critterStart(W);if(b.name==='Regal')artReady('regal.js','ART_REGAL');banner('Descending to '+b.name,W.def.sub)}
-function leaveSurface(){if(state!=='surf')return;const b=SURF.body;for(const e of enemies)if(e.crit){e.on=false;e.g.visible=false}for(const o of bolts)if(o.on)offBolt(o);for(const m of missiles){m.on=false;m.g.visible=false}lockE=null;
+function leaveSurface(){if(state!=='surf')return;SCAN.on=false;scanBox.hidden=true;const b=SURF.body;for(const e of enemies)if(e.crit){e.on=false;e.g.visible=false}for(const o of bolts)if(o.on)offBolt(o);for(const m of missiles){m.on=false;m.g.visible=false}lockE=null;
   fxScene=scene;for(const o of FX_OBJS())scene.add(o);SURF.on=false;ship.scale.setScalar(1);$('wrp').textContent='';dust.material.color.setHex(0xaec4ff);
   const out=new V3().copy(b.pos).sub(STAR_POS[b.sys]).setY(0).normalize(),side=new V3(out.z*.6,0,-out.x*.6);ship.position.copy(b.pos).addScaledVector(out,b.R+Math.max(45,b.R*.9));
   // nose outward and a little to the side, so the planet slides past your shoulder
@@ -4542,7 +4547,7 @@ function updateSurface(dt){const W=SURF.w,D=W.def;worldTime+=dt;SURF.t+=dt;W.tt.
   {const pa=dustGeo.attributes.position.array,sl=Math.min(.045,9/Math.max(1,vel.length()));for(let i=0;i<DN;i++)for(let a=0;a<3;a++){const cv=cp.getComponent(a),dr=a===1?worldTime*(D.lava?3:D.ice?-13:0):worldTime*(D.ice?9:5),w=((dustBase[i*3+a]+dr-cv)%DS+DS)%DS-DS/2+cv;pa[i*6+a]=w;pa[i*6+3+a]=w-vel.getComponent(a)*sl-(a===1?.3:0)}
     dustGeo.attributes.position.needsUpdate=true;dust.material.color.setHex(D.dust);dust.material.opacity=D.lava?.65:D.ice?.8:D.airless?0:onFoot()?(D.dry?.22:.05):clamp(vel.length()/900,.03,.25)}
   if(dmgK>0){dmgK=Math.max(0,dmgK-dt*2.2);$('dmg').style.opacity=dmgK.toFixed(2)}if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner').style.opacity=0}if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0}
-  if((W.mt=(W.mt||0)-dt)<=0){W.mt=1;settleMines();mineBuild(W)}if(state==='walk')walkHUD();else surfHUD()}
+  if((W.mt=(W.mt||0)-dt)<=0){W.mt=1;settleMines();mineBuild(W);expoRefresh(W)}scanTick(dt);if(state==='walk')walkHUD();else surfHUD()}
 function updatePlumes(W,cp,dt){let list=[];const ci=Math.floor(cp.x/VCELL),cj=Math.floor(cp.z/VCELL);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const v=volcanoIn(ci+i,cj+j);if(v)list.push([Math.hypot(v.x-cp.x,v.z-cp.z),v])}list=list.sort((a,b)=>a[0]-b[0]).slice(0,4).map(x=>x[1]);
   for(const P of W.plumes)if(P.v&&!list.includes(P.v)){P.v=null;P.g.visible=false}
   for(const v of list)if(!W.plumes.some(P=>P.v===v)){const P=W.plumes.find(P=>!P.v);if(P){P.v=v;P.g.visible=true;P.g.position.set(v.x,v.lava,v.z);P.lake.scale.set(v.rc*.93,1,v.rc*.93);P.gl.scale.set(v.rc*5,v.rc*4,1);P.gl.position.y=60}}
@@ -4561,7 +4566,7 @@ function surfHUD(){const W=SURF.w,p=ship.position;$('stick').style.transform=`tr
   c.clearRect(0,0,340,340);c.save();c.beginPath();c.arc(C,C,C-2,0,TAU);c.clip();c.drawImage(_mini,(_mm.x-p.x)*K,(_mm.z-p.z)*K,340,340);
   for(const P of W.plumes)if(P.v){const x=C+(P.v.x-p.x)*K,y=C+(P.v.z-p.z)*K;c.fillStyle='#ffb060';c.beginPath();c.moveTo(x,y-11);c.lineTo(x+10,y+8);c.lineTo(x-10,y+8);c.fill()}
   for(const e of enemies)if(e.on&&e.crit){c.fillStyle=e.crit==='titan'?'#ff4ad0':'#ff5a4f';c.beginPath();c.arc(C+(e.pos.x-p.x)*K,C+(e.pos.z-p.z)*K,e.crit==='titan'?8:3.5,0,TAU);c.fill()}
-  {const m=mineSpot(W.def);if(m){let x=(m[0]-p.x)*K,y=(m[1]-p.z)*K;const q=Math.hypot(x,y)/(C-12);if(q>1){x/=q;y/=q}c.fillStyle='#ff9040';c.fillRect(C+x-7,C+y-7,14,14);c.fillStyle='#1a0c04';c.font='700 12px "Chakra Petch",sans-serif';c.textAlign='center';c.fillText('Fe',C+x,C+y+4.5)}}
+  for(const m of sitesOf(W.name)){let x=(m.x-p.x)*K,y=(m.z-p.z)*K;const q=Math.hypot(x,y)/(C-12);if(q>1){x/=q;y/=q}c.fillStyle=m.st==='mark'?'#ffd27a':'#ff9040';c.fillRect(C+x-7,C+y-7,14,14);c.fillStyle='#1a0c04';c.font='700 12px "Chakra Petch",sans-serif';c.textAlign='center';c.fillText(m.st==='mark'?'?':'S',C+x,C+y+4.5)}
   c.translate(C,C);c.rotate(Math.atan2(fwd.z,fwd.x));c.fillStyle='#9dff9d';c.beginPath();c.moveTo(13,0);c.lineTo(-8,-8);c.lineTo(-4,0);c.lineTo(-8,8);c.closePath();c.fill();c.restore()}
 /* ---------- the player: a pilot in a spacesuit, and what they carry ---------- */
 const unb64=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
@@ -4677,77 +4682,179 @@ const resLine=n=>Object.entries(RES_OF[n]||{}).sort((a,b)=>b[1]-a[1]).map(([g,r]
 const MINE_AT=SURF_NAMES.filter(n=>n!=='Expectation'&&RES_OF[n]);
 for(const n of MINE_AT){QBAYS['p:'+n]=2;QBUSY['p:'+n]=0}
 const EQ_AT=['bastion','ring'],DIG=['iron','coal','gold','salt'];
-// what each module does. Every module takes one power slot: a base core gives 2, each reactor pack 3 more
-const MODS={rig:{n:'Drill Rig',pl:'drill rigs'},farm:{n:'Farm Dome',pl:'farm domes',res:'grain',per:3},saw:{n:'Logging Camp',pl:'logging camps',res:'logs',per:3},
-  mill:{n:'Lumber Mill',pl:'lumber mills',use:{logs:3},make:{lumber:2},per:2},smelt:{n:'Foundry',pl:'foundries',use:{iron:3,coal:1},make:{alloys:2},per:2}};
-const MOD_IDS=Object.keys(MODS);
-const mineOf=n=>{const C=CO();return C&&C.mines&&C.mines[n]||null};
-const mineCap=n=>{const m=mineOf(n);return m&&m.core?400+(m.silo||0)*1500:0};
-const minePow=m=>m.core?2+(m.gen||0)*3:0;
-function mineRuns(m){let p=minePow(m);const r={};for(const k of MOD_IDS){r[k]=Math.min(m[k]||0,p);p-=r[k]}return r}
-const mineRun=m=>mineRuns(m).rig,modCount=m=>MOD_IDS.reduce((a,k)=>a+(m[k]||0),0);
-const digOf=n=>{const m=mineOf(n),d=m&&m.dig,R=RES_OF[n]||{};return d&&R[d]?d:DIG.filter(g=>R[g]).sort((a,b)=>R[b]-R[a])[0]||null};
-const canMod=(n,k)=>{const R=RES_OF[n]||{},M=MODS[k];return k==='rig'?!!digOf(n):M.res?!!R[M.res]:true};
-// raw output per hour, before storage limits
-function mineRates(n){const m=mineOf(n),o={};if(!m)return o;const r=mineRuns(m),R=RES_OF[n],d=digOf(n);if(d&&r.rig)o[d]=r.rig*2.5*R[d];
-  for(const k of ['farm','saw']){const M=MODS[k];if(r[k]&&R[M.res])o[M.res]=(o[M.res]||0)+r[k]*M.per*R[M.res]}return o}
-const mineRate=n=>Object.values(mineRates(n)).reduce((a,b)=>a+b,0);
+// ---------- collection sites: scouted and marked on the ground, then built by your crews ----------
+// A site starts as a marker you place with the survey scanner. In the company's Mines and sites tab you order it built:
+// big structures (habitats, farm domes) are put up from raw materials, machinery comes prefab, and construction workers
+// ride the freighters down to assemble it all. Every site is its own place on the map; a planet can hold several.
+const SK={
+  mine:{n:'Mine',unit:'drill rig',units:'drill rigs',base:{alloys:60,lumber:40,chips:6},bwh:90,per:{eq_rig:1,alloys:10},pwh:30,max:8,need:'ore in the ground, rocky hills close by and a level pad'},
+  farm:{n:'Farm',unit:'farm dome',units:'farm domes',base:{alloys:40,lumber:40,chips:4},bwh:70,per:{alloys:25,silica:50,chips:2},pwh:45,max:6,need:'fertile soil and wide, flat, open ground'},
+  camp:{n:'Logging camp',unit:'saw line',units:'saw lines',base:{alloys:30,lumber:20,chips:2},bwh:50,per:{eq_saw:1,alloys:6},pwh:20,max:6,need:'forest close by and a level pad'},
+  mill:{n:'Lumber mill',unit:'mill line',units:'mill lines',base:{alloys:50,lumber:60,chips:4},bwh:70,per:{eq_mill:1,alloys:15},pwh:40,max:4,use:{logs:3},make:{lumber:2},rate:2,need:'flat, open ground'},
+  smelt:{n:'Foundry',unit:'furnace',units:'furnaces',base:{alloys:80,silica:60,chips:6},bwh:100,per:{eq_smelt:1,alloys:20,silica:20},pwh:50,max:4,use:{iron:3,coal:1},make:{alloys:2},rate:2,need:'flat, open ground away from forest'}};
+const SK_IDS=Object.keys(SK),SILO_NEED={eq_silo:1,alloys:10},SILO_WH=15,SITE_PERMIT=2500,SITE_GAP=90,SITE_MAX=8,SEATS={drover:4,carrack:8,leviathan:16};
+const MODS=SK,MOD_IDS=SK_IDS;
+// ---- what the ground holds, spot by spot: a planet's ●●● sets the odds, the exact place decides
+function gradeAt(n,g,x,z){const R=(RES_OF[n]||{})[g]||0;if(!R)return 0;const k=GOOD_IDS.indexOf(g)+1,v=f2(x/1400+k*31.7,z/1400-k*17.3,401+k*7,3)+(R-2)*.07;return Math.min(R+1,3,v>.63?3:v>.55?2:v>.47?1:0)}
+const siteGoods=n=>DIG.concat(['grain','logs']).filter(g=>(RES_OF[n]||{})[g]);
+const fertile=D=>!D.city&&!D.regal&&(D.life||!(D.dry||D.lava||D.ice));
+function treesAt(D,x,z){const h=D.h(x,z);if(D.fungus)return h>2&&h<240?sstep(.46,.62,f2(x/700,z/700,257,3)):0;if(!fertile(D))return 0;return h>10&&h<560?forestAt(x,z):0}
+function siteTerrain(D,x,z){const h0=D.h(x,z),ring=(r,k=12)=>{let lo=h0,hi=h0;for(let i=0;i<k;i++){const a=i/k*TAU,h=D.h(x+Math.cos(a)*r,z+Math.sin(a)*r);if(h<lo)lo=h;if(h>hi)hi=h}return hi-lo};
+  let tr=treesAt(D,x,z);for(const r of [25,50])for(let i=0;i<8;i++){const a=i/8*TAU;tr=Math.max(tr,treesAt(D,x+Math.cos(a)*r,z+Math.sin(a)*r))}
+  let wet=!D.ice&&!D.dry&&h0<3;if(D.lava){const q=volcanoAt(x,z);if(h0<14||(q&&q[1]<q[0].R*.9))wet=true}
+  return {pad:Math.max(ring(6),ring(12)),wide:Math.max(ring(6),ring(12),ring(22),ring(32)),hills:Math.max(ring(60),ring(110),ring(160)),trees:tr,wet}}
+// which kinds of site a spot is good for, and why not
+function siteFit(n,x,z){const D=SURF_DEF[n],out={ok:[],why:{},g:{},t:null};if(!D||!MINE_AT.includes(n))return out;const t=out.t=siteTerrain(D,x,z);for(const g of siteGoods(n))out.g[g]=gradeAt(n,g,x,z);
+  const C=CO(),near=C&&(C.sites||[]).find(s=>s.n===n&&Math.hypot(s.x-x,s.z-z)<SITE_GAP);
+  const base=t.wet?'under water':near?'too close to your other site':t.pad>5?'the ground is not level':'';
+  const ore=DIG.some(g=>out.g[g]>0);
+  const test={mine:()=>!ore?'no ore here':t.hills<40?'no rocky hills close by':'',
+    farm:()=>!fertile(D)?'no soil that will grow grain':!out.g.grain?'the soil here is poor':t.wide>9?'not enough flat ground':t.trees>.35?'too much forest':'',
+    camp:()=>!out.g.logs?'no timber worth felling':t.trees<.5?'no forest close by':'',
+    mill:()=>t.wide>12?'not enough flat ground':t.trees>.5?'too much forest':'',
+    smelt:()=>t.wide>12?'not enough flat ground':t.trees>.35?'too close to the forest':''};
+  for(const k of SK_IDS){const w=base||test[k]();if(w)out.why[k]=w;else out.ok.push(k)}return out}
+// ---- the company's sites
+const sitesOf=n=>{const C=CO();return C&&C.sites?C.sites.filter(s=>!n||s.n===n):[]};
+const siteById=id=>sitesOf().find(s=>s.id===+id);
+const siteLabel=s=>s.n+' '+(s.kind&&s.st!=='mark'?SK[s.kind].n.toLowerCase():'site')+' '+(sitesOf(s.n).indexOf(s)+1);
+const siteDone=s=>s.st==='done';
+const siteJob=s=>s.st==='plan'||s.st==='build'?s:s.up?s.up:null;
+const siteBusy=n=>sitesOf(n).some(s=>siteJob(s));
+const siteGrade=(s,g)=>s.g&&s.g[g]||0;
+const siteDig=s=>{const d=s.dig;if(d&&siteGrade(s,d))return d;return DIG.filter(g=>siteGrade(s,g)).sort((a,b)=>siteGrade(s,b)-siteGrade(s,a))[0]||null};
+const digOf=n=>{const s=sitesOf(n).find(x=>x.kind==='mine'&&siteDone(x));return s?siteDig(s):null};
+const mineOf=n=>sitesOf(n).length?{sites:sitesOf(n)}:null;
+const mineCap=n=>{let c=0;for(const s of sitesOf(n)){if(siteDone(s))c+=400+(s.silo||0)*1500}if(siteBusy(n))c+=800;return c};
 const mineStock=n=>stockUsed(whOf('p:'+n));
-const mineInputs=n=>{const m=mineOf(n),r=m?mineRuns(m):{},o=new Set();for(const k of MOD_IDS)if(r[k]&&MODS[k].use)for(const g in MODS[k].use)o.add(g);return o};
-const mineCost=()=>{const C=CO();let c=0;for(const n in (C&&C.mines)||{}){const m=C.mines[n],r=mineRuns(m);c+=(m.core?40:0)+MOD_IDS.reduce((a,k)=>a+r[k],0)*25}return c};
-function settleMines(){const C=CO();if(!C||!C.mines)return;for(const n in C.mines){const m=C.mines[n],h=(prof.clock-m.t)/60;if(h<.02)continue;m.t=prof.clock;
-    if(typeof m.acc!=='object')m.acc={};const w=whOf('p:'+n),cap=mineCap(n),R=mineRates(n),r=mineRuns(m);
-    for(const g in R){m.acc[g]=(m.acc[g]||0)+R[g]*h;const q=Math.min(Math.floor(m.acc[g]),cap-mineStock(n));m.acc[g]-=Math.floor(m.acc[g]);if(q>0){stockPut(w,g,q,0);m.tot=(m.tot||0)+q}}
-    for(const k of ['mill','smelt']){const M=MODS[k];if(!r[k])continue;m.acc[k]=(m.acc[k]||0)+r[k]*M.per*h;let b=Math.floor(m.acc[k]);m.acc[k]-=b;
-      for(const g in M.use)b=Math.min(b,Math.floor(stockQ(w,g)/M.use[g]));const out=Object.values(M.make).reduce((x,y)=>x+y,0)-Object.values(M.use).reduce((x,y)=>x+y,0);
-      if(out>0)b=Math.min(b,Math.floor((cap-mineStock(n))/out));if(b<=0)continue;let c=0;for(const g in M.use)c+=stockTake(w,g,b*M.use[g])*b*M.use[g];
-      const mk=Object.values(M.make).reduce((x,y)=>x+y,0);for(const g in M.make)stockPut(w,g,b*M.make[g],c/(b*mk));m.made=(m.made||0)+b}
-    const full=cap>0&&mineStock(n)>=cap;if(full&&!m.full)toast('The '+n+' site is full · send a freighter for its '+stockStr(w),4);m.full=full}}
-function mineState(n){const m=mineOf(n);if(!m)return '';if(!m.core)return 'Waiting for a base core';if(!modCount(m))return 'Waiting for drill rigs, farm domes or other modules';
-  if(mineStock(n)>=mineCap(n))return 'Storage full · work stopped';const R=mineRates(n),r=mineRuns(m),w=whOf('p:'+n),out=[];
-  for(const g in R)out.push((g==='grain'?'growing ':g==='logs'?'felling ':'digging ')+(+R[g].toFixed(1))+' '+GOODS[g].name.toLowerCase()+' an hour');
-  for(const k of ['mill','smelt'])if(r[k]){const M=MODS[k],miss=Object.keys(M.use).filter(g=>stockQ(w,g)<M.use[g]);out.push(r[k]+' '+(r[k]>1?M.pl:M.n.toLowerCase())+(miss.length?' waiting for '+miss.map(g=>GOODS[g].name.toLowerCase()).join(' and '):' running'))}
-  const unp=modCount(m)-MOD_IDS.reduce((a,k)=>a+r[k],0);if(unp>0)out.push(unp+' module'+(unp>1?'s':'')+' without power');
-  return out.join(' · ').replace(/^./,c=>c.toUpperCase())}
-// a freighter reaches a planet: crews unpack equipment and unload supplies, or load the site's goods if that was the order
-function landFreight(s,L){const C=CO(),n=pOf(L.to),h=holdOf(s);C.mines=C.mines||{};settleMines();const got=EQ_IDS.filter(k=>stockQ(h,k)),msg=[];
-  if(got.length){const m=C.mines[n]||(C.mines[n]={t:prof.clock});m.t=prof.clock;const what=got.map(k=>h[k].q+' × '+GOODS[k].name).join(', ');for(const k of got){m[k.slice(3)]=(m[k.slice(3)]||0)+h[k].q;delete h[k]}
-    coLog(s.name+' delivered '+what+' to '+n,0);msg.push(what+' set up');tone(660,990,.3,'triangle',.06)}
-  const m=C.mines[n],w=whOf(L.to);
-  if(!L.fetch&&m&&m.core){const dropped=[];for(const g of Object.keys(h)){const q=Math.min(h[g].q,fitQ(g,mineCap(n)-mineStock(n)));if(q>0){stockMove(h,w,g,q);dropped.push(fmtC(q)+' '+GOODS[g].name)}}
-    if(dropped.length){coLog(s.name+' unloaded '+dropped.join(', ')+' at '+n,0);msg.push(dropped.join(', ')+' unloaded')}}
-  if(msg.length)toast(s.name+' has landed on '+n+' · '+msg.join(' · ')+' · '+mineState(n),5);else if(!L.fetch)toast(s.name+' is in orbit over '+n,3);
+const sitePlanets=()=>[...new Set(sitesOf().map(s=>s.n))];
+const builders=(at,free)=>{const C=CO();return C?C.crew.filter(c=>c.role==='builder'&&(at===undefined||(!c.ride&&c.at===at))):[]};
+const riders=s=>CO().crew.filter(c=>c.role==='builder'&&c.ride===s.id);
+const crewPower=list=>list.reduce((a,c)=>a+.8+.1*c.skill,0);
+function siteRates(s){const o={};if(!siteDone(s))return o;const u=s.units||0;if(s.kind==='mine'){const d=siteDig(s);if(d)o[d]=u*2.5*siteGrade(s,d)}
+  else if(s.kind==='farm')o.grain=u*3*siteGrade(s,'grain');else if(s.kind==='camp')o.logs=u*3*siteGrade(s,'logs');return o}
+function mineRates(n){const o={};for(const s of sitesOf(n))for(const [g,r] of Object.entries(siteRates(s)))o[g]=(o[g]||0)+r;return o}
+const mineRate=n=>Object.values(mineRates(n)).reduce((a,b)=>a+b,0);
+const mineInputs=n=>{const o=new Set();for(const s of sitesOf(n)){if(siteDone(s)&&SK[s.kind].use)for(const g in SK[s.kind].use)o.add(g);const j=siteJob(s);if(j)for(const g in j.need)if(j.need[g]>0)o.add(g)}return o};
+const mineCost=()=>sitesOf().filter(siteDone).reduce((a,s)=>a+40+25*(s.units||0),0);
+const needAdd=(a,b,k=1)=>{for(const g in b)a[g]=(a[g]||0)+b[g]*k;return a};
+const needStr=o=>Object.entries(o).filter(([,q])=>q>0).map(([g,q])=>fmtC(q)+' '+(GOODS[g].size?(q>1?GOODS[g].name+'s':GOODS[g].name):GOODS[g].name.toLowerCase())).join(', ');
+function orderNeed(k,units){return needAdd(needAdd({},SK[k].base),SK[k].per,units)}
+const orderWh=(k,units)=>SK[k].bwh+SK[k].pwh*units;
+// ---- old saves: one composite site per planet becomes separate finished sites near the same spot
+function legacySpot(D){const [sx,sz]=D.start||[2600,1800];let best=null,bs=1e9;
+  for(let i=0;i<420;i++){const a=i*2.4,r=26*Math.sqrt(i),x=sx+Math.cos(a)*r,z=sz-900+Math.sin(a)*r;let lo=1e9,hi=-1e9;for(let k=0;k<13;k++){const q=k?28*(k%2?1:.5):0,b=k*Math.PI/6,h=D.h(x+Math.cos(b)*q,z+Math.sin(b)*q);lo=Math.min(lo,h);hi=Math.max(hi,h)}
+    if(lo<(D.lava?14:D.dry?-1e9:3))continue;if(D.lava){const q=volcanoAt(x,z);if(q&&q[1]<q[0].R*.9)continue}const s=hi-lo+r*.006;if(s<bs){bs=s;best=[x,z]}if(hi-lo<3)break}
+  return best||[sx,sz-900]}
+const RETIRED=['eq_core','eq_farm','eq_gen','eq_fab'];
+function fixSites(){const C=CO();if(!C||C.sitesV)return;C.sites=C.sites||[];C.sid=C.sid||1;C.sitesV=1;let refund=0;
+  for(const n in C.mines||{}){const m=C.mines[n],D=SURF_DEF[n];if(!D)continue;const p=legacySpot(D),R=RES_OF[n]||{},g={};for(const k of siteGoods(n))g[k]=R[k];let i=0;
+    const add=(kind,units,extra)=>{const a=i*1.7,d=i?95+Math.floor(i/4)*60:0;C.sites.push(Object.assign({id:C.sid++,n,x:p[0]+Math.cos(a)*d,z:p[1]+Math.sin(a)*d,kind,st:'done',units,silo:0,g,t:prof.clock,acc:{},leg:1,ord:C.sid},extra||{}));i++};
+    if(m.core){if(m.rig)add('mine',Math.min(8,m.rig),{dig:m.dig,silo:m.silo||0});if(m.farm)add('farm',Math.min(6,m.farm));if(m.saw)add('camp',Math.min(6,m.saw));if(m.mill)add('mill',Math.min(4,m.mill));if(m.smelt)add('smelt',Math.min(4,m.smelt));
+      if(!i)add('mine',0,{silo:m.silo||0});else if(m.silo&&!m.rig)C.sites[C.sites.length-i].silo=m.silo;refund+=(m.gen||0)*GOODS.eq_gen.base}
+    else for(const k of MOD_IDS.concat(['silo','gen']))refund+=(m[k]||0)*(GOODS['eq_'+(k==='camp'?'saw':k)]||{base:0}).base}
+  delete C.mines;
+  const purge=b=>{for(const k of RETIRED)if(b&&b[k]){refund+=b[k].q*GOODS[k].base;delete b[k]}};for(const s in C.store||{})purge(C.store[s]);for(const s of C.ships)purge(s.hold);
+  if(refund>0){C.cash+=refund;coLog('Refund for site equipment no longer sold',refund);toast(C.name+' · '+fmtC(refund)+' cr refunded for equipment that sites now build from raw materials',5)}}
+// ---- every game hour or so: sites draw on their planet's storage, crews build, finished sites produce
+function settleMines(){const C=CO();if(!C)return;fixSites();if(!C.sites.length)return;
+  for(const n of sitePlanets()){const w=whOf('p:'+n),list=sitesOf(n);
+    // construction: materials are taken from storage as they arrive; one job at a time gets the crews
+    const jobs=list.filter(siteJob).sort((a,b)=>(a.ord||0)-(b.ord||0));let crew=crewPower(builders('p:'+n));
+    for(const s of jobs){const j=siteJob(s),h=(prof.clock-(j.t||prof.clock))/60;j.t=prof.clock;if(h<=0)continue;
+      for(const g in j.need){const q=Math.min(j.need[g],stockQ(w,g));if(q>0){stockTake(w,g,q);j.need[g]-=q}}
+      const ready=Object.values(j.need).every(q=>q<=0);if(s.st==='plan'&&ready)s.st='build';
+      if(!ready||crew<=0)continue;j.wh-=crew*h;crew=0;
+      if(j.wh<=0){if(s.up){if(s.up.what==='silo')s.silo=(s.silo||0)+1;else s.units=(s.units||0)+1;coLog('Finished a '+(s.up.what==='silo'?'silo':SK[s.kind].unit)+' at '+siteLabel(s),0);toast(C.name+' · a new '+(s.up.what==='silo'?'silo':SK[s.kind].unit)+' is running at '+siteLabel(s),4);s.up=null}
+        else{s.st='done';s.units=s.ordU;s.t=prof.clock;s.acc={};coLog('Finished building '+siteLabel(s),0);toast(C.name+' · '+siteLabel(s)+' is built and running',5);tone(660,990,.3,'triangle',.06)}}}
+    // production
+    const cap=mineCap(n);for(const s of list){if(!siteDone(s))continue;const h=(prof.clock-(s.t||prof.clock))/60;if(h<.02)continue;s.t=prof.clock;if(typeof s.acc!=='object')s.acc={};
+      const R=siteRates(s);for(const g in R){s.acc[g]=(s.acc[g]||0)+R[g]*h;const q=Math.min(Math.floor(s.acc[g]),cap-mineStock(n));s.acc[g]-=Math.floor(s.acc[g]);if(q>0){stockPut(w,g,q,0);s.tot=(s.tot||0)+q}}
+      const M=SK[s.kind];if(M.use&&s.units){s.acc.b=(s.acc.b||0)+s.units*M.rate*h;let b=Math.floor(s.acc.b);s.acc.b-=b;for(const g in M.use)b=Math.min(b,Math.floor(stockQ(w,g)/M.use[g]));
+        const grow=Object.values(M.make).reduce((x,y)=>x+y,0)-Object.values(M.use).reduce((x,y)=>x+y,0);if(grow>0)b=Math.min(b,Math.floor((cap-mineStock(n))/grow));
+        if(b>0){let c=0;for(const g in M.use)c+=stockTake(w,g,b*M.use[g])*b*M.use[g];const mk=Object.values(M.make).reduce((x,y)=>x+y,0);for(const g in M.make)stockPut(w,g,b*M.make[g],c/(b*mk));s.tot=(s.tot||0)+b}}}
+    const full=cap>0&&mineStock(n)>=cap,P=C.full||(C.full={});if(full&&!P[n]&&list.some(siteDone))toast('Storage on '+n+' is full · send a freighter for its '+stockStr(w),4);P[n]=full}}
+function siteState(s){const n=s.n,w=whOf('p:'+n);
+  if(s.st==='mark')return 'Marked · good for '+(s.ok.length?s.ok.map(k=>SK[k].n.toLowerCase()).join(', '):'nothing any more');
+  const job=siteJob(s);let t='';
+  if(job){const miss=needStr(job.need),b=builders('p:'+n).length,first=sitesOf(n).filter(siteJob).sort((a,c)=>(a.ord||0)-(c.ord||0))[0]===s;
+    t=(s.up?'Adding a '+(s.up.what==='silo'?'silo':SK[s.kind].unit)+' · ':'Building · ')+(miss?'waiting for '+miss:!b?'materials in place · waiting for construction workers':!first?'materials in place · crews busy on another job':'materials in place · '+b+' worker'+(b>1?'s':'')+' · about '+hmDur(Math.max(0,job.wh)/crewPower(builders('p:'+n))*60)+' to go')}
+  if(siteDone(s)){const R=siteRates(s),M=SK[s.kind],o=[];for(const g in R)o.push((g==='grain'?'growing ':g==='logs'?'felling ':'digging ')+(+R[g].toFixed(1))+' '+GOODS[g].name.toLowerCase()+' an hour');
+    if(M.use){const miss=Object.keys(M.use).filter(g=>stockQ(w,g)<M.use[g]);o.push(s.units+' '+(s.units>1?M.units:M.unit)+(miss.length?' waiting for '+miss.map(g=>GOODS[g].name.toLowerCase()).join(' and '):' running'))}
+    if(!s.units)o.push('no '+M.units+' yet');if(mineStock(n)>=mineCap(n))o.unshift('storage full · work stopped');t=(t?t+' · ':'')+o.join(' · ')}
+  return t.replace(/^./,c=>c.toUpperCase())}
+function mineState(n){const L=sitesOf(n);return L.length?L.map(s=>siteLabel(s)+': '+siteState(s)).join(' · '):''}
+// ---- marking a spot (from the scanner, on foot or flying low)
+function siteMark(n,x,z){const C=CO();if(!C){toast('Found a company first · sites belong to companies (Registry of Companies, Expectation)',4);return false}
+  if(sitesOf(n).length>=SITE_MAX){toast('You already have '+SITE_MAX+' sites on '+n,3);return false}
+  const F=siteFit(n,x,z);if(!F.ok.length){toast('Not a site · '+(Object.values(F.why)[0]||'nothing to collect here'),3);return false}
+  C.sites=C.sites||[];C.sid=C.sid||1;const s={id:C.sid++,n,x:Math.round(x*10)/10,z:Math.round(z*10)/10,st:'mark',ok:F.ok,g:F.g,day:today(),ord:C.sid};C.sites.push(s);
+  coLog('Marked '+siteLabel(s),0);toast('Site marked on '+n+' · good for '+F.ok.map(k=>SK[k].n.toLowerCase()).join(', ')+' · order it built in your company’s Mines and sites tab',5);tone(880,1320,.25,'triangle',.06);save();return true}
+// ---- a freighter reaches a planet: crews step off, cargo goes into the planet's storage, or the site's goods come aboard
+function landFreight(s,L){const C=CO(),n=pOf(L.to),h=holdOf(s),msg=[];settleMines();
+  const off=L.off||0;if(off)msg.push(off+' construction worker'+(off>1?'s':'')+' went down to the sites');
+  const w=whOf(L.to),cap=mineCap(n);
+  if(!L.fetch){if(cap>0){const dropped=[];for(const g of Object.keys(h)){const q=Math.min(h[g].q,fitQ(g,cap-mineStock(n)));if(q>0){stockMove(h,w,g,q);dropped.push(fmtC(q)+' '+GOODS[g].name)}}
+      if(dropped.length){coLog(s.name+' unloaded '+dropped.join(', ')+' at '+n,0);msg.push(dropped.join(', ')+' unloaded');settleMines()}
+      if(stockUsed(h))msg.push('storage full · '+fmtC(stockUsed(h))+' units still aboard')}
+    else if(stockUsed(h))msg.push('nowhere to unload · order a site built here first')}
+  if(msg.length)toast(s.name+' has landed on '+n+' · '+msg.join(' · '),5);else if(!L.fetch)toast(s.name+' is in orbit over '+n,3);
   s.site=L.to;s.job=null;s.ferry=null;s.runs=(s.runs||0)+1;
-  if(L.fetch){const keep=mineInputs(n),before=stockStr(h);for(const g of Object.keys(w)){if(keep.has(g)||GOODS[g].size)continue;stockMove(w,h,g,Math.min(stockQ(w,g),fitQ(g,holdRoom(s))))}
+  if(L.fetch){const keep=mineInputs(n);for(const g of Object.keys(w)){if(keep.has(g)||GOODS[g].size)continue;stockMove(w,h,g,Math.min(stockQ(w,g),fitQ(g,holdRoom(s))))}
+    if(!siteBusy(n)){const idle=builders(L.to).slice(0,SEATS[s.type]-riders(s).length);for(const c of idle)c.ride=s.id;if(idle.length)msg.push(idle.length+' idle worker'+(idle.length>1?'s':'')+' aboard')}
     const n2=stockUsed(h),fu=Math.ceil(fuelNeed(s,L.back)-s.fuel),took=stockStr(h);if(fu>0){const c=Math.ceil(fu*fuelPriceAt(L.to));if(C.cash>=c){C.cash-=c;s.fuel+=fu;coLog('Fuel sent up to '+s.name+' at '+n,-c)}}
     if(crewReady(s)&&startLeg(s,L.back,n2?{trade:1,plan:L.plan||'sell'}:null)){coLog(s.name+' left '+n+' for '+siteName(L.back)+(n2?' with '+took:', empty'),0);toast(s.name+(n2?' picked up '+took:' found nothing to collect')+' on '+n+' · bound for '+siteName(L.back),4)}
     else toast(s.name+' is waiting at '+n+' · it needs fuel or crew for the trip back',4)}
   save()}
-// ---------- the Mines and sites tab and the equipment counters ----------
+function ridersOff(s,to){let k=0;for(const c of CO().crew)if(c.role==='builder'&&c.ride===s.id){c.ride=null;c.at=to;k++}return k}
+// ---------- the equipment counters (prefab machinery only) ----------
 let eqSite='bastion';
-function eqShop(site){const C=CO(),w=whOf(site),room=whRoom(site);return `<h4>SITE EQUIPMENT · ${siteName(site).toUpperCase()}</h4><p class="note" style="text-align:left">Paid for by your company and stored in its ${siteName(site)} warehouse. Load it onto a freighter and send it to a planet, where the crew sets it up. Treasury <b>${fmtC(C.cash)} cr</b></p><div class="grid">`+EQ_IDS.map(k=>{const E=GOODS[k],have=stockQ(w,k);
+function eqShop(site){const C=CO(),w=whOf(site),room=whRoom(site);return `<h4>PREFAB MACHINERY · ${siteName(site).toUpperCase()}</h4><p class="note" style="text-align:left">Drill rigs, saw lines, mill lines, furnaces and silos come ready-made. Paid for by your company and stored in its ${siteName(site)} warehouse; ship them to the planet with the raw materials, and construction workers fit them. Treasury <b>${fmtC(C.cash)} cr</b></p><div class="grid">`+EQ_IDS.map(k=>{const E=GOODS[k],have=stockQ(w,k);
   return `<div class="it${have?' own':''}"><h3>${E.name}</h3><p>${E.desc}<br>Takes <b>${E.size}</b> units of hold${have?' · <b>'+have+'</b> in the warehouse':''}</p>${[1,3].map(n=>sbtn((n>1?n+' · ':'Buy · ')+fmtC(E.base*n)+' cr','cxEq',site+'|'+k+'|'+n,C.cash<E.base*n||room<E.size*n,n===1)).join(' ')}${have?' '+sbtn('Return one · '+fmtC(Math.round(E.base*.7)),'cxEqR',site+'|'+k):''}</div>`}).join('')+'</div>'}
-function miningShop(v){return CO()?treasuryRow()+eqShop(v.site)+'<p class="note" style="text-align:left">Every site needs one base core first. Then add drill rigs, farm domes, logging camps, lumber mills or foundries. Chip factories go in cities and stations (Property tab). The <b>Mines and sites</b> tab at any Coms Hub shows what each planet holds.</p>':'<h4>SITE EQUIPMENT</h4>'+noCoNote()}
-const resCell=n=>{const R=RES_OF[n]||{},c=g=>R[g]?`<span style="color:${R[g]===3?'#7dffb0':R[g]===2?'#ffd27a':'#9fb4d0'}">${GOODS[g].name}</span> ${'●'.repeat(R[g])}`:'';return DIG.concat(['grain','logs']).filter(g=>R[g]).map(c).join(' · ')||'—'};
-function mineBody(){const C=CO(),mines=MINE_AT.filter(mineOf);settleMines();
-  let B='<p class="note" style="text-align:left">Buy equipment here, then use <b>Load and launch</b> to put it on a freighter and send it to a planet. The crew sets it up on arrival, and any other cargo is unloaded into the site’s storage (factories draw their inputs from there). Send any freighter to <b>fetch</b> the goods, or land and load some into your own ship.</p>';
-  B+='<h4>YOUR SITES</h4>'+(mines.length?'<div class="grid">'+mines.map(n=>{const m=mineOf(n),q=mineStock(n),cap=mineCap(n),id='p:'+n,w=whOf(id),ready=C.ships.filter(s=>!legOf(s)&&crewReady(s)&&!isP(s.site)),here=C.ships.filter(s=>!legOf(s)&&s.site===id),way=C.ships.filter(s=>legOf(s)&&legOf(s).to===id),R=RES_OF[n],digs=DIG.filter(g=>R[g]);
-    return `<div class="it own"><h3>${n}</h3><p><b>${mineState(n)}</b><br>Storage <b>${fmtC(q)} / ${fmtC(cap)}</b>${mineRate(n)&&q<cap?' · full in about '+hmDur((cap-q)/mineRate(n)*60):''}${q?'<br>'+stockStr(w):''}<br>${MOD_IDS.filter(k=>m[k]).map(k=>m[k]+' '+(m[k]>1?MODS[k].pl:MODS[k].n.toLowerCase())).join(' · ')||'no modules'} · power for ${minePow(m)} · ${m.silo||0} silos · ${fmtC(m.tot||0)} collected so far${way.length?'<br>On the way: '+way.map(s=>s.name).join(', '):''}</p>`+
-      (m.rig&&digs.length>1?'<div class="devRow" style="align-items:center"><span class="note" style="margin:0">Drills dig</span>'+digs.map(g=>sbtn(GOODS[g].name,'cxDig',n+'|'+g,false,digOf(n)===g)).join('')+'</div>':'')+
-      (here.length?here.map(s=>sbtn('Load '+s.name,'cxPick',s.id,false,true)).join(' '):'')+ready.map(s=>{const fu=fuelNeed(s,id);return sbtn('Send '+s.name+' to fetch goods for '+siteName(s.site)+' · fuel '+fu+(s.fuel<fu?' (refuel first)':''),'cxFetch',s.id+'|'+n,s.fuel<fu,true)}).join(' ')+'</div>'}).join('')+'</div>':'<p class="note" style="text-align:left">None yet. Buy a base core and a drill rig, farm dome or logging camp below to start one.</p>');
-  B+='<h4>WHERE TO BUILD</h4><table class="mk"><tr><th>Planet</th><th>What can be collected</th><th></th></tr>'+MINE_AT.map(n=>`<tr><td>${n}</td><td style="text-align:left;white-space:normal">${resCell(n)}</td><td style="text-align:left">${n==='Strive'?'<span style="color:#ff8a6b">Kull territory</span>':mineOf(n)?'yours':'open claim'}</td></tr>`).join('')+'</table>'+
-    '<p class="note" style="text-align:left">Each drill rig digs '+(2.5).toFixed(1)+' units an hour per ● of the ore it is set to. Farm domes and logging camps make 3 an hour per ●. Lumber mills and foundries work anywhere, using goods in the site’s storage.</p>';
-  B+='<div class="devRow">'+EQ_AT.map(s=>sbtn('Equipment at '+siteName(s),'cxEqAt',s,false,eqSite===s)).join('')+'</div>'+eqShop(eqSite);
-  B+='<h4>PLANETARY SURVEY</h4><p class="note" style="text-align:left">●●● rich · ●● fair · ● traces. Drill rigs can dig iron, coal, gold and salt; farm domes grow grain; logging camps fell logs. Other resources can be traded but not yet collected.</p><table class="mk">'+Object.keys(RES_OF).map(n=>`<tr><td>${n}</td><td style="text-align:left;white-space:normal">${resLine(n)}</td></tr>`).join('')+'</table>';
+function miningShop(v){return CO()?treasuryRow()+eqShop(v.site)+'<p class="note" style="text-align:left">Sites are scouted first: land on a planet, press <b>G</b> for the survey scanner, and mark a spot. Then order it built in the <b>Mines and sites</b> tab at any Coms Hub, which lists the raw materials and machinery each kind needs.</p>':'<h4>PREFAB MACHINERY</h4>'+noCoNote()}
+const resCell=n=>{const R=RES_OF[n]||{},c=g=>R[g]?`<span style="color:${R[g]===3?'#7dffb0':R[g]===2?'#ffd27a':'#9fb4d0'}">${GOODS[g].name}</span> ${'●'.repeat(R[g])}`:'';return siteGoods(n).map(c).join(' · ')||'—'};
+const gradeCell=(g,v)=>`<span style="color:${v===3?'#7dffb0':v===2?'#ffd27a':v?'#9fb4d0':'#5a6478'}">${GOODS[g].name} ${v?'●'.repeat(v):'none'}</span>`;
+// ---------- the Mines and sites tab ----------
+function siteCard(s){const C=CO(),n=s.n,cr=C.cash;let h=`<div class="it${s.st==='mark'?'':' own'}"><h3>${siteLabel(s)}</h3><p><b>${siteState(s)}</b><br>`+Object.keys(s.g||{}).map(g=>gradeCell(g,s.g[g])).join(' · ')+'</p>';
+  if(s.st==='mark'){h+='<p class="note" style="text-align:left">Order it built. The permit is '+fmtC(SITE_PERMIT)+' cr; then ship the materials and construction workers to '+n+'.</p>'+s.ok.map(k=>{const M=SK[k];return `<p style="margin:6px 0"><b>${M.n}</b> with one ${M.unit}: ${needStr(orderNeed(k,1))} · ${orderWh(k,1)} worker-hours<br>`+sbtn('Order a '+M.n.toLowerCase()+' · '+fmtC(SITE_PERMIT)+' cr','cxSOrder',s.id+'|'+k+'|1',cr<SITE_PERMIT,true)+' '+(M.max>1?sbtn('With two '+M.units,'cxSOrder',s.id+'|'+k+'|2',cr<SITE_PERMIT):'')+'</p>'}).join('')+sbtn('Take up the marker','cxSDrop',s.id)}
+  else{const j=siteJob(s);if(j){h+=`<p class="note" style="text-align:left">Still needed on ${n}: ${needStr(j.need)||'nothing, all delivered'} · work left ${Math.max(0,Math.ceil(j.wh))} worker-hours</p>`+(s.st!=='done'?sbtn('Cancel the order','cxSCancel',s.id):sbtn('Cancel the addition','cxSCancel',s.id))}
+    if(siteDone(s)){const M=SK[s.kind];h+=`<p>${s.units||0} ${s.units===1?M.unit:M.units} · ${s.silo||0} silo${s.silo===1?"":"s"} · ${fmtC(s.tot||0)} made so far</p>`;
+      if(s.kind==='mine'){const digs=DIG.filter(g=>siteGrade(s,g));if(digs.length>1)h+='<div class="devRow" style="align-items:center"><span class="note" style="margin:0">Drills dig</span>'+digs.map(g=>sbtn(GOODS[g].name,'cxDig',s.id+'|'+g,false,siteDig(s)===g)).join('')+'</div>'}
+      if(!s.up)h+=(s.units<M.max?sbtn('Add a '+M.unit+' · '+needStr(M.per),'cxSUp',s.id+'|u'):'')+' '+((s.silo||0)<4?sbtn('Add a silo · '+needStr(SILO_NEED),'cxSUp',s.id+'|s'):'')}}
+  return h+'</div>'}
+function mineBody(){const C=CO();settleMines();const planets=sitePlanets();
+  let B='<p class="note" style="text-align:left"><b>How sites work.</b> 1. Land on a planet and press <b>G</b> for the survey scanner (it also works flying low). It shows how rich the ground is right there and which kinds of site the spot suits. Press <b>T</b> (or E on foot) to mark it. 2. Order the site built here. 3. Ship the raw materials and prefab machinery down with <b>Load and launch</b>; they go into the planet’s storage. 4. Hire <b>construction workers</b> at a labour exchange and put them aboard a freighter going down. Work starts once materials and workers are both there. Finished sites fill the planet’s storage; send a freighter to <b>fetch</b> the goods.</p>';
+  B+='<h4>YOUR SITES</h4>'+(planets.length?planets.map(n=>{const id='p:'+n,w=whOf(id),q=mineStock(n),cap=mineCap(n),ready=C.ships.filter(s=>!legOf(s)&&crewReady(s)&&!isP(s.site)),here=C.ships.filter(s=>!legOf(s)&&s.site===id),way=C.ships.filter(s=>legOf(s)&&legOf(s).to===id),bd=builders(id);
+    return `<div class="it own" style="text-align:left"><h3>${n}</h3><p>Storage <b>${fmtC(q)} / ${fmtC(cap)}</b>${mineRate(n)&&q<cap?' · full in about '+hmDur((cap-q)/mineRate(n)*60):''}${q?'<br>'+stockStr(w):''}<br>Construction workers here: <b>${bd.length}</b>${way.length?'<br>On the way: '+way.map(s=>s.name).join(', '):''}</p>`+
+      (here.length?here.map(s=>sbtn('Load '+s.name,'cxPick',s.id,false,true)).join(' '):'')+ready.map(s=>{const fu=fuelNeed(s,id);return sbtn('Send '+s.name+' to fetch goods for '+siteName(s.site)+' · fuel '+fu+(s.fuel<fu?' (refuel first)':''),'cxFetch',s.id+'|'+n,s.fuel<fu)}).join(' ')+'</div><div class="grid">'+sitesOf(n).map(siteCard).join('')+'</div>'}).join(''):'<p class="note" style="text-align:left">None yet. Fly to a planet below, land, and scout with the survey scanner (G).</p>');
+  B+='<h4>WHERE TO SCOUT</h4><table class="mk"><tr><th>Planet</th><th>What can be collected</th><th style="text-align:left">Sites possible</th></tr>'+MINE_AT.map(n=>{const D=SURF_DEF[n],R=RES_OF[n],k=[];if(DIG.some(g=>R[g]))k.push('mines');if(fertile(D)&&R.grain)k.push('farms');if(R.logs)k.push('logging camps');k.push('lumber mills','foundries');
+    return `<tr><td>${n}</td><td style="text-align:left;white-space:normal">${resCell(n)}</td><td style="text-align:left;white-space:normal">${k.join(', ')}${n==='Strive'?' · <span style="color:#ff8a6b">Kull territory</span>':''}</td></tr>`}).join('')+'</table>';
+  B+='<h4>WHAT EACH SITE NEEDS</h4><table class="mk"><tr><th style="text-align:left">Site</th><th style="text-align:left">Ground</th><th style="text-align:left">To build (with one unit)</th><th style="text-align:left">Each extra unit</th><th>Output per unit</th></tr>'+SK_IDS.map(k=>{const M=SK[k];return `<tr><td style="text-align:left">${M.n}</td><td style="text-align:left;white-space:normal">${M.need}</td><td style="text-align:left;white-space:normal">${needStr(orderNeed(k,1))} · ${orderWh(k,1)} worker-hours</td><td style="text-align:left;white-space:normal">${M.unit}: ${needStr(M.per)} · ${M.pwh} h</td><td style="white-space:normal">${k==='mine'?'2.5 ore an hour per ●':k==='farm'?'3 grain an hour per ●':k==='camp'?'3 logs an hour per ●':k==='mill'?'3 logs → 2 lumber, twice an hour':'3 iron + 1 coal → 2 alloys, twice an hour'}</td></tr>`}).join('')+'</table><p class="note" style="text-align:left">Silos add 1,500 units of storage: '+needStr(SILO_NEED)+', '+SILO_WH+' worker-hours. Each finished site costs 40 cr a day to run, plus 25 per unit. Lumber mills and foundries take their inputs from the planet’s storage.</p>';
+  B+='<div class="devRow">'+EQ_AT.map(s=>sbtn('Prefab machinery at '+siteName(s),'cxEqAt',s,false,eqSite===s)).join('')+'</div>'+eqShop(eqSite);
+  B+='<h4>PLANETARY SURVEY</h4><p class="note" style="text-align:left">●●● rich · ●● fair · ● traces, for the planet as a whole. The scanner finds the best spots. Other resources can be traded but not yet collected.</p><table class="mk">'+Object.keys(RES_OF).map(n=>`<tr><td>${n}</td><td style="text-align:left;white-space:normal">${resLine(n)}</td></tr>`).join('')+'</table>';
   return B}
-function mineDest(s){if(isP(s.site))return '';const eq=EQ_IDS.some(k=>stockQ(holdOf(s),k));return '<h4>PLANETS</h4><p class="note" style="text-align:left">Equipment is set up on arrival, and other cargo is unloaded into the site’s storage if it has a base core. “Fetch goods” brings back what the site has made (but leaves its factory inputs) and sells it here; fuel for the trip home is topped up at the planet and paid by your company.</p><table class="mk"><tr><th>Planet</th><th>Resources</th><th>Site</th><th>Trip</th><th>Fuel</th><th></th></tr>'+MINE_AT.map(n=>{const id='p:'+n,fu=fuelNeed(s,id),m=mineOf(n);
-  return `<tr><td>${n}</td><td style="text-align:left;white-space:normal">${resCell(n)}</td><td style="text-align:left;white-space:normal">${m?mineState(n)+' · '+fmtC(mineStock(n))+' stored':'—'}</td><td>${coHours(s.site,id)}h</td><td>${fu}${s.fuel<fu?' <span style="color:#ff8a6b">low</span>':''}</td><td>${sbtn(eq?'Deliver':'Send','cxGo',s.id+'|'+id,s.fuel<fu,eq)}${m?' '+sbtn('Fetch goods','cxFetch',s.id+'|'+n,s.fuel<fu):''}</td></tr>`}).join('')+'</table>'}
-function mineAct(a,id){const C=CO();switch(a){
+function mineDest(s){if(isP(s.site))return '';const list=sitePlanets().filter(n=>sitesOf(n).some(x=>x.st!=='mark'));if(!list.length)return '<h4>PLANETS</h4><p class="note" style="text-align:left">Freighters can deliver to planets where you have ordered or built a site. Scout and mark one first (survey scanner, G, on the planet).</p>';
+  return '<h4>PLANETS</h4><p class="note" style="text-align:left">Cargo goes into the planet’s storage, where building sites take their materials and mills and foundries their inputs. Construction workers aboard step off. “Fetch goods” brings back what the sites have made (leaving materials and inputs) and sells it here; fuel for the trip home is paid by your company.</p><table class="mk"><tr><th>Planet</th><th>Your sites</th><th>Workers aboard</th><th>Trip</th><th>Fuel</th><th></th></tr>'+list.map(n=>{const id='p:'+n,fu=fuelNeed(s,id);
+  return `<tr><td>${n}</td><td style="text-align:left;white-space:normal">${sitesOf(n).map(x=>siteLabel(x)+(siteJob(x)?' (building)':'')).join(', ')} · ${fmtC(mineStock(n))} / ${fmtC(mineCap(n))} stored</td><td>${riders(s).length}</td><td>${coHours(s.site,id)}h</td><td>${fu}${s.fuel<fu?' <span style="color:#ff8a6b">low</span>':''}</td><td>${sbtn('Deliver','cxGo',s.id+'|'+id,s.fuel<fu,true)} ${sbtn('Fetch goods','cxFetch',s.id+'|'+n,s.fuel<fu)}</td></tr>`}).join('')+'</table>'}
+// construction workers aboard a freighter: shown in Load and launch, at hubs and on planets
+function crewAboard(s){const here=s.site,on=riders(s),off=builders(here),seats=SEATS[s.type];
+  return `<h4>CONSTRUCTION WORKERS · ${on.length} / ${seats} ABOARD</h4><p class="note" style="text-align:left">${off.length} waiting ${isP(here)?'on '+pOf(here):'at '+siteName(here)}. Workers ride down with the materials and step off at the planet. Hire more at any labour exchange.</p>`+
+    sbtn('Board one','cxBdOn',s.id+'|1',!off.length||on.length>=seats)+' '+sbtn('Board all','cxBdOn',s.id+'|99',!off.length||on.length>=seats)+' '+sbtn('Send one ashore','cxBdOff',s.id+'|1',!on.length)+' '+sbtn('All ashore','cxBdOff',s.id+'|99',!on.length)}
+function mineAct(a,id){const C=CO();if(!C)return null;id=String(id);const P=id.split('|');switch(a){
   case 'cxEqAt':eqSite=id;return true;
-  case 'cxDig':{const [n,g]=id.split('|'),m=mineOf(n);if(!m||!(RES_OF[n]||{})[g]||!DIG.includes(g))return false;settleMines();m.dig=g;toast('The drills on '+n+' now dig '+GOODS[g].name.toLowerCase(),2.5);return true}
-  case 'cxEq':{const [site,k,n]=id.split('|'),E=GOODS[k],c=E.base*+n;if(!EQ_AT.includes(site)||C.cash<c||whRoom(site)<E.size*+n)return false;C.cash-=c;repTrickle(site==='bastion'?'ec':'ind',c,4000,'Bought mining equipment');stockPut(whOf(site),k,+n,E.base);coLog('Bought '+n+' × '+E.name+' at '+siteName(site),-c);toast(n+' × '+E.name+' in your '+siteName(site)+' warehouse · load it onto a freighter',3);tone(660,880,.12,'triangle',.06);return true}
-  case 'cxEqR':{const [site,k]=id.split('|'),w=whOf(site),c=Math.round(GOODS[k].base*.7);if(!stockQ(w,k))return false;stockTake(w,k,1);C.cash+=c;coLog('Returned 1 × '+GOODS[k].name,c);return true}
-  case 'cxFetch':{const [sid,n]=id.split('|'),s=fShip(sid),to='p:'+n;if(!s||legOf(s)||!crewReady(s)||s.fuel<fuelNeed(s,to))return false;const back=s.site;if(!startLeg(s,to,{trade:1,plan:'sell',fetch:1,back}))return false;coLog(s.name+' left '+siteName(back)+' to fetch goods from '+n,0);toast(s.name+' is on its way to '+n+' to collect',3);tone(660,990,.2,'triangle',.06);return true}}
+  case 'cxDig':{const s=siteById(P[0]),g=P[1];if(!s||!siteGrade(s,g)||!DIG.includes(g))return false;settleMines();s.dig=g;toast('The drills at '+siteLabel(s)+' now dig '+GOODS[g].name.toLowerCase(),2.5);return true}
+  case 'cxEq':{const [site,k,n]=P,E=GOODS[k],c=E.base*+n;if(!EQ_AT.includes(site)||!EQ_IDS.includes(k)||C.cash<c||whRoom(site)<E.size*+n)return false;C.cash-=c;repTrickle(site==='bastion'?'ec':'ind',c,4000,'Bought mining equipment');stockPut(whOf(site),k,+n,E.base);coLog('Bought '+n+' × '+E.name+' at '+siteName(site),-c);toast(n+' × '+E.name+' in your '+siteName(site)+' warehouse · load it onto a freighter',3);tone(660,880,.12,'triangle',.06);return true}
+  case 'cxEqR':{const [site,k]=P,w=whOf(site),c=Math.round(GOODS[k].base*.7);if(!stockQ(w,k))return false;stockTake(w,k,1);C.cash+=c;coLog('Returned 1 × '+GOODS[k].name,c);return true}
+  case 'cxFetch':{const [sid,n]=P,s=fShip(sid),to='p:'+n;if(!s||legOf(s)||!crewReady(s)||s.fuel<fuelNeed(s,to))return false;const back=s.site;if(!startLeg(s,to,{trade:1,plan:'sell',fetch:1,back}))return false;coLog(s.name+' left '+siteName(back)+' to fetch goods from '+n,0);toast(s.name+' is on its way to '+n+' to collect',3);tone(660,990,.2,'triangle',.06);return true}
+  case 'cxSOrder':{const s=siteById(P[0]),k=P[1],u=Math.max(1,Math.min(2,+P[2]||1));if(!s||s.st!=='mark'||!s.ok.includes(k)||C.cash<SITE_PERMIT)return false;C.cash-=SITE_PERMIT;repTrickle('heg',SITE_PERMIT,2000,'Paid for a building permit');
+    Object.assign(s,{kind:k,st:'plan',ordU:u,units:0,silo:0,need:orderNeed(k,u),wh:orderWh(k,u),wh0:orderWh(k,u),t:prof.clock,ord:C.sid++});coLog('Building permit for '+siteLabel(s),-SITE_PERMIT);toast('Ordered: '+siteLabel(s)+' · ship '+needStr(s.need)+' and construction workers to '+s.n,5);settleMines();return true}
+  case 'cxSUp':{const s=siteById(P[0]);if(!s||!siteDone(s)||s.up)return false;const M=SK[s.kind],silo=P[1]==='s';if(silo?(s.silo||0)>=4:s.units>=M.max)return false;s.up={what:silo?'silo':'unit',need:needAdd({},silo?SILO_NEED:M.per),wh:silo?SILO_WH:M.pwh,wh0:silo?SILO_WH:M.pwh,t:prof.clock};s.ord=C.sid++;toast('Ordered: a new '+(silo?'silo':M.unit)+' at '+siteLabel(s)+' · ship '+needStr(s.up.need)+' to '+s.n,4);settleMines();return true}
+  case 'cxSCancel':{const s=siteById(P[0]);if(!s)return false;const j=siteJob(s);if(!j)return false;const full=s.up?needAdd({},s.up.what==='silo'?SILO_NEED:SK[s.kind].per):orderNeed(s.kind,s.ordU),w=whOf('p:'+s.n);
+    for(const g in full){const used=full[g]-Math.max(0,j.need[g]||0);if(used>0)stockPut(w,g,used,GOODS[g].base)}if(s.up)s.up=null;else{Object.assign(s,{st:'mark',kind:null,need:null,wh:0});const F=siteFit(s.n,s.x,s.z);s.ok=F.ok}
+    toast('Order cancelled · materials already on '+s.n+' went back into storage',3);return true}
+  case 'cxSDrop':{const s=siteById(P[0]);if(!s||s.st!=='mark')return false;C.sites=C.sites.filter(x=>x!==s);toast('Marker taken up',2);return true}
+  case 'cxBdOn':case 'cxBdOff':{const [sid,k]=P,s=fShip(sid);if(!s||legOf(s))return false;const here=s.site;let n=+k;
+    if(a==='cxBdOn'){const room=SEATS[s.type]-riders(s).length;for(const c of builders(here).slice(0,Math.min(n,room)))c.ride=s.id}else for(const c of riders(s).slice(0,n)){c.ride=null;c.at=here}return true}}
   return null}
 /* ---------- property: depots, business offices, factories in cities and stations ----------
    Depots hold a company's goods at a hub. Offices let a company grow past 20 employees and are where it is run from.
@@ -5024,7 +5131,7 @@ function polPlot(d){const P=PP(),b=P.bill;if(!b||d<30||!polFull())return;const i
 // ---- taxes: every midnight ----
 function polDaily(d){const P=PP(),L=P.laws,C=CO();let res=0,corp=0;
   if(L.res>0){res=Math.min(Math.max(0,prof.credits),L.res);prof.credits-=res}
-  if(C){const hg=new Set(prof.berths.filter(b=>b.hg).map(b=>b.hg)).size,n={prop:Object.keys(C.depots||{}).length+Object.keys(C.offices||{}).length+hg,mine:Object.keys(C.mines||{}).length,ship:C.ships.length,prod:(C.facts||[]).length,farm:Object.values(C.mines||{}).reduce((a,m)=>a+(m.farm||0),0)};
+  if(C){const hg=new Set(prof.berths.filter(b=>b.hg).map(b=>b.hg)).size,n={prop:Object.keys(C.depots||{}).length+Object.keys(C.offices||{}).length+hg,mine:sitesOf().filter(q=>siteDone(q)&&q.kind!=='farm').length,ship:C.ships.length,prod:(C.facts||[]).length,farm:sitesOf().filter(q=>siteDone(q)&&q.kind==='farm').reduce((a,q)=>a+(q.units||0),0)};
     for(const s in n)corp+=Math.round(POL_TAXBASE[s]*n[s]*(L.corp[s]+(L.trust&&bigCo()?5:0))/100);if(corp>0){C.cash-=corp;coLog('Hegemony corporate tax',-corp)}}
   P.tax={d,res,corp,ship:P.shipAcc||0};P.shipAcc=0;for(const p in P.boost)if(P.boost[p].until<d)delete P.boost[p];
   for(const k of ['stance','lob','bribe','whip','nb'])for(const id in P[k])if(+id<P.bid-6)delete P[k][id];
@@ -5116,45 +5223,113 @@ function polAct(a,id){const P=PP(),b=P.bill,cr=prof.credits,pid=x=>x==='me'?'me'
       prof.credits-=c;polBondAdd(p,'co',(5+p.pro.co/10)*(1-p.stub/300));p.pro.co=Math.min(100,p.pro.co+2);p.con.co=Math.max(0,p.con.co-1);toast('A long dinner with '+p.n+(polPledged(p,'co')?'. They will vote with you.':'. You are getting closer.'),3);return true}}
   return null}
 const polSeatsOf=f=>{const P=PP(),n=P.seats.filter(id=>id!=null&&polP(id).p===f).length,e=P.emp!=null&&polP(P.emp).p===f;return (e?'the Emperor Elect and ':'')+(n?n+' Senator'+(n>1?'s':''):e?'no Senate seats':'no seats')};
-/* ---------- the mine itself, down on the planet ---------- */
-// a flat patch of ground not far from where you arrive; the same one every time
-function mineSpot(D){if(D.ms!==undefined)return D.ms;const n=SURF_NAMES.find(k=>SURF_DEF[k]===D);if(!MINE_AT.includes(n))return D.ms=null;D.ms=null;const [sx,sz]=D.start||[2600,1800];let best=null,bs=1e9;
-  for(let i=0;i<420;i++){const a=i*2.4,r=26*Math.sqrt(i),x=sx+Math.cos(a)*r,z=sz-900+Math.sin(a)*r;let lo=1e9,hi=-1e9;for(let k=0;k<13;k++){const q=k?28*(k%2?1:.5):0,b=k*Math.PI/6,h=D.h(x+Math.cos(b)*q,z+Math.sin(b)*q);lo=Math.min(lo,h);hi=Math.max(hi,h)}
-    if(lo<(D.lava?14:D.dry?-1e9:3))continue;if(D.lava){const q=volcanoAt(x,z);if(q&&q[1]<q[0].R*.9)continue}const s=hi-lo+r*.006;if(s<bs){bs=s;best=[x,z]}if(hi-lo<3)break}
-  return D.ms=best}
-const mineClear=(D,x,z)=>{const m=mineSpot(D);return !!m&&Math.hypot(x-m[0],z-m[1])<46};
-const MSOL=[];function mineBuild(W){const D=W.def,p=mineSpot(D);if(!p)return;const n=W.name,m=mineOf(n),sig=m?[m.core||0,m.gen||0,m.silo||0].concat(MOD_IDS.map(k=>m[k]||0)).join():'-';if(W.mineSig===sig)return;W.mineSig=sig;if(W.mine)W.scene.remove(W.mine);const g=W.mine=new THREE.Group();W.scene.add(g);const sol=W.mineSol=[],anim=W.mineAnim=[];
-  const box=new THREE.BoxGeometry(1,1,1),cyl=new THREE.CylinderGeometry(1,1,1,20),cone=new THREE.ConeGeometry(1,1,16),ico=new THREE.IcosahedronGeometry(1,0),dome=new THREE.SphereGeometry(1,24,12,0,TAU,0,Math.PI/2),mat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),glow=new THREE.MeshBasicMaterial({vertexColors:true}),STEEL=0x8d97a6,DARK=0x3a424e,ORG=0xe07a2c,WHITE=0xdfe4ea,RUST=0x8a4424;
+/* ---------- your sites, down on the planet: markers, building sites and finished works ---------- */
+const mineClear=(D,x,z)=>{const n=SURF_NAMES.find(k=>SURF_DEF[k]===D);if(!n)return false;for(const s of sitesOf(n))if(s.st!=='mark'&&Math.hypot(x-s.x,z-s.z)<(s.kind==='camp'?16:34))return true;return false};
+function siteSig(n){return sitesOf(n).map(s=>[s.id,s.st,s.kind,s.units,s.silo,s.up?1:0,siteJob(s)?Math.floor(4*(1-Math.max(0,siteJob(s).wh)/(siteJob(s)===s.up?s.up.wh0||1:s.wh0||1))):0].join(':')).join('|')}
+function mineBuild(W){const n=W.name;if(!MINE_AT.includes(n))return;const sig=siteSig(n);if(W.mineSig===sig)return;W.mineSig=sig;if(W.mine)W.scene.remove(W.mine);const g=W.mine=new THREE.Group();W.scene.add(g);const sol=W.mineSol=[],anim=W.mineAnim=[];
+  const box=new THREE.BoxGeometry(1,1,1),cyl=new THREE.CylinderGeometry(1,1,1,20),cone=new THREE.ConeGeometry(1,1,16),ico=new THREE.IcosahedronGeometry(1,0),dome=new THREE.SphereGeometry(1,24,12,0,TAU,0,Math.PI/2),mat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),glow=new THREE.MeshBasicMaterial({vertexColors:true}),STEEL=0x8d97a6,DARK=0x3a424e,ORG=0xe07a2c,WHITE=0xdfe4ea,RUST=0x8a4424,WOOD=0x8a5a32;
   const put=(x,z,solid,lit,r,ry=0)=>{let y=-1e9,lo=1e9;for(let k=0;k<8;k++){const h=meshH(x+Math.cos(k*.785)*r*.8,z+Math.sin(k*.785)*r*.8);y=Math.max(y,h);lo=Math.min(lo,h)}const q=new THREE.Group();q.position.set(x,y,z);q.rotation.y=ry;solid.push([cyl,DARK,M4(0,(lo-y)/2-.7,0,0,0,0,r,y-lo+1.8,r)]);q.add(new THREE.Mesh(mergeG(solid),mat));if(lit.length)q.add(new THREE.Mesh(mergeG(lit),glow));g.add(q);sol.push(x,z,r);return q};
-  // the outcrop everyone came for
-  const R=lcg(n.length*977+31);for(let i=0;i<9;i++){const a=R()*TAU,d=22+R()*16,x=p[0]+Math.cos(a)*d,z=p[1]+Math.sin(a)*d,s=.9+R()*1.7,o=new THREE.Mesh(mergeG([[ico,RUST,M4(0,.3,0,R()*3,R()*3,0,s,s*.8,s)],[ico,0xb8663a,M4(s*.7,.2,s*.3,R()*3,0,R(),s*.5)]]),mat);o.position.set(x,meshH(x,z),z);g.add(o);sol.push(x,z,s*.9)}
-  const tag=(t,s,y)=>{const q=textSprite([t,s],'#ffb060',13);q.position.set(p[0],meshH(p[0],p[1])+y,p[1]);g.add(q)};
-  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.5,1.6,260,10,1,true),new THREE.MeshBasicMaterial({color:0xffa040,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));beam.position.set(p[0],meshH(p[0],p[1])+140,p[1]);g.add(beam);
-  if(!m||!m.core){put(p[0],p[1],[[cyl,STEEL,M4(0,3,0,0,0,0,.14,6,.14)],[box,ORG,M4(0,1,0,0,0,0,1.1,2,.7)],[box,WHITE,M4(0,5,0,0,.6,0,1.8,.08,1)]],[[ico,0xffb040,M4(0,6.3,0,0,0,0,.32)],[box,0x7fe8ff,M4(0,1.3,.37,0,0,0,.8,.5,.04)]],1.7);tag(m?'EQUIPMENT DOWN':'OPEN CLAIM',m?'Needs a base core':DIG.concat(['grain','logs']).filter(g=>RES_OF[n][g]).map(g=>GOODS[g].name).join(' · '),10)}
-  else{
-    put(p[0],p[1],[[cyl,WHITE,M4(0,1.9,0,0,0,0,6,3.8,6)],[cyl,ORG,M4(0,3.1,0,0,0,0,6.1,.5,6.1)],[dome,STEEL,M4(0,3.8,0,0,0,0,5.8,3.1,5.8)],[box,WHITE,M4(0,1.6,6.6,0,0,0,3.4,3.2,2.6)],[box,DARK,M4(0,1.3,7.95,0,0,0,1.9,2.6,.1)],[cyl,STEEL,M4(-3,8,0,0,0,0,.1,5,.1)],[dome,WHITE,M4(-3,10.4,0,1.1,0,0,1.3,.7,1.3)],[cyl,STEEL,M4(6.4,1.2,0,0,0,0,1.2,2.6,1.2)],[cyl,STEEL,M4(-6.4,1.2,0,0,0,0,1.2,2.6,1.2)]],
+  const tag=(x,z,t,s,y)=>{const q=textSprite([t,s],'#ffb060',13);q.position.set(x,meshH(x,z)+y,z);g.add(q)};
+  const beam=(x,z,c,o)=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.5,1.6,260,10,1,true),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));b.position.set(x,meshH(x,z)+140,z);g.add(b)};
+  const crates=(x,z,k,R)=>{const L=[];for(let i=0;i<k;i++){const a=R()*TAU,d=4+R()*6,s=.8+R()*.7;L.push([box,[0x8a6a44,0x5a6a7a,0xb8803a][i%3],M4(Math.cos(a)*d,s/2,Math.sin(a)*d,0,R()*3,0,s*1.4,s,s)])}if(L.length)put(x,z,L,[],.1)};
+  for(const s of sitesOf(n)){const p=[s.x,s.z],R=lcg(s.id*977+31),M=s.kind&&SK[s.kind];
+    if(s.st==='mark'){put(p[0],p[1],[[cyl,STEEL,M4(0,3,0,0,0,0,.14,6,.14)],[box,ORG,M4(0,1,0,0,0,0,1.1,2,.7)],[box,ORG,M4(.9,5.3,0,0,0,0,1.6,1,.05)]],[[ico,0xffb040,M4(0,6.3,0,0,0,0,.32)],[box,0x7fe8ff,M4(0,1.3,.37,0,0,0,.8,.5,.04)]],1.2);
+      for(let i=0;i<4;i++){const a=i*Math.PI/2+.4;put(p[0]+Math.cos(a)*14,p[1]+Math.sin(a)*14,[[cyl,ORG,M4(0,.6,0,0,0,0,.08,1.2,.08)]],[[box,0xffb040,M4(0,1.25,0,0,0,0,.3,.12,.3)]],.1)}
+      beam(p[0],p[1],0xffa040,.16);tag(p[0],p[1],'MARKED SITE · '+siteLabel(s).toUpperCase(),'Good for '+s.ok.map(k=>SK[k].n.toLowerCase()).join(', '),10);continue}
+    if(s.st==='plan'||s.st==='build'){const j=s,f=s.st==='build'?clamp(1-j.wh/(j.wh0||j.wh||1),0,1):0,need=Object.values(j.need).reduce((a,b)=>a+Math.max(0,b),0),tot=Object.values(orderNeed(s.kind,s.ordU)).reduce((a,b)=>a+b,0);
+      crates(p[0],p[1],Math.round(10*(1-need/(tot||1)))+1,R);
+      const L=[[cyl,WHITE,M4(0,.15,0,0,0,0,6.4,.3,6.4)]];if(f>0)L.push([cyl,WHITE,M4(0,1.9*f,0,0,0,0,6,3.8*f,6)]);
+      for(let i=0;i<8;i++){const a=i*.785;L.push([cyl,ORG,M4(Math.cos(a)*7,3,Math.sin(a)*7,0,0,0,.09,6,.09)])}for(const y of [2,4,6])for(let i=0;i<8;i++){const a=i*.785+.39;L.push([box,STEEL,M4(Math.cos(a)*7,y,Math.sin(a)*7,0,-a,0,.1,.1,5.4)])}
+      L.push([box,ORG,M4(-9,7,0,0,0,0,.6,14,.6)],[box,ORG,M4(-4,13.8,0,0,0,0,11,.5,.5)],[box,DARK,M4(-11,1,0,0,0,0,2.4,2,2.4)]);
+      put(p[0],p[1],L,[[ico,0xffb040,M4(-9,14.4,0,0,0,0,.3)]],7.4);beam(p[0],p[1],0x7fd8ff,.1);tag(p[0],p[1],siteLabel(s).toUpperCase(),s.st==='plan'?'Waiting for materials':'Under construction · '+Math.round(f*100)+'%',17);continue}
+    // finished: the habitat in the middle, the works around it
+    put(p[0],p[1],[[cyl,WHITE,M4(0,1.9,0,0,0,0,6,3.8,6)],[cyl,ORG,M4(0,3.1,0,0,0,0,6.1,.5,6.1)],[dome,STEEL,M4(0,3.8,0,0,0,0,5.8,3.1,5.8)],[box,WHITE,M4(0,1.6,6.6,0,0,0,3.4,3.2,2.6)],[box,DARK,M4(0,1.3,7.95,0,0,0,1.9,2.6,.1)],[cyl,STEEL,M4(-3,8,0,0,0,0,.1,5,.1)],[dome,WHITE,M4(-3,10.4,0,1.1,0,0,1.3,.7,1.3)]],
       [0,1,2,3,4,5,6,7].filter(k=>k!==2).map(k=>[box,0xffe0a0,M4(Math.cos(k*.785)*5.98,2,Math.sin(k*.785)*5.98,0,-k*.785+Math.PI/2,0,1.5,.7,.16)]).concat([[box,0x7fe8ff,M4(0,2.95,7.98,0,0,0,1.9,.14,.1)],[ico,0xff5040,M4(-3,11.4,0,0,0,0,.25)]]),7.6);
-    sol.push(p[0],p[1]+6.6,2.2);tag(n.toUpperCase()+(m.rig?' MINE':' SITE'),CO().name.slice(0,24),16);
-    const slot=(i,r0)=>{const a=.55+i*.83+Math.floor(i/6)*.4,d=r0+Math.floor(i/6)*15;return [p[0]+Math.cos(a)*d,p[1]+Math.sin(a)*d,a]};
-    for(let i=0;i<Math.min(12,m.rig||0);i++){const [x,z,a]=slot(i,21),leg=[];for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){leg.push([cyl,ORG,M4(u*1.5,4.5,v*1.5,v*-.13,0,u*.13,.14,9.2,.14)])}for(const h of [2,4.5,7])for(const [x0,z0,r] of [[0,1,0],[0,-1,0],[1,0,Math.PI/2],[-1,0,Math.PI/2]]){const w=2.1-h*.13;leg.push([box,STEEL,M4(x0*w,h,z0*w,0,r,0,w*2,.12,.12)])}
+    sol.push(p[0],p[1]+6.6,2.2);tag(p[0],p[1],siteLabel(s).toUpperCase(),CO().name.slice(0,24)+(s.up?' · expanding':''),16);
+    const slot=(i,r0)=>{const a=.55+i*.83+Math.floor(i/6)*.4,d=r0+Math.floor(i/6)*12;return [p[0]+Math.cos(a)*d,p[1]+Math.sin(a)*d,a]},U=s.units||0;
+    if(s.kind==='mine')for(let i=0;i<Math.min(8,U);i++){const [x,z,a]=slot(i,19),leg=[];for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]])leg.push([cyl,ORG,M4(u*1.5,4.5,v*1.5,v*-.13,0,u*.13,.14,9.2,.14)]);for(const h of [2,4.5,7])for(const [x0,z0,r] of [[0,1,0],[0,-1,0],[1,0,Math.PI/2],[-1,0,Math.PI/2]]){const w=2.1-h*.13;leg.push([box,STEEL,M4(x0*w,h,z0*w,0,r,0,w*2,.12,.12)])}
       const q=put(x,z,leg.concat([[box,STEEL,M4(0,9.2,0,0,0,0,2,.5,2)],[box,DARK,M4(2.7,.9,0,0,0,0,1.5,1.6,2.2)],[cone,RUST,M4(-3.2,.7,1.2,0,0,0,1.6,1.8,1.6)]]),[[ico,0xffb040,M4(0,9.8,0,0,0,0,.24)],[box,0x7dffb0,M4(3.47,1.2,0,0,0,0,.05,.4,1.2)]],3.1,-a);
-      const dr=new THREE.Mesh(mergeG([[cyl,0xb8c0cc,M4(0,3,0,0,0,0,.2,7.4,.2)],[box,DARK,M4(0,5.8,0,0,0,0,1.1,.9,1.1)]].concat([0,1,2,3,4,5,6].map(k=>[box,0x9aa4b2,M4(0,.2+k*.55,0,0,k*.9,.25,1.1,.08,.24)]))),mat);q.add(dr);anim.push({o:dr,run:i<mineRun(m),k:i})}
-    for(let i=0;i<Math.min(8,m.gen||0);i++){const [x,z,a]=slot(i*2+.5,32);const q=put(x,z,[[cyl,WHITE,M4(0,1.6,0,0,0,0,1.5,3.2,1.5)],[cyl,DARK,M4(0,3.4,0,0,0,0,1.1,.6,1.1)],[box,ORG,M4(0,.5,0,0,0,0,3.6,.8,.5)],[box,ORG,M4(0,.5,0,0,Math.PI/2,0,3.6,.8,.5)]],[[cyl,0x60ffd0,M4(0,2,0,0,0,0,1.54,.22,1.54)],[cyl,0x60ffd0,M4(0,1.2,0,0,0,0,1.54,.1,1.54)]],2.1,-a)}
-    // farm domes, logging camps and factory sheds stand in a ring further out
-    {let j=0;const ring=(i)=>{const a=1.9+i*.55,d=44+Math.floor(i/9)*16;return [p[0]+Math.cos(a)*d,p[1]+Math.sin(a)*d,a]};
-      for(let i=0;i<Math.min(6,m.farm||0);i++){const [x,z,a]=ring(j++);put(x,z,[[cyl,WHITE,M4(0,.4,0,0,0,0,5.4,.8,5.4)],[box,0x4a7a3a,M4(0,.82,0,0,0,0,7,.05,7)]],[[dome,0x9fe8b0,M4(0,.8,0,0,0,0,5,3.4,5)]],5.6,-a)}
-      for(let i=0;i<Math.min(6,m.saw||0);i++){const [x,z,a]=ring(j++),L=[[box,0x6a4a2c,M4(0,1.6,0,0,0,0,4.4,3.2,3.4)],[box,DARK,M4(0,3.4,0,0,0,0,4.8,.3,3.8)]];for(let k=0;k<6;k++)L.push([cyl,0x8a5a32,M4(4.6,.5+Math.floor(k/3)*.9,-1.2+(k%3)*1.2,Math.PI/2,0,0,.45,4.6,.45)]);put(x,z,L,[[box,0xffe0a0,M4(0,1.8,1.72,0,0,0,1.4,.6,.06)]],4.2,-a)}
-      for(const [k,col,lit] of [['mill',0x8a6a44,0xffc070],['smelt',0x5a4a48,0xff7030],['fab',0xdfe4ea,0x60d0ff]])for(let i=0;i<Math.min(4,m[k]||0);i++){const [x,z,a]=ring(j++);
-        put(x,z,[[box,col,M4(0,2.4,0,0,0,0,7,4.8,5)],[box,DARK,M4(0,5,0,0,0,0,7.4,.4,5.4)],[cyl,STEEL,M4(2.4,7,1.4,0,0,0,.6,5,.6)]],[[box,lit,M4(0,2.2,2.53,0,0,0,4.4,.7,.06)],[ico,lit,M4(2.4,9.7,1.4,0,0,0,.3)]],5,-a)}}
-    for(let i=0;i<Math.min(8,m.silo||0);i++){const a=3.6+i*.36,d=15+(i%2)*6;put(p[0]+Math.cos(a)*d,p[1]+Math.sin(a)*d,[[cyl,WHITE,M4(0,4,0,0,0,0,2.2,7,2.2)],[cone,STEEL,M4(0,8.3,0,0,0,0,2.3,1.6,2.3)],[cyl,ORG,M4(0,5.8,0,0,0,0,2.25,.7,2.25)],[box,DARK,M4(2.2,3.6,0,0,0,0,.16,7,.7)]],[[ico,0xff5040,M4(0,9.3,0,0,0,0,.18)]],2.5)}}
-  if(W.name&&!W.mineTick){W.mineTick=1;(W.tick=W.tick||[]).push(dt=>{if(!W.mine)return;const full=mineCap(W.name)>0&&mineStock(W.name)>=mineCap(W.name);for(const a of W.mineAnim)if(a.run&&!full){a.o.rotation.y+=dt*3.2;a.o.position.y=Math.sin(worldTime*.8+a.k*1.7)*1.1;if(Math.random()<dt*2.2&&camera.position.distanceTo(a.o.parent.position)<220)burst(_bv.copy(a.o.parent.position).setY(a.o.parent.position.y+.4),3,4,0xb07850,.8)}})}}
-function mineSolid(x,z,r){const W=SURF.w,p=W.mineSol&&mineSpot(W.def);if(!p||Math.abs(x-p[0])>75||Math.abs(z-p[1])>75)return null;const s=W.mineSol;for(let i=0;i<s.length;i+=3){const q=s[i+2]+r;if((x-s[i])**2+(z-s[i+1])**2<q*q)return [s[i],s[i+1],s[i+2]]}return null}
-// what you can do at the door of the base
-function mineUse(){const n=SURF.w.name,p=mineSpot(SURF.w.def);if(!p)return null;const d=Math.hypot(pil.pos.x-p[0],pil.pos.z-p[1]),m=mineOf(n);if(d>(m&&m.core?13:5))return null;
-  const what=DIG.concat(['grain','logs']).filter(g=>RES_OF[n][g]).map(g=>GOODS[g].name.toLowerCase()).join(', ');
-  if(!m||!m.core)return {t:m?'This site needs a base core':CO()?'Open claim · '+what+' · ship site equipment here from a hub':'Open claim · '+what+' · found a company to build here',f:()=>toast('Buy site equipment at Euclid-Creon Freight Yards (Bastion) or Thalassa Foundry Works (the Ring), then send it here by freighter',5)};
-  const w=whOf('p:'+n),g=Object.keys(w).filter(k=>!GOODS[k].size).sort((a,b)=>stockQ(w,b)-stockQ(w,a))[0],q=g?Math.min(stockQ(w,g),cargoCap()-cargoUsed()):0;
-  return {t:n+' site · '+fmtC(mineStock(n))+' / '+fmtC(mineCap(n))+' stored'+(q>0?' · load '+q+' '+GOODS[g].name.toLowerCase()+' aboard your ship':''),f:()=>{if(q<=0){toast(mineStock(n)?'Your ship’s hold is full':mineState(n),2.5);return}const c=stockTake(w,g,q);const h=prof.cargo[g]||0;prof.cost[g]=((prof.cost[g]||0)*h+(c||.01)*q)/(h+q);prof.cargo[g]=h+q;toast('Loaded '+q+' '+GOODS[g].name.toLowerCase()+' · hold '+cargoUsed()+' / '+cargoCap(),2.5);tone(440,660,.14,'triangle',.06);save()}}}
+      const dr=new THREE.Mesh(mergeG([[cyl,0xb8c0cc,M4(0,3,0,0,0,0,.2,7.4,.2)],[box,DARK,M4(0,5.8,0,0,0,0,1.1,.9,1.1)]].concat([0,1,2,3,4,5,6].map(k=>[box,0x9aa4b2,M4(0,.2+k*.55,0,0,k*.9,.25,1.1,.08,.24)]))),mat);q.add(dr);anim.push({o:dr,k:i})}
+    if(s.kind==='farm')for(let i=0;i<Math.min(6,U);i++){const [x,z,a]=slot(i,20);put(x,z,[[cyl,WHITE,M4(0,.4,0,0,0,0,5.4,.8,5.4)],[box,0x4a7a3a,M4(0,.82,0,0,0,0,7,.05,7)]],[[dome,0x9fe8b0,M4(0,.8,0,0,0,0,5,3.4,5)]],5.6,-a)}
+    if(s.kind==='camp')for(let i=0;i<Math.min(6,U);i++){const [x,z,a]=slot(i,17),L=[[box,0x6a4a2c,M4(0,1.6,0,0,0,0,4.4,3.2,3.4)],[box,DARK,M4(0,3.4,0,0,0,0,4.8,.3,3.8)]];for(let k=0;k<6;k++)L.push([cyl,WOOD,M4(4.6,.5+Math.floor(k/3)*.9,-1.2+(k%3)*1.2,Math.PI/2,0,0,.45,4.6,.45)]);put(x,z,L,[[box,0xffe0a0,M4(0,1.8,1.72,0,0,0,1.4,.6,.06)]],4.2,-a)}
+    if(s.kind==='mill'||s.kind==='smelt'){const [col,lit]=s.kind==='mill'?[0x8a6a44,0xffc070]:[0x5a4a48,0xff7030];for(let i=0;i<Math.min(4,U);i++){const [x,z,a]=slot(i,19);
+      put(x,z,[[box,col,M4(0,2.4,0,0,0,0,7,4.8,5)],[box,DARK,M4(0,5,0,0,0,0,7.4,.4,5.4)],[cyl,STEEL,M4(2.4,7,1.4,0,0,0,.6,5,.6)]],[[box,lit,M4(0,2.2,2.53,0,0,0,4.4,.7,.06)],[ico,lit,M4(2.4,9.7,1.4,0,0,0,.3)]],5,-a)}}
+    for(let i=0;i<Math.min(4,s.silo||0);i++){const a=3.6+i*.5,d=12+(i%2)*4;put(p[0]+Math.cos(a)*d,p[1]+Math.sin(a)*d,[[cyl,WHITE,M4(0,4,0,0,0,0,2.2,7,2.2)],[cone,STEEL,M4(0,8.3,0,0,0,0,2.3,1.6,2.3)],[cyl,ORG,M4(0,5.8,0,0,0,0,2.25,.7,2.25)],[box,DARK,M4(2.2,3.6,0,0,0,0,.16,7,.7)]],[[ico,0xff5040,M4(0,9.3,0,0,0,0,.18)]],2.5)}}
+  if(!W.mineTick){W.mineTick=1;(W.tick=W.tick||[]).push(dt=>{if(!W.mine)return;const full=mineCap(W.name)>0&&mineStock(W.name)>=mineCap(W.name);if(full)return;for(const a of W.mineAnim){a.o.rotation.y+=dt*3.2;a.o.position.y=Math.sin(worldTime*.8+a.k*1.7)*1.1;if(Math.random()<dt*2.2&&camera.position.distanceTo(a.o.parent.position)<220)burst(_bv.copy(a.o.parent.position).setY(a.o.parent.position.y+.4),3,4,0xb07850,.8)}})}}
+function mineSolid(x,z,r){const s=SURF.w.mineSol;if(!s)return null;for(let i=0;i<s.length;i+=3){const q=s[i+2]+r,dx=x-s[i],dz=z-s[i+1];if(dx*dx+dz*dz<q*q)return [s[i],s[i+1],s[i+2]]}return null}
+// what you can do on foot by a site, or with the scanner out
+function mineUse(){const W=SURF.w,n=W.name;let best=null,bd=1e9;for(const s of sitesOf(n)){const d=Math.hypot(pil.pos.x-s.x,pil.pos.z-s.z),r=siteDone(s)?13:s.st==='mark'?5:10;if(d<r&&d<bd){bd=d;best=s}}
+  if(best){const s=best;if(!siteDone(s))return {t:siteLabel(s)+' · '+siteState(s),f:()=>toast(s.st==='mark'?'Order it built in your company’s Mines and sites tab (any Coms Hub)':'Ship the materials and construction workers here by freighter',4)};
+    const w=whOf('p:'+n),g=Object.keys(w).filter(k=>!GOODS[k].size).sort((a,b)=>stockQ(w,b)-stockQ(w,a))[0],q=g?Math.min(stockQ(w,g),cargoCap()-cargoUsed()):0;
+    return {t:siteLabel(s)+' · '+fmtC(mineStock(n))+' / '+fmtC(mineCap(n))+' stored on '+n+(q>0?' · load '+q+' '+GOODS[g].name.toLowerCase()+' aboard your ship':''),f:()=>{if(q<=0){toast(mineStock(n)?'Your ship’s hold is full':siteState(s),2.5);return}const c=stockTake(w,g,q);const h=prof.cargo[g]||0;prof.cost[g]=((prof.cost[g]||0)*h+(c||.01)*q)/(h+q);prof.cargo[g]=h+q;toast('Loaded '+q+' '+GOODS[g].name.toLowerCase()+' · hold '+cargoUsed()+' / '+cargoCap(),2.5);tone(440,660,.14,'triangle',.06);save()}}}
+  if(SCAN.on&&SCAN.fit&&SCAN.fit.ok.length)return {t:'Mark this spot as a site · good for '+SCAN.fit.ok.map(k=>SK[k].n.toLowerCase()).join(', '),f:()=>{if(siteMark(n,pil.pos.x,pil.pos.z)){W.mineSig=null;mineBuild(W)}}};
+  return null}
+// ---------- the survey scanner: G on any world with ground to build on; works on foot and flying low ----------
+const SCAN={on:false,t:0,fit:null,at:null};
+const scanBox=document.createElement('div');scanBox.id='scanBox';scanBox.hidden=true;scanBox.style.cssText='position:absolute;left:14px;bottom:14px;width:280px;padding:10px 12px;border-radius:10px;background:rgba(6,10,22,.72);border:1px solid rgba(255,176,96,.35);font-size:12.5px;line-height:1.45;color:#dfe8f6;z-index:6;pointer-events:none';document.body.appendChild(scanBox);
+function scanToggle(){if(!SURF.on)return;const n=SURF.w.name;if(!MINE_AT.includes(n)){toast(SURF.w.def.city||SURF.w.def.regal?'Nothing to survey in the city':'Nothing worth surveying on '+n,2.5);return}SCAN.on=!SCAN.on;SCAN.t=0;scanBox.hidden=!SCAN.on;toast(SCAN.on?'Survey scanner on · G to put it away':'Scanner off',1.6);tone(SCAN.on?700:500,SCAN.on?1100:300,.15,'sine',.05)}
+function scanMarkKey(){if(!SCAN.on){toast('Press G for the survey scanner first',2);return}const W=SURF.w,on=state==='walk',x=on?pil.pos.x:ship.position.x,z=on?pil.pos.z:ship.position.z;
+  if(!on&&SURF.alt>SCAN_ALT){toast('Too high to mark · come below '+SCAN_ALT,2);return}if(siteMark(W.name,x,z)){W.mineSig=null;mineBuild(W)}}
+const SCAN_ALT=300;
+function scanTick(dt){if(!SCAN.on)return;if(!SURF.on||(state!=='walk'&&state!=='surf'&&state!=='setdown')){scanBox.hidden=true;return}scanBox.hidden=false;if((SCAN.t-=dt)>0)return;SCAN.t=.25;
+  const W=SURF.w,n=W.name,on=state==='walk',x=on?pil.pos.x:ship.position.x,z=on?pil.pos.z:ship.position.z;
+  if(!on&&SURF.alt>SCAN_ALT){SCAN.fit=null;scanBox.innerHTML=`<b style="color:#ffb060">SURVEY SCANNER</b><br>Too high to read the ground · come below ${SCAN_ALT} (now ${Math.round(SURF.alt)})`;return}
+  const F=SCAN.fit=siteFit(n,x,z),t=F.t,yes=k=>`<span style="color:#7dffb0">✔ ${SK[k].n}</span>`,no=k=>`<span style="color:#8a94a8">✘ ${SK[k].n} · ${F.why[k]}</span>`;
+  scanBox.innerHTML=`<b style="color:#ffb060">SURVEY SCANNER · ${n.toUpperCase()}</b><br>`+Object.keys(F.g).map(g=>gradeCell(g,F.g[g])).join(' · ')+
+    `<br><span style="opacity:.75">Ground ${t.wet?'under water':t.pad<2.5?'level':t.pad<5?'fairly level':'uneven'} · ${t.hills>90?'mountains':t.hills>40?'rocky hills':'gentle country'} close by${t.trees>.5?' · forest':t.trees>.25?' · scattered trees':''}</span><br>`+
+    SK_IDS.map(k=>F.ok.includes(k)?yes(k):no(k)).join('<br>')+'<br>'+(F.ok.length?`<b>${on?'E or T':'T'}</b> to mark this spot`:'<span style="opacity:.7">Keep looking</span>')}
+// ---- Expectation at street level and the Skyport are one place: the tower's foot opens into the skyport, and its street lifts bring you down.
+// East of the tower nine blocks are cleared for the shipyards: Amor Shipyards' slipways, plots for company shipworks lines, and two sales lots.
+const YARD=new Set();for(let i=2;i<=4;i++)for(let j=-13;j<=-11;j++)YARD.add(i+','+j);for(const k of ['0,-11','1,-11','1,-12','1,-13','-1,-11'])YARD.add(k); // the plaza between the tower and the yards
+const EXPO_DOOR=[SKYP.x,SKYP.z+SKYP.r+1.5],EXPO_PAD=[SKYP.x,SKYP.z+SKYP.r+75];
+// solid shapes in the yards: [x,z,w,d,h]
+const YARD_BOX=[[352,-1700,30,44,14],[620,-1726,90,40,26],[620,-1598,90,30,18],[452,-1590,40,26,10],[452,-1870,40,26,10]];
+const yardH=(x,z)=>{let h=0;for(const b of YARD_BOX)if(Math.abs(x-b[0])<b[2]/2&&Math.abs(z-b[1])<b[3]/2&&b[4]>h)h=b[4];return h};
+// the company's shipworks lines in Expectation, one plot each
+const shipLines=()=>{const C=CO();return C&&C.facts?C.facts.filter(f=>f.k==='ships'&&f.site==='zenith'):[]};
+const YARD_PLOTS=[[520,-1880],[600,-1880],[680,-1880],[520,-1540],[600,-1540],[680,-1540]];
+function expoYards(W,S){const g=new THREE.Group();S.add(g);W.yard=g;const box=new THREE.BoxGeometry(1,1,1),cyl=new THREE.CylinderGeometry(1,1,1,18),mat=new THREE.MeshLambertMaterial({vertexColors:true}),glow=new THREE.MeshBasicMaterial({vertexColors:true}),
+    WHITE=0xe8ecf2,DARK=0x2e3440,PINK=0xff4fa8,STEEL=0x8d97a6,GOLD=0xd8b060,YEL=0xffc040;
+  const add=(L,lit)=>{g.add(new THREE.Mesh(mergeG(L),mat));if(lit&&lit.length)g.add(new THREE.Mesh(mergeG(lit),glow))};
+  const tag=(x,y,z,t,s,c,w)=>{const q=textSprite([t,s],c||'#ff4fa8',w||16);q.position.set(x,y,z);g.add(q)};
+  // the Skyport's street doors and the landing pad beside them
+  add([[box,GOLD,M4(EXPO_DOOR[0],5,EXPO_DOOR[1]-.6,0,0,0,16,10,1.2)],[box,DARK,M4(EXPO_DOOR[0],4,EXPO_DOOR[1],0,0,0,11,8,.2)],[cyl,0x3a3e4a,M4(EXPO_PAD[0],.1,EXPO_PAD[1],0,0,0,16,.2,16)]],
+    [[box,0x7dffb0,M4(EXPO_DOOR[0],8.6,EXPO_DOOR[1]+.05,0,0,0,11,.3,.1)],[box,0x9fe8ff,M4(EXPO_DOOR[0],4,EXPO_DOOR[1]+.12,0,0,0,10,7.4,.05)]].concat([0,1,2,3,4,5,6,7].map(k=>[box,0xffc46b,M4(EXPO_PAD[0]+Math.cos(k*.785)*15,.25,EXPO_PAD[1]+Math.sin(k*.785)*15,0,-k*.785,0,.5,.1,2.4)])));
+  tag(EXPO_DOOR[0],14,EXPO_DOOR[1]+2,'ZENITH SKYPORT','Street doors · lifts to every deck','#7dffb0',18);tag(EXPO_PAD[0],9,EXPO_PAD[1],'SKYPORT STREET PAD','Land here','#ffc46b',12);
+  // Amor Shipyards showroom: a glass pavilion and display pads, facing the tower
+  add([[box,WHITE,M4(352,.3,-1700,0,0,0,32,.6,46)],[box,0x9fb8d8,M4(352,7,-1700,0,0,0,30,13,44)],[box,WHITE,M4(352,14.2,-1700,0,0,0,32,1,46)],[box,PINK,M4(336.6,12,-1700,0,0,0,.4,2,40)]],[[box,0xfff0f8,M4(336.8,6,-1700,0,0,0,.1,9,30)]]);
+  tag(334,19,-1700,'AMOR SHIPYARDS','Showroom · new hulls and freighters · Runga Kutta','#ff4fa8',22);
+  for(const [x,z] of [[392,-1760],[392,-1690],[420,-1725]])add([[cyl,DARK,M4(x,.4,z,0,0,0,14,.8,14)]],[[cyl,PINK,M4(x,.82,z,0,0,0,14.2,.06,14.2)]]);
+  shipArt.then(ok=>{if(!ok)return;for(const [id,x,z,r] of [['corsair',392,-1760,.6],['kestrel',392,-1690,-.5],['herald',420,-1725,2.2]]){if(!SHIPS[id])continue;const s=buildShip(id,'std');s.g.position.set(x,5,z);s.g.rotation.y=r;s.g.scale.setScalar(2.8);s.glows.forEach(q=>q.visible=false);g.add(s.g)}});
+  {const d=freighterModel('drover');d.position.set(392,6,-1830);d.rotation.y=Math.PI/2;g.add(d);add([[cyl,DARK,M4(392,.4,-1830,0,0,0,20,.8,20)]],[[cyl,PINK,M4(392,.82,-1830,0,0,0,20.2,.06,20.2)]]);tag(392,18,-1830,'DROVER','Light freighter · on show','#ff4fa8',10)}
+  // hull exchange: where finished company hulls are sold, and company shipworks business is done
+  for(const [x,z,t,s] of [[452,-1590,'HULL EXCHANGE','Sell finished hulls · company shipworks office'],[452,-1870,'SHIPWORKS LEASING','Lease a line on the slipways · company property']]){add([[box,WHITE,M4(x,5,z,0,0,0,40,10,26)],[box,DARK,M4(x,10.4,z,0,0,0,41,.8,27)]],[[box,0xffd27a,M4(x-20.1,4,z,0,0,0,.1,3,18)]]);tag(x-22,14,z,t,s,'#ffd27a',16)}
+  // Amor Shipyards' own works: two halls and a slipway under gantry cranes with a carrack taking shape
+  add([[box,0xc8ccd6,M4(620,13,-1726,0,0,0,90,26,40)],[box,DARK,M4(620,26.5,-1726,0,0,0,92,1.2,42)],[box,0xc8ccd6,M4(620,9,-1598,0,0,0,90,18,30)],[box,DARK,M4(620,18.4,-1598,0,0,0,92,1,32)]],[[box,PINK,M4(574.8,22,-1726,0,0,0,.2,2.4,30)],[box,0xffe8c0,M4(620,6,-1705.9,0,0,0,70,5,.1)]]);
+  tag(570,32,-1726,'AMOR SHIPYARDS · WORKS','Runga Kutta · hulls built here','#ff4fa8',24);
+  {const L=[];for(const x of [560,600,640,680])for(const z of [-1680,-1640]){L.push([box,YEL,M4(x,15,z,0,0,0,1.6,30,1.6)])}for(const z of [-1680,-1640])L.push([box,YEL,M4(620,30.5,z,0,0,0,130,2,2)]);L.push([box,YEL,M4(620,32,-1660,0,0,0,4,2,42)],[box,0x5a606c,M4(620,.3,-1660,0,0,0,140,.6,30)]);add(L);
+    const c=freighterModel('carrack');c.position.set(620,9,-1660);c.rotation.y=Math.PI/2;c.traverse(o=>{if(o.isMesh&&o.position.z>8)o.visible=false});g.add(c)}
+  // plots for company shipworks lines: lit up and busy if you lease one, roped off if not
+  const lines=shipLines(),C=CO();YARD_PLOTS.forEach(([x,z],i)=>{const f=lines[i];add([[box,0x4a505c,M4(x,.2,z,0,0,0,60,.4,40)]].concat(f?[[box,YEL,M4(x-24,12,z-14,0,0,0,1.2,24,1.2)],[box,YEL,M4(x+24,12,z-14,0,0,0,1.2,24,1.2)],[box,YEL,M4(x,24,z-14,0,0,0,50,1.4,1.4)],[box,YEL,M4(x-24,12,z+14,0,0,0,1.2,24,1.2)],[box,YEL,M4(x+24,12,z+14,0,0,0,1.2,24,1.2)],[box,YEL,M4(x,24,z+14,0,0,0,50,1.4,1.4)]]:[]),
+      f?[]:[0,1,2,3].map(k=>[box,0xffb040,M4(x+(k%2?29:-29),.8,z+(k<2?-19:19),0,0,0,.4,1.6,.4)]));
+    if(f){const d=freighterModel('drover');d.position.set(x,6,z);d.rotation.y=Math.PI/2;d.traverse(o=>{if(o.isMesh&&o.position.z<-4)o.visible=false});g.add(d)}
+    tag(x,f?30:8,z,f?(C.name.toUpperCase().slice(0,22)+' · LINE '+(i+1)):'SHIPWORKS PLOT '+(i+1),f?'Your shipworks line':'Available · lease at Shipworks Leasing','#ffd27a',f?14:11)});
+  W.yardSig=lines.length}
+function expoRefresh(W){if(!W.def.city||!W.yard||W.yardSig===shipLines().length)return;W.scene.remove(W.yard);expoYards(W,W.scene)}
+// what you can do on foot in the yards and at the tower
+function expoUse(){const W=SURF.w;if(!W.def.city)return null;const x=pil.pos.x,z=pil.pos.z,near=(p,r)=>Math.hypot(x-p[0],z-p[1])<r;
+  if(near(EXPO_DOOR,9))return {t:'Enter Zenith Skyport · bazaar, Civic Hall, labour exchange, hangar',f:zenithFromStreet};
+  if(Math.abs(x-334)<9&&Math.abs(z+1700)<20)return {t:'Amor Shipyards showroom · new hulls and freighters',f:()=>{curSite=SITES.find(s=>s.id==='zenith');openVendor(VENDORS.ays)}};
+  if(Math.abs(x-430)<8&&Math.abs(z+1590)<12)return {t:'Hull exchange · sell finished hulls, run your shipworks',f:()=>{curSite=SITES.find(s=>s.id==='zenith');openVendor(VENDORS.reg)}};
+  if(Math.abs(x-430)<8&&Math.abs(z+1870)<12)return {t:'Shipworks leasing · lines on the slipways',f:()=>{curSite=SITES.find(s=>s.id==='zenith');openVendor(VENDORS.reg)}};
+  for(let i=0;i<YARD_PLOTS.length;i++)if(near(YARD_PLOTS[i],22)){const f=shipLines()[i];return {t:f?'Your shipworks line '+(i+1):'Shipworks plot '+(i+1)+' · available',f:()=>toast(f?'Run it from the Property tab at any Coms Hub':'Lease a shipworks line at Shipworks Leasing, at the north end of the yards',4)}}
+  return null}
+// through the street doors into the skyport, and back down by the street lifts
+function zenithFromStreet(){if(fading)return;fadeTo(()=>{SCAN.on=false;scanBox.hidden=true;footHome();state='surf';leaveSurface();const site=SITES.find(s=>s.id==='zenith');curSite=site;prof.visits++;save();enterStation(site);banner('Zenith Skyport','In through the street doors · your ship is in the hangar')})}
+function streetFromZenith(){if(fading)return;const b=bodies.find(q=>q.name==='Expectation');if(!b)return;
+  Promise.race([loadWorldArt('Expectation'),new Promise(r=>setTimeout(r,6000))]).then(()=>fadeTo(()=>{inStation=false;$('inHud').hidden=true;$('hud').hidden=false;$('shop').hidden=true;if(COARSE){$('touch').hidden=false;$('inTouch').hidden=true}
+    state='fly';ship.visible=true;warp=false;enterSurface(b);const W=SURF.w,[x,z]=EXPO_PAD;ship.position.set(x,surfG(x,z)+10,z);ship.rotation.set(0,Math.PI,0);vel.set(0,0,0);rate.set(0,0,0);throttle=0;SURF.alt=10;fwd.set(0,0,-1).applyQuaternion(ship.quaternion);lastPos.copy(ship.position);camQ.copy(ship.quaternion);resetTrail();
+    streamTiles(W,W.near,false,3,99);streamTiles(W,W.far,true,2,99);setTimeout(()=>{if(state==="surf")landKey()},900);banner('Expectation','Down the street lifts · your ship is on the Skyport street pad')}))}
 setTimeout(()=>artReady('suit.js','ART_SUIT'),1200);
 /* ---------- on foot: set the ship down, step out, look around, climb back in ---------- */
 const FOOT={hp:100,hurtT:0,cd:0,t:0,p0:new V3(),p1:new V3(),q0:new THREE.Quaternion(),q1:new THREE.Quaternion(),act:null,acts:[],pool:[],got:new Set(),mm:null,legs:null};
@@ -5181,7 +5356,7 @@ function stepOut(){const W=SURF.w,p=ship.position;state='walk';showLegs(true);rg
   pil.pos.set(x,0,z);pil.vel.set(0,0,0);pil.y=pil.gnd=footG(x,z);pil.vy=0;pil.yaw=Math.atan2(-(p.x-x)-fwd.x*6,-(p.z-z)-fwd.z*6);pil.pitch=fpv?0:-.16;pil.head=pil.yaw;FOOT.hp=100;FOOT.mm=null;FOOT.cd=.4;
   myGuns();GUNS.en=100;GUNS.hot=0;GUNS.face=0;GUNS.fp0=fpv;fpv=!!FOOT.fp;pil.pitch=fpv?0:-.16;gunShow(true);if(!W.bot){W.bot=makePlayer();W.scene.add(W.bot);W.botSh=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.7).rotateX(-Math.PI/2),W.shadow.material.clone());W.botSh.material.opacity=.8;W.scene.add(W.botSh)}W.bot.userData.want=prof.gun;W.bot.userData.gun(prof.gun);
   $('hud').hidden=true;$('inHud').hidden=false;$('stick').style.display='none';$('inLoc').textContent=(W.name+' · surface').toUpperCase();$('inRoom').textContent=W.name.toUpperCase();$('inRoom').style.opacity=1;roomT=4;pil.room='';
-  $('inHint').textContent='WASD move · Space jump · Shift sprint · click to fire · 1–7 or wheel weapon · E interact · C view · P pause';if(COARSE){$('touch').hidden=true;$('inTouch').hidden=false}
+  $('inHint').textContent='WASD move · Space jump · Shift sprint · click to fire · 1–7 or wheel weapon · E interact · G survey · C view · P pause';if(COARSE){$('touch').hidden=true;$('inTouch').hidden=false}
   trail.visible=false;banner(W.name,W.def.sub);tone(500,760,.2,'sine',.05)}
 function footHome(){const W=SURF.w;gunShow(false);if(GUNS.fp0!==undefined){fpv=GUNS.fp0;GUNS.fp0=undefined}if(W.bot)W.bot.visible=W.botSh.visible=false;if(W.sct)W.sct.visible=false;for(const f of FOOT.pool)f.g.visible=false;showLegs(false);$('hud').hidden=false;$('inHud').hidden=true;$('prompt').style.display='none';$('inHint').textContent='WASD move · Space jump · mouse look · Shift sprint · E interact · C view · P pause';if(COARSE){$('touch').hidden=false;$('inTouch').hidden=true}if(locked)$('stick').style.display='block';trail.visible=true}
 function takeOff(){footHome();const A=act();if(A.fuel<6){A.fuel=6;toast('Emergency reserve · just enough fuel to reach orbit',3)}state='surf';SURF.t=10;ship.position.y+=.6;vel.set(0,16,0);fwd.set(0,0,-1).applyQuaternion(ship.quaternion);vel.addScaledVector(fwd,18);throttle=.45;stick.x=stick.y=0;camQ.copy(ship.quaternion);lastPos.copy(ship.position);resetTrail();tone(140,620,1.1,'sine',.07);banner('Lifting off','Enter returns to orbit');save()}
@@ -5227,7 +5402,7 @@ function footStep(dt){const W=SURF.w,D=W.def;
   if(hudTick%15===0||!FOOT.list)updateFinds();updateScatter(W);
   let a=null;const ds=Math.hypot(pil.pos.x-ship.position.x,pil.pos.z-ship.position.z);if(ds<7)a={t:'Board the '+SHIPS[prof.ship].name+' and take off',f:takeOff};
   for(const f of FOOT.list||[])if(Math.hypot(f.x-pil.pos.x,f.z-pil.pos.z)<2.8){a={t:f.res?'Collect '+f.q+' '+f.n+' for your hold':'Collect '+f.n+' · '+f.v+' cr',f:()=>{if(f.res){const q=Math.min(f.q,cargoCap()-cargoUsed());if(q<=0){toast('Your ship’s hold is full',2);return}FOOT.got.add(f.k);const h=prof.cargo[f.res]||0;prof.cost[f.res]=((prof.cost[f.res]||0)*h+.01*q)/(h+q);prof.cargo[f.res]=h+q;if(SURF.w.bot.userData.once)SURF.w.bot.userData.once('use',.7);burst(_c0.set(f.x,f.y+.9,f.z),18,9,f.c,.7);tone(440,880,.16,'sine',.07);toast(q+' '+f.n+' · hold '+cargoUsed()+' / '+cargoCap(),2);updateFinds();save();return}FOOT.got.add(f.k);if(SURF.w.bot.userData.once)SURF.w.bot.userData.once('use',.7);prof.credits+=f.v;prof.earned+=f.v;burst(_c0.set(f.x,f.y+.9,f.z),18,9,f.c,.7);tone(660,1320,.18,'sine',.07);toast(f.n+'  ·  +'+f.v+' credits',2);updateFinds();save()}};break}
-  if(!a)a=regalUse()||mineUse();FOOT.act=a;const pr=$('prompt');if(a){pr.style.display='block';pr.innerHTML='<kbd>E</kbd>'+a.t}else if(!locked&&!COARSE){pr.style.display='block';pr.innerHTML='Click to look around'}else pr.style.display='none'}
+  if(!a)a=regalUse()||expoUse()||mineUse();FOOT.act=a;const pr=$('prompt');if(a){pr.style.display='block';pr.innerHTML='<kbd>E</kbd>'+a.t}else if(!locked&&!COARSE){pr.style.display='block';pr.innerHTML='Click to look around'}else pr.style.display='none'}
 function walkCam(){const cp=Math.cos(pil.pitch),dx=-Math.sin(pil.yaw)*cp,dy=Math.sin(pil.pitch),dz=-Math.cos(pil.yaw)*cp,W=SURF.w,bob=Math.sin(bobPh*2)*.05*Math.min(1,Math.hypot(pil.vel.x,pil.vel.z)/7);camera.up.set(0,1,0);if(Math.abs(camera.fov-70)>.1){camera.fov=70;camera.updateProjectionMatrix()}ship.visible=true;
   if(fpv){const y=pil.y+1.62+bob;camera.position.set(pil.pos.x,y,pil.pos.z);camera.lookAt(pil.pos.x+dx,y+dy,pil.pos.z+dz);W.bot.visible=false}
   else{const tx=pil.pos.x,ty=pil.y+1.95,tz=pil.pos.z,L=4.6;let f=1;for(let i=1;i<=16;i++){const s=i/16;if(footG(tx-dx*L*s,tz-dz*L*s)+.35>ty-dy*L*s){f=(i-1)/16;break}}const ox=Math.cos(pil.yaw)*.85*f,oz=-Math.sin(pil.yaw)*.85*f;camera.position.set(tx-dx*L*f+ox,ty-dy*L*f,tz-dz*L*f+oz);camera.lookAt(camera.position.x+dx,camera.position.y+dy,camera.position.z+dz);W.bot.visible=f>.2}gunView()}
@@ -5236,7 +5411,7 @@ function walkHUD(){if(roomT>0){roomT-=1/60;if(roomT<=0)$('inRoom').style.opacity
   const R=220,g=$('mini').getContext('2d'),c=150,K=137/R;if(!FOOT.mm||Math.hypot(FOOT.mm.x-pil.pos.x,FOOT.mm.z-pil.pos.z)>45||FOOT.mm.w!==W){FOOT.mm={x:pil.pos.x,z:pil.pos.z,w:W};const q=_mini.getContext('2d'),im=q.createImageData(34,34),o=[0,0,0];for(let j=0;j<34;j++)for(let i=0;i<34;i++){const x=pil.pos.x+(i-16.5)/17*R*1.3,z=pil.pos.z+(j-16.5)/17*R*1.3,h=surfH(x,z),k=(j*34+i)*4;W.def.c(x,z,h,1,o);if(W.def.city)o[0]=o[1]=o[2]=h>0?.5:.2;const s=W.def.city?1:h<0&&!W.def.dry?0:clamp(.55+(h-pil.y)/90,.3,1.2);for(let a=0;a<3;a++)im.data[k+a]=(s?o[a]*s:[.1,.3,.42][a])*255;im.data[k+3]=215}q.putImageData(im,0,0);_mm=null}
   g.clearRect(0,0,300,274);g.save();g.beginPath();g.rect(2,2,296,270);g.clip();const S=R*1.3*K;g.drawImage(_mini,c-S+(FOOT.mm.x-pil.pos.x)*K,c-13-S+(FOOT.mm.z-pil.pos.z)*K,S*2,S*2);
   const dot=(x,z,r,col)=>{let X=(x-pil.pos.x)*K,Y=(z-pil.pos.z)*K;const m=Math.max(Math.abs(X)/140,Math.abs(Y)/126);if(m>1){X/=m;Y/=m}g.fillStyle=col;g.beginPath();g.arc(c+X,c-13+Y,r,0,TAU);g.fill()};
-  for(const f of FOOT.list||[])dot(f.x,f.z,4,hex6(f.c));for(const e of enemies)if(e.on&&e.crit&&Math.hypot(e.x-pil.pos.x,e.z-pil.pos.z)<600)dot(e.x,e.z,e.crit==='titan'?9:4,'#ff4a5a');{const m=mineSpot(W.def);if(m)dot(m[0],m[1],7,'#ff9040')}dot(ship.position.x,ship.position.z,7,'#ffd27a');
+  for(const f of FOOT.list||[])dot(f.x,f.z,4,hex6(f.c));for(const e of enemies)if(e.on&&e.crit&&Math.hypot(e.x-pil.pos.x,e.z-pil.pos.z)<600)dot(e.x,e.z,e.crit==='titan'?9:4,'#ff4a5a');for(const m of sitesOf(W.name))dot(m.x,m.z,7,m.st==='mark'?'#ffd27a':'#ff9040');dot(ship.position.x,ship.position.z,7,'#ffd27a');
   g.translate(c,c-13);g.rotate(-pil.yaw);g.fillStyle='#9dff9d';g.beginPath();g.moveTo(0,-11);g.lineTo(7,8);g.lineTo(0,3);g.lineTo(-7,8);g.closePath();g.fill();g.restore()}
 /* ---------- beasts of Strive ---------- */
 // Shredder: adapted from "Hiveknight" by zaphiron (sketchfab.com), CC BY 4.0. Recoloured for the Kull and animated here

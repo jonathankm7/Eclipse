@@ -36,7 +36,7 @@ The galaxy is called **Eclipse**.
 |---|---|
 | **Property** | Buy, sell, rent, rent out, lease and lease out rooms in buildings and stations, long or short term. The same for hangars and depots. |
 | **Spaceship production** | Factories build each type of spaceship, freighters included. Designs are proprietary: Runga Kutta and Euclid-Creon build different types. If you own a production line, you can lease the right to build their designs. Ships and freighters can be sold, and can be very lucrative. |
-| **Collection sites** | Planets hold resources that fit their look. On suitable planets you can open farms, lumber mills, and iron, coal, gold and salt mines. A mine starts as a mineable location; you ship and land the equipment, then set it up. |
+| **Collection sites** | Planets hold resources that fit their look. On suitable planets you can open farms, logging camps, lumber mills, foundries, and iron, coal, gold and salt mines. A site starts as a spot you scout and mark; you order it built, ship the materials and construction workers, and it is built on the spot. |
 | **Shipping and freight** | Each planet and station has its own market, so you ship cargo to get better prices. Take shipping contracts from companies such as Dirac Sun or Runga Kutta to carry their cargo to their other holdings. Losing their cargo (destroyed, robbed, or stolen by you) hurts your standing with them. Lots of freight to pick up from collection and production sites. |
 | **Production sites** | Factories, mills and similar turn materials into products: ships of every type, computer chips (an ingredient in ships), lumber from logs, and so on. They can be inside a city or station, or built on a planet. |
 
@@ -162,6 +162,15 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 - **What you can do**: fund campaigns, vote in person in the rotunda on election morning, run for office (fee 25,000 cr), register your company as a party once it is worth 1,000,000 cr (150,000 cr), back faction campaigns through their envoys, lobby senators, bribe dishonest ones, and, once elected, vote on the floor, ask a party to have its pledged senators vote your way, or (as Emperor Elect) veto. Taking sides changes how the factions see you.
 - **Taxes are real**: resident tax every day, corporate tax by the sector of each site you own, sales tax and tariffs on what you buy, and shipping tax taken from freight pay. The Senate tab of the Factions screen (Y) shows the laws, the seats, today's bill, the next election and the news.
 
+### Mining and collection sites, and Expectation at street level
+
+- **Scouting**: on any planet with something to collect, press **G** for the survey scanner, on foot or flying below 300. It reads how rich the ground is right where you are (each resource ●, ●● or ●●●, varying across the planet) and which kinds of site the spot suits. Each kind has its own needs: mines want rocky hills or mountains nearby and the ore underfoot; farms need flat open ground with good soil on a living world; logging camps need forest; lumber mills and foundries need flat ground clear of trees. No site goes in water or within 90 m of another of yours. Press **T** (or **E** on foot) to mark a spot; a stake, flag and beacon go up. Up to 8 sites a planet.
+- **Ordering**: the Mines and sites tab at any Coms Hub lists your markers. Order one built as a mine, farm, logging camp, lumber mill or foundry (2,500 cr permit), with one or two working units. Each kind needs different materials: refined alloys, lumber, silica sand and computer chips for the habitat and buildings, plus prefab machinery (drill rigs, saw lines, mill lines, furnaces, silos) bought at Bastion or Halvorsen Ring. Whole domes and habitats are never prefab.
+- **Building**: ship the materials down by freighter (Load and launch); they go into the planet's storage and the order takes what it needs. Hire **construction workers** at any labour exchange and put them aboard a freighter going down; they step off at the planet and stay there. Work starts once everything has arrived and goes at the crew's pace (worker-hours, faster with skill); one job a planet at a time. You see crates, then scaffolding rising, then the finished habitat and its works. Add units and silos later the same way.
+- **Old saves**: each old composite mine becomes one finished site per kind, at the old spot, with the planet's average richness. Base cores, farm domes and reactor packs, no longer sold, are refunded in full.
+- **Expectation is one place**: the Skyport tower on the streets is Zenith Skyport. Walk in through its street doors on the south side to reach the bazaar, Civic Hall, labour exchange and hangar; take the **street lift** inside to come back down, and your ship sets down on the Skyport street pad.
+- **The shipyard district**: east of the tower a plaza and nine cleared blocks hold the Amor Shipyards showroom (walk in to buy hulls and freighters), display pads, the hull exchange and shipworks leasing offices, Amor Shipyards' own works with a carrack on the slipway under gantry cranes, and six plots for company shipworks lines that light up and fill with a hull when you lease one.
+
 ## To add later
 
 - **Robbery of your freighters.** For now: an alert, and a dice roll against each hired security ship if you aren't there; only hired ships are robbed, never you personally. Later: a real space battle. If you can't stop it, the raiders destroy the security ships, empty the freighter and drain its fuel, so you have to send fuel; some crew may die.
@@ -169,7 +178,7 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 - **Assassinations as physical events**, and the player hiring assassins or killing officials (high risk).
 - **Multiplayer**: other players in the same galaxy, or a fresh galaxy of your own.
 - **The Kull homeworld**, the target of Terminus.
-- **3D buildings and places**: more of Regal, business offices, factories, mills, farms, depots and hangars.
+- **3D buildings and places**: more of Regal, business offices, factories, depots and hangars, and interiors for the site habitats.
 - **An advantage for personal money** over company money.
 - **Real counts of ships**: shipyards holding a counted stock of finished ships (your hulls would add to it).
 - **Taking delivery of a personal ship** built in your own shipworks (for now they are sold to the dealers).
