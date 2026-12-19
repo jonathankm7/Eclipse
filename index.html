@@ -3271,14 +3271,18 @@ function labourBody(v){const C=CO(),list=candidates(v.site);let B=`<h4>LABOUR EX
   B+=treasuryRow()+staffLine()+'<div class="grid">'+list.map(c=>`<div class="it"><h3>${c.name}</h3><p>${ROLES[c.role].n} · ${skillStars(c.skill)}<br>${c.wage} cr a day · signing ${c.wage*2} cr</p>${sbtn('Hire','cxHire',v.site+'|'+c.id,C.cash<c.wage*2||C.crew.length>=staffCap(),true)}</div>`).join('')+'</div>'+(list.length?'':'<p class="note">Everyone on today’s board has been hired. Come back tomorrow.</p>');
   return B+'<h4>YOUR CREW · '+C.crew.length+'</h4>'+crewTable()+coBtn()}
 function crewTable(){const C=CO();if(!C.crew.length)return '<p class="note" style="text-align:left">Nobody on the payroll yet.</p>';const lock=officeLockNote();
-  const RO=Object.keys(ROLES);return lock+'<div class="crewGrid">'+C.crew.slice().sort((a,b)=>RO.indexOf(a.role)-RO.indexOf(b.role)||b.skill-a.skill).map(c=>{const s=c.ship&&fShip(c.ship),rs=c.ride&&fShip(c.ride),sea=(s&&atSea(s))||(rs&&atSea(rs));
+  const RO=Object.keys(ROLES),atOf=c=>{const s=c.ship&&fShip(c.ship),rs=c.ride&&fShip(c.ride);return s?s.name:c.role==='builder'?(rs?'Aboard '+rs.name:'At '+siteName(c.at||'zenith')):c.post?postName(c.post):'Unassigned'};
+  const K={role:(a,b)=>RO.indexOf(a.role)-RO.indexOf(b.role)||b.skill-a.skill,skill:(a,b)=>b.skill-a.skill||b.wage-a.wage,wage:(a,b)=>b.wage-a.wage,name:(a,b)=>a.name.localeCompare(b.name),job:(a,b)=>{const x=atOf(a),y=atOf(b);return (x==='Unassigned')-(y==='Unassigned')||x.localeCompare(y)||RO.indexOf(a.role)-RO.indexOf(b.role)}}[crewSort.k]||((a,b)=>0);
+  const bar='<div class="devRow" style="align-items:center"><span class="note" style="margin:0">Sort by</span>'+[['role','Job'],['skill','Skill'],['wage','Wage'],['name','Name'],['job','Assignment']].map(([k,l])=>sbtn(l+(crewSort.k===k?(crewSort.r?' ↑':' ↓'):''),'cxCSort',k,false,crewSort.k===k)).join('')+'</div>';
+  let L=C.crew.slice().sort(K);if(crewSort.r)L.reverse();
+  return lock+bar+'<div class="crewGrid">'+L.map(c=>{const s=c.ship&&fShip(c.ship),rs=c.ride&&fShip(c.ride),sea=(s&&atSea(s))||(rs&&atSea(rs));
     const at=s?s.name:c.role==='builder'?(rs?'Aboard '+rs.name:'At '+siteName(c.at||'zenith')):c.post?postName(c.post):'Unassigned';return `<div class="crewRow"><div><b>${c.name}</b><small>${ROLES[c.role].n}</small></div><div>${skillStars(c.skill)} · ${c.wage} cr a day<small>${at}</small></div>${sbtn(sea?'At sea':!canManage()?'Let go':'Let go · '+c.wage*3+' cr','cxFire',c.id,sea||C.cash<c.wage*3||!canManage())}</div>`}).join('')+'</div>'}
 function fleetCards(filter){const C=CO(),list=C.ships.filter(filter||(()=>true));if(!list.length)return '<p class="note" style="text-align:left">No freighters. Buy one at Amor Shipyards (Expectation, Runga Kutta), Runga Kutta Yards (Bastion) or Runga Kutta Yards (the Ring).</p>';
   return '<div class="grid">'+list.map(s=>{const F=FREIGHTERS[s.type],need=crewNeed(s),nk=Object.keys(need),crew=shipCrew(s);let btn='';
     if(!atSea(s)){btn=sbtn(nk.length?'Auto-assign crew':'Crew complete','cxAuto',s.id,!nk.length,!!nk.length)+' '+sbtn(crewSel===s.id?'Done with crew':'Choose crew','cxCrew',s.id,false,crewSel===s.id)+' '+sbtn('Release crew','cxRel',s.id,!crew.length);
       if(!nk.length)btn+='<div style="margin-top:6px">'+HUBS.filter(x=>x.id!==s.site).map(x=>{const fu=fuelNeed(s,x.id);return sbtn('Reposition to '+x.name+' · fuel '+fu,'cxFerry',s.id+'|'+x.id,s.fuel<fu)}).join(' ')+'</div>'}
     return `<div class="it${atSea(s)?'':' own'}"><h3>${s.name} · ${F.name}</h3><p>${F.cls} · hold ${fmtC(F.cap)} · ${fStatus(s)}<br>Crew ${crew.length}/${Object.values(F.crew).reduce((a,b)=>a+b,0)}${nk.length?' · <span style="color:#ff8a6b">needs '+nk.map(r=>need[r]+' '+ROLES[r].n.toLowerCase()+(need[r]>1?'s':'')).join(', ')+'</span>':' · avg skill '+crewSkill(s).toFixed(1)}${s.runs?' · '+s.runs+' runs':''} · fuel ${Math.floor(s.fuel||0)}/${FTANK[s.type]}</p>${btn}${crewSel===s.id&&!atSea(s)?crewEditor(s):''}</div>`}).join('')+'</div>'}
-let crewSel=null;
+let crewSel=null,crewSort={k:'role',r:false};
 // pick each freighter's crew by name: who is aboard, and who could fill each open berth
 function crewEditor(s){const C=CO(),F=FREIGHTERS[s.type],crew=shipCrew(s),RO=Object.keys(F.crew);
   let h='<div style="margin-top:8px;border-top:1px solid #ffffff22;padding-top:6px">';
@@ -3350,6 +3354,7 @@ function coAct(a,id){const P=prof,C=CO();
     case 'cxAuto':{const s=fShip(id);if(!s||atSea(s))return false;const need=crewNeed(s);let n=0;
       for(const r in need)for(let k=0;k<need[r];k++){const c=C.crew.filter(x=>x.role===r&&!x.ship).sort((a,b)=>b.skill-a.skill)[0];if(c){c.ship=s.id;n++}}
       if(!n){toast('No free crew in those roles · hire at a labour exchange',3);return false}toast(n+' crew assigned to '+s.name+(crewReady(s)?' · ready to fly':''),2.5);return true}
+    case 'cxCSort':if(crewSort.k===id)crewSort.r=!crewSort.r;else crewSort={k:id,r:false};return true;
     case 'cxCrew':crewSel=crewSel===+id?null:+id;return true;
     case 'cxCrewOn':{const [si,ci]=String(id).split('|'),s=fShip(si),c=C.crew.find(x=>x.id===+ci);if(!s||!c||atSea(s)||c.ship||c.role==='builder')return false;if(!crewNeed(s)[c.role]){toast(s.name+' already has every '+ROLES[c.role].n.toLowerCase()+' it needs',2.5);return false}if(c.post)c.post=null;c.ship=s.id;toast(c.name+' joins the crew of '+s.name,2);return true}
     case 'cxCrewOff':{const c=C.crew.find(x=>x.id===+id),s=c&&c.ship&&fShip(c.ship);if(!c||!s||atSea(s))return false;c.ship=null;toast(c.name+' leaves '+s.name+' · still on the payroll',2);return true}
