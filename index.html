@@ -433,6 +433,15 @@ makeStar('Char',S5,150,[[0,0x4a0612],[.45,0xb8242a],[.7,0xff6a3a],[1,0xffd0a0]],
 const sys5=new THREE.Group();sys5.position.copy(S5);scene.add(sys5);
 const SYSG=[sys1,sys2,sys3,sys4,sys5],STAR_POS=[new V3(),S2,S3,S4,S5],SYS_NAMES=['Helion','Vesper','Amor','Seraph','Char'],SYS_COL=['#ffcc70','#bcd4ff','#ff9ab8','#c8b8ff','#ff6a5a'];
 const LANES=[[0,1],[0,2],[0,3],[1,2],[1,3],[0,4]]; // charted warp lanes (any jump works; these are drawn on maps)
+// ---------- Vael: the Vaelith homeland, a long jump across the dark from Telur ----------
+// Telur is the cluster of five stars above. Vael has two: Ithra (Aelune and the city of Ilthaen) and Solenne
+const S6=new V3(-60000,-10000,250000),S7=new V3(72000,12000,284000);
+makeStar('Ithra',S6,130,[[0,0x8a6420],[.45,0xffcf70],[.7,0xfff0c8],[1,0xffffff]],0xfff0c8,0xffd27a,8500,0xfff2dc,80,5,37);
+makeStar('Solenne',S7,105,[[0,0x186a8a],[.45,0x5fd8ff],[.7,0xc8f4ff],[1,0xffffff]],0xc8f4ff,0x5fd8ff,8000,0xe0f8ff,85,6,41);
+const sys6=new THREE.Group();sys6.position.copy(S6);scene.add(sys6);const sys7=new THREE.Group();sys7.position.copy(S7);scene.add(sys7);
+SYSG.push(sys6,sys7);STAR_POS.push(S6,S7);SYS_NAMES.push('Ithra','Solenne');SYS_COL.push('#ffe2a0','#7fe6ff');LANES.push([5,6],[0,5],[3,5]);
+// which cluster a star belongs to; freight between the two rides the Long Lane and takes a fixed time
+const REGION=s=>s>=5?'Vael':'Telur',LONG_LANE_H=36;
 
 /* ---------- Expectation: planet-wide city + the Zenith Skyport ---------- */
 let EXPC=null;const skyApproach=[];
@@ -496,6 +505,14 @@ const PL=[
  // Regal: the capital of Telluria, where the Senate meets
  {sys:0,name:'Regal',type:'terra',r:24,d:1450,gs:30,seed:283,moons:1,moonNames:['Crown'],clouds:1,cols:[[0,0x5a4a8a],[.45,0xa898c8],[.75,0xe8dcc0],[1,0xffffff]],atm:0xffe2b0}
 ];
+// the worlds of Vael. Aelune holds still under its Skyharbor, like Expectation
+PL.push(
+ {sys:5,name:'Aelune',type:'terra',r:30,d:1700,gs:30,seed:401,moons:1,moonNames:['Ilun'],orbW:0,spin:0,orbs:6,clouds:1,cols:[[0,0x2f7a80],[.45,0x8fd0c0],[.75,0xf2e6c8],[1,0xffffff]],atm:0xffe6b0},
+ {sys:5,name:'Oriel',type:'ice',r:14,d:900,gs:30,seed:409,moons:0,cols:[[0,0x5a7a9a],[.4,0xb8d8f0],[1,0xffffff]],atm:0xcfe8ff},
+ {sys:5,name:'Seliath',type:'gas',r:72,d:3300,gs:22,seed:419,moons:2,bands:6,cols:[[0,0x8a6a3a],[.4,0xe8c890],[.7,0xfff0d8],[1,0xffffff]],atm:0xffe0b0,ring:[1.4,2.3,0xe8d8b0]},
+ {sys:6,name:'Cendra',type:'rock',r:16,d:1100,gs:30,seed:431,moons:1,cols:[[0,0x3a3230],[.5,0x8a7a6a],[1,0xd8c8b0]]},
+ {sys:6,name:'Maelis',type:'terra',r:24,d:2100,gs:30,seed:433,moons:1,clouds:1,cols:[[0,0x1a4a7a],[.4,0x2f8ab0],[.7,0x7ac8a0],[1,0xf0f8ff]],atm:0x8fd8ff},
+ {sys:6,name:'Varne',type:'gas',r:60,d:3900,gs:22,seed:443,moons:2,bands:5,cols:[[0,0x1a3a6a],[.4,0x4a8ad8],[.75,0xa8d8ff],[1,0xffffff]],atm:0x9fd0ff});
 const moonTex=[0,1,2].map(i=>planetTex({type:'rock',seed:200+i,cols:[[0,0x2e2c2a],[.5,0x77726c],[1,0xc8c2b8]]}));
 const MOON_NAMES=['Ash','Lumen','Pell','Orra','Kest','Vane','Iolo','Mott','Sere','Quill','Bryn','Dace','Fen','Hale','Juno','Rook','Tine','Wren','Zell','Cael','Dross','Ember','Gale','Ires','Lark','Myr','Nell','Oro','Pyx','Rue','Skell'];
 const planets=[],orbs=[],orbits=[];
@@ -788,6 +805,60 @@ function kullCheck(){const lp=kullG.worldToLocal(tB.copy(ship.position)),m=1.4;
     if(lp.x<-KL+120&&Math.hypot(lp.y,lp.z)<36)return false;
     if(Math.hypot(lp.y/(lp.y>0?1+.2*Math.sin(Math.PI*t):.82),lp.z/1.08)<r+m){crash('Crashed into Vharumma’s hide');return true}}
   return false}
+/* ---------- Vael stations: the Ilthaen Skyharbor over Aelune, and two Tellurian outposts ---------- */
+Object.assign(FREIGHTERS,{reliquary:{name:'Reliquary',cls:'Vaelith hauler',maker:'vae',price:260000,cap:1800,crew:{pilot:1,engineer:1,deckhand:2},dock:120,len:100,hc:0xf2ead8,ac:0xffd27a,pods:7,desc:'A Vaelith hull, ivory and gold, slow to anger and very hard to hurt. Its tanks are made for the Long Lane. Four crew.'}});
+const VH={};
+// a docking portal with struts, a guide beam and approach lights, opening downward
+function vhPortal(g,y,col){const m=new THREE.MeshBasicMaterial({color:col}),st=new THREE.MeshStandardMaterial({color:0x5a6272,metalness:.7,roughness:.4});
+  const pr=new THREE.Mesh(new THREE.TorusGeometry(30,2.6,10,64).rotateX(Math.PI/2),m);pr.position.y=y;g.add(pr);
+  for(let i=0;i<3;i++){const a=i*TAU/3,s=new THREE.Mesh(new THREE.CylinderGeometry(2,2,50,8),st);s.position.set(Math.cos(a)*30,y+25,Math.sin(a)*30);g.add(s)}
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(27,29,50,32,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.1,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));beam.position.y=y+25;g.add(beam);
+  for(let i=0;i<10;i++)for(let k=0;k<3;k++){const a=k*TAU/3,s=addSprite(softTex,9,col,0);s.position.set(Math.cos(a)*32,y-40-i*45,Math.sin(a)*32);g.add(s);skyApproach.push({s,i})}}
+// a Tellurian outpost: a small ring habitat on a spindle, solar wings, freighters at anchor
+function vaelOutpost(id,pos,name,sub,col,sys,seed){const g=new THREE.Group();g.position.copy(pos);scene.add(g);const R=240,T=20,SP=44,H=230,portY=-H/2-60,cs='#'+col.toString(16).padStart(6,'0');
+  const win=cvTex(512,128,(c,w,h)=>{const r=lcg(seed);c.fillStyle='#262b36';c.fillRect(0,0,w,h);for(let y=8;y<h;y+=20)for(let x=4;x<w;x+=10)if(r()<.55){c.fillStyle=r()<.85?'#ffe2a8':'#9fdcff';c.fillRect(x,y,5,6)}},true);
+  const mat=(rx,ry)=>{const t=win.clone();t.needsUpdate=true;t.repeat.set(rx,ry);return new THREE.MeshStandardMaterial({color:0x9aa4b4,map:t,metalness:.45,roughness:.5,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.8})};
+  g.add(new THREE.Mesh(new THREE.TorusGeometry(R,T,20,120).rotateX(Math.PI/2),mat(32,2)));
+  for(const y of [-T*.7,T*.7]){const b=new THREE.Mesh(new THREE.TorusGeometry(R,2,8,120).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:col}));b.position.y=y;g.add(b)}
+  for(let i=0;i<4;i++){const a=i/4*TAU,sp=new THREE.Mesh(new THREE.CylinderGeometry(7,7,R-SP,10),mat(1,5));sp.position.set(Math.cos(a)*(R+SP)/2,0,Math.sin(a)*(R+SP)/2);sp.rotation.z=Math.PI/2;sp.rotation.y=-a;g.add(sp)}
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(SP,SP,H,32),mat(6,8)));
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(SP,28,12,0,TAU,0,Math.PI/2),mat(5,2));dome.position.y=H/2;g.add(dome);
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(SP,34,28).rotateX(Math.PI),mat(5,1));cone.position.y=-H/2-17;g.add(cone);
+  const solar=cvTex(256,64,(c,w,h)=>{c.fillStyle='#0c1c3c';c.fillRect(0,0,w,h);c.strokeStyle='#3a6ab0';for(let x=0;x<w;x+=16){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}for(let y=0;y<h;y+=16){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}});
+  for(const sx of [-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(220,70,3),new THREE.MeshStandardMaterial({map:solar,metalness:.7,roughness:.3,emissive:0x050a18}));p.position.set(sx*(R+150),H*.32,0);g.add(p)}
+  const tip=addSprite(softTex,30,0xff4040,1);tip.position.y=H/2+SP+60;g.add(tip);beacons.push(tip);
+  const logo=textSprite([name.toUpperCase(),sub],cs,260);logo.position.y=H/2+SP+30;g.add(logo);
+  for(let i=0;i<14;i++){const a=i/14*TAU,b=addSprite(softTex,20,i%3?col:0xffffff,1);b.position.set(Math.cos(a)*(R+T+2),0,Math.sin(a)*(R+T+2));g.add(b);beacons.push(b)}
+  vhPortal(g,portY,col);
+  const ml=new THREE.PointLight(0xcfe0ff,1.2,2200,1);ml.position.set(0,H*.6,0);g.add(ml);
+  const f1=freighterModel('drover');f1.position.set(R+150,50,80);f1.rotation.y=.5;g.add(f1);
+  const body={name,pos:pos.clone(),R,station:true,sys};
+  VH[id]={g,body,pos:body.pos,portY,innerY:-H/2-14,near2:520*520,check(){const lp=g.worldToLocal(tB.copy(ship.position)),r=Math.hypot(lp.x,lp.z);
+    portW.set(0,portY,0);g.localToWorld(portW);if(ship.position.distanceTo(portW)<32){if(vel.length()<70&&noLandT<=0){land(SITES.find(q=>q.id===id));return true}}
+    if(lp.y<H/2+SP&&lp.y>-H/2-34&&r<SP+1.4){crash('Crashed into '+name);return true}
+    if(Math.hypot(r-R,lp.y)<T+1.4){crash('Struck '+name);return true}return false}}}
+vaelOutpost('constance',new V3(-60000+2300,-10000+650,250000-1600),'Fort Constance','Ithra · Tellurian outpost',0xff8a3a,5,61);
+vaelOutpost('mercy',new V3(72000-1900,12000-420,284000+1400),'Mercy Station','Solenne · Tellurian outpost',0x7dffb0,6,67);
+// the Ilthaen Skyharbor: an ivory spire hanging over Aelune, ringed in gold, under a crescent of light
+{const g=new THREE.Group();scene.add(g);const H=300,portY=-H/2-60;
+  const iv=new THREE.MeshStandardMaterial({color:0xf2ead8,metalness:.25,roughness:.35,emissive:0x2a2418}),gold=new THREE.MeshStandardMaterial({color:0xe0b860,metalness:.75,roughness:.25,emissive:0x2a1a00}),glow=new THREE.MeshBasicMaterial({color:0x8fe4ff});
+  const lines=cvTex(256,512,(c,w,h)=>{c.fillStyle='#000';c.fillRect(0,0,w,h);for(let y=10;y<h;y+=26){c.fillStyle='rgba(255,214,140,.9)';c.fillRect(0,y,w,3)}for(let x=8;x<w;x+=32){c.fillStyle='rgba(143,228,255,.5)';c.fillRect(x,0,2,h)}},true);lines.repeat.set(6,2);
+  const sp=new THREE.Mesh(new THREE.CylinderGeometry(18,44,H,32,1),new THREE.MeshStandardMaterial({color:0xf2ead8,metalness:.25,roughness:.35,emissive:0xffffff,emissiveMap:lines,emissiveIntensity:.6}));g.add(sp);
+  const top=new THREE.Mesh(new THREE.ConeGeometry(18,90,32),iv);top.position.y=H/2+45;g.add(top);
+  const cry=new THREE.Mesh(new THREE.OctahedronGeometry(14,0),glow);cry.position.y=H/2+110;cry.scale.y=1.8;g.add(cry);const cg=addSprite(softTex,120,0x8fe4ff,.8);cg.position.y=H/2+110;g.add(cg);
+  for(const [y,r] of [[-H/2+10,48],[-40,38],[60,30],[H/2-10,22]]){const t=new THREE.Mesh(new THREE.TorusGeometry(r+4,3,10,72).rotateX(Math.PI/2),gold);t.position.y=y;g.add(t)}
+  for(let i=0;i<6;i++){const a=i/6*TAU,f=new THREE.Mesh(new THREE.BoxGeometry(4,180,46),iv);f.position.set(Math.cos(a)*58,-20,Math.sin(a)*58);f.rotation.y=-a;f.rotation.z=.18*Math.cos(a);f.rotation.x=.18*Math.sin(a);g.add(f);
+    const e=new THREE.Mesh(new THREE.BoxGeometry(4.4,180,2),gold);e.position.copy(f.position);e.rotation.copy(f.rotation);e.translateZ(23);g.add(e)}
+  const halo=new THREE.Mesh(new THREE.TorusGeometry(150,5,10,96,Math.PI*1.35),new THREE.MeshBasicMaterial({color:0x8fe4ff,transparent:true,opacity:.8}));halo.rotation.set(Math.PI/2.4,0,.4);halo.position.y=H/2+60;g.add(halo);
+  const hl=addSprite(softTex,420,0x5fd8ff,.25);hl.position.y=H/2+60;g.add(hl);
+  vhPortal(g,portY,0xffd27a);
+  const ml=new THREE.PointLight(0xfff0d8,1.3,2400,1);ml.position.set(0,H*.4,0);g.add(ml);
+  const logo=textSprite(['ILTHAEN SKYHARBOR','Aelune · city of the Vaelith'],'#ffd27a',300);logo.position.y=H/2+170;g.add(logo);
+  const f1=freighterModel('reliquary');f1.position.set(260,-60,120);f1.rotation.y=.9;g.add(f1);const f2=freighterModel('reliquary');f2.position.set(-300,40,-90);f2.rotation.y=-.6;g.add(f2);
+  const body={name:'Ilthaen Skyharbor',pos:S6.clone(),R:60,station:true,sys:5};
+  VH.ilthaen={g,body,pos:body.pos,portY,innerY:-H/2-14,near2:440*440,follow:1,check(){const lp=g.worldToLocal(tB.copy(ship.position));
+    portW.set(0,portY,0);g.localToWorld(portW);if(ship.position.distanceTo(portW)<32){if(vel.length()<70&&noLandT<=0){land(SITES.find(q=>q.id==='ilthaen'));return true}}
+    const r=Math.hypot(lp.x,lp.z);if(lp.y>-H/2-4&&lp.y<H/2+90&&r<44-(lp.y+H/2)/H*26+1.4){crash('Crashed into the Ilthaen Skyharbor');return true}return false}}}
 // the places you can land
 const skyBody={name:'Zenith Skyport',pos:new V3(),R:60,station:true,sys:2};
 const SITES=[
@@ -796,6 +867,9 @@ const SITES=[
   {id:'vigil',lv:'vigil',name:'Radiant Vigil',sys:3,body:vigil,verb:'Received',where:'aboard the Vaelith mothership'},
   {id:'ring',lv:'ring',name:'Halvorsen Ring',sys:0,body:ringBody,verb:'Docked',where:'high above Helion'},
   {id:'kull',lv:'kull',name:'Vharumma',sys:4,body:kullBody,verb:'Swallowed',where:'aboard the living ship of the Kull'}];
+SITES.push({id:'ilthaen',lv:'ilthaen',name:'Ilthaen',sys:5,body:VH.ilthaen.body,verb:'Received',where:'the Vaelith city on Aelune'},
+  {id:'constance',lv:'constance',name:'Fort Constance',sys:5,body:VH.constance.body,verb:'Docked',where:'a Tellurian outpost at Ithra'},
+  {id:'mercy',lv:'mercy',name:'Mercy Station',sys:6,body:VH.mercy.body,verb:'Docked',where:'a Tellurian outpost at Solenne'});
 // the trading hubs: the Kull keep no market, so freight, prices and company business skip them
 const HUBS=SITES.filter(s=>s.id!=='kull');
 let curSite=SITES[0];
@@ -972,6 +1046,17 @@ const MARKETS={
 // resources: what each hub pays, and which it stocks
 {const R={coal:[.74,1.3,1.05,1.2],gold:[1.15,1.3,.8,1.25],salt:[.95,1.3,.78,1.2],grain:[1.2,1.4,.7,1.3],logs:[1.25,1.3,.76,1.4],lumber:[1.3,1.2,.8,1.5],chips:[1.25,.74,1.1,1.35],iron:[1.12,1.25,.78,1.05],copper:[1.05,1.3,.74,1.1],nickel:[1.1,1.22,.76,1.05],silica:[.92,1.4,.7,1.25],sulfur:[.72,1.15,1.1,1.2],lithium:[1.18,1.3,.74,1.1],cobalt:[.74,1.28,1.1,1.2],titan:[1.2,1.22,.8,1.25],bio:[1.2,.76,1,1.3],uranium:[1.1,1.25,1.2,.72],platinum:[.76,1.3,1.08,1.35]};
   for(const g in R)['bastion','zenith','ring','vigil'].forEach((h,i)=>{MARKETS[h].m[g]=R[g][i];if(R[g][i]<.82)MARKETS[h].sells.push(g)})}
+// the markets of Vael. Anything not listed costs more out here: Telur is a long way off
+{const far=(g,base)=>Math.round((base+((g.charCodeAt(0)*7+g.length*13)%17)/100)*100)/100,mk=(name,sells,cheap,dear,base)=>{const m={};for(const g of Object.keys(MARKETS.bastion.m))m[g]=far(g,base);Object.assign(m,cheap,dear);return {name,sells,m}};
+  MARKETS.ilthaen=mk('Exchange of Ilthaen',['shards','relics','water','bio','silk'],{shards:.5,relics:.55,water:.78,bio:.8,silk:.82},{meds:1.5,circuits:1.4,alloys:1.38,chips:1.42,food:1.3,lumber:1.45,gold:1.3,platinum:1.35},1.12);
+  MARKETS.constance=mk('Constance Ore Exchange',['ore','iron','nickel','cobalt','titan','platinum','he3'],{ore:.62,iron:.66,nickel:.7,cobalt:.72,titan:.74,platinum:.76,he3:.75},{food:1.55,water:1.45,meds:1.5,alloys:1.3,circuits:1.35,shards:1.25,relics:1.3},1.18);
+  MARKETS.mercy=mk('Mercy Exchange',['water','food','grain','bio','salt','silica','lithium'],{water:.66,food:.7,grain:.66,bio:.72,salt:.72,silica:.74,lithium:.78},{circuits:1.5,chips:1.45,alloys:1.4,meds:1.35,iron:1.3,shards:1.2,relics:1.25},1.16)}
+// Vaelith ships made for the long dark of Vael
+Object.assign(SHIPS,{
+  aubade:{name:'Aubade',vael:1,desc:'Vaelith trader. Built for the Long Lane: a deep hold, deep tanks, and shields like a held breath.',price:31000,hull:260,shield:420,thrust:.95,agil:.85,cargo:90,fuel:320,hc:0xf4ecd8,ac:0x5fd8ff,
+    m:{len:9.4,rad:1.6,rings:[-2.8,-1.2,.4,2,3.4],wings:[[5,1.6,-1.2,.3,.12],[3.6,1.3,1.8,.2,.7]],cry:[[4.6,.8,-3.9,1.3],[1.8,-.6,3,1]],eng:[[-.8,0],[.8,0],[0,.6],[0,-.6]]}},
+  lumen:{name:'Lumen',vael:1,desc:'Vaelith lance. A sliver of gold with a blue heart; it strikes once, then is somewhere else.',price:24000,hull:150,shield:340,thrust:1.5,agil:1.4,cargo:16,fuel:170,hc:0xfff4dc,ac:0xffc040,
+    m:{len:7.2,rad:.8,rings:[-1.6,.4,2],wings:[[4.2,1.1,-.6,.2,.06],[2.4,.8,1.5,.14,.5]],cry:[[3.6,.6,-3,.9]],eng:[[-.5,0],[.5,0]]}}});
 const mkSells=site=>(MARKETS[site]||{sells:[]}).sells;
 const cargoCap=()=>Math.round((SHIPS[prof.ship].cargo||10)*(1+.35*(prof.up.cargo||0)));
 const cargoUsed=()=>{let n=0;for(const k in prof.cargo)n+=prof.cargo[k];for(const j of prof.jobs)n+=j.units;return n};
@@ -1118,6 +1203,31 @@ const VENDORS={
   rgb:{site:'ring',style:'kiosk',col:0x7dffb0,name:'Ring Berthing Office',short:'RING BERTHS',keeper:'the berthing terminal',berth:[[7,280]],fee:0,terms:'Seven-day berths in the docking cradle, paid up front. Runga Kutta releases your ship the moment you ask.'},
   kc:{site:'vigil',style:'alcove',col:0xffd27a,name:'Keeper of the Cradle',keeper:'Sorath',berth:[[14,650]],fee:0,terms:'“We think in long spans.” Berths are given for fourteen days at a time, for an offering of credits.'}
 };
+// the vendors of Vael: the Concourse of Ilthaen, and the two Tellurian outposts
+Object.assign(VENDORS,{
+  il1:{site:'ilthaen',style:'alcove',fac:'vae',col:0x5fd8ff,name:'Alcove of Grown Light',keeper:'Seranthe',sells:['shards'],f:{shards:.95},buys:['silk','meds','circuits'],bf:1.06},
+  il2:{site:'ilthaen',style:'alcove',fac:'vae',col:0xffd27a,name:'Alcove of Kept Things',keeper:'Ilvareth',sells:['relics'],f:{relics:.96},buys:['silk','food','lumber'],bf:1.05},
+  il3:{site:'ilthaen',style:'alcove',fac:'vae',col:0x8fe4ff,name:'Alcove of Deep Water',keeper:'Naelis',sells:['water','bio'],f:{water:.95,bio:.97},buys:'*',bf:.98,bfx:{alloys:1.08,chips:1.06}},
+  il4:{site:'ilthaen',style:'alcove',fac:'vae',col:0xc8b8ff,name:'The Loomhall',keeper:'Thessaly of the Loom',sells:['silk','shards'],f:{silk:1.02,shards:1.02},buys:['bio','gold','platinum'],bf:1.05},
+  il5:{site:'ilthaen',style:'alcove',fac:'vae',col:0xffd27a,name:'The Wellspring of Ilthaen',keeper:'Aerion',sells:[],buys:[],fuel:3.6},
+  il6:{site:'ilthaen',style:'alcove',fac:'vae',col:0x7fe6ff,name:'Choir of Ilthaen',keeper:'Liriel',sells:[],buys:[],crystals:['choir','aether']},
+  il7:{site:'ilthaen',style:'alcove',fac:'vae',col:0x7dffb0,name:'Hall of Willing Hands',short:'WILLING HANDS',tag:'Freighter crew for hire',keeper:'Placement keeper Oruin',labour:1},
+  il8:{site:'ilthaen',style:'alcove',fac:'vae',col:0xffd27a,name:'Keeper of the Skyharbor',keeper:'Vaelor',berth:[[14,700]],fee:0,terms:'“Stay as long as the light allows.” Berths in the Skyharbor are given for fourteen days, for an offering of credits.'},
+  il9:{site:'ilthaen',style:'alcove',fac:'vae',col:0x9fd8ff,name:'Shipwright of the Seven Sails',short:'SEVEN SAILS',tag:'Vaelith ships · Reliquary freighters',keeper:'Caelindra',ships:['orison','cantillon','vesperine','aubade','lumen'],buy:.56,own:.66,freighters:['reliquary'],ff:1},
+  vc1:{site:'constance',style:'bazaar',fac:'ec',col:0xff8a3a,name:'Constance Ore Exchange',short:'ORE EXCHANGE',keeper:'Assayer Mbeki',sells:['ore','iron','nickel','cobalt'],f:{ore:.97,iron:.98,nickel:1,cobalt:1},buys:['food','water','meds','alloys'],bf:1.04},
+  vc2:{site:'constance',style:'bazaar',fac:'ind',col:0xffc46b,name:'Prospectors’ Co-op',short:'PROSPECTORS',keeper:'Old Saskia',sells:['titan','platinum','he3'],f:{titan:.98,platinum:1,he3:.97},buys:['circuits','chips','shards','relics'],bf:1.05},
+  vc3:{site:'constance',style:'corp',fac:'ec',col:0xff6a3d,name:'Euclid-Creon · Outpost stores',short:'OUTPOST STORES',tag:'Fuel · warp crystals · provisions',keeper:'Quartermaster Hale',sells:['food','water'],f:{food:1.06,water:1.05},buys:[],fuel:4.4,crystals:['std']},
+  vc4:{site:'constance',style:'kiosk',fac:'ind',col:0xdfe6f0,name:'The Salvage Counter',keeper:'a tired clerk',sells:[],buys:'*',bf:.96},
+  vc5:{site:'constance',style:'corp',fac:'ec',col:0xff6a3d,name:'Constance Yards',short:'CONSTANCE YARDS',tag:'Hulls · freighters',keeper:'Yardmaster Ilse',ships:['vessel','kestrel','rambler'],pf:{vessel:1.08,kestrel:1.08,rambler:1.07},buy:.5,own:.58,freighters:['drover','carrack'],ff:1.08},
+  vc6:{site:'constance',style:'corp',fac:'ec',col:0x7dffb0,name:'Constance Hiring Hall',short:'HIRING HALL',tag:'Freighter crew for hire',keeper:'Placement clerk Duarte',labour:1},
+  vc7:{site:'constance',style:'kiosk',fac:'ec',col:0x7dffb0,name:'Constance Berthing Office',short:'BERTHS',keeper:'the berthing terminal',berth:[[7,320]],fee:0,terms:'Seven-day berths in the outpost cradle, paid up front.'},
+  vm1:{site:'mercy',style:'bazaar',fac:'ds',col:0x7dff6a,name:'Mercy Growers’ Hall',short:'GROWERS’ HALL',keeper:'Farmer Ruel',sells:['food','grain','bio','water'],f:{food:.96,grain:.96,bio:.98,water:.96},buys:['circuits','chips','alloys'],bf:1.05},
+  vm2:{site:'mercy',style:'bazaar',fac:'ind',col:0x4ff0ff,name:'Solenne Salt and Glass',short:'SALT AND GLASS',keeper:'Works foreman Adebayo',sells:['salt','silica','lithium'],f:{salt:.97,silica:.97,lithium:1},buys:['iron','meds','tools'].filter(g=>GOODS[g]),bf:1.04},
+  vm3:{site:'mercy',style:'corp',fac:'ds',col:0xffc46b,name:'Dirac Sun · Mercy stores',short:'MERCY STORES',tag:'Fuel · warp crystals · medicine',keeper:'Clerk Tamsin',sells:['meds'],f:{meds:1.1},buys:[],fuel:4.2,crystals:['std']},
+  vm4:{site:'mercy',style:'kiosk',fac:'ind',col:0xdfe6f0,name:'The Trading Post',keeper:'a cheerful clerk',sells:[],buys:'*',bf:.96},
+  vm5:{site:'mercy',style:'corp',fac:'ds',col:0xffc46b,name:'Mercy Freight Yards',short:'FREIGHT YARDS',tag:'Freighters',keeper:'Yardmaster Bello',freighters:['drover','carrack'],ff:1.06},
+  vm6:{site:'mercy',style:'corp',fac:'ds',col:0x7dffb0,name:'Mercy Labour Exchange',short:'LABOUR EXCHANGE',tag:'Freighter crew for hire',keeper:'Placement clerk Ahn',labour:1},
+  vm7:{site:'mercy',style:'kiosk',fac:'ds',col:0x7dffb0,name:'Mercy Berthing Office',short:'BERTHS',keeper:'the berthing terminal',berth:[[7,300]],fee:0,terms:'Seven-day berths in the station cradle, paid up front.'}});
 {const add=(k,sells,buys)=>{const v=VENDORS[k];v.sells=(v.sells||[]).concat(sells);if(v.buys!=='*')v.buys=(v.buys||[]).concat(buys)};
   add('kad',['cobalt','platinum','sulfur'],['iron','copper','nickel','titan','lithium']);add('thal',['iron','copper','nickel','titan'],['cobalt','platinum','uranium']);add('halr',['silica','lithium'],[]);
   add('tob',[],['iron','copper','nickel','cobalt','titan','platinum','uranium','sulfur']);add('nine',[],['copper','silica','lithium','cobalt']);add('doc',['bio'],['sulfur']);add('que',['uranium'],['bio','silica']);add('ith',[],['platinum']);
@@ -1377,7 +1487,10 @@ function updateWorld(dt){
 }
 
 function spawn(site='home'){
-  const m4=new THREE.Matrix4(),bayN=new V3(0,0,-1);if(/^ap[0-4]$/.test(site))target=targets.indexOf(siteOfSys(+site[2]).body);
+  const m4=new THREE.Matrix4(),bayN=new V3(0,0,-1);if(/^ap\d$/.test(site))target=targets.indexOf(siteOfSys(+site[2]).body);
+  if(/^ap[5-9]$/.test(site)){const h=VH[siteOfSys(+site[2]).id];site='station';h.g.updateMatrixWorld(true);h.g.localToWorld(ship.position.set(0,h.portY-650,0));h.g.localToWorld(tB.set(0,h.portY,0));m4.lookAt(ship.position,tB,tC.set(0,0,-1));ship.quaternion.setFromRotationMatrix(m4)}
+  else if(site==='bay'&&curSite&&VH[curSite.id]){const h=VH[curSite.id];h.g.updateMatrixWorld(true);h.g.localToWorld(ship.position.set(0,h.portY-12,0));ship.quaternion.setFromAxisAngle(tB.set(1,0,0),-Math.PI/2)}
+  else 
   if(site==='station'||site==='ap1'){site='station';ship.position.copy(ST).add(tA.set(0,0,HUB_F+520));ship.quaternion.identity()}
   else if(site==='ap2'){site='station';scene.updateMatrixWorld();EXPC.holder.localToWorld(ship.position.set(0,EXPC.top+650,90));EXPC.holder.localToWorld(tB.set(0,EXPC.top,0));m4.lookAt(ship.position,tB,tC.set(1,0,0));ship.quaternion.setFromRotationMatrix(m4)}
   else if(site==='ap0'){site='station';ringG.localToWorld(ship.position.set(0,RPORT_Y-650,0));ringG.localToWorld(tB.set(0,RPORT_Y,0));m4.lookAt(ship.position,tB,tC.set(0,0,-1));ship.quaternion.setFromRotationMatrix(m4)}
@@ -1467,6 +1580,7 @@ function updateShip(dt){
   if(ship.position.distanceToSquared(RS)<560*560&&ringCheck())return;
   if(ship.position.distanceToSquared(KS)<620*620&&kullCheck())return;
   if(ship.position.distanceToSquared(skyBody.pos)<160*160&&skyCheck())return;
+  for(const k in VH){const h=VH[k];if(ship.position.distanceToSquared(h.pos)<h.near2&&h.check())return}
   tB.copy(ship.position);const ang=-beltG.rotation.y,cs=Math.cos(ang),sn=Math.sin(ang);
   const lx=tB.x*cs+tB.z*sn,lz=-tB.x*sn+tB.z*cs,rad=Math.hypot(lx,lz);
   if(rad>1050&&rad<1880&&Math.abs(tB.y)<80){
@@ -1543,6 +1657,7 @@ function updateLanded(dt){
   if(id==='bastion'){spinG.localToWorld(ship.position.copy(PAD));spinG.getWorldQuaternion(qTmp)}
   else if(id==='zenith'){EXPC.holder.localToWorld(tA.set(0,EXPC.top+.9,0));ship.position.lerp(tA,1-Math.exp(-6*dt));EXPC.holder.getWorldQuaternion(qTmp)}
   else if(id==='ring'){ringG.localToWorld(tA.set(0,lerp(RPORT_Y,-SP_H/2-24,clamp(landT/2,0,1)),0));ship.position.lerp(tA,1-Math.exp(-5*dt));qTmp.identity()}
+  else if(VH[id]){const h=VH[id];h.g.localToWorld(tA.set(0,lerp(h.portY,h.innerY,clamp(landT/2,0,1)),0));ship.position.lerp(tA,1-Math.exp(-5*dt));qTmp.identity()}
   else if(id==='kull'){kullG.localToWorld(tA.set(lerp(KMX,-KL+110,clamp(landT/2,0,1)),0,0));ship.position.lerp(tA,1-Math.exp(-5*dt));qTmp.setFromAxisAngle(tB.set(0,1,0),-Math.PI/2)}
   else{msG.localToWorld(tA.set(0,lerp(PORT_Y,-MS_R*.5,clamp(landT/2,0,1)),0));ship.position.lerp(tA,1-Math.exp(-5*dt));qTmp.identity()}
   ship.quaternion.slerp(qTmp,landT<.6?.2:Math.min(1,dt*4));
@@ -1722,7 +1837,7 @@ function checkEclipse(){
 }
 
 function updateEffects(dt){
-  sky.position.copy(camera.position);updateLOD();
+  sky.position.copy(camera.position);updateLOD();vaelTick();
   eclipse=checkEclipse();
   const c=eclipse.cov;
   const tot=eclipse.type==='Total'?1:eclipse.type==='Annular'?.5:0;
@@ -1751,6 +1866,7 @@ let showOrbits=true;
 const zoneBodies=ZONES.map(z=>z.body);
 const lblBox=$('lbls'),labels=bodies.filter(b=>!b.moon).concat([station,skyBody,vigil,ringBody,kullBody],zoneBodies).map(b=>{const d=document.createElement('div');d.innerHTML='<b></b><span></span>';d.firstChild.textContent=b.name;if(b.zone)d.style.color='#ff8a6b';lblBox.appendChild(d);return {b,d,s:d.lastChild}});
 const targets=[station,skyBody,vigil,ringBody,kullBody].concat(zoneBodies,bodies.filter(b=>!b.moon));
+for(const k of ['ilthaen','constance','mercy'])targets.splice(5,0,VH[k].body);
 const emks=[];for(let i=0;i<8;i++){const d=document.createElement('div');d.className='emk';d.innerHTML='<span></span><i><b></b></i>';$('emks').appendChild(d);emks.push(d)}
 const fmtD=d=>d>=1000?(d/1000).toFixed(1)+'k':Math.round(d)+'';
 const fmtT=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
@@ -3221,7 +3337,7 @@ const INC_FEE=2500,RENAME_FEE=500,FERRY_RATE=.25,
   LASTN=['Arkwright','Brannock','Castellan','Drummond','Esterhaz','Fenwick','Garrow','Halloway','Ibarra','Jessop','Kovac','Lindqvist','Marrow','Nakamura','Okonkwo','Pryce','Quint','Rasmussen','Sato','Thorne','Underhill','Valdez','Whitlock','Yeo'];
 const CO=()=>prof.co;
 const hmOf=t=>{const m=Math.floor(t)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
-const coHours=(a,b)=>{return Math.max(siteSys(a)===siteSys(b)&&(a+b).includes('p:')?6:12,Math.round(STAR_POS[siteSys(a)].distanceTo(STAR_POS[siteSys(b)])/150000*30))};
+const coHours=(a,b)=>{if(REGION(siteSys(a))!==REGION(siteSys(b)))return LONG_LANE_H;return Math.max(siteSys(a)===siteSys(b)&&(a+b).includes('p:')?6:12,Math.round(STAR_POS[siteSys(a)].distanceTo(STAR_POS[siteSys(b)])/150000*30))};
 const coWage=(role,sk)=>Math.round(ROLES[role].w*(.7+.15*sk));
 const skillStars=n=>'★'.repeat(n)+'<span style="opacity:.3">'+'★'.repeat(5-n)+'</span>';
 const fShip=id=>CO().ships.find(s=>s.id===+id);
@@ -3384,7 +3500,8 @@ const DEPTH={coal:5000,gold:600,salt:5000,grain:6000,logs:5000,lumber:3000,chips
 /* ---------- the real-count economy: every unit at every exchange is counted ----------
    Mines, farms and factories owned by the factions add goods every hour; cities, shipyards and factories use
    them up; independent haulers move stock from full exchanges to empty ones. Price follows stock. */
-const ECO_H=72,tgt=g=>DEPTH[g]||1000;
+// ECO_SCALE multiplies every exchange: normal stock, and with it production, use and hauling
+const ECO_H=72,ECO_SCALE=3,tgt=g=>(DEPTH[g]||1000)*ECO_SCALE;
 const ECO_SITES=[
   {n:'Euclid-Creon Foundries',fac:'ec',at:'bastion',use:{iron:3,coal:1},make:{alloys:2}},
   {n:'Runga Kutta Chip Fabs',fac:'rk',at:'zenith',use:{silica:8,copper:2,gold:1},make:{chips:4}},
@@ -3406,6 +3523,16 @@ const ECO_SITES=[
   {n:'Comet Ice Haulers',fac:'ind',at:'bastion',make:{water:1},raw:1},
   {n:'Cinder Sulfur Pits',fac:'ec',at:'bastion',make:{sulfur:1},raw:1},
   {n:'The Vigil’s Gardens',fac:'vae',at:'vigil',make:{shards:1,relics:1},raw:1}];
+// Vael's own producers
+ECO_SITES.push(
+  {n:'Aelune Choir Gardens',fac:'vae',at:'ilthaen',make:{shards:2,relics:1},raw:1},
+  {n:'The Loomhalls of Ilthaen',fac:'vae',at:'ilthaen',use:{bio:2},make:{silk:1}},
+  {n:'Still Lakes of Aelune',fac:'vae',at:'ilthaen',make:{water:1,bio:1},raw:1},
+  {n:'Constance Deep Mines',fac:'ec',at:'constance',make:{ore:2,iron:2,nickel:1,cobalt:1},raw:1},
+  {n:'Seliath Gas Skimmers',fac:'ind',at:'constance',make:{he3:1,titan:1,platinum:1},raw:1},
+  {n:'Maelis Farms',fac:'ds',at:'mercy',make:{grain:2,bio:1,water:1},raw:1},
+  {n:'Mercy Ration Plants',fac:'ds',at:'mercy',use:{grain:3,water:1,salt:1},make:{food:2}},
+  {n:'Cendra Salt and Glass',fac:'ind',at:'mercy',make:{salt:1,silica:1,lithium:1},raw:1});
 // how much each hub's people use per hour at normal stock, and how fast each site runs at normal stock
 const ECO_U={},ECO_W={};
 {const inputs=new Set(ECO_SITES.flatMap(f=>Object.keys(f.use||{})));
@@ -3416,12 +3543,14 @@ const ECO_U={},ECO_W={};
     for(const f of ECO_SITES){if(f.ships)continue;if(f.raw){f.r={};for(const g in f.make){const share=f.make[g]/ECO_SITES.filter(x=>x.raw&&x.make[g]).reduce((a,x)=>a+x.make[g],0);f.r[g]=(need[g]||0)*share}}
       else{const o=Object.keys(f.make)[0],share=f.make[o]/ECO_SITES.filter(x=>!x.raw&&x.make[o]).reduce((a,x)=>a+x.make[o],0);f.k=(need[o]||0)*share/f.make[o]}}}}
 function DEPTH_IDS(){return GOOD_IDS.filter(g=>!GOODS[g].size)}
-function ecoInit(){const E=prof.eco||(prof.eco={t:prof.clock,s:{},run:{},built:{}});E.run=E.run||{};E.built=E.built||{};
+function ecoInit(){const E=prof.eco||(prof.eco={t:prof.clock,s:{},run:{},built:{},scale:ECO_SCALE});E.run=E.run||{};E.built=E.built||{};
+  if((E.scale||1)!==ECO_SCALE){const k=ECO_SCALE/(E.scale||1);for(const id in E.s)for(const g in E.s[id])E.s[id][g]*=k;E.scale=ECO_SCALE}
   for(const h of HUBS){const S=E.s[h.id]||(E.s[h.id]={});for(const g of DEPTH_IDS())if(!(S[g]>=0))S[g]=tgt(g)}return E}
 const ecoS=site=>{const E=prof.eco&&prof.eco.s[site]?prof.eco:ecoInit();return E.s[site]||{}};
 function stk(site,g){if(!MARKETS[site]||!prof)return 0;const S=ecoS(site);if(!(S[g]>=0))ecoInit();return S[g]||0}
 function stkAdd(site,g,q){if(!MARKETS[site]||!q)return;const S=ecoS(site);S[g]=Math.max(0,(S[g]||0)+q)}
-const stkMul=(site,g)=>MARKETS[site]&&DEPTH[g]?Math.max(.3,1+(tgt(g)-stk(site,g))/tgt(g)):1;
+// MKT_RES: how many times normal stock it takes to move a price by 100%. Higher is steadier
+const MKT_RES=1.5,stkMul=(site,g)=>MARKETS[site]&&DEPTH[g]?Math.max(.3,1+(tgt(g)-stk(site,g))/(tgt(g)*MKT_RES)):1;
 const ecoRatio=g=>HUBS.reduce((a,h)=>a+stk(h.id,g),0)/(HUBS.length*tgt(g));
 function ecoHour(E){
   for(const f of ECO_SITES){
@@ -3461,8 +3590,8 @@ const pressOf=(site,g)=>tgt(g)-stk(site,g);
 const pressAdd=(site,g,q)=>stkAdd(site,g,-q);
 // area under the price curve (1+x/depth, never below .3), so one big order costs the same as many small ones
 const curveF=(x,D)=>x>=-.7*D?x+x*x/(2*D):-.455*D+.3*(x+.7*D);
-const buyQuote=(site,g,q)=>{const n=pressOf(site,g),D=DEPTH[g];return Math.round(basePrice(site,g,'buy')*(curveF(n+q,D)-curveF(n,D)))};
-const sellQuote=(site,g,q)=>{if(GOODS[g].size)return 0;const n=pressOf(site,g),D=DEPTH[g];return Math.round(basePrice(site,g,'sell')*(curveF(n,D)-curveF(n-q,D)))};
+const buyQuote=(site,g,q)=>{const n=pressOf(site,g),D=tgt(g)*MKT_RES;return Math.round(basePrice(site,g,'buy')*(curveF(n+q,D)-curveF(n,D)))};
+const sellQuote=(site,g,q)=>{if(GOODS[g].size)return 0;const n=pressOf(site,g),D=tgt(g)*MKT_RES;return Math.round(basePrice(site,g,'sell')*(curveF(n,D)-curveF(n-q,D)))};
 const unitPrice=(site,g,side)=>priceAt(site,g,side);
 // stock: {good:{q,c}}, c = average price paid. Each hub has a company warehouse; each freighter has a hold
 const whOf=site=>{const C=CO();C.store=C.store||{};return C.store[site]||(C.store[site]={})};
@@ -3474,7 +3603,7 @@ function stockPut(b,g,q,c){if(q<=0)return;const e=b[g]||(b[g]={q:0,c:0});e.c=(e.
 function stockTake(b,g,q){const e=b[g],c=e.c;e.q-=q;if(e.q<=0)delete b[g];return c}
 function stockMove(a,b,g,q){if(q>0&&stockQ(a,g)>=q)stockPut(b,g,q,stockTake(a,g,q))}
 // how many units an order really gets: limited by space, the hub's supply and the treasury
-function buyMax(site,g,want,room){const C=CO();let hi=Math.floor(Math.min(want,room,DEPTH[g]-pressOf(site,g))),lo=0;if(hi<=0||!mkSells(site).includes(g))return 0;
+function buyMax(site,g,want,room){const C=CO();let hi=Math.floor(Math.min(want,room,tgt(g)-pressOf(site,g))),lo=0;if(hi<=0||!mkSells(site).includes(g))return 0;
   if(buyQuote(site,g,hi)<=C.cash)return hi;while(hi-lo>1){const m=(lo+hi)>>1;if(buyQuote(site,g,m)<=C.cash)lo=m;else hi=m}return lo}
 function coBuy(site,g,q,into){const C=CO(),c=buyQuote(site,g,q);pmTrade(site,c);C.cash-=c;pressAdd(site,g,q);stockPut(into,g,q,c/q);return c}
 function coSell(site,g,q,from){const C=CO(),r=sellQuote(site,g,q),_pm=pmTrade(site,r),paid=stockTake(from,g,q)*q;pressAdd(site,g,-q);secAdd(GOOD_SECT(g),r);C.cash+=r;C.earned=(C.earned||0)+Math.max(0,r-paid);return {r,gain:r-paid}}
@@ -3503,6 +3632,7 @@ const _fa=new V3(),_fb=new V3(),_fc=new V3(),_fd=new V3(),_fe=new V3();
 function siteFrame(id){const F=siteFrame.c[id]||(siteFrame.c[id]={a:new V3(),hub:new V3(),d:new V3(),s:new V3()});
   if(isP(id)){const b=bodies.find(x=>x.name===pOf(id));F.hub.copy(b.pos);F.a.copy(b.pos).sub(STAR_POS[b.sys]).setY(0).normalize();F.a.multiplyScalar(b.R+700).add(b.pos);F.a.y+=180}
   else if(id==='zenith'){EXPC.holder.localToWorld(F.hub.set(0,EXPC.top,0));EXPC.holder.localToWorld(F.a.set(320,EXPC.top+950,0))}
+  else if(VH[id]){F.hub.copy(VH[id].pos);F.a.copy(VH[id].pos).add(_fe.set(-900,-300,600))}
   else{const H=id==='bastion'?ST:id==='ring'?RS:MS;F.hub.copy(H);F.a.copy(H).add(_fe.set(...(id==='bastion'?[-1400,-350,500]:id==='ring'?[900,-450,700]:[-1000,-250,700])))}
   F.d.subVectors(F.a,F.hub).normalize();F.s.crossVectors(F.d,_fe.set(0,0,1));if(F.s.lengthSq()<.01)F.s.crossVectors(F.d,_fe.set(1,0,0));F.s.normalize();return F}
 siteFrame.c={};
@@ -3640,7 +3770,7 @@ function marketBody(){const C=CO(),site=comsHub,w=whOf(site),room=whRoom(site),s
     '<table class="mk"><tr><th>Good</th><th>In warehouse</th><th>Buy</th><th></th><th>Sell</th><th></th></tr>';
   for(const g of GOOD_IDS){const stocked=MARKETS[site].sells.includes(g),have=stockQ(w,g),bq=buyMax(site,g,amtN(),room),sq=Math.min(amtN(),have),best=HUBS.reduce((a,x)=>unitPrice(x.id,g,'sell')>unitPrice(a.id,g,'sell')?x:a,HUBS[0]),sr=sq?sellQuote(site,g,sq):0;
     B+=`<tr><td>${GOODS[g].name}<small>Sells best at ${best.name} · ${fmtC(unitPrice(best.id,g,'sell'))}</small></td><td>${have?fmtC(have)+`<small>paid ${fmtC(w[g].c)} each</small>`:'—'}<small>exchange stock ${fmtC(stk(site,g))}</small></td>`+
-      (stocked?`<td>${fmtC(unitPrice(site,g,'buy'))}</td><td>${sbtn(bq?'Buy '+fmtC(bq)+' · '+fmtC(buyQuote(site,g,bq))+' cr':room<=0?'Warehouse full':DEPTH[g]-pressOf(site,g)<1?'Sold out for now':'Not enough cash','cxWBuy',g,!bq,!!bq)}</td>`:'<td class="na">not stocked</td><td></td>')+
+      (stocked?`<td>${fmtC(unitPrice(site,g,'buy'))}</td><td>${sbtn(bq?'Buy '+fmtC(bq)+' · '+fmtC(buyQuote(site,g,bq))+' cr':room<=0?'Warehouse full':tgt(g)-pressOf(site,g)<1?'Sold out for now':'Not enough cash','cxWBuy',g,!bq,!!bq)}</td>`:'<td class="na">not stocked</td><td></td>')+
       `<td>${fmtC(unitPrice(site,g,'sell'))}</td><td>${have?sbtn('Sell '+fmtC(sq)+' · '+fmtC(sr)+' cr','cxWSell',g)+`<small>${gainTxt(sr-sq*w[g].c)} cr profit</small>`:''}</td></tr>`}
   B+='</table><h4>FREIGHTERS MOORED HERE</h4>'+(ships.length?'<div class="devRow">'+ships.map(s=>sbtn('Load '+s.name+' · '+fmtC(stockUsed(holdOf(s)))+' / '+fmtC(FREIGHTERS[s.type].cap),'cxPick',s.id,false,true)).join('')+'</div>':'<p class="note" style="text-align:left">None right now. Launch one to '+siteName(site)+' to pick up stock from this warehouse.</p>');
   return B}
@@ -3648,7 +3778,7 @@ function marketBody(){const C=CO(),site=comsHub,w=whOf(site),room=whRoom(site),s
 function loadBody(s,ready,fly){const C=CO(),here=s.site,h=holdOf(s),w=whOf(here),room=holdRoom(s),cap=FREIGHTERS[s.type].cap,used=stockUsed(h),ids=EQ_IDS.concat(GOOD_IDS).filter(g=>mkSells(here).includes(g)||stockQ(w,g)||stockQ(h,g));
   let B=`<h4>LOAD THE HOLD · ${fmtC(used)} / ${fmtC(cap)}</h4><p class="note" style="text-align:left">Mix any goods you like. ${isP(here)?'Load what the '+siteName(here)+' mine has in storage.':'Load from your '+siteName(here)+' warehouse, or buy straight into the hold.'}</p>`+amtRow()+
     '<table class="mk"><tr><th>Good</th><th>Aboard</th><th></th><th>Warehouse</th><th></th><th>Buy here</th></tr>'+ids.map(g=>{const a=stockQ(h,g),b=stockQ(w,g),lq=Math.min(sizeOf(g)>1&&comsAmt!=='max'?1:amtN(),b,fitQ(g,room)),uq=Math.min(sizeOf(g)>1&&comsAmt!=='max'?1:amtN(),a,fitQ(g,whRoom(here))),st=mkSells(here).includes(g),bq=st?buyMax(here,g,amtN(),room):0;
-      return `<tr><td>${GOODS[g].name}${GOODS[g].size?`<small>${GOODS[g].size} units of hold each</small>`:''}</td><td>${a?`<b>${fmtC(a)}</b><small>paid ${fmtC(h[g].c)} each</small>`:'—'}</td><td>${a?sbtn('Unload '+fmtC(uq),'cxUnload',s.id+'|'+g,uq<=0):''}</td><td>${b?fmtC(b):'—'}</td><td>${b?sbtn('Load '+fmtC(lq),'cxLoad',s.id+'|'+g,lq<=0,lq>0):''}</td><td>${st?sbtn(bq?'Buy and load '+fmtC(bq)+' · '+fmtC(buyQuote(here,g,bq))+' cr':room<=0?'Hold full':DEPTH[g]-pressOf(here,g)<1?'Sold out for now':'Not enough cash','cxBLoad',s.id+'|'+g,!bq):'<span style="opacity:.5">not stocked</span>'}</td></tr>`}).join('')+'</table>'+
+      return `<tr><td>${GOODS[g].name}${GOODS[g].size?`<small>${GOODS[g].size} units of hold each</small>`:''}</td><td>${a?`<b>${fmtC(a)}</b><small>paid ${fmtC(h[g].c)} each</small>`:'—'}</td><td>${a?sbtn('Unload '+fmtC(uq),'cxUnload',s.id+'|'+g,uq<=0):''}</td><td>${b?fmtC(b):'—'}</td><td>${b?sbtn('Load '+fmtC(lq),'cxLoad',s.id+'|'+g,lq<=0,lq>0):''}</td><td>${st?sbtn(bq?'Buy and load '+fmtC(bq)+' · '+fmtC(buyQuote(here,g,bq))+' cr':room<=0?'Hold full':tgt(g)-pressOf(here,g)<1?'Sold out for now':'Not enough cash','cxBLoad',s.id+'|'+g,!bq):'<span style="opacity:.5">not stocked</span>'}</td></tr>`}).join('')+'</table>'+
     (used?sbtn('Unload everything','cxUnAll',s.id,whRoom(here)<=0):'');
   if(s.spec==='ships')B=hullLoadTable(s);
   B+=crewAboard(s);
@@ -3814,11 +3944,11 @@ $('shopX').addEventListener('click',closePanel);
 /* ---------- galaxy map (M): 3D, zoomable; drag to turn, right-drag to pan, wheel to zoom ---------- */
 let mapHits=[];
 const MAP_S=.00215,mapXY=p=>[390+p.x*MAP_S,462+p.z*MAP_S],MAPK=s=>54/SYS_EXT[s];
-const MU=1/1000,SYS_R=22,sysK=s=>SYS_R/(SYS_EXT[s]*MU),GAL_C=new V3(0,20,-75);
+const MU=1/1000,SYS_R=22,sysK=s=>SYS_R/(SYS_EXT[s]*MU),GAL_C=(()=>{let a=new V3(1e9,0,1e9),b=new V3(-1e9,0,-1e9);for(const p of STAR_POS){a.x=Math.min(a.x,p.x);a.z=Math.min(a.z,p.z);b.x=Math.max(b.x,p.x);b.z=Math.max(b.z,p.z)}return new V3((a.x+b.x)/2*MU,20,(a.z+b.z)/2*MU)})(),GAL_D=Math.max(340,STAR_POS.reduce((m,p)=>Math.max(m,Math.hypot(p.x*MU-GAL_C.x,p.z*MU-GAL_C.z)),0)*2.75);
 // world → map: real galaxy layout, each system enlarged around its star so its worlds can be told apart
 function mapP(p,out=new V3()){const ns=nearestStar(p),s=ns.b.sys,S=STAR_POS[s],d=ns.d,R1=SYS_EXT[s]*1.3,K=sysK(s);
   if(d<1e-6)return out.copy(S).multiplyScalar(MU);const r=d<R1?d*K:R1*K+(d-R1);return out.copy(p).sub(S).multiplyScalar(r*MU/d).addScaledVector(S,MU)}
-const MV={yaw:.35,pitch:.42,dist:340,f:GAL_C.clone(),gyaw:.35,gpitch:.42,gdist:340,gf:GAL_C.clone(),drag:null,seen:false};
+const MV={yaw:.35,pitch:.42,dist:GAL_D,f:GAL_C.clone(),gyaw:.35,gpitch:.42,gdist:GAL_D,gf:GAL_C.clone(),drag:null,seen:false};
 let M3=null;
 const SYS_SUB=['Home system · Regal, the capital','Bastion Station · 4 worlds','Expectation, the city world','Vaelith space · the Radiant Vigil','Home of the Kull · 120k above the plane'];
 function mapTex(draw){const c=document.createElement('canvas');c.width=c.height=64;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);return t}
@@ -3846,7 +3976,7 @@ function map3Init(){const cv=$('mapGL'),R=new THREE.WebGLRenderer({canvas:cv,ant
   // warp lanes
   for(const [a,b] of LANES)add(line([mapP(STAR_POS[a]),mapP(STAR_POS[b])],0x7fd8ff,.45,3));
   // stars: glow, core, and a drop line to the plane
-  for(let s=0;s<5;s++){const p=mapP(STAR_POS[s]),col=new THREE.Color(SYS_COL[s]);const g=add(spr(glowT,col,13,false,.9,true));g.position.copy(p);const k=add(spr(glowT,0xffffff,5,false,1,true));k.position.copy(p);
+  for(let s=0;s<STAR_POS.length;s++){const p=mapP(STAR_POS[s]),col=new THREE.Color(SYS_COL[s]);const g=add(spr(glowT,col,13,false,.9,true));g.position.copy(p);const k=add(spr(glowT,0xffffff,5,false,1,true));k.position.copy(p);
     if(Math.abs(p.y)>1){add(line([p,new V3(p.x,0,p.z)],col.getHex(),.45,1.5));const f=add(spr(ringT,col,6,false,.5));f.position.set(p.x,0,p.z)}}
   // orbits, worked out from each planet's own orbital plane
   for(const P of planets){const s=P.sys,pv=P.pivot;pv.updateMatrixWorld(true);const pts=[];for(let i=0;i<=128;i++){const v=new V3(Math.cos(i/128*TAU)*P.d.d,0,Math.sin(i/128*TAU)*P.d.d).applyMatrix4(pv.matrixWorld);pts.push(mapP(v))}add(line(pts,0x7d9bd0,.32))}
@@ -3887,7 +4017,7 @@ function mapFrame(now){if(!M3)return;const T=M3,R=T.R,C=T.C,cv=$('mapGL'),ov=$('
   const txt=(t,x,y,font,col,al='left')=>{g.font=font;g.textAlign=al;g.lineWidth=3;g.strokeStyle='rgba(2,4,12,.85)';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)};
   const galaxy=MV.dist>140;
   if(galaxy)for(const [a,b] of LANES){const A=mapP(STAR_POS[a]),B=mapP(STAR_POS[b]),q=scr(A.clone().add(B).multiplyScalar(.5)),d=STAR_POS[a].distanceTo(STAR_POS[b]);if(q)txt(fmtD(d)+' · ~'+Math.round(d/WARP_V+4)+'s warp',q[0],q[1]-4,'600 11px "Chakra Petch",sans-serif','rgba(127,216,255,.75)','center')}
-  for(let s=0;s<5;s++){const p=mapP(STAR_POS[s]),q=scr(p);if(!q)continue;const star=stars.find(b=>b.sys===s),near=camD(p)<SYS_R*6;
+  for(let s=0;s<STAR_POS.length;s++){const p=mapP(STAR_POS[s]),q=scr(p);if(!q)continue;const star=stars.find(b=>b.sys===s),near=camD(p)<SYS_R*6;
     txt(SYS_NAMES[s].toUpperCase(),q[0],q[1]+(near?-40:30),'700 '+(near?17:14)+'px Syncopate,sans-serif',SYS_COL[s],'center');txt(SYS_SUB[s],q[0],q[1]+(near?-25:45),'600 11px "Chakra Petch",sans-serif','rgba(220,230,245,.75)','center');
     if(star)mapHits.push({x:q[0],y:q[1],r:16,b:star,label:star.name,sys:s});if(tb===star){g.strokeStyle='#7fd8ff';g.lineWidth=2;g.beginPath();g.arc(q[0],q[1],18,0,TAU);g.stroke()}}
   for(const o of T.PL){const q=scr(o.m.position);if(!q)continue;const b=o.b,big=b.name==='Expectation'||b.name==='Regal',show=tb===b||camD(o.m.position)<SYS_R*5||(big&&MV.dist<260);
@@ -3911,7 +4041,7 @@ function drawMap(){if(!M3)map3Init();if(!MV.seen){MV.seen=true;const ns=nearestS
 // the view buttons
 $('mapCtl').innerHTML=['<button data-mv="g">Galaxy</button>',...SYS_NAMES.map((n,s)=>`<button data-mv="${s}" style="color:${SYS_COL[s]}">${n}</button>`),'<button data-mv="you">You</button>','<button data-mv="in">+</button>','<button data-mv="out">−</button>'].join('');
 $('mapCtl').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b)return;const m=b.dataset.mv;
-  if(m==='g'){mapGo(GAL_C,340);MV.gyaw=.35;MV.gpitch=.42}else if(m==='you')mapGo(mapP(mapHere()),SYS_R*1.6);else if(m==='in')MV.gdist=Math.max(1.5,MV.gdist/1.6);else if(m==='out')MV.gdist=Math.min(1400,MV.gdist*1.6);else mapFocusSys(+m)});
+  if(m==='g'){mapGo(GAL_C,GAL_D);MV.gyaw=.35;MV.gpitch=.42}else if(m==='you')mapGo(mapP(mapHere()),SYS_R*1.6);else if(m==='in')MV.gdist=Math.max(1.5,MV.gdist/1.6);else if(m==='out')MV.gdist=Math.min(1400,MV.gdist*1.6);else mapFocusSys(+m)});
 {const ov=$('mapC'),hitAt=e=>{const r=ov.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=1e9;for(const m of mapHits){const d=Math.hypot(m.x-x,m.y-y);if(d<m.r+6&&d<bd){bd=d;best=m}}return best};
   ov.addEventListener('contextmenu',e=>e.preventDefault());
   ov.addEventListener('pointerdown',e=>{MV.drag={x:e.clientX,y:e.clientY,b:e.button,pan:e.button===2||e.button===1||e.ctrlKey,moved:0};ov.setPointerCapture(e.pointerId)});
@@ -3949,7 +4079,7 @@ function devGoBody(b){fadeTo(()=>{devToSpace();if(state==='dead'||state==='lande
 function devGoZone(z){fadeTo(()=>{devToSpace();ship.visible=true;warp=false;state='fly';ship.position.copy(z.c).add(tA.set(0,z.R*.3,z.R*1.6));ship.lookAt(tB.copy(ship.position).multiplyScalar(2).sub(z.c));vel.set(0,0,0);throttle=0;camQ.copy(ship.quaternion);banner('TELEPORTED',z.name)})}
 function devGoHub(siteId,x,z,yaw){const site=SITES.find(s=>s.id===siteId);fadeTo(()=>{ship.visible=true;warp=false;enterStation(site);if(x!==undefined){pil.pos.set(x,0,z);pil.yaw=pil.head=yaw||0;pil.pitch=0}})}
 function devBody(){const B=(lbl,a)=>`<button class="sb alt" data-dev="${a}">${lbl}</button>`;let h='<div class="devTabs">'+[['space','Space'],['hubs','Hubs & rooms'],['cheats','Cheats'],['time','Time']].map(([k,l])=>`<button class="sb${devTab===k?' alt':''}" data-devtab="${k}">${l}</button>`).join('')+'</div>';
-  if(devTab==='space'){for(let s=0;s<5;s++){h+=`<h4>${SYS_NAMES[s].toUpperCase()}</h4><div class="devRow">`;
+  if(devTab==='space'){for(let s=0;s<STAR_POS.length;s++){h+=`<h4>${SYS_NAMES[s].toUpperCase()}</h4><div class="devRow">`;
       bodies.forEach((b,i)=>{if(b.sys===s||(s===0&&b.sys===undefined))h+=`<button class="sb${b.sun?' alt':''}" data-dev="b:${i}">${b.name.replace(' · moon of ',' · ')}</button>`});
       for(const si of SITES)if(si.sys===s)h+=B(si.name+' approach','s:'+si.id);
       for(const b of bodies)if(b.sys===s&&b.planet&&SURF_NAMES.includes(b.name))h+=B(b.name+' surface','g:'+b.name);
@@ -4359,7 +4489,7 @@ function morePropSets(D,W,cone,cyl,ico){const R=D.rockC;if(!R&&!D.city)return nu
     {g:mergeG([[cyl,R[0],M4(0,4.5,0,.03,0,.04,3,10,2.7)],[cyl,R[1],M4(.1,10.5,0,0,.6,.05,2.5,3.2,2.3)],[cyl,R[2],M4(0,12.8,0,0,1,0,3.2,1.8,3)],[cyl,R[1],M4(3.6,2.2,1,.1,0,-.1,1.7,5.4,1.6)]]),max:10,tries:22,s0:.5,s1:2.2,tilt:.12,cr:3.6,ok:(x,z,h,r)=>h>6&&r<.75&&f2(x/900,z/900,259,3)>.52,tint:a=>[.85+a*.3,.85+a*.3,.85+a*.3]}];
   return null}
 // things only some worlds have: stars by day, the Skyport spire, sky traffic
-function worldExtras(W,D,S,hi){W.tick=[];if(D.regal)regalCity(W,D,S);
+function worldExtras(W,D,S,hi){W.tick=[];if(D.regal)regalCity(W,D,S);if(D.vcity)vaelCity(W,D,S);
   if(D.airless){const p=[],c=[];for(let i=0;i<2600;i++){const u=rr(-.1,1),a=rnd()*TAU,q=Math.sqrt(1-u*u);p.push(q*Math.cos(a)*7200,u*7200,q*Math.sin(a)*7200);const b=.25+Math.pow(rnd(),4)*.75;c.push(b,b,b*1.08)}const s=pointCloud(p,c,1.8,1);s.material.fog=false;hi.add(s)}
   if(!D.city)return;
   expoYards(W,S);townBuild(W,S);
@@ -4440,6 +4570,7 @@ function propSets(D,W){const cone=new THREE.ConeGeometry(1,1,6),cyl=new THREE.Cy
     {g:mergeG([[cone,0x9fd4f0,M4(0,6,0,.1,0,.06,1.9,14,1.6)],[cone,0xd4f0ff,M4(1.8,3.6,.7,-.15,.6,-.34,1.2,8.6,1)],[cone,0x7fbce4,M4(-1.7,3,-.8,.2,.3,.36,1.3,7.4,1.1)],[cone,0xc0e6fa,M4(.4,2.2,-1.9,-.5,0,.1,.9,5.6,.8)]]),max:34,tries:120,s0:.5,s1:2.6,tilt:.3,cr:2.6,ok:(x,z,h,r)=>h>1&&h<420&&r<.12+sstep(.52,.66,f2(x/800,z/800,197,3)),tint:a=>[.85+a*.25,.9+a*.2,1+a*.1]},
     {g:mergeG([[ico,0x59616e,M4(0,.9,0,.3,.5,0,2.6,1.9,2.2)],[ico,0xf4faff,M4(0,2,0,.1,.4,0,2.2,1.1,1.8)],[ico,0x4e5664,M4(2.4,.5,1,0,1,.3,1.3,1,1.2)],[ico,0xeaf4ff,M4(2.4,1.1,1,0,1,.2,1.1,.6,1)]]),max:22,tries:60,s0:.6,s1:2.2,tilt:.3,cr:2.8,ok:(x,z,h,r)=>h>4&&h<640,tint:a=>[.9+a*.2,.9+a*.2,.92+a*.2]}];
   if(D.regal)return regalProps(D,cone,cyl,ico);
+  if(D.vcity)return vcProps(D,cone,cyl,ico);
   {const q=morePropSets(D,W,cone,cyl,ico);if(q)return q}
   return [
     {g:mergeG([[cyl,0x6a4a30,M4(0,2,0,0,0,0,.5,4.6,.5)],[cone,0x2f6a38,M4(0,5.5,0,0,0,0,3.2,6,3.2)],[cone,0x377a40,M4(0,8.8,0,0,.5,0,2.5,5.4,2.5)],[cone,0x43894a,M4(0,11.8,0,0,1,0,1.6,4.8,1.6)]]),max:280,tries:560,s0:1,s1:1.2,tilt:.06,cr:.7,ok:(x,z,h,r)=>h>16&&h<560&&r<forestAt(x,z)*(h>190?1:.4)+(h>190?.05:0),tint:a=>[.8+a*.4,.85+a*.35,.8+a*.3]},
@@ -4494,6 +4625,17 @@ const REGAL_H=40,REGAL_R=520,CAP_DOOR=[0,-36],R_LAWN=rgb1(0x7cae52),R_LUSH=rgb1(
 const regalD=(x,z)=>Math.hypot(x,z*1.15);
 // the twelve senators' houses: [x, z, facing]. Each one belongs to a seat and shows who holds it
 const REGAL_HOMES=[[215,-245,0],[300,-330,0],[380,-245,0],[215,-390,0],[-215,-245,0],[-300,-330,0],[-380,-245,0],[-215,-390,0],[290,330,Math.PI],[400,250,Math.PI],[-290,330,Math.PI],[-400,250,Math.PI]];
+// Aelune: meadow world of the Vaelith, and Ilthaen, the city on its plain
+const VC_H=30,VC_R=470,VC_DOOR=[0,-62],VC_PAD=[70,40],V_MEAD=rgb1(0x7ab8a0),V_TEAL=rgb1(0x4a9a90),V_WHITE=rgb1(0xe8f0e8),V_GOLD=rgb1(0xd8c070);
+SURF_DEF.Aelune={sub:'Ilthaen · city of the Vaelith',sky:[0x2a3a7a,0xffe2c0],fogD:[1100,7400],sun:[new V3(-.4,.5,-.75).normalize(),0xfff0d8,1.12],hemi:[0xe8f0ff,0x6a7a8a,.85],vcity:true,life:true,cloud:0xffffff,cloudO:.45,dust:0xfff4e0,arrive:520,rockC:[0xe8e4d8,0xd8d0c0,0xb8b0a0],start:[0,1150],sea:'the still lakes',
+  h(x,z){const d=Math.hypot(x,z);let h=60+(f2(x/5000+7.3,z/5000,401,4)-.45)*480+Math.pow(ridge2(x/2300,z/2300,407,4),1.6)*sstep(1700,3600,d)*620+(f2(x/360,z/360,411,3)-.5)*26;
+    h=lerp(h,Math.max(h,VC_H+8),sstep(1400,900,d));return lerp(h,VC_H,sstep(720,VC_R,d))},
+  c(x,z,h,ny,o){_mw=1;const a=f2(x/260,z/260,413,3);mix3(V_MEAD,V_TEAL,sstep(.35,.7,a),o);mix3(o,V_WHITE,sstep(.58,.72,f2(x/800,z/800,417,3))*.7,o);mix3(o,V_GOLD,sstep(.62,.76,f2(x/1500+3,z/1500,419,3))*.6,o);
+    mix3(o,T_ROCK,sstep(.86,.68,ny),o);mix3(o,T_SNOW,sstep(560,680,h+a*80)*sstep(.5,.72,ny),o);mix3(o,T_SAND,sstep(10,4,h),o);if(h<0)mix3(o,T_BED,sstep(0,-45,h),o);return 0}};
+// light-trees and blue crystal spires outside the city
+function vcProps(D,cone,cyl,ico){const out=(x,z)=>Math.hypot(x,z)>620;return [
+  {g:mergeG([[cyl,0xe8e0d0,M4(0,2.6,0,0,0,0,.35,5.2,.35)],[ico,0x8fe4d8,M4(0,7,0,0,0,0,3.4,2.6,3.4)],[ico,0xc8f4e8,M4(1.6,6.2,1,0,1,0,2.2,1.8,2.2)],[ico,0xffe2a0,M4(-1.5,6.4,-.8,0,2,0,1.6,1.3,1.6)]]),max:150,tries:340,s0:.9,s1:1.1,tilt:.06,cr:.7,ok:(x,z,h,r)=>out(x,z)&&h>8&&h<480&&r<forestAt(x,z)*.85+.05,tint:(a,b)=>[.85+a*.3,.9+b*.2,.95+a*.2]},
+  {g:mergeG([[cone,0x7fd8ff,M4(0,5,0,.06,0,.04,.9,10,.9)],[cone,0xc8f0ff,M4(1,3.2,.4,-.12,0,-.2,.6,6.4,.6)],[cone,0x5fb8e8,M4(-.8,2.6,-.5,.15,0,.25,.5,5.2,.5)]]),max:40,tries:120,s0:.6,s1:1.6,tilt:.12,cr:1,ok:(x,z,h,r)=>out(x,z)&&h>6&&r<.8&&f2(x/700,z/700,421,3)>.55,tint:a=>[.85+a*.3,.9+a*.2,1]}]}
 SURF_DEF.Regal={sub:'Capital of Telluria · seat of the Senate',sky:[0x4a78c8,0xf6e6cc],fogD:[1200,7600],sun:[new V3(.42,.55,-.72).normalize(),0xfff2d8,1.15],hemi:[0xeee6ff,0x7a6a5a,.82],regal:true,life:true,cloud:0xffffff,cloudO:.5,dust:0xfff4e0,arrive:520,rockC:[0xd8d0c4,0xc8bca8,0xa89a88],start:[0,1250],sea:'the lakes',
   h(x,z){const d=regalD(x,z);let h=70+(f2(x/5400+3.1,z/5400,301,4)-.45)*520+Math.pow(ridge2(x/2100,z/2100,307,4),1.6)*sstep(1700,3400,d)*700+(f2(x/380,z/380,311,3)-.5)*30;
     h=lerp(h,Math.max(h,REGAL_H+8),sstep(1400,900,d));return lerp(h,REGAL_H,sstep(760,REGAL_R,d))},
@@ -5440,7 +5582,7 @@ function mineUse(){const W=SURF.w,n=W.name;let best=null,bd=1e9;for(const s of s
 // ---------- the survey scanner: G on any world with ground to build on; works on foot and flying low ----------
 const SCAN={on:false,t:0,fit:null,at:null};
 const scanBox=document.createElement('div');scanBox.id='scanBox';scanBox.hidden=true;scanBox.style.cssText='position:absolute;left:14px;bottom:14px;width:280px;padding:10px 12px;border-radius:10px;background:rgba(6,10,22,.72);border:1px solid rgba(255,176,96,.35);font-size:12.5px;line-height:1.45;color:#dfe8f6;z-index:6;pointer-events:none';document.body.appendChild(scanBox);
-function scanToggle(){if(!SURF.on)return;const n=SURF.w.name;if(!MINE_AT.includes(n)){toast(SURF.w.def.city||SURF.w.def.regal?'Nothing to survey in the city':'Nothing worth surveying on '+n,2.5);return}SCAN.on=!SCAN.on;SCAN.t=0;scanBox.hidden=!SCAN.on;toast(SCAN.on?'Survey scanner on · G to put it away':'Scanner off',1.6);tone(SCAN.on?700:500,SCAN.on?1100:300,.15,'sine',.05)}
+function scanToggle(){if(!SURF.on)return;const n=SURF.w.name;if(!MINE_AT.includes(n)){toast(SURF.w.def.city||SURF.w.def.regal||SURF.w.def.vcity?'Nothing to survey in the city':'Nothing worth surveying on '+n,2.5);return}SCAN.on=!SCAN.on;SCAN.t=0;scanBox.hidden=!SCAN.on;toast(SCAN.on?'Survey scanner on · G to put it away':'Scanner off',1.6);tone(SCAN.on?700:500,SCAN.on?1100:300,.15,'sine',.05)}
 function scanMarkKey(){if(!SCAN.on){toast('Press G for the survey scanner first',2);return}const W=SURF.w,on=state==='walk',x=on?pil.pos.x:ship.position.x,z=on?pil.pos.z:ship.position.z;
   if(!on&&SURF.alt>SCAN_ALT){toast('Too high to mark · come below '+SCAN_ALT,2);return}if(siteMark(W.name,x,z)){W.mineSig=null;mineBuild(W)}}
 const SCAN_ALT=300;
@@ -5910,6 +6052,120 @@ function hereOffice(){const C=CO();if(!C)return null;
 function officeLockNote(){if(!bigCo()||canManage())return '';const offs=PROP_AT.filter(s=>propOk(offOf(s))||hqOf(s));
   const where=offs.map(s=>s==='zenith'?(offsOf('zenith').filter(o=>propOk(o)&&o.b&&TOWERS[o.b]).map(o=>TOWERS[o.b].name+' in Expectation').concat(hqOf('zenith')?['your headquarters building in Expectation']:[]).concat(offsOf('zenith').some(o=>propOk(o)&&!o.b)?['Zenith Skyport']:[]).join(', ')):siteName(s));
   return '<p class="note" style="text-align:left;color:#ffd27a">With '+CO().crew.length+' staff (over '+SMALL_STAFF+'), letting people go and selling property are done from one of your offices. '+(offs.length?'Yours: '+where.join('; ')+'. At Bastion or the Halvorsen Ring, take the <b>office lift</b> on the station floor (or <b>Go up to your office</b> on its card in the Property tab) and walk to your desk in the corner office; in Expectation, walk to your desk in the tower.':'You have no office: rent one in the Property tab of a Coms Hub, or in an office tower in Expectation.')+'</p>'}
+/* ---------- Vael, continued: freighter tables, the radar, interiors, the streets of Ilthaen, traffic ---------- */
+Object.assign(FTANK,{reliquary:1000});Object.assign(FBURN,{reliquary:9});Object.assign(FSERVE,{reliquary:80});
+Object.assign(QBAYS,{ilthaen:2,constance:1,mercy:1});Object.assign(QBUSY,{ilthaen:.8,constance:.5,mercy:.5});
+SYS_LOD.push([sys6,VH.ilthaen.g,VH.constance.g],[sys7,VH.mercy.g]);
+SYS_SUB.push('Vael · Aelune and Ilthaen, city of the Vaelith','Vael · Mercy Station · three worlds');
+const VAEL_CITY_NAMES=['Aurenne','Caelis','Ithrien','Lumae','Naeris','Oriane','Saelith','Thaelon','Vaenya','Ylisse','Seren','Iolanthe'];
+const VAEL_CITY_LINES=['You came the whole Long Lane? In that? We are impressed, truly.','Ilthaen was old when Telluria was a rumor.','The Tellurians at Constance dig. We grow. Both are kinds of patience.','Silk from Amor sells very well here. Do not tell them we said so.','The Skyharbor sings at dusk. You will hear it if you stay.','Our ships are made, not built. There is a difference, though it is hard to explain.'];
+const TELL_LINES=['Furthest Tellurian port there is. The Vaelith let us stay, so we stay.','Ore is cheap out here. Getting it home is not.','Thirty-six hours on the Long Lane, if the freighter holds together.','The Vaelith pay well for medicine and circuits. They never haggle. It is unsettling.','You want food out here, you buy it at Mercy or you go hungry.'];
+// draw a copied interior with its own sign text
+function withSigns(map,fn){const s0=sign;sign=function(t1,t2,...r){const m=map[t1];return m?s0(m[0],m[1],...r):s0(t1,t2,...r)};try{fn()}finally{sign=s0}}
+const vClone=(base,o)=>{const L=Object.assign({},LEVELS[base],o);delete L.c;delete L.extra2;delete L.twn;return L};
+{const VX=LEVELS.vigil.extras,RX=LEVELS.ring.extras;
+  LEVELS.ilthaen=vClone('vigil',{name:'Ilthaen · the Concourse',ROOM:Object.assign({},LEVELS.vigil.ROOM,{G:'The Concourse of Ilthaen',X:'Hall of Offerings · exchange',S:'Hall of Long Light',W:'Gardens of Ilthaen',Q:'Street doors'}),names:VAEL_CITY_NAMES,lines:VAEL_CITY_LINES,hangar:'the Skyharbor cradle',
+    bar:{title:'The Hall of Long Light',sub:'Lightkeeper Senhael turns toward you without seeming to move.'},
+    vend:LEVELS.vigil.vend.map((v,i)=>['il'+(i+1),v[1],v[2],v[3]]),
+    extras:function(d,c){withSigns({'RADIANT VIGIL':['ILTHAEN','The Concourse · Aelune, Ithra system'],'OFFERINGS':['EXCHANGE','The goods of Vael'],'SANCTUM':['HALL OF LONG LIGHT','The Lightkeeper'],'GIVEN WINGS':['SEVEN SAILS','Vaelith ships · freighters'],'CHAMBERS OF STILLNESS':['STREET DOORS','Out into Ilthaen'],'COURIER HALL':['COURIER HALL','Shipping jobs · Vael and Telur']},()=>VX(d,c))},
+    inter:()=>{const b=boardInter(23*CELL,33.5*CELL);return [
+      {x:43*CELL,z:14.5*CELL,label:'Courier Hall · shipping jobs',act:()=>openPanel('freight')},
+      {x:41*CELL,z:22.5*CELL,r:3.4,label:'Speak with Lightkeeper Senhael',act:()=>openPanel('bar')},
+      {x:7,z:100,r:4,label:()=>VC.in?'Street doors · back out into Ilthaen':'Street doors · down into the city of Ilthaen',act:()=>VC.in?leaveVHall():vaelStreet()},
+      fleetInter(80,100.5),
+      Object.assign({},b,{label:()=>VC.in?'Your ship is in the streets where you landed it · leave by the street doors':b.label(),act:()=>{if(VC.in){leaveVHall();return}b.act()}})]}});
+  const outpost=(id,name,sub,signs,sky,barT,barS)=>LEVELS[id]=vClone('ring',{name,ROOM:{'.':'Passage',E:name+' · hiring hall',V:barT,P:name+' · concourse',M:id==='mercy'?'Growers’ Hall':'Ore Exchange',Z:'Offices',B:'Docking Cradle'},names:ORB_NAMES_B,lines:TELL_LINES,hangar:'the outpost cradle',bar:{title:barT,sub:barS},
+    vend:LEVELS.ring.vend.map((v,i)=>['v'+id[0]+(i+1),v[1],v[2],v[3]]),
+    extras:function(d,c){withSigns(Object.assign({'HALVORSEN RING':[name.toUpperCase(),sub]},signs),()=>RX(d,c))},
+    inter:()=>[{x:13*CELL,z:13*CELL,r:3,label:'Freight board · shipping jobs',act:()=>openPanel('freight')},
+      {x:35*CELL,z:4.6*CELL,r:3.4,label:'Talk to the bartender at '+barT,act:()=>openPanel('bar')},
+      {x:23*CELL,z:16*CELL,r:3,mk:'look',label:'Look up through the skylight',act:()=>toast(sky,4)},
+      fleetInter(13.5*CELL,29.5*CELL),boardInter(23*CELL,34.5*CELL)]});
+  outpost('constance','Fort Constance','Ithra · Tellurian outpost',{'MARKET HALL':['ORE EXCHANGE','Miners · prospectors'],'HALVORSEN COMBINE':['OUTPOST STORES','Supplies · yards'],'THE HALO BAR':['THE LONG WATCH',''],'LABOUR EXCHANGE':['HIRING HALL','Freighter crew']},
+    'Ithra burns gold overhead. Past it, the Skyharbor of Ilthaen catches the light.','The Long Watch','A retired miner behind the bar slides a glass your way.');
+  outpost('mercy','Mercy Station','Solenne · Tellurian outpost',{'MARKET HALL':['GROWERS’ HALL','Farms · salt and glass'],'HALVORSEN COMBINE':['STATION STORES','Supplies · freight yards'],'THE HALO BAR':['THE QUIET HOUR',''],'LABOUR EXCHANGE':['LABOUR EXCHANGE','Freighter crew']},
+    'Solenne is a cold blue coin above you. Maelis turns green beneath it.','The Quiet Hour','The barkeep is reading. They look up, then put the book face down.')}
+// ---------- the streets of Ilthaen ----------
+const VC={in:false,ret:null},VC_LIFT=[-170,120];
+function vaelCity(W,D,S){const G=new THREE.Group();S.add(G);W.vc=G;const sol=W.vsol=[],H=VC_H;W.vhouses=[];W.vael=[];
+  const box=new THREE.BoxGeometry(1,1,1),cyl=new THREE.CylinderGeometry(1,1,1,24),cone=new THREE.ConeGeometry(1,1,24),oct=new THREE.OctahedronGeometry(1,0),dome=new THREE.SphereGeometry(1,32,16,0,TAU,0,Math.PI/2);
+  const IV=0xf2ead8,WH=0xfaf6ee,GD=0xd8b060,BL=0x5fd8ff,DK=0x24304e;
+  const mStone=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.45,metalness:.08}),mGold=new THREE.MeshStandardMaterial({color:0xe0b860,metalness:.6,roughness:.28,emissive:0x2a1a00}),mGlow=new THREE.MeshBasicMaterial({vertexColors:true});
+  const parts=[],gold=[],glow=[],solid=(x,z,hx,hz,top)=>sol.push([x-hx,x+hx,z-hz,z+hz,top]);
+  // the paved plain, pale stone with gold seams
+  {const pave=cvTex(256,256,(g,w,h)=>{const r=lcg(5);g.fillStyle='#ece6d8';g.fillRect(0,0,w,h);for(let i=0;i<40;i++){g.fillStyle='rgba(190,180,160,.16)';g.fillRect(r()*w,r()*h,30,30)}g.strokeStyle='rgba(170,160,140,.45)';g.lineWidth=1;for(let i=64;i<w;i+=64){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.moveTo(0,i);g.lineTo(w,i);g.stroke()}g.strokeStyle='#d8b060';g.lineWidth=3;g.strokeRect(1,1,w-2,h-2)},true);
+    pave.repeat.set(VC_R*2/24,VC_R*2/24);const m=new THREE.Mesh(new THREE.CircleGeometry(VC_R,96).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:pave,roughness:.55,polygonOffset:true,polygonOffsetFactor:-2}));m.position.y=H+.04;G.add(m)}
+  // the Concourse: a domed hall with a ring of columns, a gold door and a crescent of light above
+  {const CX=0,CZ=-110,CR=44;parts.push([cyl,IV,M4(CX,H+12,CZ,0,0,0,CR,24,CR)],[dome,WH,M4(CX,H+24,CZ,0,0,0,CR,CR*.75,CR)]);gold.push([cyl,GD,M4(CX,H+24.3,CZ,0,0,0,CR+1.2,.9,CR+1.2)],[cyl,GD,M4(CX,H+24+CR*.75,CZ,0,0,0,4,2,4)]);
+    for(let i=0;i<24;i++){const a=i/24*TAU;if(Math.abs(a-Math.PI/2)<.2)continue;const x=CX+Math.cos(a)*(CR+5),z=CZ+Math.sin(a)*(CR+5);parts.push([cyl,WH,M4(x,H+11,z,0,0,0,1.3,22,1.3)]);gold.push([box,GD,M4(x,H+22.4,z,0,0,0,3,.8,3)],[box,GD,M4(x,H+.4,z,0,0,0,3,.8,3)])}
+    parts.push([box,DK,M4(CX,H+7,CZ+CR+.2,0,0,0,10,14,.6)]);glow.push([box,BL,M4(CX,H+14.6,CZ+CR+.5,0,0,0,11,.5,.4)]);gold.push([box,GD,M4(CX-5.6,H+7,CZ+CR+.6,0,0,0,1,14.4,1)],[box,GD,M4(CX+5.6,H+7,CZ+CR+.6,0,0,0,1,14.4,1)]);
+    for(let k=0;k<4;k++)parts.push([box,WH,M4(CX,H+.2+k*.0,CZ+CR+2+k*1.6,0,0,0,18-k*2,.4,1.6)]);
+    glow.push([new THREE.TorusGeometry(34,1.2,8,80,Math.PI*1.3),BL,M4(CX,H+66,CZ,Math.PI/2.3,0,.5)]);
+    solid(CX,CZ,CR+6,CR,H+24+CR*.75);
+    const t=textSprite(['THE CONCOURSE','Markets · shipwright · berths'],'#ffd27a',26);t.position.set(CX,H+34,CZ+CR+4);G.add(t)}
+  // the avenue south from the door: a channel of glowing water between paired spires
+  {const ch=new THREE.Mesh(new THREE.PlaneGeometry(6,400).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:BL,transparent:true,opacity:.55}));ch.position.set(0,H+.12,170);G.add(ch);
+    for(const x of [-3.6,3.6])gold.push([box,GD,M4(x,H+.3,170,0,0,0,1.2,.6,400)]);
+    for(let z=-30;z<=390;z+=60)for(const x of [-26,26]){const h=70+((z*7+x)%40+40)%40;parts.push([cone,IV,M4(x,H+h/2,z,0,0,0,3.4,h,3.4)]);gold.push([cyl,GD,M4(x,H+h*.3,z,0,0,0,2.6,1,2.6)],[cyl,GD,M4(x,H+h*.6,z,0,0,0,1.7,1,1.7)],[cyl,GD,M4(x,H+.5,z,0,0,0,4.2,1,4.2)]);
+      glow.push([oct,BL,M4(x,H+h+6,z,0,0,0,1.6,2.8,1.6)],[new THREE.TorusGeometry(4,.25,6,40,Math.PI*1.3),0xffd27a,M4(x,H+h+6,z,Math.PI/2.4,0,.4)]);solid(x,z,3.6,3.6,H+h)}}
+  // houses of the Vaelith along the avenue: shells with a dome and a lit doorway
+  {const NM=['House of Aurenne','House of the Quiet Bell','House of Lumae','House of Seven Winters','House of Thaelon','House of the Second Song','House of Iolanthe','House of Morning Glass'],
+     SAY=['A Vaelith voice behind the door: “We are at rest. Come back in a hundred years.”','The door shimmers but does not open. Somewhere inside, a bell rings once.','“The markets are in the Concourse, traveller. We only keep bees.”','The doorway is cool and smells of rain. Nobody answers.'];
+    let i=0;for(let z=10;z<=370;z+=90)for(const x of [-74,74]){const r=12,ry=x<0?Math.PI/2:-Math.PI/2;parts.push([cyl,IV,M4(x,H+7,z,0,0,0,r,14,r)],[dome,WH,M4(x,H+14,z,0,0,0,r,r*.8,r)]);gold.push([cyl,GD,M4(x,H+14.2,z,0,0,0,r+.6,.6,r+.6)]);
+      const dx=x+(x<0?r:-r);parts.push([box,DK,M4(dx,H+3.5,z,0,ry,0,4,7,.5)]);glow.push([box,0xffe2a0,M4(dx+(x<0?.3:-.3),H+7.4,z,0,ry,0,4.4,.4,.3)]);
+      solid(x,z,r,r,H+14+r*.8);W.vhouses.push({dx:dx+(x<0?2.4:-2.4),dz:z,n:NM[i%NM.length],say:SAY[i%SAY.length]});i++}}
+  // tiered towers around the plain
+  for(let k=0;k<12;k++){const a=k/12*TAU+.26,x=Math.cos(a)*350,z=Math.sin(a)*350*.92;if(Math.abs(x)<60&&z>0)continue;const h=[60,90,120][k%3];
+    parts.push([cyl,IV,M4(x,H+h*.25,z,0,0,0,14,h*.5,14)],[cyl,WH,M4(x,H+h*.62,z,0,0,0,9,h*.25,9)],[cone,IV,M4(x,H+h*.75+h*.15,z,0,0,0,6,h*.3,6)]);
+    gold.push([cyl,GD,M4(x,H+h*.5,z,0,0,0,14.6,1.2,14.6)],[cyl,GD,M4(x,H+h*.75,z,0,0,0,9.6,1,9.6)]);glow.push([oct,BL,M4(x,H+h*1.05+6,z,0,0,0,2.2,3.6,2.2)]);solid(x,z,14,14,H+h)}
+  // the pool of returning, and the sky lift
+  {parts.push([cyl,WH,M4(0,H+.6,150,0,0,0,12,1.2,12)]);const p=new THREE.Mesh(new THREE.CircleGeometry(10.5,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x8fe4ff,transparent:true,opacity:.7}));p.position.set(0,H+1.25,150);G.add(p);
+    const c=new THREE.Mesh(oct,new THREE.MeshBasicMaterial({color:0xffd27a}));c.scale.set(1.6,3,1.6);c.position.set(0,H+8,150);G.add(c);W.vcry=c;solid(0,150,12,12,H+1.2)}
+  {const [x,z]=VC_LIFT;parts.push([cyl,WH,M4(x,H+1,z,0,0,0,9,2,9)]);gold.push([cyl,GD,M4(x,H+2.1,z,0,0,0,9.4,.4,9.4)]);const b=new THREE.Mesh(new THREE.CylinderGeometry(6,6,2400,24,1,true),new THREE.MeshBasicMaterial({color:0xfff0c8,transparent:true,opacity:.08,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));b.position.set(x,H+1200,z);G.add(b);
+    const t=textSprite(['SKY LIFT','Up to the Skyharbor'],'#ffd27a',18);t.position.set(x,H+16,z);G.add(t)}
+  // the street pad where ships set down
+  {const [x,z]=VC_PAD;glow.push([new THREE.TorusGeometry(14,.5,6,64).rotateX(Math.PI/2),0x7dffb0,M4(x,H+.2,z)]);const t=textSprite(['STREET PAD','Ships set down here'],'#7dffb0',16);t.position.set(x,H+10,z-16);G.add(t)}
+  G.add(new THREE.Mesh(mergeG(parts),mStone),new THREE.Mesh(mergeG(gold),mGold),new THREE.Mesh(mergeG(glow),mGlow));
+  // Vaelith walking the avenue
+  for(let i=0;i<8;i++){const v=makeVael();v.scale.setScalar(1.05);const z=-20+i*52,x=(i%2?-1:1)*(10+((i*37)%7));v.position.set(x,H+1.05,z);G.add(v);W.vael.push({v,x,z0:z,sp:(i%2?1:-1)*(1.1+(i%3)*.3),ph:i})}
+  {const l=new THREE.PointLight(0xfff0d8,1.1,300,2);l.position.set(0,H+50,-60);G.add(l)}
+  W.tick.push(dt=>{for(const a of W.vael){a.ph+=dt;let z=a.v.position.z+a.sp*dt;if(z>400||z<-40){a.sp*=-1;z=clamp(z,-40,400)}a.v.position.z=z;a.v.rotation.y=a.sp>0?Math.PI:0;a.v.position.y=H+1.05+Math.sin(a.ph*1.3)*.08}
+    if(W.vcry){W.vcry.rotation.y+=dt*.6;W.vcry.position.y=H+8+Math.sin(worldTime*.8)*.6}
+    if(state==='surf'&&!DEV.god){const p=ship.position;if(p.y<vcTop(p.x,p.z)+1.2&&p.y>VC_H-1)surfCrash('Flew into a spire of Ilthaen')}})}
+function vcSolid(x,z,r){const W=SURF.w,B=W.vsol;if(!B||Math.hypot(x,z)>VC_R+20)return null;
+  for(const b of B){if(x<b[0]-r||x>b[1]+r||z<b[2]-r||z>b[3]+r)continue;const L=x-(b[0]-r),R=b[1]+r-x,N=z-(b[2]-r),S=b[3]+r-z,m=Math.min(L,R,N,S),px=pil.pos.x,pz=pil.pos.z;
+    return m===L?[b[0]+1e3,pz,0]:m===R?[b[1]-1e3,pz,0]:m===N?[px,b[2]+1e3,0]:[px,b[3]-1e3,0]}return null}
+const vcTop=(x,z)=>{const B=SURF.w.vsol;if(!B)return -1e9;let t=-1e9;for(const b of B)if(x>=b[0]&&x<=b[1]&&z>=b[2]&&z<=b[3])t=Math.max(t,b[4]);return t};
+function vaelUse(){const W=SURF.w;if(!W||!W.def.vcity)return null;const x=pil.pos.x,z=pil.pos.z;
+  if(Math.hypot(x-VC_DOOR[0],z-VC_DOOR[1])<7)return {t:'Enter the Concourse of Ilthaen · markets, shipwright, berths',f:enterVHall};
+  for(const h of W.vhouses||[])if(Math.hypot(x-h.dx,z-h.dz)<4.5)return {t:h.n,f:()=>toast(h.say,4.5)};
+  if(Math.hypot(x-VC_LIFT[0],z-VC_LIFT[1])<10)return {t:'The sky lift · up to the Skyharbor',f:()=>toast('The light carries the Vaelith up to the Skyharbor. Your ship will have to carry you.',4)};
+  if(Math.hypot(x,z-150)<14)return {t:'Look into the Pool of Returning',f:()=>toast('The water shows Ithra, and beside it a faint star you do not know. The Vaelith say it is Helion.',5)};
+  return null}
+// in and out of the Concourse from the street
+function enterVHall(){if(fading)return;scanBox.hidden=true;SCAN.on=false;fadeTo(()=>{const W=SURF.w;VC.ret={x:pil.pos.x,z:pil.pos.z};VC.in=true;curSite=SITES.find(q=>q.id==='ilthaen');gunShow(false);if(W.bot)W.bot.visible=W.botSh.visible=false;
+    useLevel('ilthaen');if(!interiorBuilt)buildInterior();state='inside';inStation=true;$('hud').hidden=true;$('inHud').hidden=false;
+    pil.pos.set(LV.spawn[0],0,LV.spawn[1]);pil.vel.set(0,0,0);pil.y=pil.vy=pil.gnd=0;pil.yaw=0;pil.head=0;pil.pitch=fpv?0:-.3;pil.room='';
+    $('inLoc').textContent='ILTHAEN · THE CONCOURSE';const dl=deliverJobs();banner('The Concourse of Ilthaen',dl||'Markets, shipwright and berths of the Vaelith city');$('prompt').style.display='block';$('prompt').innerHTML='Click to look around'})}
+function leaveVHall(){if(fading)return;fadeTo(()=>{const W=SURF.w;VC.in=false;inStation=false;state='walk';$('shop').hidden=true;
+  pil.pos.set(VC_DOOR[0],0,VC_DOOR[1]+8);pil.vel.set(0,0,0);pil.y=pil.gnd=footG(pil.pos.x,pil.pos.z);pil.vy=0;pil.yaw=pil.head=Math.PI;pil.pitch=fpv?0:-.16;
+  gunShow(true);if(W.bot){W.bot.visible=W.botSh.visible=true}$('inLoc').textContent=(W.name+' · surface').toUpperCase();$('inRoom').textContent='ILTHAEN';$('inRoom').style.opacity=1;roomT=3;banner('Ilthaen','The steps of the Concourse · '+clockStr())})}
+// docked at the Skyharbor: ride down to the street pad with your ship
+function vaelStreet(){if(fading)return;const b=bodies.find(q=>q.name==='Aelune');if(!b)return;
+  Promise.race([loadWorldArt('Aelune'),new Promise(r=>setTimeout(r,6000))]).then(()=>fadeTo(()=>{inStation=false;$('inHud').hidden=true;$('hud').hidden=false;$('shop').hidden=true;if(COARSE){$('touch').hidden=false;$('inTouch').hidden=true}
+    state='fly';ship.visible=true;warp=false;enterSurface(b);const W=SURF.w,[x,z]=VC_PAD;ship.position.set(x,surfG(x,z)+10,z);ship.rotation.set(0,Math.PI,0);vel.set(0,0,0);rate.set(0,0,0);throttle=0;SURF.alt=10;fwd.set(0,0,-1).applyQuaternion(ship.quaternion);lastPos.copy(ship.position);camQ.copy(ship.quaternion);resetTrail();
+    streamTiles(W,W.near,false,3,99);streamTiles(W,W.far,true,2,99);setTimeout(()=>{if(state==='surf')landKey()},900);banner('Ilthaen','Down from the Skyharbor · your ship is on the street pad')}))}
+// the Skyharbor rides above Aelune; Vaelith ships come and go around it and the outposts
+let VAMB=null,vtT=0;const _vo=new V3();
+function vaelAmb(){const L=[],gA=new THREE.Group(),gB=new THREE.Group();scene.add(gA,gB);SYS_LOD[5].push(gA);SYS_LOD[6].push(gB);
+  const hb=()=>VH.ilthaen.pos,fc=()=>VH.constance.pos,mc=()=>VH.mercy.pos;
+  for(const [id,at,r,y,w] of [['orison',hb,420,80,.22],['cantillon',hb,620,-40,-.16],['vesperine',hb,800,120,.12],['aubade',hb,540,-150,.1],['lumen',hb,360,200,-.3],['orison',fc,700,60,.15],['kestrel',fc,500,-90,-.2],['vesperine',mc,650,-60,-.12],['aubade',mc,900,90,.09],['rambler',mc,480,50,.18]]){
+    const m=buildShip(id).g;m.scale.setScalar(SHIP_S*1.6);(at===mc?gB:gA).add(m);L.push({m,at,r,y,w,ph:Math.random()*TAU})}
+  return L}
+function vaelTick(){const dt=Math.min(.1,Math.max(0,worldTime-vtT));vtT=worldTime;
+  const ab=vaelTick.ab||(vaelTick.ab=bodies.find(b=>b.name==='Aelune'));if(ab&&ab.pos.lengthSq()>1){VH.ilthaen.body.pos.copy(ab.pos).add(_vo.set(0,ab.R+260,0));VH.ilthaen.g.position.copy(VH.ilthaen.body.pos)}
+  const cp=camera.position;if(cp.distanceTo(S6)>60000&&cp.distanceTo(S7)>60000)return;
+  if(!VAMB)VAMB=vaelAmb();for(const a of VAMB){a.ph+=a.w*dt;const c=a.at();a.m.position.set(c.x+Math.cos(a.ph)*a.r,c.y+a.y+Math.sin(a.ph*1.7)*12,c.z+Math.sin(a.ph)*a.r);a.m.rotation.y=Math.atan2(Math.sin(a.ph)*a.w,-Math.cos(a.ph)*a.w)}}
 // a fault in the economy or company sim must never freeze flying and the HUD
 var simErrSeen;function simErr(e){simErrSeen=(simErrSeen||0)+1;if(simErrSeen<=3)console.error('Eclipse simulation error',e)}
 setTimeout(()=>artReady('suit.js','ART_SUIT'),1200);
@@ -5921,7 +6177,7 @@ const mhC=new Map(),MG=750/40;let mhW=null;
 function meshH(x,z){if(mhW!==SURF.w||mhC.size>40000){mhC.clear();mhW=SURF.w}const D=SURF.w.def,u=x/MG,v=z/MG,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,H=(i,j)=>{const k=i*1048576+j;let h=mhC.get(k);if(h===undefined){h=D.h(i*MG,j*MG);mhC.set(k,h)}return h};
   if(a+b<1){const o=H(i,j);return o+a*(H(i+1,j)-o)+b*(H(i,j+1)-o)}const o=H(i+1,j+1);return o+(1-a)*(H(i,j+1)-o)+(1-b)*(H(i+1,j)-o)}
 // trees and rocks are solid; returns true if something stands within r of you
-function solidNear(x,z,r){if(SURF.w.def.regal){const q=regalSolid(x,z,r);if(q)return q}const ms=mineSolid(x,z,r);if(ms)return ms;const k=Math.floor(x/750)+','+Math.floor(z/750);for(const T of SURF.w.near)if(T.key===k){const s=T.sol;for(let i=0;i<s.length;i+=3){const dx=x-s[i],dz=z-s[i+1],q=s[i+2]+r;if(dx*dx+dz*dz<q*q)return [s[i],s[i+1],s[i+2]]}}return null}
+function solidNear(x,z,r){if(SURF.w.def.regal){const q=regalSolid(x,z,r);if(q)return q}if(SURF.w.def.vcity){const q=vcSolid(x,z,r);if(q)return q}const ms=mineSolid(x,z,r);if(ms)return ms;const k=Math.floor(x/750)+','+Math.floor(z/750);for(const T of SURF.w.near)if(T.key===k){const s=T.sol;for(let i=0;i<s.length;i+=3){const dx=x-s[i],dz=z-s[i+1],q=s[i+2]+r;if(dx*dx+dz*dz<q*q)return [s[i],s[i+1],s[i+2]]}}return null}
 const footG=(x,z)=>{const D=SURF.w.def,h=D.city?surfH(x,z):meshH(x,z);if(D.regal)return Math.max(h,regalFloor(x,z));if(D.lava){const q=volcanoAt(x,z);return q&&q[1]<q[0].rc?Math.max(h,q[0].lava):h}return D.ice||D.dry?Math.max(0,h):h};
 const footBad=(x,z)=>{const D=SURF.w.def;if(D.ice||D.dry)return false;const h=surfH(x,z);if(D.lava){const q=volcanoAt(x,z);return h<1.2||(q&&q[1]<q[0].rc&&h<q[0].lava+.5)}return h<-1.3};
 // somewhere flat and solid enough for the legs?
@@ -5984,7 +6240,7 @@ function footStep(dt){const W=SURF.w,D=W.def;
   if(hudTick%15===0||!FOOT.list)updateFinds();updateScatter(W);
   let a=null;const ds=Math.hypot(pil.pos.x-ship.position.x,pil.pos.z-ship.position.z);if(ds<7)a={t:'Board the '+SHIPS[prof.ship].name+' and take off',f:takeOff};
   for(const f of FOOT.list||[])if(Math.hypot(f.x-pil.pos.x,f.z-pil.pos.z)<2.8){a={t:f.res?'Collect '+f.q+' '+f.n+' for your hold':'Collect '+f.n+' · '+f.v+' cr',f:()=>{if(f.res){const q=Math.min(f.q,cargoCap()-cargoUsed());if(q<=0){toast('Your ship’s hold is full',2);return}FOOT.got.add(f.k);const h=prof.cargo[f.res]||0;prof.cost[f.res]=((prof.cost[f.res]||0)*h+.01*q)/(h+q);prof.cargo[f.res]=h+q;if(SURF.w.bot.userData.once)SURF.w.bot.userData.once('use',.7);burst(_c0.set(f.x,f.y+.9,f.z),18,9,f.c,.7);tone(440,880,.16,'sine',.07);toast(q+' '+f.n+' · hold '+cargoUsed()+' / '+cargoCap(),2);updateFinds();save();return}FOOT.got.add(f.k);if(SURF.w.bot.userData.once)SURF.w.bot.userData.once('use',.7);prof.credits+=f.v;prof.earned+=f.v;burst(_c0.set(f.x,f.y+.9,f.z),18,9,f.c,.7);tone(660,1320,.18,'sine',.07);toast(f.n+'  ·  +'+f.v+' credits',2);updateFinds();save()}};break}
-  if(!a)a=regalUse()||townUse()||expoUse()||mineUse();FOOT.act=a;const pr=$('prompt');if(a){pr.style.display='block';pr.innerHTML='<kbd>E</kbd>'+a.t}else if(!locked&&!COARSE){pr.style.display='block';pr.innerHTML='Click to look around'}else pr.style.display='none'}
+  if(!a)a=vaelUse()||regalUse()||townUse()||expoUse()||mineUse();FOOT.act=a;const pr=$('prompt');if(a){pr.style.display='block';pr.innerHTML='<kbd>E</kbd>'+a.t}else if(!locked&&!COARSE){pr.style.display='block';pr.innerHTML='Click to look around'}else pr.style.display='none'}
 function walkCam(){const cp=Math.cos(pil.pitch),dx=-Math.sin(pil.yaw)*cp,dy=Math.sin(pil.pitch),dz=-Math.cos(pil.yaw)*cp,W=SURF.w,bob=Math.sin(bobPh*2)*.05*Math.min(1,Math.hypot(pil.vel.x,pil.vel.z)/7);camera.up.set(0,1,0);if(Math.abs(camera.fov-70)>.1){camera.fov=70;camera.updateProjectionMatrix()}ship.visible=true;
   if(fpv){const y=pil.y+1.62+bob;camera.position.set(pil.pos.x,y,pil.pos.z);camera.lookAt(pil.pos.x+dx,y+dy,pil.pos.z+dz);W.bot.visible=false}
   else{const tx=pil.pos.x,ty=pil.y+1.95,tz=pil.pos.z,L=4.6;let f=1;for(let i=1;i<=16;i++){const s=i/16;if(footG(tx-dx*L*s,tz-dz*L*s)+.35>ty-dy*L*s){f=(i-1)/16;break}}const ox=Math.cos(pil.yaw)*.85*f,oz=-Math.sin(pil.yaw)*.85*f;camera.position.set(tx-dx*L*f+ox,ty-dy*L*f,tz-dz*L*f+oz);camera.lookAt(camera.position.x+dx,camera.position.y+dy,camera.position.z+dz);W.bot.visible=f>.2}gunView()}
