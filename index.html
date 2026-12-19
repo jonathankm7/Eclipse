@@ -64,7 +64,7 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:15px/1.4 "C
 #banner h2{margin:0;font:700 clamp(26px,5vw,48px)/1.05 Syncopate,sans-serif;letter-spacing:.06em;color:var(--gold);text-shadow:0 0 24px rgba(255,180,90,.55)}
 #banner p{margin:10px 0 0;color:var(--ink);font-size:16px}
 #toast{position:fixed;left:50%;top:34%;transform:translateX(-50%);z-index:4;color:var(--gold);font-weight:700;font-size:18px;opacity:0;transition:opacity .3s;pointer-events:none;text-shadow:0 0 10px rgba(255,196,107,.6)}
-.ov{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at 50% 60%,rgba(0,0,0,0),rgba(0,0,0,.55))}
+.ov{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:min(16px,2vw);background:radial-gradient(ellipse at 50% 60%,rgba(0,0,0,0),rgba(0,0,0,.55))}
 .ov[hidden]{display:none}
 #home{z-index:7;overflow:auto;overflow-x:hidden;align-items:flex-start;background:radial-gradient(ellipse at 50% 40%,rgba(4,8,20,.35),rgba(0,0,0,.8))}
 .homeCard{max-width:980px;margin:auto 0}
@@ -143,12 +143,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #inTouch[hidden]{display:none}
 #inTouch div{width:72px;height:72px;border-radius:50%;border:1px solid rgba(127,216,255,.4);background:rgba(6,10,22,.5);display:flex;align-items:center;justify-content:center;font-weight:700;touch-action:none}
 #shop{z-index:7;background:rgba(0,0,0,.5)}
-.shopCard{width:min(920px,100%);max-height:88vh;overflow:auto;background:rgba(8,12,26,.95);border:1px solid rgba(127,216,255,.25);border-radius:16px;padding:20px 22px;text-align:left}
+.shopCard{width:min(1500px,100%);max-height:94vh;overflow:auto;background:rgba(8,12,26,.95);border:1px solid rgba(127,216,255,.25);border-radius:16px;padding:20px 22px;text-align:left}
 .shopHead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .shopHead h2{margin:0;font:700 clamp(18px,3vw,26px) Syncopate,sans-serif;letter-spacing:.08em;flex:1}
 #shopCr{color:var(--gold);font-weight:700;font-size:18px}
 #shopSub{color:var(--dim);margin:6px 0 14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:12px}
 .it{background:rgba(255,255,255,.04);border:1px solid rgba(127,216,255,.16);border-radius:12px;padding:14px;display:flex;flex-direction:column}
 .it.own{border-color:rgba(125,255,176,.5)}
 .it h3{margin:0 0 4px;font-size:17px}
@@ -162,6 +162,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .pips i.on{background:var(--gold)}
 button.sb{font-size:14px;padding:9px 16px;margin-top:10px;min-height:40px;box-shadow:none;letter-spacing:.06em}
 button.sb.alt{background:var(--cy)}
+.shopCard .sb,.mapCard .sb{font-size:13px;padding:6px 12px;min-height:32px;margin:6px 6px 0 0;letter-spacing:.04em}
+.shopCard .it,.mapCard .it{padding:12px;display:block}.shopCard .it p,.mapCard .it p{margin-bottom:4px}
+.twoCol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:0 22px;align-items:start}.shopHead h2{flex:1 0 auto}
+.crewGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:0 18px}.crewRow{display:grid;grid-template-columns:1fr 1.1fr auto;align-items:center;gap:8px;padding:5px 6px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;color:var(--ink)}.crewRow small{display:block;color:var(--dim);font-size:11px}.crewRow .sb{margin:0!important;padding:5px 9px!important;min-height:30px!important;font-size:12px!important}
+@media(min-width:760px){.grid>.it.w2{grid-column:span 2}.grid{grid-auto-flow:dense}}
+.shopCard .mk .sb,.mapCard .mk .sb{margin:0 3px 0 0;padding:5px 9px;min-height:30px;font-size:12px}
 button.sb:disabled{background:#3a4152;color:#8a93a6;cursor:default}
 button.ghost{background:transparent;color:var(--ink);border:1px solid rgba(255,255,255,.3);box-shadow:none;margin:0;padding:8px 16px;font-size:14px;min-height:40px}
 .sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:1px solid rgba(255,255,255,.4)}
@@ -169,7 +175,7 @@ button.ghost{background:transparent;color:var(--ink);border:1px solid rgba(255,2
 .quote{font-size:17px;margin:6px 0 4px;font-style:italic}
 table.mk{width:100%;border-collapse:collapse;font-size:14px}
 table.mk th{text-align:left;color:var(--dim);font-weight:600;font-size:12px;letter-spacing:.08em;padding:4px 6px;border-bottom:1px solid rgba(127,216,255,.2)}
-table.mk td{padding:6px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:middle;white-space:nowrap}
+table.mk td{padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:middle;white-space:nowrap}
 table.mk td:first-child{white-space:normal;min-width:150px}
 table.mk small{display:block;color:var(--dim);font-size:11px;font-weight:400}
 table.mk td.up{color:#7dffb0;font-weight:700}table.mk td.dn{color:#ff8a6b}table.mk td.na{color:#5a6478;font-size:12px}
@@ -181,7 +187,7 @@ table.mk button.sb{margin:0 3px 0 0;padding:5px 9px;min-height:30px;font-size:12
 .devRow{display:flex;flex-wrap:wrap;gap:6px}.devRow .sb{margin:0;padding:6px 11px;min-height:32px;font-size:12px}
 #calV{display:none;gap:18px;flex-wrap:wrap}#map.cal #calV{display:flex}#map.cal .mapWrap{display:none}
 #holdV{display:none;font-size:13px;color:var(--dim)}#map.hold #holdV{display:block}#map.hold .mapWrap{display:none}
-#facV{display:none;font-size:13px;color:var(--dim);max-height:70vh;overflow:auto}#map.fac #facV{display:block}#map.fac .mapWrap{display:none}
+#facV{display:none;font-size:13px;color:var(--dim)}#map.fac #facV{display:block}#map.fac .mapWrap{display:none}
 .facTop p,.facTop li{color:var(--ink);font-size:14px}.facGrid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.it.fac p{font-size:13px}.facK{color:var(--dim)}
 .facBar{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.08);margin:8px 0 4px}.facBar::after{content:'';position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:rgba(255,255,255,.4)}.facBar i{position:absolute;top:0;bottom:0;border-radius:4px}
 .holdGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}.holdGrid h4{margin:6px 0;color:var(--cy);font-size:13px;letter-spacing:.1em}.holdGrid ul{padding-left:16px;margin:0 0 10px}.holdGrid li{margin:4px 0}.holdGrid b{color:var(--ink)}.holdGrid span{color:var(--dim)}
@@ -194,7 +200,7 @@ table.mk button.sb{margin:0 3px 0 0;padding:5px 9px;min-height:30px;font-size:12
 .calD i{display:block;font-style:normal;border-radius:4px;padding:0 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .calD i.mk{background:rgba(255,79,168,.18);color:#ff9ad0}.calD i.hol{background:rgba(255,210,122,.18);color:#ffd27a}.calD i.due{background:rgba(255,138,107,.2);color:#ffb09a}
 @media(max-width:600px){.calD{min-height:52px;font-size:10px}.calD i{padding:0 2px}}
-.mapCard{width:min(1180px,100%);max-height:92vh;overflow:auto;background:rgba(6,9,20,.96);border:1px solid rgba(127,216,255,.25);border-radius:16px;padding:16px 18px;text-align:left}
+.mapCard{width:min(1500px,100%);max-height:94vh;overflow:auto;background:rgba(6,9,20,.96);border:1px solid rgba(127,216,255,.25);border-radius:16px;padding:16px 18px;text-align:left}
 .mapWrap{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
 #mapBox{position:relative;flex:1 1 640px;min-width:0;width:100%;max-width:880px;aspect-ratio:880/600;border-radius:12px;overflow:hidden;background:#02040c}#mapGL,#mapC{position:absolute;inset:0;width:100%;height:100%;display:block}#mapC{cursor:grab;touch-action:none}#mapC:active{cursor:grabbing}
 #mapCtl{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 20px)}#mapCtl button{background:rgba(6,10,22,.75);border:1px solid rgba(127,216,255,.3);color:var(--ink);border-radius:8px;padding:4px 10px;font:600 12px "Chakra Petch",sans-serif;cursor:pointer}#mapCtl button:hover{border-color:var(--cy)}
@@ -3265,8 +3271,8 @@ function labourBody(v){const C=CO(),list=candidates(v.site);let B=`<h4>LABOUR EX
   B+=treasuryRow()+staffLine()+'<div class="grid">'+list.map(c=>`<div class="it"><h3>${c.name}</h3><p>${ROLES[c.role].n} · ${skillStars(c.skill)}<br>${c.wage} cr a day · signing ${c.wage*2} cr</p>${sbtn('Hire','cxHire',v.site+'|'+c.id,C.cash<c.wage*2||C.crew.length>=staffCap(),true)}</div>`).join('')+'</div>'+(list.length?'':'<p class="note">Everyone on today’s board has been hired. Come back tomorrow.</p>');
   return B+'<h4>YOUR CREW · '+C.crew.length+'</h4>'+crewTable()+coBtn()}
 function crewTable(){const C=CO();if(!C.crew.length)return '<p class="note" style="text-align:left">Nobody on the payroll yet.</p>';const lock=officeLockNote();
-  return '<table class="mk"><tr><th>Name</th><th>Role</th><th>Skill</th><th>Wage</th><th>Assigned</th><th></th></tr>'+C.crew.map(c=>{const s=c.ship&&fShip(c.ship),rs=c.ride&&fShip(c.ride),sea=(s&&atSea(s))||(rs&&atSea(rs));
-    return `<tr><td>${c.name}</td><td>${ROLES[c.role].n}</td><td>${skillStars(c.skill)}</td><td>${c.wage}</td><td>${s?s.name:c.role==='builder'?(rs?'Aboard '+rs.name:'At '+siteName(c.at||'zenith')):c.post?postName(c.post):'—'}</td><td>${sbtn(sea?'At sea':!canManage()?'Let go · from an office':'Let go · '+c.wage*3+' cr','cxFire',c.id,sea||C.cash<c.wage*3||!canManage())}</td></tr>`}).join('')+'</table>'+lock}
+  const RO=Object.keys(ROLES);return lock+'<div class="crewGrid">'+C.crew.slice().sort((a,b)=>RO.indexOf(a.role)-RO.indexOf(b.role)||b.skill-a.skill).map(c=>{const s=c.ship&&fShip(c.ship),rs=c.ride&&fShip(c.ride),sea=(s&&atSea(s))||(rs&&atSea(rs));
+    const at=s?s.name:c.role==='builder'?(rs?'Aboard '+rs.name:'At '+siteName(c.at||'zenith')):c.post?postName(c.post):'Unassigned';return `<div class="crewRow"><div><b>${c.name}</b><small>${ROLES[c.role].n}</small></div><div>${skillStars(c.skill)} · ${c.wage} cr a day<small>${at}</small></div>${sbtn(sea?'At sea':!canManage()?'Let go':'Let go · '+c.wage*3+' cr','cxFire',c.id,sea||C.cash<c.wage*3||!canManage())}</div>`}).join('')+'</div>'}
 function fleetCards(filter){const C=CO(),list=C.ships.filter(filter||(()=>true));if(!list.length)return '<p class="note" style="text-align:left">No freighters. Buy one at Amor Shipyards (Expectation, Runga Kutta), Runga Kutta Yards (Bastion) or Runga Kutta Yards (the Ring).</p>';
   return '<div class="grid">'+list.map(s=>{const F=FREIGHTERS[s.type],need=crewNeed(s),nk=Object.keys(need),crew=shipCrew(s);let btn='';
     if(!atSea(s)){btn=sbtn(nk.length?'Auto-assign crew':'Crew complete','cxAuto',s.id,!nk.length,!!nk.length)+' '+sbtn('Release crew','cxRel',s.id,!crew.length);
@@ -5023,7 +5029,7 @@ function propCard(kind,site,R){const C=CO(),isD=kind==='d',T=pxAt((isD?DEPOTS:OF
   return h+'</div>'}
 // taking on another depot or office here
 function propAddCard(kind,site,tw){const C=CO(),isD=kind==='d',TT=isD?DEPOTS:OFFICES,L=isD?depsOf(site):offsOf(site),n=L.length,max=isD?DEP_MAX:OFF_MAX,b=kind==='o'&&site==='zenith'?(tw||'civ'):'';
-  let h=`<div class="it"><h3>${n?(isD?'Another depot':'Another office'):(isD?'Depot':'Office')} · ${b?TOWERS[b].name:siteName(site)}</h3><p>`;
+  let h=`<div class="it w2"><h3>${n?(isD?'Another depot':'Another office'):(isD?'Depot':'Office')} · ${b?TOWERS[b].name:siteName(site)}</h3><p>`;
   h+=isD?(n?'Depots here share one store: their space adds up, and so do the depot workers they need.':'None yet. Without a depot your freighters must sell their cargo straight to the exchange, and you cannot buy into storage here.')
     :(n?'Each office adds room for more employees.':'Business offices let your company grow past '+SMALL_STAFF+' employees and are where a big company is run from.')+(b&&!tw?' Offices in Expectation are in its office towers; this desk leases in '+TOWERS[b].name+'. Lease at a tower’s own front desk to choose another.':'');
   if(n>=max)return h+`<br><b>You hold ${max} here, the most a hub will lease to one company.</b></p></div>`;
@@ -5044,7 +5050,7 @@ function propBody(onlySite){const C=CO();if(!C)return noCoNote();propFix();settl
   let B=staffLine()+treasuryRow();
   for(const s of (onlySite?[onlySite]:HUBS.map(h=>h.id))){const fs=C.facts.filter(f=>f.site===s);B+=`<h4>${siteName(s).toUpperCase()}</h4><div class="grid">`+propCards('d',s)+(PROP_AT.includes(s)?propCards('o',s):'')+(s==='zenith'?bldCards():'')+fs.map(factCard).join('');
     const can=Object.entries(FACTS).filter(([k,F])=>F.at.includes(s)).map(([k,F])=>[k,pxAt(F,s)]);
-    if(can.length)B+='<div class="it"><h3>Factory space</h3><p>'+can.map(([k,F])=>`<b>${F.n}</b> · ${F.desc} Needs ${F.work} factory workers.<br>`+F.rent.map(([d,p],i)=>sbtn('Rent '+d+' days · '+fmtC(p),'cxPFac',k+'|'+s+'|'+i,C.cash<p)).join(' ')+' '+sbtn('Buy · '+fmtC(F.buy),'cxPFac',k+'|'+s+'|b',C.cash<F.buy)).join('<br><br>')+'</p></div>';
+    if(can.length)B+='<div class="it w2"><h3>Factory space</h3><p>'+can.map(([k,F])=>`<b>${F.n}</b> · ${F.desc} Needs ${F.work} factory workers.<br>`+F.rent.map(([d,p],i)=>sbtn('Rent '+d+' days · '+fmtC(p),'cxPFac',k+'|'+s+'|'+i,C.cash<p)).join(' ')+' '+sbtn('Buy · '+fmtC(F.buy),'cxPFac',k+'|'+s+'|b',C.cash<F.buy)).join('<br><br>')+'</p></div>';
     B+='</div>'}
   const hs=C.hulls;B+='<h4>COMPANY STARSHIPS · '+hs.length+'</h4><p class="note" style="text-align:left">Hulls from your shipworks and ships bought for the company at the yards. Sell one to a yard that deals in it, or ship it on a starship carrier to sell where it fetches more.</p>'+(hs.length?'<div class="grid">'+hs.map(x=>{const sh=x.ship&&fShip(x.ship),dl=!sh&&shipDealerAt(x.site,x.t);return `<div class="it own"><h3>${hullName(x.t)}</h3><p>${sh?'Aboard '+sh.name:'In the '+siteName(x.site)+' yard'} · a ${facChip(hullMaker(x.t))} design${x.c?' · paid '+fmtC(x.c):''}</p>${sbtn(dl?'Sell here · '+fmtC(hullSaleAt(x.t,x.site))+' cr':sh?'Aboard a carrier':'No yard here deals in it','cxPHSell',x.id,!dl,!!dl)}${FREIGHTERS[x.t]&&!sh?' '+sbtn('Put it in your fleet','cxPHFleet',x.id):''}</div>`}).join('')+'</div>':'<p class="note" style="text-align:left">None waiting.</p>');
   const lic=Object.keys(SHIPS).concat(Object.keys(FREIGHTERS)).filter(t=>hullMaker(t));
@@ -5274,9 +5280,10 @@ function polLawsTable(){const L=PP().laws;return '<table class="mk"><tr><th styl
   Object.keys(POL_SECT).map(s=>`<tr><td style="text-align:left">Corporate tax · ${POL_SECT[s]}</td><td>${L.corp[s]}%</td></tr>`).join('')+
   Object.keys(POL_SECT).filter(s=>L.tariff[s]).map(s=>`<tr><td style="text-align:left">Tariff · ${POL_SECT[s]} goods</td><td>${L.tariff[s]}%</td></tr>`).join('')+
   `<tr><td style="text-align:left">Resident tax</td><td>${L.res} cr a day</td></tr><tr><td style="text-align:left">Sales tax (added to what you buy)</td><td>${L.sales}%</td></tr><tr><td style="text-align:left">Shipping tax (taken from freight pay)</td><td>${L.shipT}%</td></tr><tr><td style="text-align:left">Anti-Trust Act</td><td>${L.trust?'<b style="color:#7dffb0">In force</b>':'Not law'}</td></tr><tr><td style="text-align:left">Fleet orders</td><td><b>${WAR_GOALS[L.fleet][0]}</b></td></tr></table>`}
-function polSeatsTable(btn){const P=PP(),b=P.bill;const row=(lab,id)=>{if(id==null)return `<tr><td style="text-align:left">${lab}</td><td style="text-align:left" colspan="4"><i>Vacant · an Eclipse is called</i></td></tr>`;const p=polP(id),ln=b&&!p.me?polLean(polScore(id,b)):null;
-    return `<tr><td style="text-align:left">${lab}</td><td style="text-align:left"><b>${p.n}</b><br>${polChip(p.p)} · ${p.me?'that’s you':Math.max(0,today()-P.since[id])+' days in office'}</td><td style="text-align:left;font-size:12px;white-space:normal">${polStats(p)}</td><td>${ln?`<b style="color:${ln[1]}">${ln[0]}</b>`:''}</td><td>${btn&&!p.me?sbtn('Profile','plView','p:'+id):''}</td></tr>`};
-  return '<table class="mk"><tr><th style="text-align:left">Office</th><th style="text-align:left">Holder</th><th style="text-align:left">Character</th><th>'+(b?'Lean':'')+'</th><th></th></tr>'+row('Emperor Elect',P.emp)+P.seats.map((id,i)=>row('Seat '+(i+1),id)).join('')+'</table>'}
+function polSeatsTable(btn){const P=PP(),b=P.bill;const row=(lab,id)=>{if(id==null)return `<tr><td style="text-align:left"><small>${lab}</small><i>Vacant</i></td><td style="text-align:left" colspan="3"><i>An Eclipse election is called</i></td></tr>`;const p=polP(id),ln=b&&!p.me?polLean(polScore(id,b)):null;
+    return `<tr><td style="text-align:left"><small>${lab}</small><b>${p.n}</b><br>${polChip(p.p)} · ${p.me?'that’s you':P.since[id]!=null?Math.max(0,today()-P.since[id])+' days in office':'in office'}</td><td style="text-align:left;font-size:12px;white-space:normal">${polStats(p)}</td><td>${ln?`<b style="color:${ln[1]}">${ln[0]}</b>`:''}</td><td>${btn&&!p.me?sbtn('Profile','plView','p:'+id):''}</td></tr>`};
+  const hd='<table class="mk"><tr><th style="text-align:left">Office and holder</th><th style="text-align:left">Character</th><th>'+(b?'Lean':'')+'</th><th></th></tr>';
+  return '<div class="twoCol">'+hd+row('Emperor Elect',P.emp)+P.seats.slice(0,6).map((id,i)=>row('Seat '+(i+1),id)).join('')+'</table>'+hd+P.seats.slice(6).map((id,i)=>row('Seat '+(i+7),id)).join('')+'</table></div>'}
 function polElectionCard(fund){const P=PP(),N=P.next;if(!N)return '<p class="note" style="text-align:left">No election is called.</p>';const poll=polPoll(N),inc=N.seat==='emp'?P.emp:P.seats[N.seat],bk=polBackers(N),backs=id=>Object.keys(bk).filter(f=>bk[f]===id).map(polChip).join(', ');
   return `<div class="it" style="text-align:left"><h3>${N.ecl?'Eclipse election':'Next election'} · ${polSeatName(N.seat)}</h3><p>${dateStr(N.d)}, polls close at 10:00 in the Capitol rotunda.${inc!=null?' The holder, '+polP(inc).n+', has served longest.':''}</p><table class="mk"><tr><th style="text-align:left">Candidate</th><th>Poll</th><th>Campaign funds</th><th></th></tr>`+
     poll.map(([id,s])=>{const p=polP(id);return `<tr><td style="text-align:left"><b>${p.n}</b>${id===inc?' (in office)':''}<br>runs for ${polChip(p.p)}${backs(id)?' · backed by '+backs(id):''}</td><td>${Math.round(s*100)}%</td><td>${fmtC(P.funds[id]||0)} cr</td><td>${fund?[5000,25000,100000].map(a=>sbtn('+'+fmtC(a),'plFund',id+':'+a,prof.credits<a)).join(' '):''}</td></tr>`}).join('')+'</table></div>'}
@@ -5287,7 +5294,7 @@ function polBillCard(act){const P=PP(),b=P.bill;if(!b)return '<p class="note" st
     (act?`<p>Your side: ${sbtn('Support it','plStance','y',false,my==='y')} ${sbtn('Oppose it','plStance','n',false,my==='n')}</p>`:'')+(act&&polOffice('me')!=null?`<p><b>You hold office.</b> ${CAP.in?sbtn('Vote yes','plFloor','y',false,P.myVote&&P.myVote.b===b.id&&P.myVote.v==='y')+' '+sbtn('Vote no','plFloor','n',false,P.myVote&&P.myVote.b===b.id&&P.myVote.v==='n'):'Votes are cast in person in the Senate chamber.'}</p>`:'')+'</div>'}
 // read-only, on the Factions screen (Y)
 function polBody(){const P=PP(),t=P.tax;return '<div class="facTop"><p>The Senate of Telluria meets in the Capitol on <b>Regal</b> in the Helion system. Land there and walk up the Capitol steps to vote in elections, fund campaigns, lobby and bribe senators, make deals with the parties, or run for office yourself.</p>'+
-  (t?`<p>Hegemony taxes you paid on ${dateStr(t.d)}: resident ${fmtC(t.res)} cr · corporate ${fmtC(t.corp)} cr · shipping ${fmtC(t.ship)} cr</p>`:'')+'</div><h4>TODAY IN THE SENATE</h4>'+polBillCard(false)+'<h4>THE OFFICES</h4>'+polSeatsTable(false)+'<h4>ELECTIONS</h4>'+polElectionCard(false)+'<h4>LAWS IN FORCE</h4>'+polLawsTable()+'<h4>NEWS FROM REGAL</h4>'+polNewsList(12)}
+  (t?`<p>Hegemony taxes you paid on ${dateStr(t.d)}: resident ${fmtC(t.res)} cr · corporate ${fmtC(t.corp)} cr · shipping ${fmtC(t.ship)} cr</p>`:'')+'</div><h4>TODAY IN THE SENATE</h4>'+polBillCard(false)+'<h4>THE OFFICES</h4>'+polSeatsTable(false)+'<h4>ELECTIONS</h4>'+polElectionCard(false)+'<div class="twoCol"><div><h4>LAWS IN FORCE</h4>'+polLawsTable()+'</div><div><h4>NEWS FROM REGAL</h4>'+polNewsList(12)+'</div></div>'}
 const facTabs=()=>`<div class="devTabs"><button class="sb${facTab==='f'?' alt':''}" data-ptab="f">Factions</button> <button class="sb${facTab==='s'?' alt':''}" data-ptab="s">The Senate</button> <button class="sb${facTab==='x'?' alt':''}" data-ptab="x">Regal Exchange</button></div>`;
 // the panels in the Capitol and at senators' houses
 function polPanel(){const P=PP(),v=polView,cr=prof.credits;
