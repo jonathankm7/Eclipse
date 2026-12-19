@@ -1002,8 +1002,8 @@ const siteSys=id=>id.startsWith('p:')?PL.find(p=>p.name===id.slice(2)).sys||0:SI
 // the clock runs one game minute per real second while you fly or walk
 const today=()=>Math.floor(prof.clock/1440);
 const awakeH=()=>(prof.clock-prof.woke)/60;
-const fatigue=()=>clamp((awakeH()-100)/50,0,1); // a sleep lasts about a week: 0 rested · 1 at 150 hours awake
-const tiredWord=()=>{const h=awakeH();return h<100?'':h<124?'Tired':h<144?'Exhausted':'Delirious'};
+const fatigue=()=>clamp((awakeH()-1000)/500,0,1); // a sleep lasts about six weeks: 0 rested · 1 at 1500 hours awake
+const tiredWord=()=>{const h=awakeH();return h<1000?'':h<1240?'Tired':h<1440?'Exhausted':'Delirious'};
 const clockStr=()=>dateStr()+' · '+hhmm();
 // ---------- the Hegemony Reckoning: the calendar of the Eclipse galaxy ----------
 // 24-hour days · 5-day weeks · 6-week months (30 days) · 12 months · 360-day years counted from the founding of the Hegemony
@@ -1039,7 +1039,7 @@ function calBody(){const d0=today(),c0=calOf(d0);if(!calView)calView={y:c0.y,m:c
   <li><b>Goldday</b>: ${isMarketDay(d0)?'<b style="color:#ff9ad0">today</b>. Bazaar stalls sell 8% cheaper.':'next on '+dateStr(d0+((7-calOf(d0).wd)%5||5))+'. Bazaar stalls sell 8% cheaper.'}</li>
   <li><b>The Vigil</b> counts fourteen-day spans. Today is day ${vs.day} of span ${vs.span}.</li></ul>
   ${nh?`<h4>NEXT HOLIDAY</h4><p><b>${nh[1][0]}</b> · ${dateStr(nh[0])}${nh[0]===d0?' (today)':' · in '+(nh[0]-d0)+' days'}<br>${nh[1][1]}</p>`:''}
-  <h4>AWAKE</h4><p>${Math.floor(awakeH())} hours${tiredWord()?' · <b style="color:#ffb070">'+tiredWord()+'</b>':''} · you can go about five days between sleeps; sleep in a rented room to reset</p></div>`;
+  <h4>AWAKE</h4><p>${Math.floor(awakeH())} hours${tiredWord()?' · <b style="color:#ffb070">'+tiredWord()+'</b>':''} · you can go about six weeks between sleeps; sleep in a rented room to reset</p></div>`;
   return h}
 const act=()=>prof.fleet.find(e=>!e.berth)||prof.fleet[0];
 function syncAct(){const a=act();prof.ship=a.type;prof.paint=a.paint}
@@ -2917,7 +2917,7 @@ function updateInside(dt){
   mx+=inMove.x;mz+=inMove.y;const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}
   // walking, block-game style: gravity, Space to jump (hold to keep hopping), jump up onto low props
   const onG=pil.y<=pil.gnd+.002,sprint=keys.ShiftLeft||keys.ShiftRight;
-  const sy=Math.sin(pil.yaw),cy=Math.cos(pil.yaw),spd=sprint?8:5;
+  const sy=Math.sin(pil.yaw),cy=Math.cos(pil.yaw),spd=sprint?13:6;
   const wx=(-sy*-mz+cy*mx)*spd,wz=(-cy*-mz-sy*mx)*spd,k=1-Math.exp(-(onG?12:2.5)*dt);
   pil.vel.x=lerp(pil.vel.x,wx,k);pil.vel.z=lerp(pil.vel.z,wz,k);
   if((keys.Space||touchBtn.jp)&&onG&&pil.vy<=0){pil.vy=8.4;tone(300,420,.08,'sine',.025)}
@@ -3917,7 +3917,7 @@ function devBody(){const B=(lbl,a)=>`<button class="sb alt" data-dev="${a}">${lb
   if(devTab==='cheats'){const A=act();h+=`<h4>MONEY</h4><div class="devRow">${B('+1,000 cr','c:1000')}${B('+10,000 cr','c:10000')}${B('+100,000 cr','c:100000')}${B('Zero credits','c:0')}</div>
     <h4>SHIP · ${shipLabel(A)}</h4><div class="devRow">${B('Fill fuel','fuel')}${B('Empty fuel','nofuel')}${B('Recharge crystal','cry')}${B('Fit Aether crystal','aether')}${B('Repair hull & shield','fix')}${B('Max all upgrades','upg')}${B('All weapons + 12 missiles','wpn')}${B('Fill hold with Relics','fillhold')}${B('Empty hold','emptyhold')}</div>
     <h4>TOGGLES</h4><div class="devRow"><button class="sb${DEV.god?' alt':''}" data-dev="god">Invulnerable: ${DEV.god?'ON':'off'}</button><button class="sb${DEV.inf?' alt':''}" data-dev="inf">Free fuel & warps: ${DEV.inf?'ON':'off'}</button></div>
-    <h4>BODY</h4><div class="devRow">${B('Fully rested','rest')}${B('Make me exhausted (24h)','tired')}${B('Make me delirious (32h)','delir')}</div>
+    <h4>BODY</h4><div class="devRow">${B('Fully rested','rest')}${B('Make me exhausted','tired')}${B('Make me delirious','delir')}</div>
     <h4>HOUSING & BERTHS</h4><div class="devRow">${B('Free Unit 7C lease (30 days)','lease')}${B('Free Bastion berth (30 days)','berth')}${B('Expire all leases & berths','expire')}</div>`}
   if(devTab==='time'){h+=`<p class="note" style="text-align:left">${dateStr(today(),true)} · ${hhmm()} · ${partOfDay()} · clock runs at ×${DEV.speed}</p>
     <h4>JUMP</h4><div class="devRow">${B('+1 hour','t:60')}${B('+6 hours','t:360')}${B('+1 day','t:1440')}${B('+7 days','t:10080')}${B('+30 days','t:43200')}${B('Next 06:00','morning')}${B('Next market day','market')}</div>
@@ -3941,7 +3941,7 @@ function devAct(a){const P=prof,A=act(),[k,...r]=a.split(':');let go=null;
     case 'fillhold':{const n=cargoCap()-cargoUsed();if(n>0){P.cargo.relics=(P.cargo.relics||0)+n;P.cost.relics=P.cost.relics||GOODS.relics.base}break}
     case 'emptyhold':P.cargo={};P.cost={};break;
     case 'god':DEV.god=!DEV.god;break;case 'inf':DEV.inf=!DEV.inf;break;
-    case 'rest':P.woke=P.clock;break;case 'tired':P.woke=P.clock-24*60;break;case 'delir':P.woke=P.clock-32*60;break;
+    case 'rest':P.woke=P.clock;break;case 'tired':P.woke=P.clock-1250*60;break;case 'delir':P.woke=P.clock-1450*60;break;
     case 'lease':P.lease={until:today()+30,deposit:(P.lease&&P.lease.deposit)||LEASE.deposit};break;
     case 'berth':P.berths.push({id:P.nextUid++,site:'bastion',v:'kadb',until:today()+30,fee:0});break;
     case 'expire':if(P.lease)P.lease.until=today()-1;for(const b of P.berths)b.until=today()-1;if(P.locker)P.locker.paid=today()-3;break;
@@ -5077,7 +5077,7 @@ function propAct(a,id){const C=CO();if(!a.startsWith('cxP'))return null;propFix(
     case 'cxPSell':case 'cxPEnd':{const [k,s,rid]=P,r=recOf(k,s,rid);if(!r||!canManage())return false;if(k==='d'&&propOk(r)&&stockUsed(whOf(s))>depCap(s)-DEPOTS[r.t].cap){toast('Empty the depot first: your other storage here can’t hold what is stored',3);return false}
       if(a==='cxPSell'){if(!r.own)return false;const c=Math.round(pxAt(TT(k)[r.t],s).buy*.7);C.cash+=c;coLog('Sold the '+label(k)+' at '+propWhere(k,s,r),c)}else coLog('Gave up the '+label(k)+' at '+propWhere(k,s,r),0);
       bag(k)[s]=bag(k)[s].filter(x=>x!==r);propUnpost(k,s);return true}
-    case 'cxPOff':{const s=P[0];if(!propOk(offOf(s))||!inStation||curSite.id!==s)return false;atOffice=s;comsWhere='Your office · '+siteName(s);panelKind='company';toast('Your office at '+(OFFICE_AT[s]||siteName(s)),2);return true}
+    case 'cxPOff':{const s=P[0];if(!propOk(offOf(s))||!inStation||curSite.id!==s||!SUITES[s])return false;enterSuite(s);return true}
     case 'cxPFac':{const [k,s,i]=P,F=pxAt(FACTS[k],s);if(!F||!F.at.includes(s))return false;const own=i==='b',[d,c]=own?[0,F.buy]:F.rent[+i];if(!pay(c))return false;const f={id:C.nid++,k,site:s,own:own?1:0,until:own?0:today()+d,t:prof.clock};C.facts.push(f);
       coLog((own?'Bought':'Rented')+' a '+F.n.toLowerCase()+' at '+siteName(s),-c);repTrickle(s==='bastion'?'ec':s==='ring'?'rk':'ind',c,4000,'Rented their property');assignFree();toast(F.n+' at '+siteName(s)+(propOk(depOf(s))?'':' · it needs a depot here for its inputs'),3.5);return true}
     case 'cxPRenF':{const [fid,i]=P,f=factOf(fid);if(!f||f.own)return false;const [d,c]=pxAt(FACTS[f.k],f.site).rent[+i];if(!pay(c))return false;f.until=Math.max(f.until,today()-1)+d;coLog('Renewed the '+FACTS[f.k].n.toLowerCase(),-c);return true}
@@ -5551,13 +5551,53 @@ for(const id in TOWERS){const T=TOWERS[id],C=CELL;
     MC:{'.':'#3a4050',L:'#4a4658',X:'#4a4658',Q:'#3e4458',C:'#4a4450',R:'#544a48',O:'#3e4a5a'},
     npc:[{ch:'L',n:hot?3:2}],names:TOWN_NAMES,lines:TOWN_LINES,hangar:'the street',vend:[['twd_'+id,9*CELL,19*CELL+2.3,0]]};
   L.inter=()=>towerInter(id);L.extras=function(darkM){towerExtras(id,darkM)};LEVELS[T.lv]=L}
-function towerGateOk(id){const T=TOWERS[id];if(T.kind==='office')return offsOf('zenith').some(o=>o.b===id&&propOk(o));const b=bldOf(id);return !!b&&b.use==='hq'}
-function towerInter(id){const T=TOWERS[id],C=CELL,out=[{x:18*C,z:28.5*C,r:3.4,label:'Leave · out to the street of Expectation',act:leaveTower}];
+const SUITES={
+  bastion:{kind:'suite',site:'bastion',lv:'ste_bastion',name:'Euclid-Creon Tower',acc:'#9fd0ff',tag:'Your company offices above Bastion Station',lift:[28.5*CELL,23.5*CELL]},
+  ring:{kind:'suite',site:'ring',lv:'ste_ring',name:'Runga Kutta ring offices',acc:'#7dffb0',tag:'Your company offices on the Halvorsen Ring',lift:[30.5*CELL,23.5*CELL]},
+  heights:{kind:'hotel',site:'ring',lv:'ste_heights',hotel:'hvh',name:'Halvorsen Heights',acc:'#ffc890',tag:'Apartments on the Ring · rent by the week or buy',keeper:'Concierge Lidvald',fl:6,lift:[17.5*CELL,23.5*CELL]}};
+const TWR=id=>TOWERS[id]||SUITES[id],STE={in:null};
+const SUITE_NAMES=['Clerk Odelle','Analyst Brin','Courier Tav','Accountant Rhee','Planner Sul','Clerk Imra'],SUITE_LINES=['The quarterly numbers are on your desk.','Freight schedules are posted on the board by the lifts.','Payroll went out this morning. Everyone was paid.','We could use more desks if we keep hiring.','The view from up here is something, isn’t it?'];
+for(const id in SUITES){const T=SUITES[id],acc=parseInt(T.acc.slice(1),16);if(T.kind!=='suite')continue;LEVELS[T.lv]={name:T.name,map:MAP_OFF,skin:'city',HGT:{'.':4,L:9,X:6,Q:4.5,O:5},
+  ROOM:{'.':'Passage',L:T.name+' · lobby',X:'Lift doors',Q:'Lifts',O:'Office floor'},TINT:{'.':[1,1,1],L:[1.08,1.04,1],X:[1.06,1.04,1],Q:[1,1,1.04],O:[1.02,1.04,1.08]},
+  ACC:{'.':acc,L:acc,X:acc,Q:acc,O:acc},
+  LDEF:[[10,23,8.5,0xfff0d8,1.2,16],[18,23,8.5,0xfff0d8,1.3,18],[26,23,8.5,0xfff0d8,1.2,16],[18,15.5,4.2,0xe8f0ff,1,9],[8,5,4.8,0xf0f4ff,1.1,12],[18,5,4.8,0xf0f4ff,1.1,12],[28,5,4.8,0xf0f4ff,1.1,12],[8,10,4.8,0xf0f4ff,1.1,12],[18,10,4.8,0xf0f4ff,1.1,12],[28,10,4.8,0xf0f4ff,1.1,12]],
+  open:{},noCeil:{},base:[.26,.26,.3],spawn:[18*CELL,26.5*CELL],bg:0x0a0f1e,MC:{'.':'#3a4050',L:'#4a4658',X:'#4a4658',Q:'#3e4458',O:'#3e4a5a'},
+  npc:[{ch:'L',n:2}],names:SUITE_NAMES,lines:SUITE_LINES,hangar:'the station',vend:[],inter:()=>towerInter(id),extras:function(darkM){towerExtras(id,darkM)}}}
+function enterSuite(id){const T=SUITES[id],site=T&&T.site;if(fading||!T||!inStation||!curSite||curSite.id!==site)return;if(T.kind==='suite'&&!towerGateOk(id)){toast('Rent an office here in the Property tab of the Coms Hub, and this lift takes you up to it',3.5);return}
+  $('shop').hidden=true;panelPrev=null;fadeTo(()=>{STE.in=id;$('shop').hidden=true;useLevel(T.lv);if(!interiorBuilt)buildInterior();towerRefresh(id);state='inside';inStation=true;
+    pil.pos.set(LV.spawn[0],0,LV.spawn[1]);pil.vel.set(0,0,0);pil.y=pil.vy=pil.gnd=0;pil.yaw=0;pil.head=0;pil.pitch=fpv?0:-.3;pil.room='';
+    $('inLoc').textContent=(T.name+' · '+siteName(site)).toUpperCase();banner(T.name,T.kind==='hotel'?T.tag:(CO()?CO().name+' · ':'')+'your desk is past the gate, in the corner office');$('prompt').style.display='block';$('prompt').innerHTML='Click to look around'})}
+function leaveSuite(){const T=SUITES[STE.in];if(fading||!T)return;fadeTo(()=>{STE.in=null;if(atOffice===T.site)atOffice=null;useLevel(curSite.lv);if(!interiorBuilt)buildInterior();state='inside';inStation=true;$('shop').hidden=true;
+  pil.pos.set(T.lift[0],0,T.lift[1]+2.5);pil.vel.set(0,0,0);pil.y=pil.vy=pil.gnd=0;pil.yaw=pil.head=0;pil.pitch=fpv?0:-.2;pil.room='';
+  $('inLoc').textContent=LV.name.toUpperCase();banner(LV.name,'Back down from your offices · '+clockStr())})}
+for(const id in SUITES){const T=SUITES[id],L=LEVELS[T.site],bi=L.inter,e2=L.extra2;
+  L.inter=()=>bi().concat([{x:T.lift[0],z:T.lift[1],r:3,label:()=>T.kind==='hotel'?'Lift · up to '+T.name+' · apartments to rent or buy':towerGateOk(id)?'Office lift · up to your '+(CO()?CO().name:'company')+' offices':'Office lift · for companies with an office here',act:()=>enterSuite(id)}]);
+  L.extra2=function(d,c){if(e2)e2(d,c);kiosk(T.lift[0],T.lift[1],acc0(T),T.kind==='hotel'?'APARTMENTS':'OFFICES',T.name,0)}}
+function acc0(T){return parseInt(T.acc.slice(1),16)}
+Object.assign(ROOMTYPES,{hvr:{hotel:'hvh',kind:'Ring apartment · a window on Helion',stars:'★★★',rent:[[1,180,'1 night'],[7,1080,'7 nights']],buy:34000,let:170,occ:.8,up:14,cap:45,others:.35},
+  hvp:{hotel:'hvh',kind:'Corner apartment · two rooms, wide windows',stars:'★★★★',rent:[[1,360,'1 night'],[7,2160,'7 nights']],buy:68000,let:330,occ:.72,up:28,cap:70,others:.3}});
+HOTELS.hvh='Halvorsen Heights';HOTEL_TERMS.hvh='Runga Kutta lets these apartments by the night or the week. Buy one outright and the concierge will let it out for you while you are away, for a share of the rent.';
+ROOM_SET.heights=['hvr',601];
+{const T=SUITES.heights,C=CELL;let k=0;
+  for(const c0 of [2,9,21,28])UNITS.push({id:'hvh'+(601+k),type:'hvr',site:'ring',lv:T.lv,name:T.name+' · apartment '+(601+k++),door:{x:(c0+2.5)*C,z:9*C,ax:'z',w:C,h:3.6,side:-1},bed:{x:(c0+3)*C,z:3*C+1.25,ry:0},locker:{x:c0*C+.35,z:5.5*C,ry:Math.PI/2},rects:[[c0*C,3*C,(c0+6)*C,9*C]]});
+  for(const c0 of [2,28])UNITS.push({id:'hvh'+(601+k),type:'hvp',site:'ring',lv:T.lv,name:T.name+' · corner apartment '+(601+k++),door:{x:(c0+2.5)*C,z:11*C,ax:'z',w:C,h:3.6,side:1},bed:{x:(c0+3)*C,z:17*C-1.25,ry:Math.PI},locker:{x:c0*C+.35,z:14.5*C,ry:Math.PI/2},rects:[[c0*C,11*C,(c0+6)*C,17*C]]});
+  VENDORS.twd_heights={site:'ring',style:'corp',col:0xffc890,name:T.name+' · reception',short:T.name.toUpperCase(),tag:T.tag,keeper:T.keeper,hotel:T.hotel};
+  const acc=0xffc890;LEVELS[T.lv]={name:T.name,map:MAP_HOT,skin:'city',HGT:{'.':4,L:9,X:6,Q:4.5,C:4,R:4},
+    ROOM:{'.':'Passage',L:T.name+' · lobby',X:'Lift doors',Q:'Lifts · floor '+T.fl,C:'Floor '+T.fl+' · corridor',R:'Apartment'},
+    TINT:{'.':[1,1,1],L:[1.08,1.04,1],X:[1.06,1.04,1],Q:[1,1,1.04],C:[1.04,1,.98],R:[1.08,1.02,.96]},ACC:{'.':acc,L:acc,X:acc,Q:acc,C:acc,R:acc},
+    LDEF:[[10,23,8.5,0xfff0d8,1.2,16],[18,23,8.5,0xfff0d8,1.3,18],[26,23,8.5,0xfff0d8,1.2,16],[18,15,4.2,0xe8f0ff,1,9],[6,9.5,3.8,0xffe8c8,1,9],[18,9.5,3.8,0xffe8c8,1,9],[30,9.5,3.8,0xffe8c8,1,9],
+      [5,5,3.8,0xfff0d8,1,8],[12,5,3.8,0xfff0d8,1,8],[24,5,3.8,0xfff0d8,1,8],[31,5,3.8,0xfff0d8,1,8],[5,14,3.8,0xfff0d8,1,8],[31,14,3.8,0xfff0d8,1,8]],
+    open:{},noCeil:{},base:[.26,.26,.3],spawn:[18*CELL,26.5*CELL],bg:0x0a0f1e,MC:{'.':'#3a4050',L:'#4a4658',X:'#4a4658',Q:'#3e4458',C:'#4a4450',R:'#544a48'},
+    npc:[{ch:'L',n:2}],names:SUITE_NAMES,lines:['The Ring turns once a day. From the top floor you can watch Helion rise.','Runga Kutta built these for its own officers. Now anyone can buy one.','The concierge lets your apartment out when you are away, if you own it.'],
+    hangar:'the station',vend:[['twd_heights',9*CELL,19*CELL+2.3,0]],inter:()=>towerInter('heights'),extras:function(darkM){towerExtras('heights',darkM)}}}
+function towerGateOk(id){const T=TWR(id);if(T.kind==='suite')return propOk(offOf(T.site));if(T.kind==='office')return offsOf('zenith').some(o=>o.b===id&&propOk(o));const b=bldOf(id);return !!b&&b.use==='hq'}
+function towerInter(id){const T=TWR(id),C=CELL,ste=!!T.site,out=[ste?{x:18*C,z:28.5*C,r:3.4,label:'Lift · back down to '+siteName(T.site),act:leaveSuite}:{x:18*C,z:28.5*C,r:3.4,label:'Leave · out to the street of Expectation',act:leaveTower}];
   if(T.kind==='hotel'){out.push({x:18*C,z:12*C,r:3,mk:'look',label:'Lifts · floor '+T.fl,act:()=>toast('The lift chimes. Floor '+T.fl+': your room is down the corridor, if you have one. Rent or buy at reception.',4)})}
   else{out.push({x:18*C,z:14*C,r:3,label:()=>towerGateOk(id)?'Security gate · it opens for you':'Security gate · '+(T.kind==='office'?'tenants only · lease an office at the desk':bldOf(id)?'let to tenants':'private · this building is for sale'),act:()=>toast(towerGateOk(id)?'Walk on through':'The gate stays shut',2)});
-    out.push({x:28*C,z:4.5*C,r:3.2,label:()=>towerGateOk(id)?'Your desk · run '+(CO()?CO().name:'the company')+' from here':'An empty corner office',act:()=>{if(!towerGateOk(id))return;atOffice='zenith';comsWhere='Your office · '+T.name;openPanel('company')}})}
+    out.push({x:28*C,z:4.5*C,r:3.2,label:()=>towerGateOk(id)?'Your desk · run '+(CO()?CO().name:'the company')+' from here':'An empty corner office',act:()=>{if(!towerGateOk(id))return;atOffice=ste?T.site:'zenith';comsWhere='Your office · '+T.name;openPanel('company')}});
+    out.push({x:26*C,z:10*C,r:3.6,mk:'look',label:'Meeting table',act:()=>{const C2=CO();toast(C2?C2.crew.length+' on the payroll · '+C2.crew.filter(c=>!c.ship&&c.post==='o').length+' working in your offices · company cash '+fmtC(C2.cash)+' cr':'Empty chairs',4)}})}
   return out}
-function towerExtras(id,darkM){const T=TOWERS[id],C=CELL,acc=parseInt(T.acc.slice(1),16),accM=new THREE.MeshBasicMaterial({color:acc});
+function towerExtras(id,darkM){const T=TWR(id),C=CELL,acc=parseInt(T.acc.slice(1),16),accM=new THREE.MeshBasicMaterial({color:acc});
   hangarSlot=new THREE.Group();hangarSlot.visible=false;inScene.add(hangarSlot);
   const add=(geo,m,x,y,z,ry=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.y=ry;inScene.add(o);return o};
   const carpet=new THREE.MeshStandardMaterial({color:T.kind==='hotel'?0x5a2a3a:0x2a3a5a,roughness:.95}),wood=new THREE.MeshStandardMaterial({color:0x4a3020,roughness:.6}),white=new THREE.MeshStandardMaterial({color:0xe8ecf2,roughness:.5});
@@ -5566,7 +5606,7 @@ function towerExtras(id,darkM){const T=TOWERS[id],C=CELL,acc=parseInt(T.acc.slic
   for(const [x,z,ry,w] of [[18*C,-6,0,160],[18*C,36*C,Math.PI,160],[-8,15*C,Math.PI/2,120],[44*C,15*C,-Math.PI/2,120]])add(new THREE.PlaneGeometry(w,40),new THREE.MeshBasicMaterial({map:sky}),x,14,z,ry);
   // lobby: a long carpet to the desk, a directory board and the lift doors
   add(new THREE.BoxGeometry(6,.03,24),carpet,18*C,.02,23.5*C);
-  sign(T.name.toUpperCase(),T.kind==='hotel'?'Reception · rooms by the night, the week, or to buy':T.kind==='office'?'Leasing · suites and floors':'Sales office · the whole building',T.acc,18*C,6.4,19*C+.08,0,9);
+  sign(T.name.toUpperCase(),T.kind==='hotel'?'Reception · rooms by the night, the week, or to buy':T.kind==='suite'?'Company offices · '+siteName(T.site):T.kind==='office'?'Leasing · suites and floors':'Sales office · the whole building',T.acc,18*C,6.4,19*C+.08,0,9);
   {const lm=new THREE.MeshStandardMaterial({color:0xb8c0cc,metalness:.8,roughness:.25}),zs=T.kind==='hotel'?[13.5,16.5]:[15,17.5];for(const [x,ry] of [[15*C+.12,Math.PI/2],[21*C-.12,-Math.PI/2]])for(const z of zs){add(new THREE.BoxGeometry(3.2,3.8,.2),lm,x,1.9,z*C,ry);add(new THREE.BoxGeometry(3.4,.12,.25),accM,x,3.9,z*C,ry)}}
   if(T.kind==='hotel'){
     add(new THREE.BoxGeometry(3,.03,1.6*C),carpet,18*C,.02,9.5*C);for(let c=2;c<34;c+=4)add(new THREE.BoxGeometry(.5,.05,.5),accM,c*C,3.9,9.5*C);
@@ -5585,10 +5625,10 @@ function towerExtras(id,darkM){const T=TOWERS[id],C=CELL,acc=parseInt(T.acc.slic
   addBox(18*C,13*C,3,.1,0,3);const box=boxes[boxes.length-1],st={f:0};
   lvAnim.push((t,dt)=>{const ok=towerGateOk(id),near=Math.hypot(pil.pos.x-18*C,pil.pos.z-13*C)<5;st.f+=(((ok&&near)?1:0)-st.f)*Math.min(1,(dt||.016)*5);pa.position.x=18*C-1.5-st.f*2.8;pb.position.x=18*C+1.5+st.f*2.8;box.h=st.f>.6?0:3})}
 const TWN={in:null};
-function towerRefresh(id){const T=TOWERS[id],C=CO(),X=LEVELS[T.lv].twn;if(T.kind==='hotel'||!X)return;for(const o of X.orbs)inScene.remove(o);X.orbs=[];
+function towerRefresh(id){const T=TWR(id),C=CO(),X=LEVELS[T.lv].twn;if(T.kind==='hotel'||!X)return;for(const o of X.orbs)inScene.remove(o);X.orbs=[];
   if(X.name){const g=X.name.image.getContext('2d');g.clearRect(0,0,1024,192);g.fillStyle='rgba(6,9,20,.85)';g.fillRect(0,0,1024,192);g.textAlign='center';const ok=towerGateOk(id);
     g.fillStyle=ok?'#7dffb0':'#8a94a8';g.font='700 64px Syncopate,sans-serif';g.fillText(ok?C.name.toUpperCase():T.kind==='office'?'OFFICE FLOOR · TENANTS ONLY':'PRIVATE FLOOR',512,96,980);g.fillStyle='#dfe6f2';g.font='600 34px "Chakra Petch",sans-serif';
-    g.fillText(ok?(T.kind==='office'?offsOf('zenith').filter(o=>o.b===id&&propOk(o)).length+' office lease'+(offsOf('zenith').filter(o=>o.b===id&&propOk(o)).length>1?'s':'')+' in '+T.name:'Headquarters · '+T.name):T.name,512,160,980);X.name.needsUpdate=true}
+    g.fillText(ok?(T.kind==='suite'?'Offices · '+T.name:T.kind==='office'?offsOf('zenith').filter(o=>o.b===id&&propOk(o)).length+' office lease'+(offsOf('zenith').filter(o=>o.b===id&&propOk(o)).length>1?'s':'')+' in '+T.name:'Headquarters · '+T.name):T.name,512,160,980);X.name.needsUpdate=true}
   if(!towerGateOk(id)||!C)return;const n=Math.min(X.desks.length,C.crew.filter(c=>!c.ship&&c.role!=='builder').length);
   for(let i=0;i<n;i++){const [x,z]=X.desks[i],b=makeOrbBot([0x8a93a6,0xc0c6d2,0x5a6070,0xd8c8b0][i%4],[0x7fd8ff,0x7dffb0,0xffc46b][i%3]);b.scale.setScalar(.7);b.position.set(x,.9,z);b.rotation.y=Math.PI;inScene.add(b);X.orbs.push(b)}}
 function enterTower(id){if(fading)return;const T=TOWERS[id];scanBox.hidden=true;SCAN.on=false;fadeTo(()=>{const W=SURF.w;TWN.in=id;gunShow(false);if(W.bot)W.bot.visible=W.botSh.visible=false;
@@ -5818,12 +5858,13 @@ function mktBody(){mktInit();const M=MK(),P=PP(),L=P.laws,C=CO(),tp=M.tp;
 // where the player is standing, if they have an office there
 function hereOffice(){const C=CO();if(!C)return null;
   if(TWN.in&&towerGateOk(TWN.in))return 'zenith';
+  if(STE.in&&towerGateOk(STE.in))return SUITES[STE.in].site;
   const s=curSite&&curSite.id;if(!s)return null;
   if(s==='zenith'){if(!(inStation||state==='walk'||state==='inside'||panelPrev==='walk'||panelPrev==='inside'))return null;return offsOf('zenith').some(o=>propOk(o)&&!o.b)||hqOf('zenith')?'zenith':null}
-  return inStation&&(propOk(offOf(s))||hqOf(s))?s:null}
+  return null}
 function officeLockNote(){if(!bigCo()||canManage())return '';const offs=PROP_AT.filter(s=>propOk(offOf(s))||hqOf(s));
   const where=offs.map(s=>s==='zenith'?(offsOf('zenith').filter(o=>propOk(o)&&o.b&&TOWERS[o.b]).map(o=>TOWERS[o.b].name+' in Expectation').concat(hqOf('zenith')?['your headquarters building in Expectation']:[]).concat(offsOf('zenith').some(o=>propOk(o)&&!o.b)?['Zenith Skyport']:[]).join(', ')):siteName(s));
-  return '<p class="note" style="text-align:left;color:#ffd27a">With '+CO().crew.length+' staff (over '+SMALL_STAFF+'), letting people go and selling property are done from one of your offices. '+(offs.length?'Yours: '+where.join('; ')+'. At a station, use <b>Go up to your office</b> on its card in the Property tab of the Coms Hub, or <b>Open company office</b> while you are docked there; in Expectation, walk to your desk in the tower.':'You have no office: rent one in the Property tab of a Coms Hub, or in an office tower in Expectation.')+'</p>'}
+  return '<p class="note" style="text-align:left;color:#ffd27a">With '+CO().crew.length+' staff (over '+SMALL_STAFF+'), letting people go and selling property are done from one of your offices. '+(offs.length?'Yours: '+where.join('; ')+'. At Bastion or the Halvorsen Ring, take the <b>office lift</b> on the station floor (or <b>Go up to your office</b> on its card in the Property tab) and walk to your desk in the corner office; in Expectation, walk to your desk in the tower.':'You have no office: rent one in the Property tab of a Coms Hub, or in an office tower in Expectation.')+'</p>'}
 // a fault in the economy or company sim must never freeze flying and the HUD
 var simErrSeen;function simErr(e){simErrSeen=(simErrSeen||0)+1;if(simErrSeen<=3)console.error('Eclipse simulation error',e)}
 setTimeout(()=>artReady('suit.js','ART_SUIT'),1200);
@@ -5877,7 +5918,7 @@ function footStep(dt){const W=SURF.w,D=W.def;
     if(t>=1){for(const s of engGlows)s.scale.setScalar(.01);sfxNoise(.2,160,.35);stepOut()}return}
   if(keys.ArrowLeft)pil.yaw+=2.2*dt;if(keys.ArrowRight)pil.yaw-=2.2*dt;
   let mx=0,mz=0;if(keys.KeyW||keys.ArrowUp)mz-=1;if(keys.KeyS||keys.ArrowDown)mz+=1;if(keys.KeyA)mx-=1;if(keys.KeyD)mx+=1;mx+=inMove.x;mz+=inMove.y;const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}
-  const onG=pil.y<=pil.gnd+.02,sy=Math.sin(pil.yaw),cy=Math.cos(pil.yaw),wade=!D.ice&&!D.dry&&pil.gnd<-.15,spd=(keys.ShiftLeft||keys.ShiftRight?15:7.5)*(wade?.5:1),k=1-Math.exp(-(onG?11:2.2)*dt);
+  const onG=pil.y<=pil.gnd+.02,sy=Math.sin(pil.yaw),cy=Math.cos(pil.yaw),wade=!D.ice&&!D.dry&&pil.gnd<-.15,spd=(keys.ShiftLeft||keys.ShiftRight?22:8.5)*(wade?.5:1),k=1-Math.exp(-(onG?11:2.2)*dt);
   pil.vel.x=lerp(pil.vel.x,(sy*mz+cy*mx)*spd,k);pil.vel.z=lerp(pil.vel.z,(cy*mz-sy*mx)*spd,k);
   if((keys.Space||touchBtn.jp)&&onG&&pil.vy<=0){pil.vy=9.4;tone(300,420,.08,'sine',.025)}
   pil.vy-=(D.g||24)*dt;pil.y+=pil.vy*dt;
