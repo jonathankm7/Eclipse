@@ -3275,9 +3275,41 @@ function crewTable(){const C=CO();if(!C.crew.length)return '<p class="note" styl
     const at=s?s.name:c.role==='builder'?(rs?'Aboard '+rs.name:'At '+siteName(c.at||'zenith')):c.post?postName(c.post):'Unassigned';return `<div class="crewRow"><div><b>${c.name}</b><small>${ROLES[c.role].n}</small></div><div>${skillStars(c.skill)} · ${c.wage} cr a day<small>${at}</small></div>${sbtn(sea?'At sea':!canManage()?'Let go':'Let go · '+c.wage*3+' cr','cxFire',c.id,sea||C.cash<c.wage*3||!canManage())}</div>`}).join('')+'</div>'}
 function fleetCards(filter){const C=CO(),list=C.ships.filter(filter||(()=>true));if(!list.length)return '<p class="note" style="text-align:left">No freighters. Buy one at Amor Shipyards (Expectation, Runga Kutta), Runga Kutta Yards (Bastion) or Runga Kutta Yards (the Ring).</p>';
   return '<div class="grid">'+list.map(s=>{const F=FREIGHTERS[s.type],need=crewNeed(s),nk=Object.keys(need),crew=shipCrew(s);let btn='';
-    if(!atSea(s)){btn=sbtn(nk.length?'Auto-assign crew':'Crew complete','cxAuto',s.id,!nk.length,!!nk.length)+' '+sbtn('Release crew','cxRel',s.id,!crew.length);
+    if(!atSea(s)){btn=sbtn(nk.length?'Auto-assign crew':'Crew complete','cxAuto',s.id,!nk.length,!!nk.length)+' '+sbtn(crewSel===s.id?'Done with crew':'Choose crew','cxCrew',s.id,false,crewSel===s.id)+' '+sbtn('Release crew','cxRel',s.id,!crew.length);
       if(!nk.length)btn+='<div style="margin-top:6px">'+HUBS.filter(x=>x.id!==s.site).map(x=>{const fu=fuelNeed(s,x.id);return sbtn('Reposition to '+x.name+' · fuel '+fu,'cxFerry',s.id+'|'+x.id,s.fuel<fu)}).join(' ')+'</div>'}
-    return `<div class="it${atSea(s)?'':' own'}"><h3>${s.name} · ${F.name}</h3><p>${F.cls} · hold ${fmtC(F.cap)} · ${fStatus(s)}<br>Crew ${crew.length}/${Object.values(F.crew).reduce((a,b)=>a+b,0)}${nk.length?' · <span style="color:#ff8a6b">needs '+nk.map(r=>need[r]+' '+ROLES[r].n.toLowerCase()+(need[r]>1?'s':'')).join(', ')+'</span>':' · avg skill '+crewSkill(s).toFixed(1)}${s.runs?' · '+s.runs+' runs':''} · fuel ${Math.floor(s.fuel||0)}/${FTANK[s.type]}</p>${btn}</div>`}).join('')+'</div>'}
+    return `<div class="it${atSea(s)?'':' own'}"><h3>${s.name} · ${F.name}</h3><p>${F.cls} · hold ${fmtC(F.cap)} · ${fStatus(s)}<br>Crew ${crew.length}/${Object.values(F.crew).reduce((a,b)=>a+b,0)}${nk.length?' · <span style="color:#ff8a6b">needs '+nk.map(r=>need[r]+' '+ROLES[r].n.toLowerCase()+(need[r]>1?'s':'')).join(', ')+'</span>':' · avg skill '+crewSkill(s).toFixed(1)}${s.runs?' · '+s.runs+' runs':''} · fuel ${Math.floor(s.fuel||0)}/${FTANK[s.type]}</p>${btn}${crewSel===s.id&&!atSea(s)?crewEditor(s):''}</div>`}).join('')+'</div>'}
+let crewSel=null;
+// pick each freighter's crew by name: who is aboard, and who could fill each open berth
+function crewEditor(s){const C=CO(),F=FREIGHTERS[s.type],crew=shipCrew(s),RO=Object.keys(F.crew);
+  let h='<div style="margin-top:8px;border-top:1px solid #ffffff22;padding-top:6px">';
+  for(const r of RO){const on=crew.filter(c=>c.role===r),open=F.crew[r]-on.length;
+    h+='<p style="margin:6px 0 2px"><b>'+ROLES[r].n+'s</b> · '+on.length+' of '+F.crew[r]+'</p>';
+    for(const c of on)h+='<div class="crewRow"><div><b>'+c.name+'</b></div><div>'+skillStars(c.skill)+' · '+c.wage+' cr a day</div>'+sbtn('Take off','cxCrewOff',c.id)+'</div>';
+    const pool=C.crew.filter(c=>c.role===r&&!c.ship&&c.role!=='builder').sort((a,b)=>b.skill-a.skill);
+    if(open>0)h+=pool.length?pool.slice(0,8).map(c=>'<div class="crewRow"><div><b>'+c.name+'</b><small>'+(c.post?postName(c.post):'Unassigned')+'</small></div><div>'+skillStars(c.skill)+' · '+c.wage+' cr a day</div>'+sbtn('Put aboard','cxCrewOn',s.id+'|'+c.id,false,true)+'</div>').join('')+(pool.length>8?'<p class="note" style="text-align:left;margin:2px 0">and '+(pool.length-8)+' more, best shown first</p>':'')
+      :'<p class="note" style="text-align:left;margin:2px 0">No free '+ROLES[r].n.toLowerCase()+'s on the payroll · hire one at a Labour Exchange</p>'}
+  return h+'</div>'}
+// your own ship's hold: what is aboard, and moving it to and from the depot and freighters where you are docked
+const hereSite=()=>inStation&&curSite&&!SURF.on?curSite.id:null;
+function holdDest(d,site){if(d==='d'){if(isP(site)||!(depCap(site)>0))return null;return {b:whOf(site),room:whRoom(site),n:'the '+siteName(site)+' depot'}}
+  const s=fShip(d);if(!s||s.site!==site||atSea(s)||s.spec==='ships')return null;return {b:holdOf(s),room:holdRoom(s),n:s.name}}
+function myHoldBody(){const C=CO(),P=prof,site=hereSite(),A=act(),room=cargoCap()-cargoUsed();
+  const dests=[];if(site){if(!isP(site)&&depCap(site)>0)dests.push({id:'d',n:'Depot',b:whOf(site),room:whRoom(site),cap:depCap(site)});for(const s of C.ships)if(s.site===site&&!atSea(s)&&s.spec!=='ships')dests.push({id:String(s.id),n:s.name,b:holdOf(s),room:holdRoom(s),cap:FREIGHTERS[s.type].cap})}
+  let B='<h4>'+shipLabel(A).toUpperCase()+' · HOLD '+cargoUsed()+' / '+cargoCap()+'</h4>';
+  B+='<p class="note" style="text-align:left">'+(site?'Docked at '+siteName(site)+'. '+(dests.length?'Move goods between your own ship and '+dests.map(d=>d.id==='d'?'your company depot':d.n).join(', ')+'. Moving goods is free and keeps what you paid for them.':'You have no company depot here and no freighter in dock, so there is nowhere to move goods to. Rent a depot in the Property tab.'):'You are not docked. Dock at a station to move goods to your company depot or a freighter there.')+'</p>';
+  const ids=GOOD_IDS.filter(g=>(P.cargo[g]||0)>0||dests.some(d=>stockQ(d.b,g)>0));
+  if(!ids.length&&!P.jobs.length)return B+'<p class="note">Your hold is empty'+(dests.length?' and so are the depot and freighters here':'')+'.</p>';
+  const mv=(a,d,g,q,lbl,dis)=>sbtn(lbl,a,d+'|'+g+'|'+q,dis);
+  B+='<div style="overflow-x:auto"><table class="mk"><tr><th>Good</th><th>Your hold</th>'+dests.map(d=>'<th>'+d.n+'<small>'+fmtC(stockUsed(d.b))+' / '+fmtC(d.cap)+'</small></th>').join('')+'</tr>';
+  for(const g of ids){const have=P.cargo[g]||0;
+    B+='<tr><td style="text-align:left"><b>'+GOODS[g].name+'</b></td><td>'+(have||'·')+(have&&P.cost[g]?'<small>paid '+fmtC(P.cost[g])+'</small>':'')+'</td>';
+    for(const d of dests){const q=stockQ(d.b,g),fit=fitQ(g,d.room);
+      B+='<td>'+(q||'·')+'<br>'+(have?mv('cxHoldOut',d.id,g,1,'→ 1',!fit)+mv('cxHoldOut',d.id,g,'all','→ All',!fit):'')+(q?mv('cxHoldIn',d.id,g,1,'← 1',room<=0)+mv('cxHoldIn',d.id,g,'all','← All',room<=0):'')+'</td>'}
+    B+='</tr>'}
+  B+='</table></div>';
+  if(dests.length)B+='<p class="note" style="text-align:left">→ moves goods out of your ship, ← takes them aboard.</p>';
+  if(P.jobs.length)B+='<p class="note" style="text-align:left">Also aboard, for delivery jobs (they stay with you): '+P.jobs.map(j=>j.name+' · '+j.units+' units to '+siteName(j.to)).join(', ')+'</p>';
+  return B}
 function charterBody(v){const K=CORPS[v.charter],C=CO();let B=`<h4>${K.name.toUpperCase()} · CORPORATE CHARTERS</h4><p class="note" style="text-align:left">${K.pitch} Delivering charters raises your standing with ${K.name}. Charters are for registered companies with crewed freighters. Pick a load, assign an idle freighter at the loading hub, and it flies the run on its own. Pay lands in your treasury on delivery. New charters are posted every morning.</p>`;
   if(!C)return B+noCoNote();
   const offers=charterOffers(v.charter);B+=treasuryRow()+'<div class="grid">';
@@ -3318,6 +3350,13 @@ function coAct(a,id){const P=prof,C=CO();
     case 'cxAuto':{const s=fShip(id);if(!s||atSea(s))return false;const need=crewNeed(s);let n=0;
       for(const r in need)for(let k=0;k<need[r];k++){const c=C.crew.filter(x=>x.role===r&&!x.ship).sort((a,b)=>b.skill-a.skill)[0];if(c){c.ship=s.id;n++}}
       if(!n){toast('No free crew in those roles · hire at a labour exchange',3);return false}toast(n+' crew assigned to '+s.name+(crewReady(s)?' · ready to fly':''),2.5);return true}
+    case 'cxCrew':crewSel=crewSel===+id?null:+id;return true;
+    case 'cxCrewOn':{const [si,ci]=String(id).split('|'),s=fShip(si),c=C.crew.find(x=>x.id===+ci);if(!s||!c||atSea(s)||c.ship||c.role==='builder')return false;if(!crewNeed(s)[c.role]){toast(s.name+' already has every '+ROLES[c.role].n.toLowerCase()+' it needs',2.5);return false}if(c.post)c.post=null;c.ship=s.id;toast(c.name+' joins the crew of '+s.name,2);return true}
+    case 'cxCrewOff':{const c=C.crew.find(x=>x.id===+id),s=c&&c.ship&&fShip(c.ship);if(!c||!s||atSea(s))return false;c.ship=null;toast(c.name+' leaves '+s.name+' · still on the payroll',2);return true}
+    case 'cxHoldOut':{const [d,g,qs]=String(id).split('|'),site=hereSite(),T=site&&holdDest(d,site),have=P.cargo[g]||0;if(!T||!have)return false;const q=Math.min(qs==='all'?have:+qs,have,fitQ(g,T.room));if(q<=0){toast('No room in '+T.n,2);return false}
+      stockPut(T.b,g,q,P.cost[g]||priceAt(site,g,'buy'));P.cargo[g]-=q;if(!P.cargo[g]){delete P.cargo[g];delete P.cost[g]}toast(q+' '+GOODS[g].name+' moved to '+T.n,2);return true}
+    case 'cxHoldIn':{const [d,g,qs]=String(id).split('|'),site=hereSite(),T=site&&holdDest(d,site),q0=T?stockQ(T.b,g):0;if(!q0)return false;const q=Math.min(qs==='all'?q0:+qs,q0,cargoCap()-cargoUsed());if(q<=0){toast('Your hold is full',2);return false}
+      const c=stockTake(T.b,g,q),h=P.cargo[g]||0;P.cost[g]=((P.cost[g]||0)*h+c*q)/(h+q);P.cargo[g]=h+q;toast(q+' '+GOODS[g].name+' taken aboard your ship',2);return true}
     case 'cxRel':{const s=fShip(id);if(!s||atSea(s))return false;for(const c of shipCrew(s))c.ship=null;return true}
     case 'cxFerry':{const [sid,to,h]=id.split('|'),s=fShip(sid);if(!s||atSea(s)||!crewReady(s)||to===s.site)return false;if(!startLeg(s,to,null,!!h))return false;
       coLog(s.name+' repositioning to '+siteName(to),0);toast(s.name+' is on its way to '+siteName(to),2.5);if(h)helmGo(s);return true}
@@ -3567,12 +3606,13 @@ function helmArrive(){if(isP(legOf(HELM).to)){const n=pOf(legOf(HELM).to);endHel
 function openComs(where){comsWhere=where;atOffice=null;openPanel('coms')}
 function shipList(){return '<table class="mk"><tr><th>Ship</th><th>Where</th><th>Fuel</th></tr>'+prof.fleet.map(e=>{const b=berthOf(e);return `<tr><td>${shipLabel(e)}</td><td style="text-align:left">${!b?'Active · '+(inStation?'on your pad at '+curSite.name:'flying'):inTransit(e)?'Hegemony ferry to '+siteName(b.site)+' · arrives '+dayStr(Math.floor(e.arrive/1440)):siteName(b.site)+' · '+vendorName(b.v)+(berthOk(b)?'':' · berth lapsed')}</td><td>${Math.floor(e.fuel)}/${fuelCap(e.type)}</td></tr>`}).join('')+'</table>'}
 function comsBody(){const C=CO();if(C)fixCo();
-  let B='<div class="devTabs">'+[['co','Company'],['fleet','Fleet'],['market','Depots and trading'],['orders','Load, launch and routes'],['mining','Mines and sites'],['prop','Property'],['prices','Prices'],['eco','Economy'],['queues','Dock queues'],['exch','Regal Exchange']].map(([k,l])=>sbtn(l,'cxTab',k,false,comsTab===k)).join(' ')+'</div>';
+  let B='<div class="devTabs">'+[['co','Company'],['hold','Your ship’s hold'],['fleet','Fleet'],['market','Depots and trading'],['orders','Load, launch and routes'],['mining','Mines and sites'],['prop','Property'],['prices','Prices'],['eco','Economy'],['queues','Dock queues'],['exch','Regal Exchange']].map(([k,l])=>sbtn(l,'cxTab',k,false,comsTab===k)).join(' ')+'</div>';
   if(comsTab==='prices')return B+pricesBody();
   if(comsTab==='queues')return B+queuesBody();
   if(comsTab==='eco')return B+ecoBody();if(comsTab==='exch')return B+mktBody();
   if(!C)return B+'<h4>YOUR SHIPS</h4>'+shipList()+noCoNote();
   if(comsTab==='co')return B+companyBody();
+  if(comsTab==='hold')return B+myHoldBody();
   if(comsTab==='market')return B+marketBody();
   if(comsTab==='orders')return B+ordersBody();
   if(comsTab==='mining')return B+mineBody();
@@ -3580,7 +3620,7 @@ function comsBody(){const C=CO();if(C)fixCo();
   B+=treasuryRow()+'<h4>FREIGHTERS · '+C.ships.length+'</h4>';
   if(!C.ships.length)B+='<p class="note" style="text-align:left">No freighters yet. Buy one at Amor Shipyards (Expectation, Runga Kutta), Runga Kutta Yards (Bastion) or Runga Kutta Yards (the Ring).</p>';
   else B+='<table class="mk"><tr><th>Freighter</th><th>Status</th><th>Fuel</th><th>Cargo</th><th></th></tr>'+C.ships.map(s=>{const F=FREIGHTERS[s.type],st=legState(s);
-    return `<tr><td style="text-align:left"><b>${s.name}</b><br><span style="opacity:.7">${F.name} · crew ${shipCrew(s).length}/${Object.values(F.crew).reduce((a,b)=>a+b,0)}</span></td><td style="text-align:left">${fStatus(s)}</td><td>${Math.floor(s.fuel)}/${FTANK[s.type]}</td><td style="white-space:normal">${cargoStr(s)}</td><td>${sbtn(st==='idle'?'Load and launch':'Details','cxPick',s.id,false,st==='idle')} ${sbtn('Track','cxTrack',s.id,st==='unloading'||st==='helm')}</td></tr>`}).join('')+'</table>'+
+    return `<tr><td style="text-align:left"><b>${s.name}</b><br><span style="opacity:.7">${F.name} · crew ${shipCrew(s).length}/${Object.values(F.crew).reduce((a,b)=>a+b,0)}</span></td><td style="text-align:left">${fStatus(s)}</td><td>${Math.floor(s.fuel)}/${FTANK[s.type]}</td><td style="white-space:normal">${cargoStr(s)}</td><td>${sbtn(st==='idle'?'Load and launch':'Details','cxPick',s.id,false,st==='idle')} ${sbtn('Track','cxTrack',s.id,st==='unloading'||st==='helm')} ${sbtn(crewSel===s.id?'Done with crew':'Crew','cxCrew',s.id,atSea(s),crewSel===s.id)}</td></tr>`+(crewSel===s.id&&!atSea(s)?'<tr><td colspan="5" style="text-align:left;white-space:normal"><b>Crew of '+s.name+'</b> · '+(Object.keys(crewNeed(s)).length?'needs '+Object.entries(crewNeed(s)).map(([r,n])=>n+' '+ROLES[r].n.toLowerCase()).join(', '):'crew complete')+' '+sbtn('Auto-assign the rest','cxAuto',s.id,!Object.keys(crewNeed(s)).length)+crewEditor(s)+'</td></tr>':'')}).join('')+'</table>'+
     '<p class="note" style="text-align:left">The galaxy map (M) shows every route and arrival time. “Track” makes a freighter your flight target so you can fly out and escort it. Fly within 120 m of one under way and press U to dock aboard and take the helm.</p>';
   return B+'<h4>YOUR SHIPS</h4>'+shipList()}
 const cargoStr=s=>[s.job&&!s.job.trade?fmtC(s.job.units)+' '+GOODS[s.job.good].name+' (charter)':'',stockStr(holdOf(s)),hullCount(hullsOn(s))].filter(Boolean).join(', ')||'Empty';
@@ -5704,7 +5744,7 @@ function routeBody(s){const R=s.route||[];
 // ---------- the company menu (K), from anywhere ----------
 let panelPrev=null;
 function openCompany(){if(fading)return;const C=CO();if(!C){toast('You have no company yet · incorporate at the Registry of Companies in Zenith Skyport',3.5);return}
-  if(!(state==='fly'||state==='surf'||state==='walk'||state==='inside'))return;comsWhere=C.name+' · company';if(!['co','fleet','market','orders','mining','prop','prices','eco','queues','exch'].includes(comsTab))comsTab='co';openPanel('coms')}
+  if(!(state==='fly'||state==='surf'||state==='walk'||state==='inside'))return;comsWhere=C.name+' · company';if(!['co','hold','fleet','market','orders','mining','prop','prices','eco','queues','exch'].includes(comsTab))comsTab='co';openPanel('coms')}
 // shops trade through the company depot at that hub
 const vDepot=v=>{const C=CO();return C&&!isP(v.site)&&depCap(v.site)>0?whOf(v.site):null};
 // what the company holds, hub by hub
