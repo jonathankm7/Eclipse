@@ -3241,7 +3241,7 @@ function settleCo(){const C=CO();if(!C)return;
   if(!coFixed){coFixed=true;fixCo();propFix()}
   for(const s of C.ships){const L=legOf(s);if(!L||L.helm)continue;
     if(!L.dockAt&&prof.clock>=L.arrive)L.dockAt=queueEta(L.to,L.arrive,s);
-    if(L.dockAt&&prof.clock>=L.dockAt)completeLeg(s)}
+    if(L.dockAt&&prof.clock>=L.dockAt)try{completeLeg(s)}catch(e){simErr(e)}}
   settleMines();settleFacts();if(C.payDay===undefined)C.payDay=today();
   while(C.payDay<today()){C.payDay++;propFix();propDaily(C.payDay);const cost=coDaily();if(!cost)continue;C.cash-=cost;coLog('Wages and dock fees',-cost);
     if(C.cash<0){C.unpaid=(C.unpaid||0)+1;toast(C.name+' is '+fmtC(-C.cash)+' cr in debt · deposit funds or the crew will walk',4);
@@ -3488,7 +3488,7 @@ function completeLeg(s,early){const C=CO(),L=legOf(s);
       coLog(s.name+' unloaded at the '+siteName(to)+' warehouse'+(left?' · '+fmtC(left)+' units stayed aboard, warehouse full':''),0);
       toast(s.name+' unloaded at '+siteName(to)+(left?' · warehouse full, '+fmtC(left)+' units still aboard':''),4)}
     else toast(s.name+' has docked at '+siteName(to)+' with its cargo aboard',3)}
-  else if(s.job){const j=s.job,eng=Math.max(1,...shipCrew(s).filter(c=>c.role==='engineer').map(c=>c.skill)),inc=!early&&Math.random()<.14-.025*eng,bonus=early?.1:0,pay=Math.round(j.pay*(inc?.7:1)*(1+bonus+.03*(crewSkill(s)-3)));
+  else if(s.job){const j=s.job,eng=Math.max(1,...shipCrew(s).filter(c=>c.role==='engineer').map(c=>c.skill)),inc=!early&&Math.random()<.14-.025*eng,bonus=early?.1:0;let pay=Math.round(j.pay*(inc?.7:1)*(1+bonus+.03*(crewSkill(s)-3)));
     pay-=polShipTax(pay);C.cash+=pay;C.earned=(C.earned||0)+pay;if(j.corp&&CORPS[j.corp])repAdd(CORPS[j.corp].fac,inc?1:3,'Delivered a charter for them',true);coLog(s.name+' delivered '+fmtC(j.units)+' '+GOODS[j.good].name+' to '+siteName(j.to)+(inc?' · cargo damaged in transit':early?' · early-delivery bonus':''),pay);
     toast(C.name+' · '+s.name+' delivered to '+siteName(j.to)+' · +'+fmtC(pay)+' cr'+(inc?' (damaged cargo)':early?' (early bonus)':''),4)}
   else toast(s.name+' has docked at '+siteName(L.to),3);
@@ -5817,6 +5817,8 @@ function hereOffice(){const C=CO();if(!C)return null;
 function officeLockNote(){if(!bigCo()||canManage())return '';const offs=PROP_AT.filter(s=>propOk(offOf(s))||hqOf(s));
   const where=offs.map(s=>s==='zenith'?(offsOf('zenith').filter(o=>propOk(o)&&o.b&&TOWERS[o.b]).map(o=>TOWERS[o.b].name+' in Expectation').concat(hqOf('zenith')?['your headquarters building in Expectation']:[]).concat(offsOf('zenith').some(o=>propOk(o)&&!o.b)?['Zenith Skyport']:[]).join(', ')):siteName(s));
   return '<p class="note" style="text-align:left;color:#ffd27a">With '+CO().crew.length+' staff (over '+SMALL_STAFF+'), letting people go and selling property are done from one of your offices. '+(offs.length?'Yours: '+where.join('; ')+'. At a station, use <b>Go up to your office</b> on its card in the Property tab of the Coms Hub, or <b>Open company office</b> while you are docked there; in Expectation, walk to your desk in the tower.':'You have no office: rent one in the Property tab of a Coms Hub, or in an office tower in Expectation.')+'</p>'}
+// a fault in the economy or company sim must never freeze flying and the HUD
+var simErrSeen;function simErr(e){simErrSeen=(simErrSeen||0)+1;if(simErrSeen<=3)console.error('Eclipse simulation error',e)}
 setTimeout(()=>artReady('suit.js','ART_SUIT'),1200);
 /* ---------- on foot: set the ship down, step out, look around, climb back in ---------- */
 const FOOT={hp:100,hurtT:0,cd:0,t:0,p0:new V3(),p1:new V3(),q0:new THREE.Quaternion(),q1:new THREE.Quaternion(),act:null,acts:[],pool:[],got:new Set(),mm:null,legs:null};
@@ -6000,7 +6002,7 @@ let last=performance.now(),saveT=0;
 function loop(now){
   requestAnimationFrame(loop);
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(flying()||onFoot()||state==='inside'||state==='landed'||state==='dead'){prof.clock+=dt*DEV.speed;settleUnits();settleEco();settleCo();settlePol();if((saveT+=dt)>6){saveT=0;save()}}
+  if(flying()||onFoot()||state==='inside'||state==='landed'||state==='dead'){prof.clock+=dt*DEV.speed;for(const f of [settleUnits,settleEco,settleCo,settlePol])try{f()}catch(e){simErr(e)}if((saveT+=dt)>6){saveT=0;save()}}
   if(inStation){
     if(state==='inside'){worldTime+=dt;updateInside(dt)}
     else if(state==='shop'&&forceMat)forceMat.map.offset.y-=dt*.15;
