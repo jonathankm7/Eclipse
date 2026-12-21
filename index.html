@@ -3366,6 +3366,7 @@ function settleCo(){const C=CO();if(!C)return;
     if(L.dockAt&&prof.clock>=L.dockAt)try{completeLeg(s)}catch(e){simErr(e)}}
   settleMines();settleFacts();if(C.payDay===undefined)C.payDay=today();
   while(C.payDay<today()){C.payDay++;propFix();propDaily(C.payDay);const cost=coDaily();if(!cost)continue;C.cash-=cost;coLog('Wages and dock fees',-cost);
+    if(C.cash<0&&prof.credits>0){const n=Math.min(-C.cash,Math.floor(prof.credits));if(n>0){prof.credits-=n;C.cash+=n;coLog('Owner covered payroll from personal credits',n);if(C.cash>=0)toast('Payroll was short · '+fmtC(n)+' cr came out of your own credits',3.5)}}
     if(C.cash<0){C.unpaid=(C.unpaid||0)+1;toast(C.name+' is '+fmtC(-C.cash)+' cr in debt · deposit funds or the crew will walk',4);
       if(C.unpaid>=3){const gone=C.crew.filter(c=>{const s=c.ship&&fShip(c.ship);return !(s&&atSea(s))});C.crew=C.crew.filter(c=>!gone.includes(c));if(gone.length){coLog(gone.length+' crew quit over unpaid wages',0);toast(gone.length+' crew quit '+C.name+' over unpaid wages',4)}C.unpaid=0}}
     else C.unpaid=0}
