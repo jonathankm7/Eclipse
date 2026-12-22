@@ -182,7 +182,7 @@ How your military works (built):
 How headquarters and automation work (built):
 
 - **Setting up:** own a whole building in Expectation (from 750,000 cr), use it as headquarters, and fit out a management floor for 150,000 cr. The floor is a real place: take the lift from the building's lobby. It has an operations table and six executive offices. Letting or selling the building stops the departments.
-- **Executives** are hired at the megacorporations' headquarters desks: Euclid-Creon on Bastion Station, Runga Kutta on the Halvorsen Ring, Dirac Sun at the Expectation Skyport. Four names each, new every week, one to five stars. They cost about 1,000 to 3,200 cr a day and fifteen days' pay to sign. Taking one lowers standing with that corporation, and the game counts them for update 7.
+- **Executives** are hired at the megacorporations' headquarters desks: Euclid-Creon on Bastion Station, Runga Kutta on the Halvorsen Ring, Dirac Sun at the Expectation Skyport. Six names each, new every week, one to five stars. Shipping, Supply and Exports can each have up to eight executives: every one adds freighters the department can lead (4 to 14 depending on skill), and the team works at its average skill. They cost about 1,000 to 3,200 cr a day and fifteen days' pay to sign. Taking one lowers standing with that corporation, and the game counts them for update 7.
 
 | Department | What it does |
 |---|---|
