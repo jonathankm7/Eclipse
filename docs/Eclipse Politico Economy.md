@@ -137,7 +137,7 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 |---|---|---|
 | 1 | Quick fixes | More politicians. Property let out pays back in about 70 days; property managers raise rents. The old business manager becomes the accountant. *(Built.)* |
 | 2 | The Kull attack | Biological raiders and a huge capital ship, raids on shipping lines and then outposts and mines, effects on prices, a deadly Char system, and the Grand Tellurian Fleet's two divisions at Helion/Regal and Amor/Expectation. *(Built.)* |
-| 3 | Your military | Combat ships, soldiers, lane patrols, hired security, stationary defense platforms, and insurance (bought or sold). |
+| 3 | Your military | Combat ships, soldiers, lane patrols, hired security, stationary defense platforms, and insurance (bought or sold). *(Built.)* |
 | 4 | Headquarters and automation | A management floor in a building you own, executives hired from the megacorporations' buildings, and a shipping department: runs for profit, factory supply, holding stock in depots, and exports from collection sites. |
 | 5 | Sieges | Station defense forces, long battles the player can influence, stations lost and retaken. |
 | 6 | War politics | A military station in Helion and its general, spending and fleet bills, the Pragmatic Plan campaign to clear Char, the Senate and Emperor directing the fleet, arms sales to the military, and paid security for corporations. |
@@ -157,6 +157,28 @@ How the Kull attack works (built):
 - **The fleet's divisions**, two carriers and four starships each, sit over Regal and Expectation and shoot Kull that come near. They don't escort shipping.
 - **The Kull war tab** (Y, or the Coms Hub) shows the threat, raids under way, what is shut down and a war log.
 
+How your military works (built):
+
+| Ship | Class | Price | Strength | A day |
+|---|---|---|---|---|
+| Javelin | Fighter | 45,000 | 2 | 190 |
+| Falchion | Interceptor | 70,000 | 3 | 260 |
+| Partisan | Heavy fighter | 115,000 | 5 | 380 |
+| Rampart | Frigate | 480,000 | 17 | 1,400 |
+| Resolute | Battleship | 2,200,000 | 60 | 5,200 |
+| Sentinel | Stationary defense platform | 650,000 | 30 | 1,500 |
+| Bailiff | Hired security gunship (Palisade Security) | hired | 4 | 950 |
+
+- **Strength** is measured in Rasps: a Gorger is 4 and a Gravemother is 40. Ships weaken as their hull drops, and crews that survive battles get better.
+- **The Military tab** (Coms Hub) buys and hires ships and gives orders: patrol a system, guard a hub or your sites on a planet, escort a freighter, join a battle, fly with the player, or dock. The player can order one ship or the whole fleet. Ships take time to arrive. Big ships can't always cross between systems before a raid ends, so where they are posted matters.
+- **Battles** wear both sides down hour by hour. If the player is there, the same ships fight in the real battle and the damage carries over. When the player's forces win on their own, the Hegemony pays the company a bounty.
+- **Retreat:** each ship breaks off at 60, 40 or 20% hull, or fights to the end. It repairs at the nearest hub and then returns to its orders. A ship that does not get away is lost for good.
+- **Deterrence:** the Kull pick guarded targets less often, above all ones with a Sentinel.
+- **Soldiers** come in squads of six (rifle squad, heavy squad, command team). Posted to sites or aboard freighters, they fight in raids, cut what is stolen and save crews. They can be seen on the ground at the player's sites.
+- **Freighters can now be destroyed** when a raid on them succeeds.
+- **Insurance bought** covers freighters and cargo, warships, or sites. It pays 80% of losses for a daily premium that follows the value, the threat and past claims.
+- **Insurance sold** covers corporations' convoys or outposts for 14 days: a daily premium in, claims out whenever the Kull win a covered raid.
+
 Decisions:
 
 - **Attacks:** a shipping raid every 2–3 game days, an outpost about once a week, a siege about once a month, rising if the Kull are left alone.
@@ -172,7 +194,7 @@ Decisions:
 
 Chosen models: **soldiers** Stylized Sci-Fi Soldier, Rodin Sci-fi Trooper JJ-01 and Stylized Sci-Fi Officer with Gun; **player** Tripo Astronaut; **assassin** Saboteur Ninja Animated, with a red visor and a knife added.
 
-Models collected for updates 3 and 8. None is in the game yet; each needs reducing first and a credit on the title page. Matched on Sketchfab by name, so check the page again before use.
+Models collected for updates 3 and 8. The soldier, trooper and officer are in the game (update 3); the others need reducing first and a credit on the title page. Matched on Sketchfab by name, so check the page again before use.
 
 | Model | Author | Licence |
 |---|---|---|

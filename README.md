@@ -6,7 +6,7 @@ Fly between nine star systems, five in the Eclipse galaxy and four in Vael, trad
 
 Every exchange keeps a real count of each good: mines, farms, factories and shipyards owned by the factions produce and use goods every hour, haulers move stock between hubs, and prices follow the stock (see the Economy tab at any Coms Hub). Your company can build its own sites on planets: scout with the survey scanner (G, on foot or flying low), mark a spot that suits a mine (iron, coal, gold or salt), farm, logging camp, lumber mill or foundry, order it built, then ship the materials, prefab machinery and hired construction workers down by freighter, and haul the goods back to sell. In Expectation the Skyport tower on the streets is Zenith Skyport (street doors in, street lift down), and east of it is a shipyard district with the Amor Shipyards showroom, hull exchange, slipways and plots for company shipworks lines. In the Property tab you can rent or buy depots, business offices, chip factories and (in Expectation) shipworks lines that build licensed ship designs; berth counters sell private hangars. Growing past 20 employees takes an office and an accountant. Other natural resources can be traded but not yet collected.
 
-Telluria is run by the Hegemony, but three megacorporations (Runga Kutta, Euclid-Creon and Dirac Sun) and the people’s movement Tel Civic pull the strings, while the Kull swarm raids shipping, mines and outposts (fly out and break the raids, and think twice before entering Char). Every faction keeps track of how it sees you (press Y). On Regal, in the Helion system, the Senate of Telluria meets in the Capitol: 84 politicians stand in weekly elections for 12 Senate seats and the Emperor Elect, and the Senate votes on taxes, tariffs, anti-trust and fleet orders. You can fund campaigns, vote, lobby, bribe, register your company as a party and run for office yourself. Weeks are five days long (Dawnday, Tideday, Goldday, Duskday, Restday), and you need to sleep about once a week.
+Telluria is run by the Hegemony, but three megacorporations (Runga Kutta, Euclid-Creon and Dirac Sun) and the people’s movement Tel Civic pull the strings, while the Kull swarm raids shipping, mines and outposts (fly out and break the raids, and think twice before entering Char). Your company can fight back with its own warships, soldiers, defense platforms and hired security, and can buy or sell insurance against the losses. Every faction keeps track of how it sees you (press Y). On Regal, in the Helion system, the Senate of Telluria meets in the Capitol: 84 politicians stand in weekly elections for 12 Senate seats and the Emperor Elect, and the Senate votes on taxes, tariffs, anti-trust and fleet orders. You can fund campaigns, vote, lobby, bribe, register your company as a party and run for office yourself. Weeks are five days long (Dawnday, Tideday, Goldday, Duskday, Restday), and you need to sleep about once a week.
 
 The design outline for factions, the economy and politics, with the list of features still to come, is in [docs/Eclipse Politico Economy.md](docs/Eclipse%20Politico%20Economy.md).
 
@@ -61,6 +61,28 @@ Everything below was resized, re-baked or recoloured for the game. Sketchfab ite
 - The player's spacesuit and the hand weapons, all by Quaternius (quaternius.com) · CC0 1.0, public domain
 - Spacesuit ("Astronaut") https://poly.pizza/m/3hC2i0CTuO
 - Weapons https://poly.pizza/m/uw4B33Mm0d · https://poly.pizza/m/NHYaHnTNIM · https://poly.pizza/m/j40c8VDdAQ · https://poly.pizza/m/JqdHbURERk · https://poly.pizza/m/TuHM3CURcC · https://poly.pizza/m/VU7QiZYae0 · https://poly.pizza/m/r10Gkf9yDs
+
+### `assets/warships.js`
+- Warships, the defense platform and the security gunship, simplified and repacked:
+- Javelin: "Space ship 1" by antoniojmonteiro · CC BY 4.0 · https://sketchfab.com/3d-models/space-ship-1-7b29332a93db4787a85a1fb48074501e
+- Falchion: "space ship" by wildcake · CC BY 4.0 · https://sketchfab.com/3d-models/space-ship-91aad43c4a7449278d10c362aeac1c12
+- Partisan: "Spaceship" by Darren McNerney 3D · CC BY 4.0 · https://sketchfab.com/3d-models/spaceship-70e786969e70447c86bc4168df8ccbcd
+- Bailiff: "Rusty Diplomatic Spaceship" by Léonard_Doye / Leoskateman · CC BY 4.0 · https://sketchfab.com/3d-models/rusty-diplomatic-spaceship-5ac54c8dfab84c98afcde8880126283b
+- Rampart: "SpaceShip AV-007" by Muffin_one · CC BY 4.0 · https://sketchfab.com/3d-models/spaceship-av-007-1cd9c6349e714d5ead082177dc9e1250
+- Resolute: "Colony Tactical Ship" by R-LAB · CC BY 4.0 · https://sketchfab.com/3d-models/colony-tactical-ship-050dae751a404f3087aac9241958e2b1
+- Sentinel: "Captain X Ship - SOMCU" by Jacob Quintana, [STICK O’ MEDIA Entertainment](https://www.youtube.com/@STICKOMEDIA/featured) · CC BY 4.0 · https://sketchfab.com/3d-models/captain-x-ship-somcu-1d197294bcd748b2b9d3f2bb8b5fd901
+
+### `assets/haulers.js`
+- Freighters, simplified and repacked:
+- Drover: "SPACESHIP - CARGO" by Kerem Kavalci · CC BY 4.0 · https://sketchfab.com/3d-models/spaceship-cargo-e9faa887c3684271b67be00649e11dcf
+- Carrack: "Cargo Spaceship" by blaice · CC BY 4.0 · https://sketchfab.com/3d-models/cargo-spaceship-a53147cc2da943e7ae07f1e0b0a31518
+- Leviathan: "Spaceship Nx-01" by Muffin_one · CC BY 4.0 · https://sketchfab.com/3d-models/spaceship-nx-01-d2bc79baf0864aadab9c2e60473b69ae
+
+### `assets/troops.js`
+- Soldiers, simplified and repacked, all by Jungle Jim (jungle_jim) · CC BY 4.0:
+- "Stylized Sci- Fi Soldier (animated)" https://sketchfab.com/3d-models/stylized-sci-fi-soldier-animated-9e19e517429c4077b800273890186456
+- "Rodin Sci-fi Trooper JJ-01 with Gun (animated)" https://sketchfab.com/3d-models/rodin-sci-fi-trooper-jj-01-with-gun-animated-043f4dec01dc4f41a193d83df2ac516b
+- "Stylized Sci-Fi Officer with Gun (Animated)" https://sketchfab.com/3d-models/stylized-sci-fi-officer-with-gun-animated-ea2b996c62024746adb892b2faf08223
 
 ### `assets/regal.js`
 - Senate and throne chairs in the Capitol, simplified and recoloured from "Sci-fi Chairs x4" by Jungle Jim (jungle_jim) · CC BY 4.0 · https://sketchfab.com/models/f643bd323b6841028e7f99c180f4b7cb
