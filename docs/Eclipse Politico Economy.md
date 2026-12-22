@@ -154,7 +154,7 @@ How the Kull attack works (built):
 - **The player's freighters** lose cargo or charter pay, need repairs and arrive late, and sometimes a crew member dies. **The player's mines** lose part of their stored goods, and one or two sites shut for a few days.
 - **Side effects:** corporate shipping shares dip, charters pay danger money, and property values slip in raided systems.
 - **Char:** a few seconds after arriving, a growing swarm hunts the player and jams the warp drive. Boosting clear breaks the jam, and some Kull may follow to the next system.
-- **The fleet's divisions**, two carriers and four starships each, sit over Regal and Expectation and shoot Kull that come near. They don't escort shipping.
+- **The fleet's divisions**, a flagship, three carriers, four battleships, eight cruisers, fourteen destroyers, two defense platforms and 48 patrolling fighters each, sit over Regal and Expectation and shoot Kull that come near. They don't escort shipping.
 - **The Kull war tab** (Y, or the Coms Hub) shows the threat, raids under way, what is shut down and a war log.
 
 How your military works (built):
@@ -197,9 +197,17 @@ How headquarters and automation work (built):
 - **How well they do:** measured over 30 days with three freighters, a shipping director earns from about 58% (one star) to 98% (five stars) of what perfect trading by hand would. Shipping and Exports also pay brokers' fees of 2 to 5% on sales.
 - Construction workers and starship carriers are still run by hand.
 
+How the megacorporations' offices work (built):
+
+- **Three offices to walk into**, by lift beside each headquarters desk: Euclid-Creon's Foundry Floor on Bastion, Dirac Sun's Counting House in Expectation and Runga Kutta's Drawing Office on the Halvorsen Ring. Each has reception, thirty people, a canteen, a meeting room, up to six executives and the president's office. The day shift is 07:00 to 21:00; at night about a quarter are there. New people every week.
+- **Hiring people away:** walk up and talk. Everyone has a wage, loyalty, patience and one thing they care about (money, a way up, safety, time at home, a cause). Asking how they like it hints at which. The right argument helps a lot, one of the others offends. Offer daily pay and a signing bonus; they accept, name their own price or refuse. About one in seven never leaves. Executives can be bargained with too. Each worker taken costs 1 standing.
+- **The president** walks the floor between 08:00 and 19:00, more often the more recruiting goes on, and a loyal worker may fetch them. A door sounds, and a warning shows when they are close: change the subject in time. If they see you recruiting you are thrown out until the next day and lose 5 standing.
+- **Meetings** are booked at reception: within the hour if they respect you, later if not, never if they are hostile. One every three days, up to two deals each. Euclid is hard, Magnus Dirac wants money, Ray Kutta is reasonable.
+- **Deals:** preferred carrier (charters pay 25% more), fleet buyer (12% off their ships), shared designs (40% off licences), convoy pact (raiders find your freighters half as often), bulk order for your depot at their station, a loan repaid daily over 30 days, a promise to leave their people alone (breaking it costs 20 standing), and their senators' votes on today's bill. Most last 30 days.
+
 How sieges work (built):
 
-- **Every station has a garrison** with a strength from 40 (Wren Landing) to 130 (the Radiant Vigil). Regal and Expectation also have their fleet division, worth 160, which must be beaten first. Garrisons and divisions rebuild over days.
+- **Every station has a garrison** with a strength from 40 (Wren Landing) to 130 (the Radiant Vigil). Regal and Expectation also have their fleet division, worth 400, which must be beaten first. Garrisons and divisions rebuild over days.
 - **A siege comes about once a month**, or every two and a half weeks at the highest threat. The first waits at least eight days and three finished raids. The Kull only go for Regal or Expectation once the threat reaches 50, and rarely for Vael, from 30.
 - **The Kull gather for about eight hours, then fight for a day or more.** Both sides wear each other down every game hour. At low threat stations usually hold alone; at 50 and above most fall without help.
 - **Help counts.** Warships sent to the battle, on guard, on patrol in the system or docked there all join in. The player can fly in at any time: the station's own guards fight beside them, more Kull arrive as others die, and every kill lowers the Kull's real strength.

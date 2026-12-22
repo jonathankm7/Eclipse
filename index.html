@@ -1157,6 +1157,7 @@ function calBody(){const d0=today(),c0=calOf(d0);if(!calView)calView={y:c0.y,m:c
   for(const u of UNITS){const r=prof.units[u.id];if(r&&!r.own)add(r.until,u.name+' rent ends','due')}
   for(const b of prof.berths)add(b.until,'Berth '+b.id+' ('+vendorName(b.v)+') ends','due');
   if(prof.locker)add(prof.locker.paid,'Locker paid to here','due');
+  if(prof.corp){for(const f of MEGA){const F=prof.corp[f];if(F&&F.met)add(Math.floor(F.met/1440),hmOf(F.met)+' '+HX_BOSS[f].n,'mk')}for(const d of prof.corp.deals)if(d.until)add(d.until,HX_DEAL[d.k].n+(d.k==='order'?' due':' ends'),'due')}
   let h=`<div class="calMain"><div class="calHead"><button class="ghost" data-cal="-1">‹</button><div><b>${MONTHS[m]}</b> · Year ${y} of the Hegemony</div><button class="ghost" data-cal="1">›</button><button class="ghost" data-cal="0">Today</button></div>`;
   h+='<div class="calGrid">'+WEEKDAYS.map(w=>`<div class="calWd">${w.replace(/day$/,'')}</div>`).join('')+'<div class="calPad"></div>'.repeat(lead);
   for(let i=1;i<=30;i++){const d=first+i-1,hol=holidayOf(d),cls=['calD'];if(d===d0)cls.push('today');if(d<d0)cls.push('past');
@@ -1402,7 +1403,7 @@ const berthOk=b=>b.until>=today();
 const freeBerth=site=>prof.berths.find(b=>b.site===site&&berthOk(b)&&!berthShip(b)&&!b.let);
 function newShipEntry(type){const u=prof.nextUid++;return {uid:u,type,paint:'std',reg:'ECL-'+(100+u),fuel:Math.round(fuelCap(type)*.5),crystal:null,berth:null}}
 const dealBerth=v=>freeBerth(v.site)||freeBerth('bastion'),dealsWith=(v,b)=>b&&(b.site==='bastion'||b.site===v.site);
-const shipPrice=(v,t)=>Math.round(SHIPS[t].price*((v.pf&&v.pf[t])||1)*shipDemMul(v.site,t));
+const shipPrice=(v,t)=>Math.round(SHIPS[t].price*((v.pf&&v.pf[t])||1)*shipDemMul(v.site,t)*hxHull(t));
 const shipOffer=(v,e)=>Math.round(SHIPS[e.type].price*(v.used?v.buy:(v.ships||[]).includes(e.type)?v.own:v.buy)*shipDemMul(v.site,e.type)/10)*10;
 function usedStock(v){const R=lcg(prof.visits*131+7),types=['vessel','kestrel','bulwark','corsair','mule','rambler','lancer'],out=[];
   for(let i=0;i<3;i++){const t=types[Math.floor(R()*types.length)],k=.74+R()*.12;out.push({i,type:t,price:Math.round(SHIPS[t].price*k/10)*10,note:['Low hours, one careful owner','Repainted twice. Ask no questions','Ex-courier, tired seats','Hull patched, engines rebuilt'][Math.floor(R()*4)]})}
@@ -2600,7 +2601,7 @@ LEVELS.ring.extras=function(darkM,crateM){
   kiosk(13*CELL,13*CELL,0xffc46b,'FREIGHT','Shipping jobs',Math.PI/4);
   sign('HALVORSEN RING','Helion · owned by Runga Kutta','#4f9dff',23*CELL,9.5,12*CELL+.06,0,12);
   sign('MARKET HALL','Growers · foundry','#7dff6a',12*CELL+.06,5,15*CELL,Math.PI/2,4.4);
-  sign('HALVORSEN COMBINE','Charters · store · yards','#4f9dff',34*CELL-.06,7.5,17.9*CELL,-Math.PI/2,6);
+  sign('RUNGA KUTTA','Charters · store · yards','#4f9dff',34*CELL-.06,7.5,17.9*CELL,-Math.PI/2,6);
   sign('DOCKING CRADLE','Your ship','#7dffb0',23*CELL,3.6,26*CELL-.06,Math.PI,4.4);
   sign('LABOUR EXCHANGE','Freighter crew','#7dffb0',14.5*CELL,3.6,12*CELL-.06,Math.PI,4);
   sign('THE HALO BAR','','#ff9ad0',30.5*CELL,3.6,12*CELL-.06,Math.PI,4);
@@ -2698,14 +2699,14 @@ function broodNode(v,x,z,ry){const [g]=boothGroup(x,z,ry),hide=new THREE.MeshSta
   lvAnim.push(tt=>{s.scale.setScalar(1+.04*Math.sin(tt*1.7));gl.material.opacity=.35+.2*Math.sin(tt*1.7)});circles.push({x,z,r:1.6})}
 // Kade-Mitsu Tower at Bastion
 {LEVELS.bastion.extra2=function(d,c){
-  sign('KADE-MITSU HEAVY INDUSTRIES','Headquarters · charter desk','#ff6a3d',61.5*CELL,10,1*CELL+.06,0,13);
-  sign('KADE-MITSU TOWER','Charters · freight yards · hiring hall','#ff6a3d',46.5*CELL,3.3,5*CELL+.06,0,4.4);
+  sign('EUCLID-CREON','Headquarters · charter desk','#ff6a3d',61.5*CELL,10,1*CELL+.06,0,13);
+  sign('EUCLID-CREON TOWER','Charters · freight yards · hiring hall','#ff6a3d',46.5*CELL,3.3,5*CELL+.06,0,4.4);
   hqModel('leviathan',61.5*CELL,12*CELL,.1,0xff6a3d)}}
 LEVELS.bastion.vend.push(['kmhq',61.5*CELL,1*CELL+2.3,0],['kmy',73*CELL-2.3,14*CELL,-Math.PI/2],['kmlx',50*CELL+2.3,14*CELL,Math.PI/2]);
 LEVELS.bastion.npc.push({ch:'Z',n:5});LEVELS.bastion.MC.Z='#4a2c22';
 // Expectation additions
 Object.assign(LEVELS.zenith.HGT,{C:14,E:5.5,Y:16,Q:18});
-Object.assign(LEVELS.zenith.ROOM,{C:'Civic Hall of Expectation',E:'Expectation Labour Exchange',Y:'Amor Shipyards',Q:'Sunward Mercantile · headquarters'});
+Object.assign(LEVELS.zenith.ROOM,{C:'Civic Hall of Expectation',E:'Expectation Labour Exchange',Y:'Amor Shipyards',Q:'Dirac Sun · headquarters'});
 Object.assign(LEVELS.zenith.TINT,{C:[1.04,1.02,1],E:[.95,1.06,.98],Y:[1.06,.96,1.04],Q:[1.12,1.02,.86]});
 Object.assign(LEVELS.zenith.ACC,{C:0xeaf2ff,E:0x7dffb0,Y:0xff4fa8,Q:0xffc46b});
 Object.assign(LEVELS.zenith.MC,{C:'#3a4050',E:'#244434',Y:'#4a2c48',Q:'#5a4a26'});
@@ -2723,8 +2724,8 @@ LEVELS.zenith.vend.push(['reg',17*CELL,40*CELL+2.3,0],['zlx',7.5*CELL,42*CELL+2.
   sign('LABOUR EXCHANGE','Freighter crew for hire','#7dffb0',14*CELL+.06,5,43*CELL,Math.PI/2,5);
   sign('AMOR SHIPYARDS','By skywalk','#ff4fa8',34*CELL-.06,5,43.5*CELL,-Math.PI/2,5);
   sign('AMOR SHIPYARDS','New hulls · freighters','#ff4fa8',43.5*CELL,13,39*CELL+.06,0,12);
-  sign('SUNWARD MERCANTILE','Headquarters · charter desk · flagship store','#ffc46b',95.5*CELL,13,23*CELL-.1,Math.PI,12);
-  sign('SUNWARD MERCANTILE','Headquarters · by skywalk','#ffc46b',85*CELL-.1,3.4,3.6*CELL,-Math.PI/2,4.4);
+  sign('DIRAC SUN','Headquarters · charter desk · flagship store','#ffc46b',95.5*CELL,13,23*CELL-.1,Math.PI,12);
+  sign('DIRAC SUN','Headquarters · by skywalk','#ffc46b',85*CELL-.1,3.4,3.6*CELL,-Math.PI/2,4.4);
   const m=freighterModel('drover');m.position.set(44*CELL,5.6,47.5*CELL);inScene.add(m);addBox(44*CELL,47.5*CELL,4.5,17.5,0,12);
   const cr=[[0,-1.2],[-3,1.4],[3,1.4]];for(const k of [-12,0,12])for(const [sx] of cr.slice(1)){const s=new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,3.4,8),d);s.position.set(44*CELL+sx*.9,1.7,47.5*CELL+k);inScene.add(s)}
   const big=freighterModel('carrack');big.position.set(43*CELL,30,82*CELL);big.rotation.y=1.2;inScene.add(big);lvAnim.push(t=>{big.position.y=30+Math.sin(t*.3)*2});
@@ -3162,7 +3163,7 @@ function updateInside(dt){
   // interactions
   let best=null,bd=1e9;
   for(const it of INTER){const d=Math.hypot(it.x-pil.pos.x,it.z-pil.pos.z);if(d<(it.r||2.9)&&d<bd){bd=d;best=it}}
-  if(!best)for(const n of npcs){const d=Math.hypot(n.pos.x-pil.pos.x,n.pos.z-pil.pos.z);if(d<2.3&&d<bd){bd=d;best={label:n.char?'Reach out to the Kulling':'Talk to '+n.name,act:()=>{if(n.char)toast(KULL_LINES[Math.floor(Math.random()*KULL_LINES.length)],4);else{const LL=n.vael?VAEL_LINES:LV.lines;toast(n.name+': “'+LL[Math.floor(Math.random()*LL.length)]+'”',4)};n.wait=3;if(n.char){for(let i=0;i<4;i++)setTimeout(()=>tone(150+Math.random()*90,80,.05,'square',.03),i*90)}else tone(520,640,.12,'sine',.05)}}}}
+  if(!best)for(const n of npcs){const d=Math.hypot(n.pos.x-pil.pos.x,n.pos.z-pil.pos.z);if(n.talk&&d<n.r&&d<bd){bd=d;best=n.talk}else if(d<2.3&&d<bd){bd=d;best={label:n.char?'Reach out to the Kulling':'Talk to '+n.name,act:()=>{if(n.char)toast(KULL_LINES[Math.floor(Math.random()*KULL_LINES.length)],4);else{const LL=n.vael?VAEL_LINES:LV.lines;toast(n.name+': “'+LL[Math.floor(Math.random()*LL.length)]+'”',4)};n.wait=3;if(n.char){for(let i=0;i<4;i++)setTimeout(()=>tone(150+Math.random()*90,80,.05,'square',.03),i*90)}else tone(520,640,.12,'sine',.05)}}}}
   curInter=best;
   const pr=$('prompt');
   if(best&&state==='inside'){pr.style.display='block';pr.innerHTML='<kbd>E</kbd>'+(typeof best.label==='function'?best.label():best.label)}
@@ -3178,6 +3179,7 @@ function updateInside(dt){
 }
 function drawMini(){const g=$('mini').getContext('2d');g.clearRect(0,0,300,274);g.drawImage(miniBase,0,0);
   g.fillStyle='#c8d0dc';for(const n of npcs){g.beginPath();g.arc(4+n.pos.x/CELL*MMS,4+n.pos.z/CELL*MMS,2,0,TAU);g.fill()}
+  if(LV.corp&&HXS.b&&HXS.b.visible){g.fillStyle='#ffd27a';g.beginPath();g.arc(4+HXS.b.position.x/CELL*MMS,4+HXS.b.position.z/CELL*MMS,4,0,TAU);g.fill()}
   const x=4+pil.pos.x/CELL*MMS,y=4+pil.pos.z/CELL*MMS;g.save();g.translate(x,y);g.rotate(-pil.yaw);g.fillStyle='#9dff9d';g.beginPath();g.moveTo(0,-8);g.lineTo(5,5);g.lineTo(0,2);g.lineTo(-5,5);g.closePath();g.fill();g.restore()}
 function interact(){if(state==='inside'&&curInter)curInter.act()}
 
@@ -3528,7 +3530,7 @@ function charterBody(v){const K=CORPS[v.charter],C=CO();let B=`<h4>${K.name.toUp
   return B+'<h4>YOUR FREIGHTERS</h4>'+fleetCards()+coBtn()}
 function freighterSaleBody(v){const C=CO();let B='<h4>FREIGHTERS</h4><p class="note" style="text-align:left">Big crewed hulls for registered companies. They are too large for landing pads, so they wait in line for a freight dock at each hub. Send them on charters or trade runs, fly alongside them in your own ship, or take the helm yourself. Bought and sold through your company treasury. Resale is 60%. Each purchase pushes the yard’s price up for a few days; each sale pulls it down. Any freighter here can be refitted as a starship carrier: it then moves ships instead of goods.</p>';
   if(!C)return B+noCoNote();
-  B+=treasuryRow()+'<div class="grid">'+v.freighters.map(t=>{const F=FREIGHTERS[t],p=Math.round(F.price*(v.ff||1));const p2=Math.round(p*shipDemMul(v.site,t));return `<div class="it"><h3>${F.name} · ${F.cls}</h3><p>${demNote(v.site,t)}${F.desc}${F.maker?' A '+facChip(F.maker)+' design.':''}<br>Hold ${fmtC(F.cap)} · crew ${Object.entries(F.crew).map(([r,n])=>n+' '+ROLES[r].n.toLowerCase()).join(', ')} · dock fee ${F.dock} cr a day idle</p>${sbtn('Buy · '+fmtC(p2)+' cr','cxBuy',v.id+'|'+t,C.cash<p2,true)}</div>`}).join('')+'</div>';
+  B+=treasuryRow()+'<div class="grid">'+v.freighters.map(t=>{const F=FREIGHTERS[t],p=Math.round(F.price*(v.ff||1));const p2=Math.round(p*shipDemMul(v.site,t)*hxHull(t));return `<div class="it"><h3>${F.name} · ${F.cls}</h3><p>${demNote(v.site,t)}${F.desc}${F.maker?' A '+facChip(F.maker)+' design.':''}<br>Hold ${fmtC(F.cap)} · crew ${Object.entries(F.crew).map(([r,n])=>n+' '+ROLES[r].n.toLowerCase()).join(', ')} · dock fee ${F.dock} cr a day idle</p>${sbtn('Buy · '+fmtC(p2)+' cr','cxBuy',v.id+'|'+t,C.cash<p2,true)}</div>`}).join('')+'</div>';
   const here=C.ships.filter(s=>!atSea(s)&&s.site===v.site);
   if(here.length)B+='<h4>SELL</h4><div class="grid">'+here.map(s=>`<div class="it own"><h3>${s.name} · ${FREIGHTERS[s.type].name}</h3><p>${shipCrew(s).length} crew aboard (they stay on your payroll)</p>${sbtn('Sell · '+fmtC(Math.round(FREIGHTERS[s.type].price*.6*shipDemMul(s.site,s.type)))+' cr','cxSell',s.id)} ${sbtn(s.spec==='ships'?'Refit back to a cargo hold · '+fmtC(REFIT(s.type))+' cr':'Refit as a starship carrier · '+fmtC(REFIT(s.type))+' cr','cxRefit',s.id,C.cash<REFIT(s.type)||stockUsed(holdOf(s))>0||hullsOn(s).length>0)}${s.spec==='ships'?'<p class="note" style="text-align:left;margin:4px 0">Starship carrier · carries ships, not goods</p>':''}</div>`).join('')+'</div>';
   if(v.style!=='alcove')B+='<h4>WARSHIPS</h4><p class="note" style="text-align:left">Delivered with a crew. Give them orders in the Military tab of any Coms Hub (Y).</p>'+warSale(v.site);
@@ -3573,7 +3575,7 @@ function coAct(a,id){const P=prof,C=CO();
     case 'cxChar':{const [oid,sid,hm]=id.split('|'),s=fShip(sid),o=Object.keys(CORPS).flatMap(k=>charterOffers(k)).find(x=>x.id===oid);if(!s||!o||atSea(s)||s.site!==o.from||!crewReady(s)||holdRoom(s)<o.units)return false;
       if(!startLeg(s,o.to,{corp:o.corp,good:o.good,units:o.units,pay:o.pay},!!hm))return false;C.taken.push(o.id);if(C.taken.length>200)C.taken.splice(0,100);coLog(s.name+' took a '+CORPS[o.corp].short+' charter to '+siteName(o.to),0);
       toast(s.name+' is loading '+fmtC(o.units)+' '+GOODS[o.good].name+' for '+siteName(o.to),3);tone(660,990,.2,'triangle',.06);if(hm)helmGo(s);return true}
-    case 'cxBuy':{const [vid,t]=id.split('|'),v=VENDORS[vid],F=FREIGHTERS[t];if(!v||!F||!(v.freighters||[]).includes(t))return false;const p=Math.round(F.price*(v.ff||1)*shipDemMul(v.site,t));if(C.cash<p)return false;C.cash-=p;shipDemAdd(v.site,t,1);repAdd(v.fac,4,'Bought a freighter from them');
+    case 'cxBuy':{const [vid,t]=id.split('|'),v=VENDORS[vid],F=FREIGHTERS[t];if(!v||!F||!(v.freighters||[]).includes(t))return false;const p=Math.round(Math.round(F.price*(v.ff||1))*shipDemMul(v.site,t)*hxHull(t));if(C.cash<p)return false;C.cash-=p;shipDemAdd(v.site,t,1);repAdd(v.fac,4,'Bought a freighter from them');
       const s={id:C.nid++,type:t,name:C.tag+' '+(C.ships.length+1)+' '+['Tenacity','Margin','Steady Hand','Long Haul','Good Faith','Ledger','Patience','Dividend','Old Reliable','Thrift'][C.nid%10],site:v.site,job:null,ferry:null,runs:0,fuel:FTANK[t]};C.ships.push(s);
       coLog('Bought '+s.name+' ('+F.name+')',-p);toast(s.name+' is yours · hire crew at a labour exchange',3.5);tone(880,1320,.3,'triangle',.07);return true}
     case 'cxSell':{const s=fShip(id);if(!s||atSea(s))return false;if(stockUsed(holdOf(s))||hullsOn(s).length){toast('Unload '+s.name+' first · its cargo is still aboard',3);return false}for(const c of shipCrew(s))c.ship=null;const p=Math.round(FREIGHTERS[s.type].price*.6*shipDemMul(s.site,s.type));shipDemAdd(s.site,s.type,-1);C.cash+=p;C.ships=C.ships.filter(x=>x!==s);coLog('Sold '+s.name,p);return true}
@@ -3997,6 +3999,7 @@ function closePanel(){$('shop').hidden=true;state=(panelPrev==='fly'||panelPrev=
 function renderPanel(){
   const k=panelKind,cr=prof.credits;let T='',S='',B='';
   if(k==='pol'){[T,S,B]=polPanel()}
+  else if(k==='corp'){[T,S,B]=hxPanel()}
   else if(k==='vendor'){const v=curV;T=v.name;S=v.style==='kiosk'?siteName(v.site)+' · '+(v.tag||boardLine(v)):(v.style==='alcove'?v.keeper+' attends this alcove':v.keeper+' · '+(v.tag||boardLine(v)));repMeet(v.fac);
     if(v.fac&&v.fac!=='kull'){const x=repOf(v.fac);S+=' · '+(v.fac==='ind'?'independent':'owned by '+FACTIONS[v.fac].name+' · they see you as '+repWord(x).toLowerCase())}B=vendorBody(v)}
   else if(k==='coms'){T=comsWhere;S='Every freighter you own: where it is, where it is going, and what it should do next';B=comsBody()}
@@ -5388,7 +5391,7 @@ const depMul=site=>{if(isP(site))return 1;if(!propOk(depOf(site)))return 1.25;re
 const hullPrice=t=>(SHIPS[t]||FREIGHTERS[t]).price,hullName=t=>(SHIPS[t]||FREIGHTERS[t]).name,hullMaker=t=>(SHIPS[t]||FREIGHTERS[t]).maker;
 const hullNeed=t=>{const p=hullPrice(t);return {alloys:Math.ceil(p/250),chips:Math.ceil(p/1200),circuits:Math.ceil(p/1500)}};
 const hullHours=t=>Math.round(6+hullPrice(t)/4000);
-const ipFee=t=>Math.round(hullPrice(t)*1.5),ipMin=t=>hullMaker(t)==='ec'?20:-20,royalty=t=>Math.round(hullPrice(t)*.08);
+const ipFee=t=>Math.round(hullPrice(t)*(hxHas(hullMaker(t),'lic')?.9:1.5)),ipMin=t=>hxHas(hullMaker(t),'lic')?-101:hullMaker(t)==='ec'?20:-20,royalty=t=>Math.round(hullPrice(t)*.08);
 const hullSale=t=>Math.round(hullPrice(t)*.95);
 function propFix(){const C=CO();if(!C)return;C.depots=C.depots||{};C.offices=C.offices||{};C.facts=C.facts||[];C.hulls=C.hulls||[];C.ip=C.ip||{};C.bld=C.bld||{};
   for(const s in C.depots)propList(C.depots,s);for(const s in C.offices)propList(C.offices,s);for(const o of C.offices.zenith||[])if(!o.b)o.b='civ';
@@ -6342,15 +6345,15 @@ const vClone=(base,o)=>{const L=Object.assign({},LEVELS[base],o);delete L.c;dele
       {x:35*CELL,z:4.6*CELL,r:3.4,label:'Talk to the bartender at '+barT,act:()=>openPanel('bar')},
       {x:23*CELL,z:16*CELL,r:3,mk:'look',label:'Look up through the skylight',act:()=>toast(sky,4)},
       fleetInter(13.5*CELL,29.5*CELL),boardInter(23*CELL,34.5*CELL)]});
-  outpost('constance','Fort Constance','Ithra · Tellurian outpost',{'MARKET HALL':['ORE EXCHANGE','Miners · prospectors'],'HALVORSEN COMBINE':['OUTPOST STORES','Supplies · yards'],'THE HALO BAR':['THE LONG WATCH',''],'LABOUR EXCHANGE':['HIRING HALL','Freighter crew']},
+  outpost('constance','Fort Constance','Ithra · Tellurian outpost',{'MARKET HALL':['ORE EXCHANGE','Miners · prospectors'],'RUNGA KUTTA':['OUTPOST STORES','Supplies · yards'],'THE HALO BAR':['THE LONG WATCH',''],'LABOUR EXCHANGE':['HIRING HALL','Freighter crew']},
     'Ithra burns gold overhead. Past it, the Skyharbor of Ilthaen catches the light.','The Long Watch','A retired miner behind the bar slides a glass your way.','Ore Exchange');
-  outpost('mercy','Mercy Station','Solenne · Tellurian outpost',{'MARKET HALL':['GROWERS’ HALL','Farms · salt and glass'],'HALVORSEN COMBINE':['STATION STORES','Supplies · freight yards'],'THE HALO BAR':['THE QUIET HOUR',''],'LABOUR EXCHANGE':['LABOUR EXCHANGE','Freighter crew']},
+  outpost('mercy','Mercy Station','Solenne · Tellurian outpost',{'MARKET HALL':['GROWERS’ HALL','Farms · salt and glass'],'RUNGA KUTTA':['STATION STORES','Supplies · freight yards'],'THE HALO BAR':['THE QUIET HOUR',''],'LABOUR EXCHANGE':['LABOUR EXCHANGE','Freighter crew']},
     'Solenne is a cold blue coin above you. Maelis turns green beneath it.','The Quiet Hour','The barkeep is reading. They look up, then put the book face down.','Growers’ Hall');
-  outpost('verity','Verity Dock','Ysmere · Tellurian outpost',{'MARKET HALL':['THE LABORATORIES','Medicine · chips · circuits'],'HALVORSEN COMBINE':['VERITY STORES','Supplies · yards'],'THE HALO BAR':['THE CONTROL GROUP',''],'LABOUR EXCHANGE':['PLACEMENT OFFICE','Freighter crew']},
+  outpost('verity','Verity Dock','Ysmere · Tellurian outpost',{'MARKET HALL':['THE LABORATORIES','Medicine · chips · circuits'],'RUNGA KUTTA':['VERITY STORES','Supplies · yards'],'THE HALO BAR':['THE CONTROL GROUP',''],'LABOUR EXCHANGE':['PLACEMENT OFFICE','Freighter crew']},
     'Ysmere glows rose through the glass. The Skyharbor of Orivane is a bright thread beside its world.','The Control Group','The bartender measures your drink twice and writes it down.','The Laboratories',LAB_LINES);
-  outpost('tollan','Tollan Freeport','Corvane · free port',{'MARKET HALL':['OPEN MARKET','No tariffs · no questions'],'HALVORSEN COMBINE':['FREEPORT STORES','Supplies · breakers’ yard'],'THE HALO BAR':['THE LOOSE BOLT',''],'LABOUR EXCHANGE':['CREW HALL','Freighter crew']},
+  outpost('tollan','Tollan Freeport','Corvane · free port',{'MARKET HALL':['OPEN MARKET','No tariffs · no questions'],'RUNGA KUTTA':['FREEPORT STORES','Supplies · breakers’ yard'],'THE HALO BAR':['THE LOOSE BOLT',''],'LABOUR EXCHANGE':['CREW HALL','Freighter crew']},
     'Corvane fills half the skylight, orange and enormous. Someone has scratched a tally into the frame.','The Loose Bolt','The bartender looks at your hands before your face.','Open Market',FREE_LINES);
-  outpost('wren','Wren Landing','Wren · colony port',{'MARKET HALL':['COLONY MARKET','Food · timber · salt'],'HALVORSEN COMBINE':['WREN STORES','Supplies · freight yards'],'THE HALO BAR':['THE FULL BARN',''],'LABOUR EXCHANGE':['LABOUR EXCHANGE','Freighter crew']},
+  outpost('wren','Wren Landing','Wren · colony port',{'MARKET HALL':['COLONY MARKET','Food · timber · salt'],'RUNGA KUTTA':['WREN STORES','Supplies · freight yards'],'THE HALO BAR':['THE FULL BARN',''],'LABOUR EXCHANGE':['LABOUR EXCHANGE','Freighter crew']},
     'Corvane hangs overhead like a lamp. Through the lower ports, Wren is green from edge to edge.','The Full Barn','The barkeep sets down bread before you have ordered anything.','Colony Market',WREN_LINES)}
 // ---------- the streets of Ilthaen ----------
 // each city: its harbor, its colours, and the people behind its doors
@@ -6689,11 +6692,11 @@ function raidPos(r,out){if(r.p)return out.fromArray(r.p);const F=siteFrame(r.at)
 // somewhere near a hub or world, clear of stars, stations and the fleet's guns
 function raidOff(at,a,b){const F=siteFrame(at),sy=siteSys(at),S=STAR_POS[sy];let best=null,bs=-1e9;
   for(let i=0;i<24;i++){const q=Math.random()*TAU,d=a+Math.random()*(b-a);_k0.set(Math.cos(q)*d,(Math.random()-.4)*d*.4,Math.sin(q)*d);_k1.copy(_k0).add(F.a);let s=Math.min(0,_k1.distanceTo(S)-5000);
-    for(const D of DIVS)s+=Math.min(0,_k1.distanceTo(D.pos)-3300);for(const x of SITES)if(x.sys===sy)s+=Math.min(0,_k1.distanceTo(x.body.pos)-1300);for(const x of bodies)if(x.planet&&x.sys===sy)s+=Math.min(0,_k1.distanceTo(x.pos)-x.R-350);
+    for(const D of DIVS)s+=Math.min(0,_k1.distanceTo(D.pos)-2900);for(const x of SITES)if(x.sys===sy)s+=Math.min(0,_k1.distanceTo(x.body.pos)-1300);for(const x of bodies)if(x.planet&&x.sys===sy)s+=Math.min(0,_k1.distanceTo(x.pos)-x.R-350);
     if(s>bs){bs=s;best=_k0.toArray()}if(s>=0)break}return best.map(Math.round)}
 function raidForce(K,post){const t=K.th,early=K.won+K.lost<2,L={rasp:3+Math.floor(Math.random()*3)+Math.floor(t/18),gorger:t>20||post?1+Math.floor(t/45)+(post&&!early?1:0):0,mother:!early&&Math.random()<(post?.22+t/220:.05+t/400)?1:0};return L}
 function startRaid(kind,forced){const K=KU(),C=CO();if(K.raids.filter(r=>!r.sg).length>=3)return null;const used=new Set(K.raids.map(r=>r.sl)),sl=[0,1,2].find(i=>!used.has(i)),r={id:K.id++,sl,k:kind,t0:prof.clock,t1:Math.ceil((prof.clock+RAID_LEN)/60)*60},pick=a=>a[Math.floor(Math.random()*a.length)],vael=Math.random()<.08;
-  if(kind==='lane'){const mine=C?C.ships.filter(s=>{const L=legOf(s);return L&&legState(s)==='transit'&&!L.raid&&L.arrive-prof.clock>45&&!milScare(null,s.id)}):[],hot=mine.filter(s=>[legOf(s).from,legOf(s).to].includes('p:Strive')),s=forced?fShip(forced):hot.length&&Math.random()<.7?pick(hot):mine.length&&Math.random()<Math.min(.5,.1+.05*mine.length)?pick(mine):null;
+  if(kind==='lane'){const mine=C?C.ships.filter(s=>{const L=legOf(s);return L&&legState(s)==='transit'&&!L.raid&&L.arrive-prof.clock>45&&!milScare(null,s.id)}):[],hot=mine.filter(s=>[legOf(s).from,legOf(s).to].includes('p:Strive')),s=forced?fShip(forced):hot.length&&Math.random()<(hxPact()?.35:.7)?pick(hot):mine.length&&Math.random()<Math.min(.5,.1+.05*mine.length)*(hxPact()?.5:1)?pick(mine):null;
     if(s){const L=legOf(s);fleetPos(s,_k0);r.sid=s.id;r.p=_k0.toArray().map(Math.round);r.fac='co';L.raid=r.id;L.p0=r.p.slice();L.start=r.t1;L.arrive+=r.t1-prof.clock}
     else{const hp=HUBS.filter(x=>(vael?x.sys>=5:x.sys<5)&&!lostHub(x.id)&&!sgAt(x.id)),hs=hp.filter(x=>!milScare(x.id)),h=pick(hs.length?hs:hp);r.at=h.id;r.off=milGuarded(h.id)?raidOff(h.id,1200,1900):raidOff(h.id,3600,5200);r.fac=Math.random()<.45?'rk':Math.random()<.6?'ds':'ec'}}
   else{const own=sitePlanets().filter(n=>sitesOf(n).some(siteDone)&&!K.raids.some(x=>x.own===n)&&!milScare('p:'+n)),n=forced||(own.includes('Strive')&&Math.random()<.5?'Strive':own.length&&Math.random()<Math.min(.5,.15*own.length)?pick(own):null);
@@ -6807,25 +6810,62 @@ function raidPast(sb){const b=targets[target];if(!b||!b.raid||!b.id)return false
 const gtfM={hull:new THREE.MeshStandardMaterial({color:0x7c8698,metalness:.45,roughness:.5,emissive:0x1c2636}),dark:new THREE.MeshStandardMaterial({color:0x2c3444,metalness:.5,roughness:.6,emissive:0x0c121e}),gold:new THREE.MeshStandardMaterial({color:0xd8a848,metalness:.7,roughness:.35,emissive:0x2a1c04}),blue:new THREE.MeshBasicMaterial({color:0x8fd0ff}),lit:new THREE.MeshBasicMaterial({color:0xffe2a8})};
 const gtfBox=new THREE.BoxGeometry(1,1,1);
 function gtfPart(g,m,sx,sy,sz,x,y,z){const o=new THREE.Mesh(gtfBox,m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);g.add(o);return o}
-// a hull that tapers to the bow: plan is half width at bow, middle and stern
-function gtfHull(L,H,bow,mid,st){const s=new THREE.Shape();s.moveTo(-bow,-L/2);s.lineTo(bow,-L/2);s.lineTo(mid,-L*.12);s.lineTo(mid,L*.3);s.lineTo(st,L/2);s.lineTo(-st,L/2);s.lineTo(-mid,L*.3);s.lineTo(-mid,-L*.12);s.closePath();return new THREE.ExtrudeGeometry(s,{depth:H,bevelEnabled:true,bevelThickness:H*.18,bevelSize:H*.18,bevelSegments:1}).rotateX(Math.PI/2).translate(0,H/2,0)}
-function gtfCarrier(){const g=new THREE.Group(),M=gtfM,P=(...a)=>gtfPart(g,...a);g.add(new THREE.Mesh(gtfHull(230,24,12,28,20),M.hull));
-  for(const s of [-1,1]){P(M.dark,20,10,150,s*44,2,8);P(M.hull,24,3,156,s*44,8.5,8);P(M.dark,14,9,2,s*44,2,-68);P(M.blue,13,6,1,s*44,2,-69.2);for(let i=0;i<7;i++)P(M.blue,.8,.6,12,s*44,10.4,-58+i*20);P(M.dark,14,6,16,s*31,1,-30);P(M.dark,14,6,16,s*31,1,46);P(M.lit,.6,1.6,120,s*32.6,-5,14)}
-  P(M.dark,18,12,40,0,19,44);P(M.hull,13,12,26,0,30,46);P(M.lit,13.4,1.8,18,0,32,43);P(M.dark,1.6,24,1.6,3,47,50);P(M.gold,30,1.4,3,0,14.2,-60);P(M.gold,34,1.4,3,0,14.2,-46);
-  for(const [x,y] of [[-12,4],[12,4],[-12,-7],[12,-7]]){P(M.dark,9,9,8,x,y,118);const e=addSprite(softTex,22,0x8fd8ff,.9);e.position.set(x,y,124);g.add(e)}
-  g.userData={hw:58,hh:20,hl:120,name:'a GTF carrier'};return g}
-function gtfStarship(){const g=new THREE.Group(),M=gtfM,P=(...a)=>gtfPart(g,...a);g.add(new THREE.Mesh(gtfHull(96,10,2.5,11,9),M.hull));P(M.dark,8,6,24,0,8,18);P(M.hull,6,5,12,0,13,20);P(M.lit,6.2,1,8,0,14,18);P(M.gold,14,.8,2,0,6.8,-14);
-  for(const s of [-1,1]){P(M.dark,14,2,26,s*17,0,24);P(M.gold,2,3,34,s*24,0,20);P(M.dark,2,2,16,s*24,0,-4);P(M.dark,1.6,1.6,14,s*4,8,-12);const e=addSprite(softTex,13,0x8fd8ff,.9);e.position.set(s*5,0,52);g.add(e)}
-  P(M.dark,14,8,6,0,0,47);g.userData={hw:25,hh:11,hl:50,name:'a GTF starship'};return g}
-const DIVS=[{name:'First Division · GTF',sys:0,on:'Regal',where:'Regal',off:[-560,330,420]},{name:'Second Division · GTF',sys:2,on:'Expectation',where:'Expectation',off:[-1150,420,760]}];
-for(const D of DIVS){const g=D.g=new THREE.Group();D.pos=g.position;D.R=260;D.div=true;D.body=bodies.find(b=>b.name===D.on);D.ships=[];
-  for(const [f,x,y,z] of [[gtfCarrier,-90,0,0],[gtfCarrier,130,30,110],[gtfStarship,-10,60,-190],[gtfStarship,-230,20,-60],[gtfStarship,290,10,-40],[gtfStarship,30,-60,270]]){const m=f();m.position.set(x,y,z);m.rotation.y=(x%7)*.008;g.add(m);D.ships.push(m)}
-  D.wing=[0,1].map(i=>{const w=new THREE.Group();for(let k=0;k<4;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.6,7,4).rotateX(-Math.PI/2),gtfM.hull);c.position.set(330+(k%2)*14,i*70-20+k*3,(k-1.5)*16);w.add(c);const e=addSprite(softTex,5,0x8fd8ff,.9);e.position.copy(c.position).add(_k0.set(0,0,5));w.add(e)}g.add(w);return w});
+// what sails in a division: model, length, and places in formation (x, y, z; the bow points to -z)
+const FLT={
+  flag:{art:'colony',len:720,deck:1,n:'the fleet’s flagship',at:[[0,40,0]]},
+  carrier:{art:'colony',len:460,deck:1,n:'a GTF carrier',at:[[-560,-70,180],[560,-70,180],[0,190,760]]},
+  battle:{art:'colony',len:340,n:'a GTF battleship',at:[[-300,120,-560],[300,120,-560],[-860,60,-240],[860,60,-240]]},
+  cruiser:{art:'av7',len:210,n:'a GTF cruiser',at:[[0,-110,-820],[-600,-150,-720],[600,-150,-720],[-1060,-40,240],[1060,-40,240],[-420,150,960],[420,150,960],[0,-210,420]]},
+  destroyer:{art:'rusty',len:120,n:'a GTF destroyer',at:[[-180,30,-1080],[180,30,-1080],[-520,160,-960],[520,160,-960],[-920,-60,-660],[920,-60,-660],[-1260,90,-120],[1260,90,-120],[-1260,-90,480],[1260,-90,480],[-820,80,860],[820,80,860],[-200,-130,1140],[200,-130,1140]]},
+  platform:{art:'capx',len:260,up:1,n:'a GTF defense platform',at:[[-1180,-260,860],[1180,-260,860]]}};
+const FLT_TX={colony:[1.7,2,2.7],av7:[1.5,1.75,2.3],rusty:[.95,1.35,2.6],capx:[1.2,1.4,1.8],teal:[1.1,1.3,1.6]},SQN=6,SQN_N=8;
+const FLT_SAY='1 flagship, 3 carriers, 4 battleships, 8 cruisers, 14 destroyers, 2 defense platforms and 48 fighters';
+const _fm=new THREE.Matrix4(),_fq=new THREE.Quaternion(),_fs=new V3(),_f0=new V3(),_f1=new V3(),_f2=new V3(),_fz=new THREE.Matrix4().makeScale(0,0,0);
+// engine glows and lamps, one draw per size
+function fltPts(D,n,size,col){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3).fill(1e7),3));const p=new THREE.Points(g,new THREE.PointsMaterial({map:softTex,size,color:col,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));p.frustumCulled=false;D.g.add(p);return p}
+const DIVS=[{name:'First Division · GTF',sys:0,on:'Regal',where:'Regal',off:[-700,-1750,800]},{name:'Second Division · GTF',sys:2,on:'Expectation',where:'Expectation',off:[-1900,900,1500]}];
+for(const D of DIVS){const g=D.g=new THREE.Group();D.pos=g.position;D.R=1200;D.div=true;D.body=bodies.find(b=>b.name===D.on);D.ships=[];g.rotation.y=.5;
+  for(const k in FLT)FLT[k].at.forEach(([x,y,z],i)=>{const m=new THREE.Object3D();m.position.set(x,y,z);m.rotation.y=((x*7+z*3)%11)*.006;m.userData={k,i,name:FLT[k].n,hw:0,hh:0,hl:0};g.add(m);D.ships.push(m)});
+  // the order they are lost in: the screen first, the flagship last
+  D.ships.map((m,i)=>[m,{destroyer:0,cruiser:12,platform:14,battle:20,carrier:24,flag:99}[m.userData.k]+(i*7%11)]).sort((a,b)=>b[1]-a[1]).forEach(([m],r)=>m.userData.rank=r);
   scene.add(g);targets.push(D);const d=document.createElement('div');d.innerHTML='<b></b><span></span>';d.firstChild.textContent=D.name;d.style.color='#a8d0ff';lblBox.appendChild(d);labels.push({b:D,d,s:d.lastChild})}
-function divWorld(){for(const D of DIVS){D.pos.fromArray(D.off).add(D.body.pos);D.g.visible=camera.position.distanceToSquared(D.pos)<1.6e8;if(D.g.visible){const hp=divHp(DIVS.indexOf(D));D.ships.forEach((m,i)=>m.visible=[0,3,1,4,2,5].indexOf(i)<Math.ceil(hp*6-.01));D.wing.forEach(w=>w.visible=hp>.25)}if(D.g.visible)D.wing.forEach((w,i)=>w.rotation.y=worldTime*(i?-.22:.3)+i*2)}}
-function divHit(){for(const D of DIVS){if(ship.position.distanceToSquared(D.pos)>450*450)continue;D.g.updateMatrixWorld();for(const m of D.ships){if(!m.visible)continue;const u=m.userData;m.worldToLocal(_k0.copy(ship.position));if(Math.abs(_k0.x)<u.hw&&Math.abs(_k0.y)<u.hh&&Math.abs(_k0.z)<u.hl){crash('Crashed into '+u.name);return true}}}return false}
-function divGuns(dt){if((divT-=dt)>0)return;divT=.22;for(const D of DIVS){if(divHp(DIVS.indexOf(D))<=.08||D.pos.distanceToSquared(ship.position)>4e7)continue;let b=null,bd=2700;for(const e of enemies)if(e.on&&e.kull){const d=e.pos.distanceTo(D.pos);if(d<bd){bd=d;b=e}}if(!b)continue;
-    const m=D.ships[Math.floor(Math.random()*D.ships.length)];m.getWorldPosition(_k0);_k1.copy(b.pos).addScaledVector(b.vel,_k0.distanceTo(b.pos)/1500).sub(_k0).normalize();_k0.addScaledVector(_k1,60);const q=spawnBolt(_k0,_k1,1500,_kz.set(0,0,0),26,0x8fd0ff,false,12,2.4);if(q){q.npc=true;q.life=2}}}
+// the hulls, repainted in fleet blue. Every ship of a kind is one draw
+function fltMat(S,k){milModel(S,k,1);const c=milArt[k],m=c.mat.clone();m.color.setRGB(...FLT_TX[k]);m.emissiveIntensity=1;m.emissive.setRGB(...FLT_TX[k].map(x=>.35+x*.75));return {geo:c.geo,mat:m,box:new THREE.Box3().setFromBufferAttribute(c.geo.attributes.position)}}
+function divBuild(D,S){D.built=1;const g=D.g,parts={hull:[],dark:[],gold:[],blue:[],lit:[]};D.im=[];
+  const L=(k,m)=>{const T=FLT[m.userData.k],A=D.art[T.art],c=A.box.getCenter(_f0.set(0,0,0));m.updateMatrix();return _fm.copy(m.matrix).multiply(new THREE.Matrix4().makeScale(T.len,T.len,T.len)).multiply(new THREE.Matrix4().makeTranslation(-c.x,-c.y,-c.z)).clone()};
+  D.art={};for(const k in FLT_TX)D.art[k]=fltMat(S,k);
+  for(const k in FLT){const T=FLT[k],A=D.art[T.art],ships=D.ships.filter(m=>m.userData.k===k),im=new THREE.InstancedMesh(A.geo,A.mat,ships.length),sz=A.box.getSize(new V3()).multiplyScalar(T.len);im.frustumCulled=false;
+    ships.forEach((m,i)=>{const u=m.userData;u.hw=sz.x*.4+(T.deck?T.len*.12:0);u.hh=sz.y*.42;u.hl=sz.z*.47;u.mx=L(k,m);im.setMatrixAt(i,u.mx);
+      if(T.deck){const q=T.len/460,P=(mat,sx,sy,sz2,x,y,z)=>parts[mat].push([m,new THREE.Matrix4().compose(_f1.set(x*q,y*q,z*q),_fq.identity(),_fs.set(sx*q,sy*q,sz2*q)).clone()]);
+        // flight decks either side: a launch bay fore and aft, runway lamps, struts to the hull
+        const w=sz.x*.5/q;for(const s of [-1,1]){const x=s*(w+26);P('dark',46,20,250,x,0,20);P('hull',52,5,262,x,12.5,20);P('hull',52,4,250,x,-12,20);P('blue',38,12,1.5,x,0,-106);P('blue',38,12,1.5,x,0,146);P('dark',40,2,10,x,9,-110);P('gold',52.6,1.6,4,x,15.4,-96);P('gold',52.6,1.6,4,x,15.4,136);
+          for(let i=0;i<13;i++){P('blue',1.2,.8,8,x-18,15.6,-88+i*18);P('blue',1.2,.8,8,x+18,15.6,-88+i*18)}for(let i=0;i<6;i++)P('lit',9,.7,.9,x,15.6,-74+i*38);P('lit',.8,3,200,x+s*23.4,-2,20);
+          for(const z of [-60,20,100])P('dark',30,9,20,s*(w-2),0,z);P('hull',12,20,28,x+s*16,24,60);P('lit',12.4,2.4,20,x+s*16,28,58);P('dark',1.4,26,1.4,x+s*16,44,66);
+          // fighters waiting on deck
+          for(let i=0;i<5;i++)P('dark',7,2.4,11,x-s*6,16.6,-40+i*30)}}});
+    g.add(im);D.im.push({im,ships})}
+  for(const k in parts){const a=parts[k],im=new THREE.InstancedMesh(gtfBox,gtfM[k],a.length);im.frustumCulled=false;const L2=[];a.forEach(([m,x],i)=>{const q=new THREE.Matrix4().multiplyMatrices(m.matrix,x);L2.push([m,q]);im.setMatrixAt(i,q)});g.add(im);D.im.push({im,parts:L2})}
+  D.eng=fltPts(D,D.ships.length*4,95,0x8fd8ff);D.nav=fltPts(D,D.ships.length*3,34,0xffffff);D.nav.material.vertexColors=true;D.nav.geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(D.ships.length*9),3));
+  const F=D.art.teal,n=SQN*SQN_N;D.fi=new THREE.InstancedMesh(F.geo,F.mat,n);D.fi.frustumCulled=false;g.add(D.fi);D.fe=fltPts(D,n,17,0x8fd8ff);D.fc=F.box.getCenter(new V3());D.n=-1}
+// show as many ships as the division has left
+function divShow(D,hp){const n=Math.ceil(hp*D.ships.length-.01);if(D.n===n)return;D.n=n;for(const m of D.ships)m.visible=m.userData.rank<n;
+  for(const I of D.im){(I.ships||I.parts).forEach((x,i)=>I.ships?I.im.setMatrixAt(i,x.visible?x.userData.mx:_fz):I.im.setMatrixAt(i,x[0].visible?x[1]:_fz));I.im.instanceMatrix.needsUpdate=true}
+  const E=D.eng.geometry.attributes.position,N=D.nav.geometry.attributes.position,C=D.nav.geometry.attributes.color;D.ships.forEach((m,i)=>{const u=m.userData,on=m.visible,q=FLT[u.k];m.updateMatrix();
+    for(let j=0;j<4;j++){_f0.set(1e7,0,0);if(on&&!q.up)_f0.set((j%2?1:-1)*u.hw*(q.deck?.2:.32),(j>1?1:-1)*u.hh*.28,u.hl*1.06).applyMatrix4(m.matrix);E.setXYZ(i*4+j,_f0.x,_f0.y,_f0.z)}
+    [[-1,0,0,1,.25,.25],[1,0,0,.25,1,.5],[0,1.1,.3,1,.85,.6]].forEach(([x,y,z,r,g,b],j)=>{_f0.set(1e7,0,0);if(on)_f0.set(x*u.hw,y*u.hh,z*u.hl).applyMatrix4(m.matrix);N.setXYZ(i*3+j,_f0.x,_f0.y,_f0.z);C.setXYZ(i*3+j,r,g,b)})});E.needsUpdate=N.needsUpdate=C.needsUpdate=true}
+// squadrons on patrol around the fleet: wide tilted loops, in finger-four pairs
+function divSquads(D,hp){const P=D.fe.geometry.attributes.position,on=Math.ceil(hp*SQN);for(let s=0;s<SQN;s++){const R=520+s*170,w=(s%2?-1:1)*(150/R),a0=worldTime*w+s*1.9,tilt=.16+.05*s,path=(a,o)=>o.set(Math.cos(a)*R*1.15,60+(s%3-1)*150+Math.sin(a*2+s)*90+Math.sin(a)*R*tilt*.5,Math.sin(a)*R*.95);
+    path(a0,_f0);path(a0+Math.sign(w)*.03,_f1);mE.lookAt(_f0,_f1,UPY);_fq.setFromRotationMatrix(mE);
+    for(let k=0;k<SQN_N;k++){const i=s*SQN_N+k;if(s>=on){D.fi.setMatrixAt(i,_fz);P.setXYZ(i,1e7,0,0);continue}const r=Math.floor((k+1)/2),x=(k%2?1:-1)*r*24+Math.sin(worldTime*.7+i*2)*3,y=Math.sin(worldTime*.9+i)*3-r*3,z=r*19;_f2.set(x,y,z).applyQuaternion(_fq).add(_f0);
+      D.fi.setMatrixAt(i,_fm.compose(_f2,_fq,_fs.setScalar(17)));_f2.addScaledVector(_f1.set(0,0,1).applyQuaternion(_fq),8);P.setXYZ(i,_f2.x,_f2.y,_f2.z)}}
+  D.fi.instanceMatrix.needsUpdate=true;P.needsUpdate=true}
+function divWorld(){for(const D of DIVS){D.pos.fromArray(D.off).add(D.body.pos);const d2=camera.position.distanceToSquared(D.pos);D.g.visible=d2<2.5e8;if(!D.g.visible)continue;
+    if(!D.built){if(window.ART_WAR)divBuild(D,ART_WAR);else{if(!D.ask){D.ask=1;artReady('warships.js','ART_WAR')}continue}}const hp=divHp(DIVS.indexOf(D));divShow(D,hp);const near=d2<6e7;D.fi.visible=D.fe.visible=near;if(near)divSquads(D,hp)}}
+function divHit(){for(const D of DIVS){if(!D.built||ship.position.distanceToSquared(D.pos)>1900*1900)continue;D.g.updateMatrixWorld();for(const m of D.ships){if(!m.visible)continue;const u=m.userData;m.worldToLocal(_k0.copy(ship.position));const x=Math.abs(_k0.x),y=Math.abs(_k0.y),z=Math.abs(_k0.z);if(x<u.hw&&y<u.hh&&z<u.hl||FLT[u.k].deck&&x<u.hw+FLT[u.k].len*.1&&y<FLT[u.k].len*.035&&z<FLT[u.k].len*.29){crash('Crashed into '+u.name);return true}}}return false}
+// every ship in reach fires: the nearest hulls to the enemy, not one lucky gun
+function divGuns(dt){if((divT-=dt)>0)return;divT=.2;for(const D of DIVS){const hp=divHp(DIVS.indexOf(D));if(hp<=.08||D.pos.distanceToSquared(ship.position)>6.4e7)continue;const E=enemies.filter(e=>e.on&&e.kull&&e.pos.distanceToSquared(D.pos)<4000*4000);if(!E.length)continue;const V=D.ships.filter(m=>m.visible);if(!V.length)continue;
+    for(let j=0;j<(hp>.5?3:hp>.25?2:1);j++){const b=E[Math.floor(Math.random()*E.length)];let m=null,md=1e9;for(let t=0;t<6;t++){const x=V[Math.floor(Math.random()*V.length)];x.getWorldPosition(_k0);const d=_k0.distanceTo(b.pos)*(FLT[x.userData.k].len>300?.7:1);if(d<md){md=d;m=x}}
+      const u=m.userData;m.localToWorld(_k0.set(rr(-.7,.7)*u.hw,(b.pos.y>D.pos.y?1:-1)*u.hh*1.15,rr(-.7,.7)*u.hl));_k1.copy(b.pos).addScaledVector(b.vel,_k0.distanceTo(b.pos)/1700).sub(_k0).normalize().add(rdir().multiplyScalar(.006)).normalize();_k0.addScaledVector(_k1,30);const big=FLT[u.k].len>300,q=spawnBolt(_k0,_k1,1700,_kz.set(0,0,0),big?30:20,0x8fd0ff,false,big?20:12,big?3.4:2.2);if(q){q.npc=true;q.life=2.6}}}}
 // ---------- what you see of it ----------
 function kullRadar(X,Z,sy){for(const b of RT)if(b.id){const r=raidBy(b.id);if(!r||(r.at?siteSys(r.at):-1)!==sy)continue;rg.strokeStyle='#ff5a9a';rg.lineWidth=2.5;const x=X(b.pos),z=Z(b.pos),k=8+3*Math.sin(performance.now()/180);rg.beginPath();rg.arc(x,z,k,0,TAU);rg.moveTo(x-4,z-4);rg.lineTo(x+4,z+4);rg.moveTo(x+4,z-4);rg.lineTo(x-4,z+4);rg.stroke()}
   for(const D of DIVS)if(D.sys===sy){rg.fillStyle='#a8d0ff';const x=X(D.pos),z=Z(D.pos);rg.beginPath();rg.moveTo(x,z-6);rg.lineTo(x+5,z);rg.lineTo(x,z+6);rg.lineTo(x-5,z);rg.closePath();rg.fill()}}
@@ -6836,7 +6876,7 @@ function kullBodyHtml(){settleKull();const K=KU(),T=threatOf(K.th),left=t=>'unti
   let h='<h4>THE KULL WAR</h4><div class="msStats"><div><small>KULL THREAT</small><b style="color:'+T[2]+'">'+T[1]+'</b>'+mBar(K.th,100,T[2])+'<small>Grows while raids succeed; falls when they are broken</small></div><div><small>RAIDS BROKEN OR FOUGHT OFF</small><b>'+K.won+'</b><small>since the war reached the lanes</small></div><div><small>RAIDS LOST</small><b>'+K.lost+'</b><small>'+fmtC(K.kills)+' Kull killed by you</small></div></div>';
   const RL=K.raids.filter(r=>!r.sg);h+=sgCards();h+='<h4>RAIDS UNDER WAY · '+RL.length+'</h4>'+(RL.length?'<div class="grid">'+RL.map(r=>{const b=RT[r.sl],on=targets[target]===b;return `<div class="it${r.fac==='co'?' own':''}"><h3>${raidWhat(r).replace(/^./,c=>c.toUpperCase())}</h3><p>${raidWhere(r).replace(/^./,c=>c.toUpperCase())}<br><b style="color:#ff8ab0">${raidUnits(r)}</b><br>${raidWhen(r)}</p><button class="sb${on?'':' alt'}" data-kul="${r.id}">${on?'✓ Your target · clear':'Set as target'}</button></div>`}).join('')+'</div><p class="note" style="text-align:left">Set a raid as your target, launch, point at the marker and warp (J). You drop out beside the raid. Break it and the Hegemony pays; every ship you kill counts even if you leave. To send warships, use the Military tab of the Coms Hub.</p>':'<p class="note" style="text-align:left">None right now. They strike shipping every two or three days and an outpost or mine about once a week, more often as the threat grows.</p>');
   if(down.length||cut.length||hurtS.length){h+='<h4>WHAT THE KULL HAVE SHUT DOWN</h4><table class="mk"><tr><th>Where</th><th>Effect</th><th>Until</th></tr>'+hurtS.map(s=>`<tr><td><b>${siteLabel(s)}</b></td><td>Your site is damaged and makes nothing</td><td>${whenStr(s.hurt)}</td></tr>`).join('')+cut.map(s=>`<tr><td>${siteName(s)}</td><td style="white-space:normal">Haulers stay away: imports run short and prices climb, while local goods pile up</td><td>${whenStr(K.cut[s])}</td></tr>`).join('')+down.map(n=>{const f=ECO_SITES.find(x=>x.n===n);return `<tr><td>${n}</td><td style="white-space:normal">No ${f?Object.keys(f.make).map(g=>GOODS[g].name.toLowerCase()).join(', '):'goods'} from here</td><td>${whenStr(K.down[n])}</td></tr>`}).join('')+'</table>'}
-  h+=sgTable();h+='<h4>GRAND TELLURIAN FLEET</h4><div class="grid">'+DIVS.map((D,i)=>`<div class="it"><h3>${D.name}</h3><p>${divHp(i)>.99?'2 carriers, 4 starships':divHp(i)>0?'At '+Math.round(divHp(i)*100)+'% strength, rebuilding':'Beaten. Being rebuilt, about 4% a day'}<br>Holding over ${D.where} · ${SYS_NAMES[D.sys]}. Its guns cover the space around it, but it does not escort shipping.</p><button class="sb" data-kul="d${i}">${targets[target]===D?'✓ Your target · clear':'Set as target'}</button></div>`).join('')+'</div>';
+  h+=sgTable();h+='<h4>GRAND TELLURIAN FLEET</h4><div class="grid">'+DIVS.map((D,i)=>`<div class="it"><h3>${D.name}</h3><p>${divHp(i)>.99?FLT_SAY.replace(/^./,c=>c.toUpperCase()):divHp(i)>0?'At '+Math.round(divHp(i)*100)+'% strength, rebuilding':'Beaten. Being rebuilt, about 4% a day'}<br>Holding over ${D.where} · ${SYS_NAMES[D.sys]}. Its guns cover the space around it, but it does not escort shipping.</p><button class="sb" data-kul="d${i}">${targets[target]===D?'✓ Your target · clear':'Set as target'}</button></div>`).join('')+'</div>';
   h+='<h4>WAR LOG</h4>'+(K.log.length?'<table class="mk">'+K.log.slice(0,15).map(e=>`<tr><td style="white-space:nowrap">${dateStr(Math.floor(e.t/1440))} ${hmOf(e.t)}</td><td style="white-space:normal;text-align:left">${e.s}</td></tr>`).join('')+'</table>':'<p class="note" style="text-align:left">The lanes are quiet so far. Char is swarm space: anything that flies there is hunted, and some of them follow you home.</p>');return h}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kul]');if(!b)return;const id=b.dataset.kul,T=id[0]==='d'?DIVS[+id[1]]:RT.find(x=>x.id===+id);if(!T)return;raidSync();const i=targets.indexOf(T);target=target===i?-1:i;toast(target<0?'Target cleared':'Target set: '+T.name,2.5);if($('facV').contains(b))$('facV').innerHTML=facBody();else renderPanel()});
 
@@ -7300,7 +7340,7 @@ function leaveMgmt(){const T=TOWERS[TWN.in];if(fading||!T)return;fadeTo(()=>{$('
 /* ---------- sieges: the Kull come for the stations. Garrisons, long battles, captured stations and taking them back ---------- */
 // what guards each station before any fleet arrives, on the same scale as Kull and warship strength
 const GAR={bastion:75,zenith:60,ring:70,vigil:130,ilthaen:80,constance:60,mercy:50,maelis:65,orivane:75,verity:50,tollan:45,wren:40,'p:Regal':60};
-const DIV_PW=160,SG_WARN=8*60; // a full fleet division, and the minutes between sighting a siege and first contact
+const DIV_PW=400,SG_WARN=8*60; // a full fleet division, and the minutes between sighting a siege and first contact
 const divOf=at=>at==='p:Regal'?0:at==='zenith'?1:-1,divHp=i=>{const D=prof&&prof.kul&&prof.kul.div;return D?D[i]:1};
 const SG=()=>{const K=KU();if(!K.cap)K.cap={};if(!K.gar)K.gar={};if(!K.div)K.div=[1,1];if(K.sg===undefined)K.sg=K.h+24*8+Math.floor(Math.random()*24*6);K.sw=K.sw||0;K.sl=K.sl||0;K.sf=K.sf||0;return K};
 const garOf=at=>{const K=SG();return GAR[at]*(K.gar[at]===undefined?1:K.gar[at])};
@@ -7327,8 +7367,8 @@ function startSiege(at,size){const K=SG();const held=Object.keys(K.cap).length;i
   if(!at){const t=K.th,vael=t>=30&&Math.random()<.12,L=(vael?HUBS.filter(h=>h.sys>=5).map(h=>[h.id,1]):[['bastion',1],['ring',1],['vigil',.45]].concat(t>=50?[['zenith',.8],['p:Regal',.6]]:[])).filter(x=>!lostHub(x[0])&&!sgAt(x[0]));
     const S=L.filter(x=>!milScare(x[0])),P=S.length?S:L;if(!P.length)return null;let q=Math.random()*P.reduce((a,x)=>a+x[1],0);at=P[P.length-1][0];for(const x of P)if((q-=x[1])<=0){at=x[0];break}}
   if(lostHub(at)||sgAt(at))return null;const sl=[3,4,5,6].find(i=>!K.raids.some(r=>r.sl===i));if(sl===undefined)return null;const dv=divOf(at)>=0;
-  const r={id:K.id++,sl,k:'siege',sg:1,at,t0:prof.clock,ar:Math.ceil(prof.clock/60)*60+SG_WARN,t1:9e9,off:raidOff(at,dv?2000:1500,dv?2700:2200)};
-  r.left=sgForce(size||(48+.72*K.th)*rr(.85,1.2)*(dv?2.4:1));r.n=raidSize(r);r.g=garOf(at);r.g0=GAR[at];K.raids.push(r);
+  const r={id:K.id++,sl,k:'siege',sg:1,at,t0:prof.clock,ar:Math.ceil(prof.clock/60)*60+SG_WARN,t1:9e9,off:raidOff(at,dv?2200:1500,dv?3400:2200)};
+  r.left=sgForce(size||(48+.72*K.th)*rr(.85,1.2)*(dv?4.3:1));r.n=raidSize(r);r.g=garOf(at);r.g0=GAR[at];K.raids.push(r);
   const nm=sgName(at),big=whatIsMine(at);kullLog('A Kull siege fleet is gathering outside '+nm+': '+raidUnits(r)+'. They strike in '+hmDur(r.ar-prof.clock)+'.'+(big?' '+big:''),true);polNews('A Kull siege fleet gathers outside '+nm+'. The garrison stands to arms.');
   banner('Siege of '+siteName(at),'The Kull strike in about '+hmDur(r.ar-prof.clock)+' · Kull war tab for orders');tone(150,70,1.8,'sawtooth',.08);raidSync();save();return r}
 // what your company stands to lose there
@@ -7423,6 +7463,245 @@ function sgCards(){const L=KU().raids.filter(r=>r.sg);if(!L.length)return '';
 function sgTable(){const K=SG(),row=(at)=>{const r=sgAt(at),i=divOf(at),g=garOf(at),p=r&&r.k==='siege'?r.g/r.g0*100:g/GAR[at]*100,lost=lostHub(at);return `<tr><td>${sgName(at)}</td><td>${SYS_NAMES[siteSys(at)]}</td><td>${lost?'—':Math.round((r&&r.k==='siege'?r.g:g))+(p<99?' <small>of '+GAR[at]+'</small>':'')}${i>=0&&!lost?'<small> + fleet division '+Math.round(DIV_PW*divHp(i))+'</small>':''}</td><td style="color:${lost?'#ff6a7a':r?'#ffb060':p<99?'#ffd27a':'#7dffb0'}">${lost?'Captured by the Kull':r?'Under siege':p<99?'Rebuilding':'Holding'}</td></tr>`};
   return '<h4>STATION DEFENSES</h4><div class="msScroll"><table class="mk"><tr><th>Station</th><th>System</th><th>Garrison strength</th><th>State</th></tr>'+Object.keys(GAR).map(row).join('')+'</table></div><p class="note" style="text-align:left">Sieges held '+K.sw+' · stations lost '+K.sl+' · retaken '+K.sf+'. A Rasp counts 1, a Gorger 4 and a Gravemother 40. Expectation and Regal can only fall if their fleet division is beaten first.</p>'}
 
+/* ---------- the megacorporations' own offices: a floor full of people to talk round, and a president to do deals with ----------
+   prof.corp={f:{ban:day,w:week,done:{person:day|'h'},met:clock,last:day},deals:[{f,k,...}],h:last hour}. The floor itself is LEVELS['corp_'+f] */
+const HX_BOSS={
+  ec:{n:'Euclid',o:0xffb090,ease:-6,like:'blase',floor:'Foundry Floor',out:'“Out. If I see you before tomorrow, I will have you carried.”',
+    hi:'“You have until I finish this page. What do you want?”',yes:'“Fine. Sign it before I read it again.”',no:'“No. Bastion was not built by people who said yes to that.”',end:'“We are done here.”',say:{blase:'“The Kull keep the furnaces lit. At last, someone who can count.”',term:'“End the war? And who would buy the guns?”',num:'“Numbers. Good. Mine are bigger.”'}},
+  ds:{n:'Magnus Dirac',o:0xffe0a0,ease:-2,like:'num',floor:'Counting House',out:'“Stealing from my own carpet? Security! Tomorrow, perhaps, if you bring money.”',
+    hi:'“Sit, sit. Time is money, and I charge for both.”',yes:'“Now that is a number I can frame.”',no:'“You insult me. Go on, insult me less.”',end:'“My next appointment pays better. Good day.”',say:{blase:'“Leave them be? They ate two of my freighters this spring.”',term:'“Yes! Burn them all out and send me the lease on Strive.”',num:'“Oh, I like you. Go on. Slower.”'}},
+  rk:{n:'Ray Kutta',o:0xa8d0ff,ease:12,like:'term',floor:'Drawing Office',out:'“Clever. I would have done the same. Now get off my floor until tomorrow.”',
+    hi:'“I read up on you before you sat down. Let’s see if you did the same.”',yes:'“Reasonable. I do like reasonable.”',no:'“You can do better than that, and we both know it.”',end:'“Let’s stop while we still like each other.”',say:{blase:'“That is Euclid’s line. It costs lives, and worse, it costs ships.”',term:'“Finish it, and every lane in Telluria opens. Exactly.”',num:'“I have people for numbers. I wanted to know how you think.”'}}};
+const HX_CARE={money:['Better money','You are worth more than they pay you'],rise:['A way up','You would run your own section within a year'],safe:['Safety','Nobody on my ships flies into a raid alone'],home:['Time at home','Regular hours, and no more double shifts'],cause:['Something to believe in','Work for people, not for a monopoly']},HX_CK=Object.keys(HX_CARE);
+const HX_HINT={money:['“The view’s nice. Can’t eat the view.”','“Rent went up again. The pay didn’t.”'],rise:['“Nine years at this desk. Nine.”','“They hired the new section head from outside. Again.”'],safe:['“My cousin was on a hauler the Kull took. I think about that.”','“They cancelled the escorts to save money. Did you know that?”'],home:['“I have a daughter on Expectation. I see her on Restdays.”','“What day is it? I’ve been here since yesterday.”'],cause:['“Some of what comes across this desk… I don’t sleep well.”','“We used to build things. Now we just own them.”']};
+const HX_NO=['“No, thank you. I like it here.”','“That’s not enough to walk away from this.”','“You’re not serious.”','“My mother would laugh at that offer.”','“I could get that by asking my supervisor.”'];
+const HX_ROLE=['engineer','pilot','engineer','manager','depot','factory','captain','builder','propman','deckhand','engineer','pilot','captain','factory'];
+const HX_DESK=[];for(const r of [10.9,12.9,17.1,19.1])for(const c of [11,14.5,18,21.8,25.2,29,32.5,36]){if((r===12.9||r===17.1)&&c>21&&c<26)continue;HX_DESK.push([c*CELL,r*CELL,r===10.9||r===17.1?1:-1])}
+const HX_EX=[[32,38,1],[9,13,0],[15,19,0],[21,25,0],[27,31,0],[33,37,0]].map(([a,b,up])=>({a,b,up,x:(a+b+1)/2*CELL,z:(up?4.2:25.4)*CELL}));
+const HXP=()=>{const P=prof.corp||(prof.corp={deals:[],h:Math.floor(prof.clock/60)});return P};
+function HXF(f){const P=HXP(),F=P[f]||(P[f]={done:{}}),w=Math.floor(today()/7);if(F.w!==w){F.w=w;for(const k in F.done)if(F.done[k]!=='h'||!k.startsWith(w+'-'))delete F.done[k]}return F}
+const hxDone=(F,id)=>F.done[id]==='h'?'h':F.done[id]===today();
+const hxHour=()=>Math.floor(prof.clock%1440/60),hxOpen=()=>hxHour()>=7&&hxHour()<21,hxIn=f=>hxHour()>=8&&hxHour()<19;
+const hxCorp=f=>Object.keys(CORPS).find(k=>CORPS[k].fac===f),hxAt=f=>CORPS[hxCorp(f)].hq,hxBan=f=>HXF(f).ban===today();
+// people who work there: a new list every week, better trained than the labour exchange’s
+function hxStaff(f){const w=Math.floor(today()/7),R=lcg(w*4513+f.charCodeAt(0)*733+f.charCodeAt(1)*97),out=[];for(let i=0;i<5;i++)R();
+  for(let i=0;i<30;i++){const role=HX_ROLE[Math.floor(R()*HX_ROLE.length)],sk=2+Math.min(3,Math.floor(Math.pow(R(),1.1)*4)),n=FIRSTN[Math.floor(R()*FIRSTN.length)]+' '+LASTN[Math.floor(R()*LASTN.length)],pay=Math.round(coWage(role,sk)*(1+R()*.18)),loy=R(),care=HX_CK[Math.floor(R()*HX_CK.length)],h=Math.floor(R()*2),hate=HX_CK[(HX_CK.indexOf(care)+1+Math.floor(R()*4))%5];out.push({id:w+'-'+i,i,f,n,role,sk,w:pay,loy,care,hate,h,never:R()<.14})}
+  return out}
+function hxExecs(f){const w=Math.floor(today()/7);return execOffers(f).map(e=>{const R=lcg(w*911+(+e.id.split('-')[2]+3)*7919+f.charCodeAt(0)*31);R();R();return {id:w+'-x'+e.id.split('-')[2],i:+e.id.split('-')[2],f,ex:e,n:e.n,sk:e.sk,w:e.w,sign:e.sign,loy:R(),care:HX_CK[Math.floor(R()*5)],hate:HX_CK[Math.floor(R()*5)],h:Math.floor(R()*2)}})}
+const hxJob=p=>p.ex?DEPT[p.ex.d].boss:ROLES[p.role].n;
+// ---------- talking somebody round ----------
+let HX={mode:'',f:null},HT={},hxRaise=0,hxBonus=1,hxDeal=null,hxSlip=null;
+const HX_RAISE=[0,.1,.2,.35,.5,.75,1],HX_RX=[-.3,-.2,-.1,0,.1,.2,.35],HX_BONUS=[2,5,10,20,30],HX_BX=[5,10,15,20,30];
+const hxGood=()=>{const C=CO();return (C?Math.min(12,C.crew.length/8):0)+repOf('civ')*.06};
+function hxTalk(p){return HT[p.id+p.f]||(HT[p.id+p.f]={pat:p.ex?4:3+(p.sk<4?1:0),mood:hxGood()-p.loy*(p.ex?14:34)+(p.ex?4:6)+(Math.random()-.5)*18,say:p.ex?'“You are not on my calendar.”':['“Can I help you?”','“Are you lost? The lifts are that way.”','“Hm? Oh. Hello.”','“Make it quick, I have a report due.”'][p.i%4],used:{},n:0,best:-9})}
+const hxPts=(p,r,b)=>p.ex?56+110*r+(b-15)*.9:112*r/(.55+r)+b*.75,hxNeed=p=>(p.ex?52:43)+p.sk*3;
+const hxWage=(p,r)=>p.ex?Math.round(p.w*(1+r)/10)*10:Math.round(p.w*(1+r));
+function hxAsk(p,r,b,agreed){const T=hxTalk(p),C=CO(),wage=agreed?T.ctr.w:hxWage(p,r),bon=wage*b;if(!C||p.f&&hxBan(p.f))return false;
+  if(p.ex){if(!hqReady()){toast('Executives only talk to companies with a management floor',3);return false}const m=DEPT[p.ex.d].max;if(m&&exTeam(p.ex.d).length>=EX_TEAM){toast('That department is full',2.5);return false}}
+  else if(C.crew.length>=staffCap()){toast(staffCap()>SMALL_STAFF?'Your offices are full · move up to a bigger office':'To grow past '+SMALL_STAFF+' employees you need a business office and an accountant',4);return false}
+  if(C.cash<bon){toast('Your treasury cannot cover the signing bonus',2.5);return false}
+  T.n++;hxNoise(7);if(agreed)return hxSign(p,wage,bon);
+  const s=hxPts(p,r,b),gap=hxNeed(p)-T.mood-s+(Math.random()-.5)*6;
+  if(!p.never&&gap<=0)return hxSign(p,wage,bon);
+  T.pat--;T.ctr=null;if(s<=T.best+.5){T.mood-=5;T.say='“You already offered me that.”'}else if(!p.never&&gap<17&&Math.random()<.75){
+    // close: they name their price
+    let q=r;while(q<2.2&&hxNeed(p)-T.mood-hxPts(p,q,b)>-2)q+=.05;q=Math.round(q*20)/20;T.ctr={r:q,b,w:hxWage(p,q)};T.say=[`“Make it ${fmtC(T.ctr.w)} a day and I’ll clear my desk.”`,`“${fmtC(T.ctr.w)} a day. Then we can talk about a start date.”`,`“Not for that. For ${fmtC(T.ctr.w)}, maybe I never saw this place.”`][p.i%3]}
+  else{T.mood-=1.5;T.say=p.never?'“My name is on the wall downstairs. I’m not going anywhere.”':HX_NO[Math.floor(Math.random()*HX_NO.length)]}
+  T.best=Math.max(T.best,s);hxTired(p,T);return true}
+function hxTired(p,T){if(T.pat>0)return;HXF(p.f).done[p.id]=today();T.ctr=null;T.say+=p.loy>.62&&Math.random()<.5?' They stand up. “I think '+HX_BOSS[p.f].n+' should hear about this.”':' They turn back to their work.';if(/should hear/.test(T.say))hxFetch()}
+function hxSign(p,wage,bon){const C=CO(),F=HXF(p.f),K=FACTIONS[p.f],T=hxTalk(p);
+  if(p.ex){hxSlip={id:p.ex.id,w:wage,sign:bon};let ok;try{ok=hqAct('cxQHire',p.f+'|'+p.ex.id)}finally{hxSlip=null}if(!ok)return false}
+  else{C.cash-=bon;C.crew.push({id:C.nid++,name:p.n,role:p.role,skill:p.sk,wage,ship:null,at:hxAt(p.f)});coLog('Hired '+p.n+' ('+ROLES[p.role].n+') away from '+K.short,-bon);repAdd(p.f,-1,'Hired their people away');repTrickle('civ',1,3,'Gave Tellurians work');assignFree();
+    toast(p.n+' joins '+C.name+' at '+fmtC(wage)+' cr a day · find them in the Employees tab',3.5);tone(660,990,.25,'triangle',.07)}
+  F.done[p.id]='h';T.done=1;T.say='“Give me an hour to pack.”';const t=HXP().deals.find(x=>x.f===p.f&&x.k==='truce');if(t){HXP().deals=HXP().deals.filter(x=>x!==t);repAdd(p.f,-20,'Broke your word about their people');toast(K.name+' finds out you broke your word',4)}
+  hxFloor(p.f);return true}
+function hxPitch(p,k){const T=hxTalk(p);if(T.used[k]||T.pit>=3)return false;T.used[k]=1;T.pit=(T.pit||0)+1;T.n++;hxNoise(5);T.ctr=null;
+  if(k===p.care){T.mood+=13;T.say=['“…Go on.”','“Nobody here has ever said that to me.”','“You’ve been listening.”'][p.i%3]}
+  else if(k===p.hate){T.mood-=7;T.pat--;T.say=['“Is that what you think of me?”','“Spare me the speech.”','“Now you sound like management.”'][p.i%3];hxTired(p,T)}
+  else{T.mood+=2;T.say=['“If you say so.”','“I suppose.”','“That’s nice.”'][p.i%3]}return true}
+function hxChat(p){const T=hxTalk(p);if(T.chat)return false;T.chat=1;T.mood+=2;T.say=HX_HINT[p.care][p.h];hxNoise(2);return true}
+// ---------- the president on the move ----------
+const HX_PATH=[
+  [[38.3,14.9],[27.2,14.9],[25.9,16.6],[21.2,16.6],[20,15],[20,20.9],[34.3,20.9],[34.3,14.9]],
+  [[38.3,14.9],[27.1,14.9],[27.1,9.45],[12.8,9.45],[12.8,14.9],[20,14.9],[21,13.2],[26,13.2],[27.2,14.9]],
+  [[38.3,14.9],[27.1,14.9],[27.1,9.45],[25.5,9.45],[25.5,6.2],'wait',[25.5,9.45],[30.8,9.45],[30.8,14.9]],
+  [[38.3,14.9],[27.2,14.9],[25.9,16.6],[21.2,16.6],[20,14.9],[5.2,14.9],'wait',[20,14.9],[21,13.2],[26,13.2],[27.2,14.9]],
+  [[38.3,14.9],[34.3,14.9],[34.3,9.45],[16.3,9.45],[16.3,20.9],[30.8,20.9],[30.8,14.9]]];
+const HXS={f:null,b:null,next:60,path:null,i:0,wait:0,sus:0,hear:0,it:null};
+const hxNoise=n=>{HXS.next-=n};
+function hxFetch(){if(!HXS.b||HXS.path)return;HXS.next=Math.min(HXS.next,4)}
+const hxDue=f=>{const m=HXF(f).met;return !!m&&prof.clock>=m-5&&prof.clock<m+180};
+function hxSees(x,z){const b=HXS.b;if(!b||!b.visible)return false;const dx=x-b.position.x,dz=z-b.position.z,d=Math.hypot(dx,dz);if(d>12)return false;for(let i=1;i<=12;i++)if(wallAt(Math.floor((b.position.x+dx*i/12)/CELL),Math.floor((b.position.z+dz*i/12)/CELL)))return false;return true}
+const hxBusy=()=>state==='shop'&&panelKind==='corp'&&HX.mode==='talk'&&HX.p&&hxTalk(HX.p).n>0&&!hxTalk(HX.p).done;
+function hxTick(dt){const L=LV&&LV.corp;if(!L||fading||(state!=='inside'&&!(state==='shop'&&panelKind==='corp')))return;const f=L,b=HXS.b,B=HX_BOSS[f];if(!b||HXS.f!==f)return;const inn=hxIn(f);b.visible=inn;
+  if(inn!==HXS.inn){HXS.inn=inn;if(!inn){HXS.path=null;b.position.set(43.6*CELL,1.2,14.9*CELL)}}
+  for(const n of npcs)if(n.home){n.pos.copy(n.home);n.vel.set(0,0,0)}
+  if(!inn){HXS.it.x=43*CELL;HXS.it.z=14.9*CELL;return}
+  if(!HXS.path){b.rotation.y=Math.PI/2;if(!hxDue(f)&&(HXS.next-=dt)<=0){HXS.path=HX_PATH[Math.floor(Math.random()*HX_PATH.length)].concat([[38.3,14.9],[41.6,14.9],[43.6,14.9]]);HXS.i=0;HXS.wait=0;HXS.hear=0;tone(520,390,.5,'sine',.05);if(state==='inside')toast('A door opens at the far end of the floor',2.5)}}
+  else if(HXS.wait>0)HXS.wait-=dt;
+  else{const t=HXS.path[HXS.i];if(!t){HXS.path=null;HXS.next=45+Math.random()*75;b.position.set(43.6*CELL,1.2,14.9*CELL)}else if(t==='wait'){HXS.wait=5+Math.random()*4;HXS.i++}
+    else{const dx=t[0]*CELL-b.position.x,dz=t[1]*CELL-b.position.z,d=Math.hypot(dx,dz),s=3.4*dt,near=Math.hypot(pil.pos.x-b.position.x,pil.pos.z-b.position.z)<1.7;if(d<=s){b.position.x=t[0]*CELL;b.position.z=t[1]*CELL;HXS.i++}else if(!near){b.position.x+=dx/d*s;b.position.z+=dz/d*s;let r=Math.atan2(-dx,-dz)-b.rotation.y;b.rotation.y+=Math.atan2(Math.sin(r),Math.cos(r))*Math.min(1,7*dt)}}}
+  b.position.y=1.2+Math.sin(performance.now()/500)*.06;HXS.it.x=HXS.path?b.position.x:43*CELL;HXS.it.z=b.position.z;
+  const dp=Math.hypot(pil.pos.x-b.position.x,pil.pos.z-b.position.z);
+  if(HXS.path&&hxBusy()){if(hxSees(pil.pos.x,pil.pos.z)){hxCaught(f);return}
+    const w=$('hxWarn');if(w){const on=dp<30;w.style.visibility=on?'visible':'hidden';if(on&&!HXS.hear){HXS.hear=1;tone(300,240,.25,'triangle',.06)}if(!on)HXS.hear=0;w.textContent=dp<19?B.n+' is almost here. Stop talking.':'You can hear '+B.n+'’s voice, coming this way.'}}
+  else{const w=$('hxWarn');if(w)w.style.visibility='hidden'}}
+function hxCaught(f){const F=HXF(f),B=HX_BOSS[f];F.ban=today();delete F.met;if(HX.p)F.done[HX.p.id]=today();repAdd(f,-5,'Caught hiring on their floor',true);tone(180,90,.6,'sawtooth',.07);hxLeave('Thrown out',B.n+': '+B.out)}
+// ---------- meetings and deals ----------
+const hxDeals=f=>HXP().deals.filter(d=>!f||d.f===f),hxHas=(f,k)=>!!(prof.corp&&prof.corp.deals.some(d=>d.f===f&&d.k===k&&(!d.until||d.until>today())));
+const hxHull=t=>{const m=hullMaker(t);return m&&hxHas(m,'hull')?.88:1};
+const HX_DAYS=30,hxShips=()=>CO()?CO().ships.length:0,hxWorth=()=>{const C=CO();return C?Math.max(0,C.cash)+C.ships.reduce((a,s)=>a+FREIGHTERS[s.type].price*.6,0):0};
+const hxR=(x,s)=>Math.max(s,Math.round(x/s)*s);
+function hxLoan(f){return hxR(clamp(hxWorth()*(.25+Math.max(0,repOf(f))/200),100000,3000000),50000)}
+function hxOrder(f){const K=CORPS[hxCorp(f)],R=lcg(Math.floor(today()/3)*577+f.charCodeAt(0)*13);R();const g=K.goods[Math.floor(R()*K.goods.length)],q=hxR(clamp(hxShips()*120,400,3000)*(.8+R()*.4),50);return {g,q,p:priceAt(K.hq,g,'sell')}}
+// each deal: what it is, and three or four ways to put it (label, value, how hard it is to swallow)
+const HX_DEAL={
+  charter:{n:'Preferred carrier',d:f=>'Their charters pay you 25% more for '+HX_DAYS+' days.',o:f=>hxPay(hxR(20000+hxShips()*7000,5000))},
+  hull:{n:'Fleet buyer',ok:f=>f!=='ds',d:f=>'12% off every ship and freighter '+FACTIONS[f].short+' builds, for '+HX_DAYS+' days.',o:f=>hxPay(hxR(35000+hxShips()*5000,5000))},
+  lic:{n:'Shared designs',ok:f=>f!=='ds',d:f=>'Licences for their ship designs cost 40% less for '+HX_DAYS+' days, whatever they think of you.',o:f=>hxPay(60000)},
+  convoy:{n:'Convoy pact',d:f=>'Your freighters sail in their convoys for '+HX_DAYS+' days, so Kull raiders find them half as often.',o:f=>hxPay(hxR(20000+hxShips()*5000,5000))},
+  order:{n:'Bulk order',d:f=>{const o=hxOrder(f);return `They buy ${fmtC(o.q)} ${GOODS[o.g].name.toLowerCase()} from you. Have it in your depot at ${siteName(hxAt(f))} within 10 days and it is collected and paid for. Market price there is ${fmtC(o.p)} cr.`},o:f=>{const o=hxOrder(f);return [[1.15,4],[1.3,20],[1.45,38],[1.6,56]].map(([m,h])=>[fmtC(Math.round(o.p*m))+' cr each',Math.round(o.p*m),h])}},
+  loan:{n:'Loan',d:f=>fmtC(hxLoan(f))+' cr into your treasury today, paid back daily over '+HX_DAYS+' days.',o:f=>[[.28,2],[.2,18],[.13,34],[.08,52]].map(([m,h])=>[Math.round(m*100)+'% interest',m,h])},
+  truce:{n:'Hands off their people',d:f=>'You promise not to hire anyone from their floor for '+HX_DAYS+' days. They think better of you for it, and will be furious if you break it.',o:f=>[['As a courtesy',0,0],['For 25,000 cr',25000,24],['For 75,000 cr',75000,46]]},
+  votes:{n:'Their votes today',ok:f=>{const P=PP(),b=P.bill;return !!(b&&P.stance[b.id]&&!((P.whip[b.id]||{})[f]))},d:f=>'Their senators vote your way on today’s bill, “'+PP().bill.title+'”.',o:f=>{const P=PP(),b=P.bill,w=Math.sign(polStance(f,b))===(P.stance[b.id]==='y'?1:-1);return hxPay(w?8000:70000)}}};
+function hxPay(c){return [[1,0],[.8,16],[.6,34],[.4,54]].map(([m,h])=>[fmtC(Math.round(c*m/1000)*1000)+' cr',Math.round(c*m/1000)*1000,h])}
+function hxOffer(f,k,i){const M=HX.meet,B=HX_BOSS[f],D=HX_DEAL[k],C=CO(),o=D&&D.o(f)[i];if(!M||M.over||!o||!C||hxHas(f,k)||D.ok&&!D.ok(f))return false;const cost=['order','loan','truce'].includes(k)?0:o[1];if(C.cash<cost){toast('Your treasury cannot cover that',2.5);return false}
+  const s=repOf(f)*.4+B.ease+M.mood+8-o[2]*(f==='ds'&&cost?1.15:1)+(Math.random()-.5)*14;if(M.tried[k+i]){M.pat--;M.mood-=4;M.say='“Asking twice does not make it a different question.”'}
+  else if(s>=0||M.ok===k+i){hxClose(f,k,o,cost);M.n++;M.ok=null;M.say=B.yes;if(M.n>=2){M.over=1;M.say+=' '+B.end}return true}
+  else{M.tried[k+i]=1;M.pat--;M.ok=null;if(i>0&&s>-22){M.ok=k+(i-1);M.say='“'+D.o(f)[i-1][0]+(k==='loan'?', and not a point less':'')+'. That is my last word on it.”'}else M.say=B.no}
+  if(M.pat<=0){M.over=1;M.say+=' '+B.end}return true}
+function hxClose(f,k,o,cost){const C=CO(),P=HXP(),K=FACTIONS[f],d={f,k,until:today()+HX_DAYS},n=HX_DEAL[k].n;if(cost){C.cash-=cost;coLog(n+' deal with '+K.short,-cost)}
+  if(k==='order'){const q=hxOrder(f);Object.assign(d,{g:q.g,q:q.q,p:o[1],until:today()+10})}
+  if(k==='loan'){const a=hxLoan(f);C.cash+=a;d.pay=Math.ceil(a*(1+o[1])/HX_DAYS);d.left=HX_DAYS;delete d.until;coLog('Loan from '+K.name,a)}
+  if(k==='truce'){repAdd(f,8,'Promised to leave their people alone');if(o[1]){C.cash+=o[1];coLog('Paid by '+K.short+' to leave their people alone',o[1])}}
+  if(k==='votes'){const Q=PP();(Q.whip[Q.bill.id]||(Q.whip[Q.bill.id]={}))[f]=1}else P.deals.push(d);
+  repAdd(f,2,'Did business with '+HX_BOSS[f].n,true);toast(n+' agreed with '+K.name,3);tone(880,1320,.3,'triangle',.07)}
+const hxDealSay=d=>{const n=HX_DEAL[d.k].n,by=d.until?' · until '+dateStr(d.until):'';return d.k==='order'?`${n}: ${fmtC(d.q)} ${GOODS[d.g].name.toLowerCase()} to your depot at ${siteName(hxAt(d.f))} for ${fmtC(d.p)} cr each · you have ${CO()?fmtC(stockQ(whOf(hxAt(d.f)),d.g)):0} there · due ${dateStr(d.until)}`:d.k==='loan'?`${n}: ${fmtC(d.pay)} cr a day for ${d.left} more day${d.left===1?'':'s'}`:n+by};
+function hxDealList(f){const L=hxDeals(f);return L.length?'<h4>DEALS IN FORCE</h4><ul style="text-align:left;margin:4px 0 0 18px;padding:0">'+L.map(d=>`<li>${f?'':'<b>'+FACTIONS[d.f].short+'</b> · '}${hxDealSay(d)}</li>`).join('')+'</ul>':''}
+// appointments: sooner if they like you, never if they hate you
+function hxSlot(f){const x=repOf(f),F=HXF(f),d0=today()*1440,h=hxHour();if(x<=-60)return null;let t;if(x>=20&&h>=8&&h<17)t=prof.clock+20;else if(x>=-20&&h<16)t=d0+Math.max(9,h+1)*60;else t=d0+1440+600;if(F.last!==undefined&&t<(F.last+3)*1440)t=(F.last+3)*1440+600;if(F.ban===today()&&t<d0+1440)t=d0+1440+600;return Math.ceil(t/5)*5}
+const hxWhen=t=>(Math.floor(t/1440)===today()?'today':Math.floor(t/1440)===today()+1?'tomorrow':dateStr(Math.floor(t/1440)))+' at '+hmOf(t);
+function settleHx(){if(!prof||!prof.corp)return;const P=prof.corp,C=CO(),now=Math.floor(prof.clock/60);
+  for(const f of MEGA){const F=P[f];if(!F||!F.met)continue;if(prof.clock>=F.met-15&&F.told!==F.met){F.told=F.met;toast(HX_BOSS[f].n+' expects you '+hxWhen(F.met)+' · '+siteName(hxAt(f)),5);tone(660,880,.2,'sine',.05)}if(prof.clock>F.met+180&&!(HX.mode==='meet'&&state==='shop')){delete F.met;repAdd(f,-3,'Missed a meeting');toast('You missed your meeting with '+HX_BOSS[f].n,4)}}
+  let n=0;while(P.h<now&&n++<800){P.h++;const day=Math.floor(P.h/24);if(!C||!P.deals.length)continue;
+    for(const d of P.deals.slice()){const drop=()=>{P.deals=P.deals.filter(x=>x!==d)},K=FACTIONS[d.f];
+      if(d.k==='order'){const w=whOf(hxAt(d.f));if(!lostHub(hxAt(d.f))&&stockQ(w,d.g)>=d.q){const paid=stockTake(w,d.g,d.q)*d.q,r=d.q*d.p;C.cash+=r;C.earned=(C.earned||0)+Math.max(0,r-paid);coLog('Bulk order for '+K.short+': '+fmtC(d.q)+' '+GOODS[d.g].name,r);repAdd(d.f,3,'Filled a bulk order');toast(K.name+' collects its order · +'+fmtC(r)+' cr',4);drop()}else if(day>=d.until){repAdd(d.f,-6,'Failed to fill a bulk order');toast('Your bulk order for '+K.name+' was never filled',4);drop()}}
+      else if(d.k==='loan'){if(P.h%24===0){C.cash-=d.pay;coLog('Loan repayment to '+K.short,-d.pay);if(--d.left<=0){toast('Your loan from '+K.name+' is paid off',3.5);drop()}}}
+      else if(day>=d.until){toast('Your deal with '+K.name+' has run out · '+HX_DEAL[d.k].n,4);drop()}}}if(P.h<now)P.h=now}
+// ---------- panels ----------
+function hxPanel(){const f=HX.f,B=HX_BOSS[f],K=FACTIONS[f],F=HXF(f),C=CO();
+  if(HX.mode==='desk'){let h=`<p class="note" style="text-align:left">They see you as <b style="color:${repCol(repOf(f))}">${repWord(repOf(f))}</b>. ${B.n} is ${hxIn(f)?HXS.path?'walking the floor':'in the office at the far end':'out until 08:00'}. The floor is busiest from 07:00 to 21:00.</p><h4>MEET ${B.n.toUpperCase()}</h4>`;const t=hxSlot(f);
+    if(!C)h+='<p>“The president only meets owners of companies.”</p>';else if(F.met)h+=`<p>“You are expected <b>${hxWhen(F.met)}</b>. The office is straight across the floor. They will wait three hours.”</p>`+sbtn('Cancel the meeting','hxCancel',f);else if(!t)h+=`<p>“${B.n} has asked me not to put you through.”</p>`;else h+=`<p>“I can fit you in <b>${hxWhen(t)}</b>.”</p>`+sbtn('Book it','hxBook',f,false,true);
+    return [K.name+' · Reception','The '+B.floor+' at '+siteName(hxAt(f)),h+hxDealList(f)+'<p class="note" style="text-align:left;margin-top:14px">Visitors are welcome to look around. Hiring people away from their desks is not something to be seen doing.</p>']}
+  if(HX.mode==='talk'){const p=HX.p,T=hxTalk(p),done=hxDone(F,p.id),R=p.ex?HX_RX:HX_RAISE,Bn=p.ex?HX_BX:HX_BONUS,w=hxWage(p,R[hxRaise]),b=Bn[hxBonus],sel=(a,i,on,l)=>sbtn(l,a,i,false,on),pat=Math.max(0,T.pat);
+    let h=`<p id="hxWarn" style="visibility:hidden;color:#ff8a6b;font-weight:700;margin:0 0 6px;min-height:1.3em"></p><p class="quote">${T.say}</p>`;
+    if(T.done||done==='h')return [p.n,hxJob(p)+' · now with you',h+sbtn('Good','hxBye','',false,true)];
+    if(done||T.pat<=0)return [p.n,hxJob(p)+' at '+K.name,h+'<p class="note" style="text-align:left">They won’t talk about it any more today.</p>'+sbtn('Leave them be','hxBye','',false,true)];
+    h+=`<p>${skillStars(p.sk)} · earns <b>${fmtC(p.w)} cr</b> a day here · patience <b style="color:${pat>1?'#7dffb0':'#ff8a6b'}">${'●'.repeat(pat)}</b></p>`+(T.chat?'':sbtn('Ask how they like it here','hxChat','',false,true));
+    if(!C)return [p.n,hxJob(p)+' at '+K.name,h+'<p class="note" style="text-align:left">You need a company before you can offer anyone a job.</p>'];
+    h+='<h4>CONVINCE THEM</h4><p class="note" style="text-align:left">'+(T.pit>=3?'They have heard enough reasons.':'Up to three reasons. The right one is worth a lot of money; the wrong one costs you.')+'</p><div class="devRow">'+HX_CK.map(k=>sbtn(HX_CARE[k][0],'hxPitch',k,!!T.used[k]||T.pit>=3)).join('')+'</div>';
+    h+='<h4>YOUR OFFER</h4><div class="devRow" style="align-items:center"><span class="note" style="margin:0">Pay a day</span>'+R.map((r,i)=>sel('hxR',i,i===hxRaise,fmtC(hxWage(p,r))+(r?' <small>'+(r>0?'+':'−')+Math.round(Math.abs(r)*100)+'%</small>':''))).join('')+'</div><div class="devRow" style="align-items:center"><span class="note" style="margin:0">Signing bonus</span>'+Bn.map((x,i)=>sel('hxB',i,i===hxBonus,x+' days')).join('')+'</div>';
+    const short=C.cash<w*b;h+='<div style="margin-top:10px">'+sbtn('Offer '+fmtC(w)+' cr a day and '+fmtC(w*b)+' cr to sign','hxAsk','',short,true)+(T.ctr?' '+sbtn('Agree to '+fmtC(T.ctr.w)+' cr a day and '+fmtC(T.ctr.w*T.ctr.b)+' cr to sign','hxYes','',C.cash<T.ctr.w*T.ctr.b,true):'')+' '+sbtn('Change the subject','hxBye','')+'</div><p class="note" style="text-align:left">Treasury '+fmtC(C.cash)+' cr'+(p.ex?' · '+DEPT[p.ex.d].d:' · employees '+C.crew.length+' of '+staffCap())+'</p>';
+    if(p.ex&&!hqReady())h+='<p class="note" style="text-align:left;color:#ffd27a">Executives work from a management floor. Buy a whole building in Expectation and fit one out in the Headquarters tab first.</p>';
+    return [p.n,hxJob(p)+' at '+K.name,h]}
+  const M=HX.meet;let h=`<p class="quote">${M.say}</p>`;if(M.over)return [B.n,'President of '+K.name,h+hxDealList(f)+sbtn('Shake hands and leave','hxBye','',false,true)];
+  h+=`<p>They see you as <b style="color:${repCol(repOf(f))}">${repWord(repOf(f))}</b> · patience <b style="color:${M.pat>1?'#7dffb0':'#ff8a6b'}">${'●'.repeat(M.pat)}</b> · deals this meeting <b>${M.n} of 2</b> · treasury <b>${fmtC(C.cash)} cr</b></p>`;
+  if(!M.small)h+='<h4>BREAK THE ICE</h4><div class="devRow">'+[['term','“The Kull should be finished for good.”'],['blase','“The war is good for business.”'],['num','“Let me show you my numbers.”']].map(([k,t])=>sbtn(t,'hxSmall',k)).join('')+'</div>';
+  h+='<h4>WHAT YOU COULD AGREE ON</h4><div class="grid">'+Object.keys(HX_DEAL).filter(k=>!HX_DEAL[k].ok||HX_DEAL[k].ok(f)).map(k=>{const D=HX_DEAL[k],on=hxHas(f,k);return `<div class="it${on?' own':''}"><h3>${D.n}</h3><p>${D.d(f)}</p>${on?'<p><b style="color:#7dffb0">In force</b></p>':D.o(f).map((o,i)=>sbtn((M.ok===k+i?'Accept · ':'')+o[0],'hxDeal',k+'|'+i,!!M.tried[k+i]||!['order','loan','truce'].includes(k)&&C.cash<o[1],M.ok===k+i)).join(' ')}</div>`}).join('')+'</div>';
+  return [B.n,'President of '+K.name+' · the first figure is what they would ask, the rest is up to you',h+hxDealList(f)]}
+function hxAct(a,id){const f=HX.f,p=HX.p;switch(a){
+  case 'hxUp':setTimeout(()=>toCorp(id),0);return true;
+  case 'hxBook':{const t=hxSlot(id);if(!t||!CO())return false;HXF(id).met=t;toast('Meeting with '+HX_BOSS[id].n+' '+hxWhen(t)+' · it is in your calendar (L)',4);return true}
+  case 'hxCancel':delete HXF(id).met;return true;
+  case 'hxChat':return hxChat(p);case 'hxPitch':return HX_CARE[id]?hxPitch(p,id):false;
+  case 'hxR':hxRaise=+id;return true;case 'hxB':hxBonus=+id;return true;
+  case 'hxAsk':return hxAsk(p,(p.ex?HX_RX:HX_RAISE)[hxRaise],(p.ex?HX_BX:HX_BONUS)[hxBonus]);
+  case 'hxYes':{const T=hxTalk(p);return T.ctr?hxAsk(p,T.ctr.r,T.ctr.b,true):false}
+  case 'hxBye':setTimeout(closePanel,0);return true;
+  case 'hxSmall':{const M=HX.meet,B=HX_BOSS[f];if(!M||M.small||!B.say[id])return false;M.small=1;M.say=B.say[id];M.mood+=id===B.like?12:id==='blase'&&f!=='ec'||id==='term'&&f==='ec'?-9:3;return true}
+  case 'hxDeal':{const [k,i]=id.split('|');return hxOffer(f,k,+i)}}
+  return false}
+function hxTalkTo(p){if(hxBan(p.f))return;HX={mode:'talk',f:p.f,p};hxRaise=p.ex?3:2;hxBonus=p.ex?2:1;openPanel('corp')}
+function hxSeat(f){const B=HX_BOSS[f],F=HXF(f);if(HXS.path){toast(B.n+': '+(hxDue(f)?'“Wait in my office. I will be there directly.”':'“Enjoy the tour.”'),3);if(hxDue(f)){HXS.i=HXS.path.length-3}return}
+  if(!hxIn(f)){toast('The office is dark. '+B.n+' comes in at 08:00.',3);return}if(!CO()||!hxDue(f)){toast(B.n+': “'+(F.met?'You are early. Come back '+hxWhen(F.met)+'.':'Do you have an appointment? Ask at reception.')+'”',3.5);return}
+  HX={mode:'meet',f,meet:{pat:4,mood:0,n:0,tried:{},ok:null,say:B.hi}};delete F.met;F.last=today();openPanel('corp')}
+// ---------- the floor ----------
+const HX_WALL={ec:['#4c443f','#8d8177','#a4968a','#ff6a3d','#6f6660'],ds:['#5a4426','#b39a70','#cbb489','#ffd27a','#8a6f45'],rk:['#46546a','#a9b6c8','#c4cfde','#4f9dff','#6d7d95']};
+{const was=skinTex;skinTex=k=>{const f=String(k).startsWith('corp_')&&k.slice(5),W=HX_WALL[f];if(!W)return was(k);const [dk,mid,lt,ac,rl]=W;return{
+  floor:cvTex(128,128,g=>{const R=lcg(5);g.fillStyle=f==='ds'?'#7a5c36':'#6a707c';g.fillRect(0,0,128,128);if(f==='ds')for(let r=0;r<8;r++){for(let c=0;c<3;c++){g.fillStyle=['#8a6a40','#7f6039','#94734a','#866640'][Math.floor(R()*4)];g.fillRect(c*46-(r%2)*22+1,r*16+1,44,14)}}else{g.fillStyle='#7c838f';g.fillRect(2,2,124,124);for(let i=0;i<900;i++){g.fillStyle=R()<.5?'rgba(255,255,255,.06)':'rgba(0,0,0,.07)';g.fillRect(R()*128,R()*128,2,2)}g.fillStyle=rl;g.fillRect(0,62,128,2);g.fillRect(62,0,2,128)}},true),
+  wall:cvTex(128,128,g=>{g.fillStyle=mid;g.fillRect(0,0,128,128);g.fillStyle=lt;g.fillRect(3,30,59,92);g.fillRect(66,30,59,92);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(3,30,59,3);g.fillRect(66,30,59,3);g.fillStyle=dk;g.fillRect(0,0,128,3);g.fillRect(0,0,2,128);g.fillRect(63,0,2,128);g.fillStyle=rl;g.fillRect(0,6,128,18);g.fillStyle=ac;g.fillRect(0,25,128,2)},true),
+  ceil:cvTex(128,128,g=>{g.fillStyle='#9aa0aa';g.fillRect(0,0,128,128);g.fillStyle='#b9bec8';for(const x of [2,66])for(const y of [2,66])g.fillRect(x,y,60,60);g.fillStyle='rgba(0,0,0,.08)';for(let i=0;i<160;i++)g.fillRect((i*53)%128,(i*89)%128,2,2)},true)}}}
+const HX_SKIN={ec:{acc:0xff6a3d,wood:0x3a2a26,rug:0x3a1c14,wall:0x5a4a44,base:[.62,.57,.55],warm:0xffd8c0},ds:{acc:0xffc46b,wood:0x6a4424,rug:0x4a3418,wall:0x6a5a3a,base:[.66,.61,.52],warm:0xfff0d0},rk:{acc:0x4f9dff,wood:0x2c3646,rug:0x14264a,wall:0x3a4a62,base:[.56,.6,.68],warm:0xe4f0ff}};
+{const map=gridMap(48,30,(put,fill)=>{fill(10,19,2,7,'L');fill(9,20,9,38,'W');fill(10,19,40,46,'P');fill(2,7,9,18,'M');fill(2,7,20,30,'B');for(const e of HX_EX)fill(e.up?2:22,e.up?7:27,e.a,e.b,'E');
+    for(let r=10;r<20;r++)put(r,8,'%');for(const r of [14,15]){put(r,8,'.');put(r,39,'.')}
+    const row=(r,a,b,d)=>{for(let c=a;c<=b;c++)put(r,c,d.includes(c)?'.':'%')};row(8,9,18,[13,14]);row(8,20,30,[25,26]);for(const e of HX_EX){const m=Math.floor((e.a+e.b)/2);row(e.up?8:21,e.a,e.b,e.b-e.a>4?[m,m+1]:[m])}
+    for(let c=9;c<=30;c++)if(c!==19)put(1,c,'%');for(const e of HX_EX)for(let c=e.a;c<=e.b;c++)put(e.up?1:28,c,'%');for(let r=11;r<19;r++)put(r,47,'%')});
+  for(const f in HX_SKIN){const S=HX_SKIN[f],K=FACTIONS[f],acc=S.acc,site=hxAt(f),LD=[];for(const c of [12,18,24,30,36])for(const r of [11,18])LD.push([c,r,6.5,S.warm,1.25,15]);LD.push([5,15,4.8,S.warm,1.3,13],[43,12.5,5.2,S.warm,1.2,11],[43,17.5,5.2,S.warm,1.2,11],[11.5,5,4.4,0xf0f4ff,1.1,11],[16.5,5,4.4,0xf0f4ff,1.1,11],[22.5,5,4.4,0xffe2b8,1.2,11],[28,5,4.4,0xffe2b8,1.2,11],[8.5,14.9,3.6,S.warm,.8,6],[39.5,14.9,3.6,S.warm,.8,6]);
+    for(const e of HX_EX)LD.push([(e.a+e.b+1)/2,e.up?5:25,4.2,0xfff0dc,1.15,10]);
+    LEVELS['corp_'+f]={corp:f,name:K.name+' · '+HX_BOSS[f].floor,map,skin:'corp_'+f,HGT:{'.':4,L:5.4,W:7,P:5.6,M:4.8,B:4.8,E:4.5},ROOM:{'.':'Doorway',L:K.name+' · Reception',W:HX_BOSS[f].floor,P:'Office of '+HX_BOSS[f].n,M:'Meeting room',B:'Canteen',E:'Executive office'},
+      TINT:{'.':[1,1,1],L:[1.05,1.03,1],W:[1,1.01,1.03],P:[1.08,1.03,.98],M:[1,1.02,1.06],B:[1.06,1.02,.96],E:[1.02,1.02,1.02]},ACC:{'.':acc,L:acc,W:acc,P:acc,M:acc,B:acc,E:acc},LDEF:LD,open:{},noCeil:{},base:S.base,spawn:[3.6*CELL,14.9*CELL],bg:0x060a16,MC:{'.':'#3a4050',L:'#4a4658',W:'#38424e',P:'#5a4a30',M:'#34485a',B:'#4a4034',E:'#3e4a5a'},npc:[],names:SUITE_NAMES,
+      lines:['“Sorry, on a call.”'],hangar:'the station',vend:[],inter:()=>hxInter(f),extras:d=>hxBuild(f,d)}}}
+function hxInter(f){const C=CELL,B=HX_BOSS[f],K=FACTIONS[f],it={x:43*C,z:14.9*C,r:3.4,nomk:1,label:()=>HXS.path?'Speak to '+B.n:hxDue(f)&&hxIn(f)?'Sit down with '+B.n:B.n+'’s desk',act:()=>hxSeat(f)};LEVELS['corp_'+f].boss=it;
+  return [{x:2.7*C,z:14.9*C,r:2.8,label:()=>'Lift · back to '+siteName(hxAt(f)),act:()=>hxLeave()},{x:5.4*C,z:12.6*C,r:3,label:'Reception · appointments and deals',act:()=>{HX={mode:'desk',f};openPanel('corp')}},it]}
+function hxBuild(f,darkM){const S=HX_SKIN[f],K=FACTIONS[f],C=CELL,M=(c,r=.6,me=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:me}),add=(g,m,x,y,z,ry=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry;inScene.add(o);return o},Bx=(m,w,h,d,x,y,z,ry)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,ry);
+  hangarSlot=new THREE.Group();hangarSlot.visible=false;inScene.add(hangarSlot);const wood=M(S.wood,.5),rug=M(S.rug,.95),steel=M(0xb8c0cc,.25,.8),chair=M(0x242832,.8),acc=new THREE.MeshBasicMaterial({color:S.acc}),white=M(0xd8dee8,.5),leaf=M(0x3f8a5a,.8),css='#'+new THREE.Color(S.acc).getHexString();
+  // many of one thing, one draw
+  const many=(w,h,d,m,L)=>{const im=new THREE.InstancedMesh(new THREE.BoxGeometry(w,h,d),m,L.length),q=new THREE.Matrix4();L.forEach((p,i)=>{q.makeRotationY(p[3]||0);q.setPosition(p[0],p[1],p[2]);im.setMatrixAt(i,q)});im.frustumCulled=false;inScene.add(im);return im};
+  // outside the glass: the city from Expectation, stars from the stations
+  const sky=cvTex(1024,256,g=>{const R=lcg(f.charCodeAt(0)*7);if(f==='ds'){const q=g.createLinearGradient(0,0,0,256);q.addColorStop(0,'#1a1030');q.addColorStop(1,'#6a3048');g.fillStyle=q;g.fillRect(0,0,1024,256);for(let i=0;i<70;i++){const x=R()*1024,w=14+R()*34,h=40+R()*150;g.fillStyle='#161226';g.fillRect(x,256-h,w,h);for(let k=0;k<h/8;k++)for(let n=0;n<w/7;n++)if(R()<.36){g.fillStyle=R()<.6?'#ffd8a0':'#ff9ac0';g.fillRect(x+n*7+1,256-h+k*8+2,3,3)}}}
+    else{g.fillStyle='#04060f';g.fillRect(0,0,1024,256);for(let i=0;i<500;i++){g.fillStyle='rgba(220,232,255,'+(.2+R()*.8)+')';const s=R()<.06?2.4:1.2;g.fillRect(R()*1024,R()*256,s,s)}const x=f==='ec'?300:720,q=g.createRadialGradient(x-30,120,10,x,150,95);q.addColorStop(0,f==='ec'?'#c87848':'#7ab8e8');q.addColorStop(.8,f==='ec'?'#401c10':'#143458');q.addColorStop(1,'#04060f');g.fillStyle=q;g.beginPath();g.arc(x,150,92,0,TAU);g.fill()}});
+  const skyM=new THREE.MeshBasicMaterial({map:sky});add(new THREE.PlaneGeometry(190,40),skyM,24*C,6,-9);add(new THREE.PlaneGeometry(190,40),skyM,24*C,6,30*C+9,Math.PI);add(new THREE.PlaneGeometry(120,34),skyM,48*C+9,6,15*C,-Math.PI/2);
+  // lift, reception, waiting chairs
+  Bx(steel,.2,3.8,3.4,2*C+.1,1.9,14.9*C);Bx(acc,.24,.12,3.8,2*C+.12,3.9,14.9*C);Bx(wood,5.4,1.1,1.2,5.4*C,.55,11.6*C);Bx(acc,5.5,.06,1.3,5.4*C,1.13,11.6*C);boxes.push({x:5.4*C,z:11.6*C,hx:2.8,hz:.75,h:1.2,c:1,s:0});keeperBot(S.acc,5.4*C,1.3,11.05*C,false);
+  const sofa=(x,z,ry)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;inScene.add(g);for(const [w,h,d,px,py,pz] of [[3.4,.5,1.1,0,.3,0],[3.4,.75,.25,0,.8,.5],[.25,.45,1.1,-1.7,.6,0],[.25,.45,1.1,1.7,.6,0]]){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),rug);o.position.set(px,py,pz);g.add(o)}boxes.push({x,z,hx:ry?.7:1.8,hz:ry?1.8:.7,h:.6,c:1,s:0})};sofa(5.4*C,19.1*C,0);
+  const plant=(x,z)=>{add(new THREE.CylinderGeometry(.4,.3,.8,14),darkM,x,.4,z);for(let i=0;i<6;i++){const l=add(new THREE.ConeGeometry(.17,1.6,6),leaf,x+Math.cos(i*1.05)*.2,1.4,z+Math.sin(i*1.05)*.2);l.rotation.z=-Math.cos(i*1.05)*.4;l.rotation.x=Math.sin(i*1.05)*.4}circles.push({x,z,r:.45})};
+  for(const [c,r] of [[2.6,10.6],[7.4,19.3],[9.6,9.6],[38.3,9.6],[9.6,20.3],[38.3,20.3],[20.6,7.3],[40.6,10.6],[40.6,19.3]])plant(c*C,r*C);
+  Bx(rug,29*C,.03,5.6,24*C,.02,14.9*C);Bx(rug,6*C,.03,5.6,5*C,.02,14.9*C);
+  // desks: a table, two screens, a chair, a low partition
+  const D=HX_DESK,dk=(w,h,d,m,dx,y,dz,ry)=>many(w,h,d,m,D.map(([x,z,s])=>[x+dx*s,y,z+dz*s,ry?ry*s:0]));
+  dk(3.4,.1,1.6,white,0,1,0);dk(.1,1,1.4,darkM,-1.6,.5,0);dk(.1,1,1.4,darkM,1.6,.5,0);dk(3.4,.75,.08,wood,0,1.35,-.8);dk(3.4,.05,.1,acc,0,1.74,-.8);dk(1.1,.65,.06,darkM,-.62,1.5,-.35);dk(1.1,.65,.06,darkM,.62,1.5,-.35);dk(.8,.03,.3,darkM,-.5,1.07,.3);dk(.3,.26,.3,acc,1.35,1.16,.35);
+  const scr=new THREE.MeshBasicMaterial({map:cvTex(128,80,g=>{g.fillStyle='#0a1424';g.fillRect(0,0,128,80);g.fillStyle=css;for(let i=0;i<8;i++)g.fillRect(8,8+i*8,20+((i*37)%60),3);g.strokeStyle='#e8f0ff';g.beginPath();[60,44,52,30,34,16].forEach((y,i)=>g[i?'lineTo':'moveTo'](74+i*9,y));g.stroke()})});dk(1.02,.57,.02,scr,-.62,1.5,-.31);dk(1.02,.57,.02,scr,.62,1.5,-.31);
+  for(const [x,z] of D)boxes.push({x,z,hx:1.7,hz:.8,h:1.1,c:1,s:0});
+  // what they are proud of, turning in the middle of the floor
+  add(new THREE.CylinderGeometry(2.9,3.1,.9,40),darkM,23.5*C,.45,14.9*C);const rg=add(new THREE.TorusGeometry(2.9,.06,8,64),acc,23.5*C,.92,14.9*C);rg.rotation.x=Math.PI/2;circles.push({x:23.5*C,z:14.9*C,r:3.15});const show=new THREE.Group();show.position.set(23.5*C,3.6,14.9*C);inScene.add(show);lvAnim.push(t=>{show.rotation.y=t*.25});
+  if(f==='ds'){const sun=new THREE.Mesh(new THREE.IcosahedronGeometry(1.25,3),new THREE.MeshStandardMaterial({color:0xffc860,metalness:.8,roughness:.25,emissive:0x8a5010}));show.add(sun,addSprite(softTex,6,0xffb84a,.5));for(let i=0;i<3;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(1.9+i*.42,.05,8,70),M(0xe2b85a,.25,.8));r.rotation.set(1.2+i*.35,i*.7,0);show.add(r)}}
+  else{const k=f==='ec'?'colony':'racer',go=A=>{const m=milModel(A,k,f==='ec'?6.4:5);show.add(m)};if(window.ART_WAR)go(ART_WAR);else artReady('warships.js','ART_WAR').then(A=>A&&go(A));show.add(addSprite(softTex,7,S.acc,.25))}
+  // meeting room, canteen
+  Bx(wood,14,.14,3.2,14*C,1.05,4.4*C);Bx(acc,13,.02,.12,14*C,1.13,4.4*C);Bx(darkM,1,1,1.6,12*C,.5,4.4*C);Bx(darkM,1,1,1.6,16*C,.5,4.4*C);boxes.push({x:14*C,z:4.4*C,hx:7,hz:1.6,h:1.15,c:1,s:0});const ch=[];for(let i=0;i<6;i++)for(const s of [-1,1])ch.push([14*C-5+i*2,.5,4.4*C+s*2.5]);many(.95,.45,.95,chair,ch);many(.95,.9,.16,chair,ch.map(([x,y,z])=>[x,1.05,z+(z>4.4*C?.45:-.45)]));add(new THREE.PlaneGeometry(6,2.4),new THREE.MeshBasicMaterial({map:vSignTex(K.name.toUpperCase(),'Quarterly review · up and to the right',css,'700 38px Syncopate,sans-serif','rgba(8,12,24,.95)')}),9*C+.08,2.8,4.4*C,Math.PI/2);
+  const tb=[[22.4,4.2],[25.6,4],[28.8,4.4]];for(const [c,r] of tb){add(new THREE.CylinderGeometry(1.15,1.15,.08,26),white,c*C,1.02,r*C);add(new THREE.CylinderGeometry(.12,.4,1,12),steel,c*C,.5,r*C);circles.push({x:c*C,z:r*C,r:1.15});for(let i=0;i<4;i++)add(new THREE.CylinderGeometry(.42,.36,.55,14),chair,c*C+Math.cos(i*1.57+.8)*1.9,.28,r*C+Math.sin(i*1.57+.8)*1.9)}
+  Bx(wood,1.2,1.1,9,30*C+1.8,.55,4.6*C);Bx(acc,1.3,.05,9.1,30*C+1.8,1.12,4.6*C);boxes.push({x:30*C+1.8,z:4.6*C,hx:.7,hz:4.6,h:1.15,c:1,s:0});for(let i=0;i<4;i++)Bx(i%2?steel:darkM,.8,1,.9,30*C+1.8,1.65,(3.4+i*.8)*C);
+  // executive offices
+  for(const e of HX_EX){const s=e.up?1:-1;Bx(rug,(e.b-e.a-.4)*C,.03,3.4*C,e.x,.02,e.z+s*1.5);Bx(wood,3.8,1.05,1.5,e.x,.53,e.z);Bx(acc,3.9,.05,1.6,e.x,1.08,e.z);boxes.push({x:e.x,z:e.z,hx:2,hz:.85,h:1.1,c:1,s:0});Bx(darkM,1.2,.7,.07,e.x+1.1,1.5,e.z-s*.3);for(const k of [-1,1]){Bx(chair,.9,.45,.9,e.x+k,.4,e.z+s*2.2);Bx(chair,.9,.8,.16,e.x+k,.95,e.z+s*2.6)}plant((e.a+.5)*C,(e.up?2.5:27.5)*C)}
+  // the president's office
+  Bx(rug,4.6*C,.04,5*C,42.6*C,.03,14.9*C);Bx(wood,2.2,1.15,6.4,43*C,.58,14.9*C);Bx(acc,2.3,.06,6.5,43*C,1.18,14.9*C);boxes.push({x:43*C,z:14.9*C,hx:1.2,hz:3.3,h:1.25,c:1,s:0});for(const k of [-1.5,1.5]){Bx(chair,1.1,.5,1.1,41.6*C,.45,14.9*C+k);Bx(chair,.2,1,1.1,41.6*C-.5,1.05,14.9*C+k)}
+  Bx(wood,1,3.4,9,46*C+2.4,1.7,11.6*C);const bk=[];for(let r=0;r<4;r++)for(let i=0;i<20;i++)bk.push([46*C+1.8,.55+r*.8,11.6*C-4.1+i*.42]);many(.3,.6,.26,M(0x8a4a3a),bk.filter((_,i)=>i%3===0));many(.3,.52,.24,M(0x3a5a7a),bk.filter((_,i)=>i%3===1));many(.3,.56,.24,M(0xb89a5a),bk.filter((_,i)=>i%7===2));
+  add(new THREE.CylinderGeometry(.7,.8,.9,20),darkM,41*C,.45,18.6*C);add(new THREE.IcosahedronGeometry(.7,1),acc,41*C,1.6,18.6*C);circles.push({x:41*C,z:18.6*C,r:.85});sofa(44.5*C,19.2*C,0);
+  // names on the walls
+  const sg=(t1,t2,x,y,z,ry,w)=>add(new THREE.PlaneGeometry(w,w/4),new THREE.MeshBasicMaterial({map:vSignTex(t1,t2,css,'700 38px Syncopate,sans-serif','rgba(8,12,24,.94)')}),x,y,z,ry);
+  sg(K.name.toUpperCase(),'Welcome · please sign in at the desk',5*C,3.7,10*C+.08,0,9);sg(K.name.toUpperCase(),HX_BOSS[f].floor,34.5*C,5.4,21*C-.08,Math.PI,8);sg(HX_BOSS[f].n.toUpperCase(),'President',39*C-.08,5.2,14.9*C,-Math.PI/2,7);
+  // the president
+  const b=makeOrbBot(HX_BOSS[f].o,S.acc);b.scale.setScalar(1.12);const hat=new THREE.Mesh(new THREE.TorusGeometry(.42,.06,8,40),new THREE.MeshStandardMaterial({color:0xffd27a,metalness:.8,roughness:.2,emissive:0x5a3a08}));hat.rotation.x=Math.PI/2;hat.position.y=.62;b.add(hat);b.position.set(43.6*C,1.2,14.9*C);inScene.add(b);LEVELS['corp_'+f].bossG=b}
+// everyone at work today: fewer at night, and nobody you have hired
+function hxFloor(f){if(LV!==LEVELS['corp_'+f])return;const F=HXF(f),S=HX_SKIN[f];for(const n of npcs)inScene.remove(n.g);npcs.length=0;const day=hxOpen(),cells=ch=>{const o=[];for(let r=0;r<MH;r++)for(let c=0;c<MW;c++)if(MAP[r][c]===ch&&(ch!=='W'||[9,14,15,20].includes(r)))o.push([c,r]);return o},W=cells('W'),B=cells('B'),cols=[0x8a93a6,0xc0c6d2,0x5a6070,0xd8c8b0];
+  const put=(p,x,z,o)=>{const s=.72+(p.i%4)*.05,g=makeOrbBot(cols[p.i%4],p.ex?DEPT[p.ex.d].col:[S.acc,0xeaf2ff,0x7dffb0,0xffd27a][p.i%4]);g.scale.setScalar(p.ex?.9:s);inScene.add(g);const n=Object.assign({g,cells:W,pos:new V3(x,0,z),vel:new V3(),tx:x,tz:z,t:0,wait:Math.random()*3,spd:1.3+Math.random()*.7,ph:p.i,s:p.ex?.9:s,name:p.n,r:3.3,talk:{label:()=>(hxDone(HXF(f),p.id)?p.n+' · busy':'Talk to '+p.n+' · '+hxJob(p).toLowerCase()),act:()=>hxTalkTo(p)}},o);if(n.home)n.wait=1e9;else pickNpcTarget(n);npcs.push(n)};
+  hxStaff(f).forEach(p=>{if(F.done[p.id]==='h'||!day&&p.i%4)return;const i=p.i;if(i<22){const [x,z,s]=HX_DESK[(i*11+today()*5)%HX_DESK.length];const h=new V3(x,0,z+s*1.75);put(p,h.x,h.z,{home:h});npcs[npcs.length-1].g.rotation.y=s>0?0:Math.PI}else{const c=(i<27?W:B)[Math.floor(Math.random()*(i<27?W:B).length)];put(p,(c[0]+.5)*CELL,(c[1]+.5)*CELL,{cells:i<27?W:B})}});
+  if(day)hxExecs(f).forEach(p=>{if(F.done[p.id]==='h')return;const e=HX_EX[p.i],z=e.z-(e.up?1:-1)*1.9;put(p,e.x,z,{home:new V3(e.x,0,z)});npcs[npcs.length-1].g.rotation.y=e.up?Math.PI:0})}
+function toCorp(f){if(fading)return;if(!CORPS[hxCorp(f)])return;if(hxBan(f)){toast('Security has orders not to let you up until tomorrow',3.5);tone(200,150,.2,'square',.05);return}if(repOf(f)<=-85){toast(FACTIONS[f].name+' does not let you past the lift',3);return}
+  fadeTo(()=>{$('shop').hidden=true;panelPrev=null;repMeet(f);useLevel('corp_'+f);if(!interiorBuilt)buildInterior();state='inside';inStation=true;if(HXS.day!==today()){HT={};HXS.day=today()}HXS.f=f;HXS.b=LV.bossG;HXS.it=LV.boss;HXS.path=null;HXS.next=35+Math.random()*60;HXS.inn=null;HXS.b.position.set(43.6*CELL,1.2,14.9*CELL);hxFloor(f);
+    pil.pos.set(LV.spawn[0],0,LV.spawn[1]);pil.vel.set(0,0,0);pil.y=pil.vy=pil.gnd=0;pil.yaw=pil.head=-Math.PI/2;pil.pitch=fpv?0:-.2;pil.room='';$('inLoc').textContent=LV.name.toUpperCase();banner(FACTIONS[f].name,hxOpen()?'The '+HX_BOSS[f].floor+' · visitors, please sign in':'The night shift · most desks are empty')})}
+const HX_LIFT={ec:['bastion',67*CELL,CELL],ds:['zenith',99*CELL,CELL],rk:['ring',43.4*CELL,9*CELL]};
+function hxLeave(t1,t2){const f=LV&&LV.corp;if(fading||!f)return;const [lv,x,z]=HX_LIFT[f];fadeTo(()=>{$('shop').hidden=true;panelPrev=null;HX={mode:'',f:null};HXS.f=null;useLevel(lv);if(!interiorBuilt)buildInterior();state='inside';inStation=true;pil.pos.set(x,0,z+2.4);pil.vel.set(0,0,0);pil.y=pil.vy=pil.gnd=0;pil.yaw=pil.head=Math.PI;pil.pitch=fpv?0:-.2;pil.room='';$('inLoc').textContent=LV.name.toUpperCase();banner(t1||LV.name,t2||'Back down from '+FACTIONS[f].name);save()})}
+// a lift beside each headquarters desk
+for(const f in HX_LIFT){const [lv,x,z]=HX_LIFT[f],L=LEVELS[lv],e2=L.extra2;L.extra2=function(d,c){if(e2)e2(d,c);const K=FACTIONS[f],css=HX_SKIN[f].acc,st=new THREE.MeshStandardMaterial({color:0xb8c0cc,metalness:.8,roughness:.25}),ac=new THREE.MeshBasicMaterial({color:css}),dk=new THREE.MeshStandardMaterial({color:0x1c222e,metalness:.5,roughness:.4});
+    for(const [m,w,h,t,px,py,pz] of [[dk,3.6,4,.16,0,2,.08],[st,1.45,3.2,.1,-.76,1.65,.2],[st,1.45,3.2,.1,.76,1.65,.2],[ac,3.7,.1,.2,0,4.02,.12],[ac,.06,3.3,.12,-1.62,1.65,.2],[ac,.06,3.3,.12,1.62,1.65,.2]]){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,t),m);o.position.set(x+px,py,z+pz);inScene.add(o)}
+    const s=textSprite([K.short.toUpperCase(),'Lift to the offices'],hex6(css),3.4);s.position.set(x,4.75,z+1.1);inScene.add(s);
+    decoInter.push({x,z:z+1.5,r:2.4,label:()=>hxBan(f)?'Lift · security will not let you up until tomorrow':'Lift · up to the '+K.name+' offices',act:()=>toCorp(f)})}}
+{const was=charterBody;charterBody=v=>{const f=CORPS[v.charter].fac;return '<div class="devRow">'+sbtn('Take the lift up to their offices','hxUp',f,hxBan(f),true)+'<span class="note" style="margin:0">'+(hxBan(f)?'You were thrown out today.':'Their people are easier to talk to at their desks, and '+HX_BOSS[f].n+' takes meetings.')+'</span></div>'+hxDealList(f)+was(v)}}
+{const was=charterOffers;charterOffers=c=>{const L=was(c);if(hxHas(CORPS[c].fac,'charter'))for(const o of L)o.pay=Math.round(o.pay*1.25/10)*10;return L}}
+{const was=execOffers;execOffers=f=>{const L=was(f);if(hxSlip)for(const e of L)if(e.id===hxSlip.id){e.w=hxSlip.w;e.sign=hxSlip.sign}return L}}
+{const was=hubAct;hubAct=(a,id)=>a.startsWith('hx')?hxAct(a,id):was(a,id)}
+const hxPact=()=>MEGA.some(f=>hxHas(f,'convoy'));
+
 /* ---------- loop ---------- */
 updateWorld(0);spawn();
 $('load').remove();
@@ -7430,9 +7709,9 @@ let last=performance.now(),saveT=0;
 function loop(now){
   requestAnimationFrame(loop);
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(flying()||onFoot()||state==='inside'||state==='landed'||state==='dead'){prof.clock+=dt*DEV.speed;for(const f of [settleUnits,settleKull,settleEco,settleCo,settlePol])try{f()}catch(e){simErr(e)}if((saveT+=dt)>6){saveT=0;save()}}
+  if(flying()||onFoot()||state==='inside'||state==='landed'||state==='dead'){prof.clock+=dt*DEV.speed;for(const f of [settleUnits,settleKull,settleEco,settleCo,settlePol,settleHx])try{f()}catch(e){simErr(e)}if((saveT+=dt)>6){saveT=0;save()}}
   if(inStation){
-    if(state==='inside'){worldTime+=dt;updateInside(dt)}
+    if(LV.corp)hxTick(dt);if(state==='inside'){worldTime+=dt;updateInside(dt)}
     else if(state==='shop'&&forceMat)forceMat.map.offset.y-=dt*.15;
   }else if(SURF.on){if(state!=='paused'&&state!=='shop')updateSurface(dt)}
   else if(state!=='paused'&&state!=='shop'){worldTime+=dt;updateWorld(dt);
