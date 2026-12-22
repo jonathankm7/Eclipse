@@ -4067,7 +4067,7 @@ function shopAct(act,id){if(/^pl[A-Z]/.test(act)){const r=polAct(act,id);if(r===
   if(['buyShip','buyW','rack','ammo','upg','paint'].includes(act))tone(880,1320,.18,'triangle',.07);
   const ph=hull>=ps.maxHull;recalc();if(ph||state!=='fly'){hull=ps.maxHull;shield=ps.maxShield}setShipModel();refreshHangar();save();renderPanel();
 }
-$('shopBody').addEventListener('change',e=>{const t=e.target;if(t.id==='hqQ')hqQ=+t.value;else if(t.id==='hqG')hqG=t.value;else if(t.id==='hqS')hqS=t.value});
+$('shopBody').addEventListener('change',e=>{const t=e.target;if(t.id==='hqQ')hqQ=+t.value;else if(t.id==='hqG')hqG=t.value;else if(t.id==='hqS')hqS=t.value;else if(t.id==='hqK')hqK=t.value});
 $('shopBody').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled&&b.dataset.act)shopAct(b.dataset.act,b.dataset.id)});
 $('shopX').addEventListener('click',closePanel);
 
@@ -5295,7 +5295,7 @@ function landFreight(s,L){const C=CO(),n=pOf(L.to),h=holdOf(s),msg=[],say=L.hq?(
     else if(stockUsed(h))msg.push('nowhere to unload · order a site built here first')}
   if(msg.length)say(s.name+' has landed on '+n+' · '+msg.join(' · '),5);else if(!L.fetch)say(s.name+' is in orbit over '+n,3);
   s.site=L.to;s.job=null;s.ferry=null;s.runs=(s.runs||0)+1;
-  if(L.fetch){const keep=mineInputs(n);if(L.hq){const P=hqPile(n);for(const g in P)stockMove(w,h,g,Math.min(P[g].q,fitQ(g,holdRoom(s))))}else for(const g of Object.keys(w)){if(keep.has(g)||GOODS[g].size)continue;stockMove(w,h,g,Math.min(stockQ(w,g),fitQ(g,holdRoom(s))))}
+  if(L.fetch){const keep=mineInputs(n);if(L.pick){s.claim=null;const P=hqSpare(n);for(const g in L.pick)if(P[g])stockMove(w,h,g,Math.min(L.pick[g],P[g].q,fitQ(g,holdRoom(s))))}else if(L.hq){const P=hqPile(n);for(const g in P)stockMove(w,h,g,Math.min(P[g].q,fitQ(g,holdRoom(s))))}else for(const g of Object.keys(w)){if(keep.has(g)||GOODS[g].size)continue;stockMove(w,h,g,Math.min(stockQ(w,g),fitQ(g,holdRoom(s))))}
     if(!siteBusy(n)){const idle=builders(L.to).slice(0,SEATS[s.type]-riders(s).length);for(const c of idle)c.ride=s.id;if(idle.length)msg.push(idle.length+' idle worker'+(idle.length>1?'s':'')+' aboard')}
     const n2=stockUsed(h),fu=Math.ceil(fuelNeed(s,L.back)-s.fuel),took=stockStr(h);if(fu>0){const c=Math.ceil(fu*fuelPriceAt(L.to));if(C.cash>=c){C.cash-=c;s.fuel+=fu;if(L.hq)hqBook(L.hq,-c);put('Fuel sent up to '+s.name+' at '+n,-c)}}
     if(crewReady(s)&&startLeg(s,L.back,n2?{trade:1,plan:L.plan||'sell',hq:L.hq}:null)){put(s.name+' left '+n+' for '+siteName(L.back)+(n2?' with '+took:', empty'),0);say(s.name+(n2?' picked up '+took:' found nothing to collect')+' on '+n+' · bound for '+siteName(L.back),4)}
@@ -5362,11 +5362,12 @@ function siteCard(s,F){const C=CO();F=F||planetFlow(s.n);const j=siteJob(s),grad
     h+=`<div class="msOpt"><b>${s.up?'Adding a '+(s.up.what==='silo'?'silo':SK[s.kind].unit):'Under construction'}</b>`+(jobShort(s)?'<small> still needs</small>'+chips(j.need):mBar(tot-left,tot,PC.info)+`<small>${Math.ceil(left)} worker-hours left${bd.length?' · about '+hmDur(left/crewPower(bd)*60):''}</small>`)+'<div>'+sbtn(s.up?'Cancel the addition':'Cancel the order','cxSCancel',s.id)+'</div></div>'}
   if(siteDone(s)&&!s.up){const M=SK[s.kind],add=(l,need,a)=>`<div class="msOpt"><b>${l}</b>${stockLines(s.n,need)}${sbtn('Order','cxSUp',s.id+'|'+a)}</div>`;h+='<div class="msGrow">'+(s.units<M.max?add('Add a '+M.unit,M.per,'u'):'')+((s.silo||0)<4?add('Add a silo',SILO_NEED,'s'):'')+'</div>'}
   return h+'</div>'}
+function clutterRow(n){if(!HQ()||!siteDoneAt(n))return '';const U=hqClutter(n,hqWants());if(!bagSize(U))return '';const on=deptOn('exp')&&deptShips('exp').length;return '<div class="devRow" style="align-items:center"><span class="note" style="margin:0;text-align:left"><b>Not needed here:</b> '+bagStr(U)+(on?'':' · an Exports manager with a freighter could clear it')+'</span>'+(on?clrBtn(n):'')+'</div>'}
 function planetCard(n){const C=CO(),id='p:'+n,w=whOf(id),q=mineStock(n),cap=mineCap(n),F=planetFlow(n),net=Object.values(F.make).reduce((a,b)=>a+b,0)-Object.values(F.use).reduce((a,b)=>a+b,0),bd=builders(id).length,way=bound(n),[nt,nd,nc]=planetNext(n),
     here=C.ships.filter(s=>!legOf(s)&&s.site===id),ready=C.ships.filter(s=>!legOf(s)&&crewReady(s)&&s.site!==id),done=sitesOf(n).some(siteDone);
   return `<section class="msP"><div class="msHead"><h3>${n}</h3><span class="note" style="margin:0">${sitesOf(n).length} site${sitesOf(n).length>1?'s':''}</span></div><div class="msNext" style="--c:${nc}"><b>${nt}</b><span>${nd}</span></div>
     <div class="msStats"><div><small>STORAGE</small><b>${fmtC(q)} / ${fmtC(cap)}</b>${mBar(q,cap,q>=cap?PC.bad:PC.ok)}<small>${q?stockStr(w):'Empty'}${net>0&&q<cap?' · full in '+hmDur((cap-q)/net*60):''}</small></div><div><small>CONSTRUCTION WORKERS</small><b>${bd}</b><small>on the planet</small></div><div><small>FREIGHTERS ON THE WAY</small><b>${way.length}</b><small>${way.map(s=>s.name+(legOf(s).fetch?' (collecting)':'')).join(', ')||'None'}</small></div></div>`+
-    supplyTable(n)+(here.length?'<h5>FREIGHTERS IN ORBIT</h5>'+here.map(s=>{const used=stockUsed(holdOf(s)),ok=crewReady(s);return `<div class="msShip"><div><b>${s.name}</b><small>${used?fmtC(used)+' units aboard':'empty'} · fuel ${Math.floor(s.fuel)} / ${FTANK[s.type]}${riders(s).length?' · '+riders(s).length+' construction workers aboard':''}${ok?'':` · <span style="color:${PC.bad}">needs crew</span>`}</small></div><div class="devRow">${sbtn('Load, fuel and launch','cxPick',s.id,false,true)}${ok?workPlanets(id).map(m=>{const fu=fuelNeed(s,'p:'+m);return sbtn('Move to '+m+' · '+coHours(id,'p:'+m)+'h · '+(s.fuel<fu?'needs ':'')+fu+' fuel','cxGo',s.id+'|p:'+m,s.fuel<fu)}).join(''):''}</div></div>`}).join(''):'')+
+    clutterRow(n)+supplyTable(n)+(here.length?'<h5>FREIGHTERS IN ORBIT</h5>'+here.map(s=>{const used=stockUsed(holdOf(s)),ok=crewReady(s);return `<div class="msShip"><div><b>${s.name}</b><small>${used?fmtC(used)+' units aboard':'empty'} · fuel ${Math.floor(s.fuel)} / ${FTANK[s.type]}${riders(s).length?' · '+riders(s).length+' construction workers aboard':''}${ok?'':` · <span style="color:${PC.bad}">needs crew</span>`}</small></div><div class="devRow">${sbtn('Load, fuel and launch','cxPick',s.id,false,true)}${ok?workPlanets(id).map(m=>{const fu=fuelNeed(s,'p:'+m);return sbtn('Move to '+m+' · '+coHours(id,'p:'+m)+'h · '+(s.fuel<fu?'needs ':'')+fu+' fuel','cxGo',s.id+'|p:'+m,s.fuel<fu)}).join(''):''}</div></div>`}).join(''):'')+
     (done&&ready.length?'<h5>SEND A FREIGHTER TO COLLECT GOODS</h5><div class="devRow">'+ready.map(s=>{const fu=fuelNeed(s,id);return sbtn(s.name+' · from '+siteName(s.site)+(s.fuel<fu?' · needs '+fu+' fuel':''),'cxFetch',s.id+'|'+n,s.fuel<fu)}).join('')+'</div>':'')+
     '<h5>SITES</h5><div class="grid msSites">'+sitesOf(n).map(s=>siteCard(s,F)).join('')+'</div></section>'}
 const MSTEPS=[['Scout','Land on a planet and press <b>G</b> for the survey scanner. Press <b>T</b> (or E on foot) to mark a good spot.'],['Order','Pick what to build on the marked spot, here in Your sites.'],['Ship','Send the listed supplies and construction workers down with <b>Load, launch and routes</b>.'],['Collect','Finished sites fill the planet’s storage. Send a freighter to bring the goods back.']];
@@ -7186,14 +7187,14 @@ const HQ_FIT=150000,HQ_POACH=4,HQ_KEEP=40;
 const DEPT={
   ship:{n:'Shipping',boss:'Shipping director',col:0x7fd8ff,css:'#7fd8ff',max:k=>4+2*k,d:'Buys low and sells high between hubs with the freighters you give it, fuel included.',sk:'A better director leads more freighters, picks better runs and pays smaller brokers’ fees.'},
   sup:{n:'Supply',boss:'Supply manager',col:0xffc46b,css:'#ffc46b',max:k=>2+2*k,d:'Keeps your factories, building sites, mills and foundries fed, and your depots at the stock levels you set. Buys on the spot where it can and ships in the rest.',sk:'A better manager leads more freighters and plans further ahead.'},
-  exp:{n:'Exports',boss:'Exports manager',col:0x7dffb0,css:'#7dffb0',max:k=>2+2*k,d:'Collects what your mines, farms, camps and factories make, and sells it where it pays best or stores it in a depot.',sk:'A better manager leads more freighters and pays smaller brokers’ fees.'},
+  exp:{n:'Exports',boss:'Exports manager',col:0x7dffb0,css:'#7dffb0',max:k=>2+2*k,d:'Collects what your mines, farms, camps and factories make, sends it to your own sites and factories that need it, and sells the rest or stores it in a depot. Clears clutter out of your mines on request.',sk:'A better manager leads more freighters and pays smaller brokers’ fees.'},
   hr:{n:'People',boss:'People officer',col:0xff9ad0,css:'#ff9ad0',d:'Hires crew for freighters that are short, and workers for depots and factories with empty places. Agencies charge four days’ wages a head.',sk:'A better officer finds more skilled people.'},
   fin:{n:'Finance',boss:'Finance officer',col:0xffe36b,css:'#ffe36b',d:'Renews leases before they lapse, moves spare cash to your own account if you ask, and cuts running costs.',sk:'Running costs fall by 1% for each star.'},
   sec:{n:'Security',boss:'Security chief',col:0xff8a6b,css:'#ff8a6b',d:'Sends your free warships to Kull raids on your freighters and sites when they can get there in time and expect to win.',sk:'A better chief sends the right strength and leaves the rest at their posts.'}};
 const DEPT_IDS=Object.keys(DEPT);
 // each megacorporation trains its own kind of executive
 const EX_FROM={rk:['ship','sup','ship','sec','exp','ship'],ec:['exp','sec','sup','hr','ship','sup'],ds:['fin','hr','exp','fin','ship','exp']};
-function HQ(){const C=CO();if(!C)return null;const Q=C.hq||(C.hq={fl:null,ex:{},off:{},res:20000,to:'best',fx:1,crew:1,post:1,renew:1,sweep:0,any:0,hulls:0,tg:[],bk:{},log:[],took:[]});if(Q.fl&&!bldOf(Q.fl))Q.fl=null;return Q}
+function HQ(){const C=CO();if(!C)return null;const Q=C.hq||(C.hq={fl:null,ex:{},off:{},res:20000,to:'best',fx:1,crew:1,post:1,renew:1,sweep:0,any:0,hulls:0,tg:[],bk:{},log:[],took:[]});if(Q.fl&&!bldOf(Q.fl))Q.fl=null;if(Q.feed===undefined){Q.feed=1;Q.clr=0;Q.clrTo='best';Q.clrN={};Q.keep=[]}return Q}
 const hqReady=()=>{const Q=HQ(),b=Q&&Q.fl&&bldOf(Q.fl);return !!b&&b.use==='hq'};
 const deptOn=d=>{const Q=HQ();return hqReady()&&!!Q.ex[d]&&!Q.off[d]};
 // departments that run freighters can have several executives: Q.ex holds the head, Q.dep the deputies
@@ -7234,7 +7235,7 @@ function hqBoard(){const b={co:{},buy:{},sell:{}};for(const h of HUBS){b.co[h.id
 const fuelCr=(s,h)=>FBURN[s.type]*h*4;
 // what a hold is worth, hub by hub: the best place to take cargo already aboard
 function bestSale(s,b,bag){let best=null;for(const h of HUBS){if(!hubSafe(h.id))continue;let v=0;for(const g in bag)if(!GOODS[g].size)v+=saleOf(h.id,g,bag[g].q,b.co);const t=h.id===s.site?0:coHours(s.site,h.id),x=(v-fuelCr(s,t))/(t+8);if(v>0&&(!best||x>best.x))best={x,to:h.id,v,t}}return best}
-function clearHold(s,d,b){const h=holdOf(s);if(!stockUsed(h))return false;const B=bestSale(s,b,h);
+function clearHold(s,d,b){const h=holdOf(s);if(!stockUsed(h))return false;if(clearGear(s,d))return true;if(!stockUsed(h))return false;const B=bestSale(s,b,h);
   if(!B){for(const g of Object.keys(h))if(!isP(s.site))stockMove(h,whOf(s.site),g,Math.min(h[g].q,fitQ(g,whRoom(s.site))));return stockUsed(h)>0}
   if(B.to===s.site){let gain=0,rev=0;const what=stockStr(h);for(const g of Object.keys(h))if(!GOODS[g].size){const x=coSell(s.site,g,h[g].q,h);gain+=x.gain;rev+=x.r}hqBook(d,gain);hqNote(d,s.name+' sold '+what+' at '+siteName(s.site),rev);for(const g of Object.keys(h))stockMove(h,whOf(s.site),g,Math.min(h[g].q,fitQ(g,whRoom(s.site))));return stockUsed(h)>0}
   hqLeg(s,B.to,{trade:1,plan:'sell'},d);return true}
@@ -7293,15 +7294,70 @@ function hqSupply(b){const C=CO(),W=hqWants(),short=[],jobs={};for(const n of si
       if(GOODS[g].size){const c=n*GOODS[g].base;if(C.cash>=c){C.cash-=c;stockPut(h,g,n,GOODS[g].base);paid+=c}}else{const q=buyMax(s.site,g,n,holdRoom(s));if(q>0)paid+=coBuy(s.site,g,q,h)}}
     if(paid)hqBook('sup',-paid);if(!stockUsed(h))continue;const what=stockStr(h);if(hqLeg(s,best.d,{trade:1,plan:'store'},'sup')){used();hqNote('sup',s.name+' left '+siteName(s.site)+' for '+siteName(best.d)+' with '+what,-paid)}}}
 // ---- exports: fetch what the sites and factories make
-// what may leave a planet: everything but building materials and three days of what its mills and foundries burn
-function hqPile(n){const w=whOf('p:'+n),F=planetFlow(n).want,left=planetNeeds(n).left,cap=mineCap(n),o={};for(const g in w){if(GOODS[g].size)continue;const q=Math.floor(w[g].q-(left[g]||0)-Math.min(cap*.25,(F[g]||0)*72));if(q>0)o[g]={q}}return o}
+// ---- your own mines: what can go, who needs it, and what is only in the way
+// what may leave a planet: everything past its building materials, a few days of what its mills and foundries use, and anything you said to leave there
+function hqSpare(n,W){W=W||hqWants();const p='p:'+n,w=whOf(p),F=planetFlow(n).want,left=planetNeeds(n).left,cap=mineCap(n),K=HQ().keep||[],o={};
+  for(const g in w){if(K.includes(g))continue;const q=Math.floor(w[g].q-Math.max((left[g]||0)+Math.min(cap*.25,(F[g]||0)*72),W[p]&&W[p][g]||0)+1e-6);if(q>0)o[g]={q}}return o}
+const madeAt=n=>{const o=new Set();for(const s of sitesOf(n))if(siteDone(s)){for(const g in siteRates(s))o.add(g);for(const g in SK[s.kind].make||{})o.add(g)}return o};
+// clutter: spare goods this planet neither makes nor needs, machinery included
+function hqClutter(n,W){const P=hqSpare(n,W),M=madeAt(n);for(const g in P)if(M.has(g))delete P[g];return P}
+const bagSize=b=>Object.keys(b).reduce((a,g)=>a+b[g].q*sizeOf(g),0),bagStr=b=>needStr(Object.fromEntries(Object.entries(b).map(([g,e])=>[g,e.q])));
+// ordinary exports. With a clearing order standing, clutter is left to it
+function hqPile(n,W){const P=hqSpare(n,W),M=HQ().clr?madeAt(n):null;for(const g in P)if(GOODS[g].size||M&&!M.has(g))delete P[g];return P}
+const hqReadyShips=d=>deptShips(d).slice(0,deptCap(d)).filter(s=>hqIdle(s)&&crewReady(s)&&!stockUsed(holdOf(s)));
+// send a ship to load a list at a planet and carry it on, or set off at once if it is already there
+function hqTrip(s,d,n,load,to,plan,x){const p='p:'+n;if(s.site!==p){if(!hqLeg(s,p,Object.assign({trade:1,plan,fetch:1,back:to,pick:load},x||{}),d))return false;return true}
+  const w=whOf(p),h=holdOf(s);for(const g in load)stockMove(w,h,g,Math.min(load[g],Math.floor(stockQ(w,g)),fitQ(g,holdRoom(s))));if(!stockUsed(h))return false;
+  if(hqLeg(s,to,{trade:1,plan},d))return true;for(const g of Object.keys(h))stockMove(h,w,g,h[g].q);return false}
+// goods other freighters are already on their way to pick up
+function hqTaken(n){const o={};let cap=0;for(const s of CO().ships){const L=legOf(s);if(!L||L.to!=='p:'+n||!L.fetch)continue;if(L.pick)for(const g in L.pick)o[g]=(o[g]||0)+L.pick[g];else cap+=FREIGHTERS[s.type].cap}return {o,cap}}
+// what our mines dig goes first to our own mills, foundries, building sites and factories that are short of it
+function hqFeed(d,b){const Q=HQ();for(const s of deptShips(d))if(!legOf(s))s.claim=null;if(!Q.feed)return;const S=hqReadyShips(d);if(!S.length)return;
+  const W=hqWants(),src=[],short=[];for(const n of sitePlanets()){if(!siteDoneAt(n))continue;const P=hqSpare(n,W),T=hqTaken(n),u=bagSize(P),f=u?Math.max(0,1-T.cap/u):0;for(const g in P){P[g].q=Math.floor((P[g].q-(T.o[g]||0))*f);if(P[g].q<1)delete P[g]}if(Object.keys(P).length)src.push({n,P})}
+  if(!src.length)return;const jobs={};for(const n of sitePlanets())jobs['p:'+n]=planetNeeds(n).left;
+  for(const t in W){if(!isP(t)&&!hubSafe(t))continue;for(const g in W[t]){const have=stockQ(whOf(t),g)+claimed(t,g),q=Math.floor(W[t][g]-have);if(q>=1)short.push({t,g,q,want:W[t][g],late:have<W[t][g]*.35,job:!!(jobs[t]&&jobs[t][g]>0)})}}
+  for(const s of S){const cap=holdRoom(s),alt=d==='exp'?expBest(s,b,W):null;let best=null;
+    for(const {n,P} of src)for(const t of new Set(short.map(z=>z.t))){const p='p:'+n;if(t===p)continue;const far=REGION(siteSys(p))!==REGION(siteSys(t));let r=Math.min(cap,whRoom(t)-CO().ships.reduce((a,x)=>{const L=legOf(x);return a+(L&&L.to===t&&!L.fetch?stockUsed(holdOf(x)):0)+(x.claim&&x.claim.d===t?Object.keys(x.claim.o).reduce((b,g)=>b+x.claim.o[g]*sizeOf(g),0):0)},0)),u=0,v=0,aim=0,lack=0,late=0,job=0;const load={};
+      for(const z of short){if(z.t!==t||z.q<1||!P[z.g])continue;
+        // across the long lane only for what cannot be had on the other side
+        if(far&&HUBS.some(h=>REGION(h.sys)===REGION(siteSys(t))&&mkSells(h.id).includes(z.g)))continue;
+        lack+=z.q*sizeOf(z.g);const m=Math.min(z.q,P[z.g].q,fitQ(z.g,r));if(m<1)continue;load[z.g]=m;r-=m*sizeOf(z.g);u+=m*sizeOf(z.g);aim+=z.want*sizeOf(z.g);v+=m*GOODS[z.g].base*1.2;if(z.late)late=1;if(z.job)job=1}
+      // a worthwhile load: half a hold, or half of what the place keeps; less will do when it is about to stop or a building waits
+      if(!u||u<(job?Math.min(cap*.12,lack):late?Math.min(cap*.25,aim*.4):Math.min(cap*.5,aim*.5)))continue;const h=(s.site===p?0:coHours(s.site,p))+coHours(p,t)+4,sc=(u/cap+late*.6+job*1.5)/h;
+      // the exports people leave it alone when a better cargo is waiting to be sold
+      if(alt&&(v*(job?3:late?2:1)-fuelCr(s,h))/h<alt.sc)continue;if(!best||sc>best.sc)best={sc,n,P,t,load}}
+    if(!best)continue;const {n,P,t,load}=best,was=s.site==='p:'+n;if(!hqTrip(s,d,n,load,t,'store'))continue;if(!was)s.claim={d:t,o:load};s.say='';
+    for(const g in load){P[g].q-=load[g];if(P[g].q<1)delete P[g];const z=short.find(z=>z.t===t&&z.g===g);z.q-=load[g]}
+    hqNote(d,s.name+(was?' left '+n+' for ':' is going to '+n+' to load for ')+siteName(t)+' · '+needStr(load)+', from your own stores',0)}}
+const siteDoneAt=n=>sitesOf(n).some(siteDone);
+// where spare machinery can go from here: a depot with room, or back to the makers
+function gearHub(from,u){const by=(a,b)=>(a.id===from?0:coHours(from,a.id))-(b.id===from?0:coHours(from,b.id)),H=HUBS.filter(h=>hubSafe(h.id)&&!lostHub(h.id));return (H.filter(h=>whRoom(h.id)>=u).sort(by)[0]||H.filter(h=>EQ_AT.includes(h.id)).sort(by)[0]||{}).id}
+// machinery left in a hold goes into the depot here, or back to the makers for 70%
+function clearGear(s,d){const h=holdOf(s),L=()=>Object.keys(h).filter(g=>GOODS[g].size);if(!L().length)return false;const C=CO();
+  if(!isP(s.site)){for(const g of L())stockMove(h,whOf(s.site),g,Math.min(h[g].q,fitQ(g,whRoom(s.site))));if(EQ_AT.includes(s.site)&&!HUBS.some(x=>hubSafe(x.id)&&whRoom(x.id)>=L().reduce((a,g)=>a+h[g].q*sizeOf(g),0)))for(const g of L()){const q=Math.floor(h[g].q),c=Math.round(q*GOODS[g].base*.7);stockTake(h,g,h[g].q);C.cash+=c;hqBook(d,c);hqNote(d,'Returned '+needStr({[g]:q})+' to the makers at '+siteName(s.site),c)}}
+  if(!L().length||Object.keys(h).some(g=>!GOODS[g].size))return false;const to=gearHub(s.site,stockUsed(h));if(to&&to!==s.site)hqLeg(s,to,{trade:1,plan:'store'},d);return true}
+// clear the mines of what they neither make nor need. Q.clr: 0 leave it, 1 once it takes up a tenth of the storage, 2 always; Q.clrN: planets you asked for by hand
+function hqClear(b){const Q=HQ(),N=Q.clrN||(Q.clrN={});if(!Q.clr&&!Object.keys(N).length)return;const W=hqWants();
+  for(const n of sitePlanets()){const U=hqClutter(n,W),T=hqTaken(n);let u=bagSize(U);if(!u){delete N[n];continue}if(!Q.clr&&!N[n]||CO().ships.some(s=>{const L=legOf(s);return L&&L.fetch&&L.clr===n}))continue;
+    for(const g in U){U[g].q-=T.o[g]||0;if(U[g].q<1)delete U[g]}u=bagSize(U);if(!u)continue;const cap=mineCap(n),full=mineStock(n)>=cap*.9;if(!N[n]&&u<(Q.clr===2?20:full?cap*.03:cap*.1))continue;
+    // the smallest ship that takes it all, else the biggest; nearer ones first
+    const p='p:'+n,S=hqReadyShips('exp').sort((x,y)=>{const a=holdRoom(x),c=holdRoom(y),fa=a>=u,fc=c>=u;return fa!==fc?(fa?-1:1):a!==c?(fa?a-c:c-a):(x.site===p?0:coHours(x.site,p))-(y.site===p?0:coHours(y.site,p))}),s=S[0];if(!s)return;
+    const mats=Object.keys(U).some(g=>!GOODS[g].size),dep=Q.clrTo&&Q.clrTo!=='best'&&hubSafe(Q.clrTo)&&whRoom(Q.clrTo)>=Math.min(u,holdRoom(s))*.5?Q.clrTo:null,sale=!dep&&mats?bestSale({type:s.type,site:p},b,U):null,to=dep||(sale?sale.to:gearHub(p,u));if(!to)continue;const plan=dep||!sale?'store':'sell';
+    const load={};let r=holdRoom(s);const put=(g,q)=>{const m=Math.min(q,fitQ(g,r));if(m>=1){load[g]=m;r-=m*sizeOf(g)}};for(const g of Object.keys(U).sort((x,y)=>U[y].q*sizeOf(y)-U[x].q*sizeOf(x)))put(g,U[g].q);
+    // spare room is filled with what the mine makes, when that is going the same way
+    if(plan==='sell'&&Q.to==='best'){const P=hqPile(n,W);for(const g in P)if(!load[g])put(g,P[g].q-(T.o[g]||0))}
+    if(hqTrip(s,'exp',n,load,to,plan,{clr:n})){s.say='';hqNote('exp',s.name+(s.site===p?' cleared ':' is going to clear ')+bagStr(U)+' out of '+n+' · bound for '+siteName(to),0)}}}
+// the best cargo waiting at our sites for this ship, by what it earns an hour
+function expBest(s,b,W){const C=CO(),Q=HQ(),cap=holdRoom(s);let best=null;
+    for(const n of sitePlanets()){if(!sitesOf(n).some(siteDone))continue;const p='p:'+n,L=hqPile(n,W),t=s.site===p?0:coHours(s.site,p);let u=stockUsed(L);for(const x of C.ships){const l=legOf(x);if(l&&l.to===p&&l.fetch)u-=FREIGHTERS[x.type].cap}
+      if(u<=0)continue;const f=Math.min(1,cap/u);if(u<Math.min(cap*.55,mineCap(n)*.45))continue;for(const g in L)L[g].q=Math.floor(L[g].q*f);
+      const to=Q.to!=='best'&&whRoom(Q.to)>cap*.3?{to:Q.to,v:Object.entries(L).reduce((a,[g,e])=>a+e.q*GOODS[g].base,0)}:bestSale({type:s.type,site:p},b,L);if(!to)continue;const h=t+coHours(p,to.to)+6,sc=(to.v-fuelCr(s,h))/h;if(!best||sc>best.sc)best={sc,p,n,to:to.to,plan:Q.to!=='best'&&to.to===Q.to?'store':'sell',L}}
+    return best}
 function hqExport(b){const C=CO(),Q=HQ(),W=hqWants(),k=exSkill('exp');
   if(Q.hulls)for(const x of C.hulls.slice())if(!x.ship&&!x.c&&shipDealerAt(x.site,x.t)&&shipDemMul(x.site,x.t)>=.88){const c=hullSaleAt(x.t,x.site);shipDemAdd(x.site,x.t,-1);secAdd('prod',c);C.cash+=c;C.earned=(C.earned||0)+c;C.hulls=C.hulls.filter(h=>h!==x);hqBook('exp',c);hqNote('exp','Sold a new '+hullName(x.t)+' to the dealers at '+siteName(x.site),c)}
   
   for(const s of deptShips('exp').slice(0,deptCap('exp'))){if(!hqIdle(s)||!crewReady(s))continue;s.say='';if(clearHold(s,'exp',b))continue;const cap=holdRoom(s);let best=null;
-    for(const n of sitePlanets()){if(!sitesOf(n).some(siteDone))continue;const p='p:'+n,L=hqPile(n),t=s.site===p?0:coHours(s.site,p);let u=stockUsed(L);for(const x of C.ships){const l=legOf(x);if(l&&l.to===p&&l.fetch)u-=FREIGHTERS[x.type].cap}
-      if(u<=0)continue;const f=Math.min(1,cap/u);if(u<Math.min(cap*.55,mineCap(n)*.45))continue;for(const g in L)L[g].q=Math.floor(L[g].q*f);
-      const to=Q.to!=='best'&&whRoom(Q.to)>cap*.3?{to:Q.to,v:Object.entries(L).reduce((a,[g,e])=>a+e.q*GOODS[g].base,0)}:bestSale({type:s.type,site:p},b,L);if(!to)continue;const h=t+coHours(p,to.to)+6,sc=(to.v-fuelCr(s,h))/h;if(!best||sc>best.sc)best={sc,p,n,to:to.to,plan:Q.to!=='best'&&to.to===Q.to?'store':'sell',L}}
+    best=expBest(s,b,W);
     // chips from our own factories, once the factory's hub holds more than anything there needs
     if(Q.fx)for(const f of C.facts)if(f.k==='chips'&&propOk(f)){const q=Math.min(cap,spareAt(f.site,'chips',W));if(q<Math.min(cap*.4,300))continue;const t=s.site===f.site?0:coHours(s.site,f.site),to=bestSale({type:s.type,site:f.site},b,{chips:{q}});if(!to)continue;const h=t+to.t+6,sc=(to.v-fuelCr(s,h))/h;if(!best||sc>best.sc)best={sc,hub:f.site,to:to.to,q}}
     if(!best){s.say='Waiting for goods to pile up';continue}
@@ -7324,12 +7380,13 @@ function hqGuard(){const C=CO(),Q=HQ(),M=C.mil,k=exSkill('sec');if(!M||!M.ships.
     if(sent.length)hqNote('sec','Sent '+sent.join(', ')+' to '+raidWhat(r)+' '+raidWhere(r),0)}}
 let hqBusy=false;
 function hqTick(){const C=CO();if(!C||!C.hq||hqBusy)return;const Q=HQ(),h=Math.floor(prof.clock/60);if(Q.h===h&&!Q.wake)return;const day=today();Q.h=h;Q.wake=0;if(!hqReady())return;hqBusy=true;
-  try{let b=null;const B=()=>b||(b=hqBoard());if(deptOn('hr'))hqPeople();if(deptOn('sec'))hqGuard();if(deptOn('sup'))hqSupply(B());if(deptOn('exp')&&deptShips('exp').length||deptOn('exp')&&Q.hulls)hqExport(B());if(deptOn('ship')&&deptShips('ship').some(hqIdle)){b=null;hqShip(B())}
+  try{let b=null;const B=()=>b||(b=hqBoard());if(deptOn('hr'))hqPeople();if(deptOn('sec'))hqGuard();if(deptOn('exp')&&deptShips('exp').length){hqFeed('exp',B());hqClear(B());b=null}if(deptOn('sup')){hqFeed('sup');hqSupply(B())}if(deptOn('exp')&&deptShips('exp').length||deptOn('exp')&&Q.hulls)hqExport(B());if(deptOn('ship')&&deptShips('ship').some(hqIdle)){b=null;hqShip(B())}
     if(Q.day!==day){Q.day=day;if(deptOn('fin'))hqFinance()}}finally{hqBusy=false}}
 // executives do not wait long for their pay
 function hqQuit(){const Q=CO()&&CO().hq;if(!Q)return;const L=Object.values(Q.ex);if(!L.length)return;for(const d in Q.ex)hqNote(d,exTeam(d).map(e=>e.n).join(', ')+' resigned over unpaid salary',0);Q.ex={};Q.dep={};toast('Your executives have resigned over unpaid salaries',4)}
 // ---- the Headquarters tab
-let hqSel='ship',hqS='bastion',hqG='alloys',hqQ=500;
+const clrBtn=n=>(HQ().clrN||{})[n]?sbtn('Asked for · cancel','cxQClr',n):sbtn('Clear it now','cxQClr',n,!deptOn('exp')||!deptShips('exp').length,true);
+let hqK='lumber',hqSel='ship',hqS='bastion',hqG='alloys',hqQ=500;
 const pick2=(id,L,v)=>`<select id="${id}" style="padding:6px 8px;background:#0a101e;border:1px solid #3a4a6a;color:#eaf2ff;font:inherit;font-size:13px;border-radius:8px">${L.map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('')}</select>`;
 function hqBody(){const C=CO(),Q=HQ(),own=Object.keys(C.bld||{}),b=Q.fl&&bldOf(Q.fl);
   let B=treasuryRow();const step=(ok,t,x)=>`<div class="it${ok?' own':''}"><h3>${ok?'✓ ':''}${t}</h3><p>${x}</p></div>`;
@@ -7352,7 +7409,14 @@ function deptBody(d){const C=CO(),Q=HQ(),D=DEPT[d],e=Q.ex[d],tog=(k,l)=>sbtn((Q[
   else B+='<div class="devRow">'+sbtn(Q.off[d]?'Start work again':'Pause the department','cxQOff',d,false,!!Q.off[d])+(D.max?'':sbtn('Let '+e.n+' go','cxQFire',d))+'</div>';
   if(e&&D.max){const T=exTeam(d),n=deptShips(d).length,cap=deptCap(d),fr=Math.min(deptFree().length,cap-n);B+='<table class="mk"><tr><th>Executive</th><th>Skill</th><th>Leads</th><th>Pay a day</th><th></th></tr>'+T.map((x,i)=>`<tr><td style="text-align:left"><b>${x.n}</b><small>${i?'Deputy':D.boss} · from ${FACTIONS[x.fac].short}</small></td><td>${skillStars(x.sk)}</td><td>${D.max(x.sk)}</td><td>${fmtC(x.w)}</td><td>${sbtn('Let go','cxQFire',d+'|'+i)}</td></tr>`).join('')+'</table>'+row('Freighters <b>'+n+' of '+cap+'</b>',(fr>0?sbtn('Hand over '+(fr===1?'1 more freighter':fr+' more freighters'),'cxQAll',d,false,true):'')+(n?sbtn('Take them all back','cxQNone',d):''))+(T.length<EX_TEAM?'<p class="note" style="text-align:left">Hire more executives for this department to lead more freighters: '+Object.keys(EX_FROM).filter(f=>EX_FROM[f].includes(d)).map(f=>FACTIONS[f].name).join(', ')+'.</p>':'')}
   if(D.max)B+=row('Never spend below',[0,20000,100000,500000].map(n=>sbtn(fmtC(n)+' cr','cxQSet','res|'+n,false,Q.res===n)).join(''));
-  if(d==='exp')B+=row('Take goods to',sbtn('Best market','cxQSet','to|best',false,Q.to==='best')+HUBS.filter(h=>depCap(h.id)>0).map(h=>sbtn(h.name+' depot','cxQSet','to|'+h.id,false,Q.to===h.id)).join(''))+row('Also sell',tog('fx','Chips from your factories')+tog('hulls','Ships from your shipworks'));
+  if(d==='exp')B+=row('Take goods to',sbtn('Best market','cxQSet','to|best',false,Q.to==='best')+HUBS.filter(h=>depCap(h.id)>0).map(h=>sbtn(h.name+' depot','cxQSet','to|'+h.id,false,Q.to===h.id)).join(''))+row('Also sell',tog('fx','Chips from your factories')+tog('hulls','Ships from your shipworks'))+
+    row('Before selling',tog('feed','Send your own sites and factories what they are short of'))+
+    '<h4>CLUTTER AT YOUR MINES</h4><p class="note" style="text-align:left">Clutter is anything a planet neither makes nor needs, such as leftover building materials, supplies for a site you changed, or spare machinery. Materials for ordered buildings and a few days of supplies always stay.</p>'+
+    row('Clear it',[[0,'Only when I ask'],[1,'When it builds up'],[2,'Always']].map(([n,l])=>sbtn(l,'cxQSet','clr|'+n,false,(Q.clr||0)===n)).join(''))+
+    row('Take clutter to',sbtn('Best market','cxQSet','clrTo|best',false,(Q.clrTo||'best')==='best')+HUBS.filter(h=>depCap(h.id)>0).map(h=>sbtn(h.name+' depot','cxQSet','clrTo|'+h.id,false,Q.clrTo===h.id)).join(''))+
+    row('Always leave at the mines',(Q.keep||[]).map(g=>sbtn(GOODS[g].name+' ✕','cxQKeep',g,false,true)).join('')+pick2('hqK',DEPTH_IDS().concat(EQ_IDS).filter(g=>!(Q.keep||[]).includes(g)).map(g=>[g,GOODS[g].name]).sort((a,b)=>a[1]<b[1]?-1:1),hqK)+sbtn('Add','cxQKeep','add',false,true))+
+    '<p class="note" style="text-align:left">Machinery goes to a depot with room, or back to the makers for 70% of its price.</p>'+
+    (()=>{const L=sitePlanets().map(n=>[n,hqClutter(n,hqWants())]).filter(x=>bagSize(x[1])>0);return L.length?'<table class="mk"><tr><th>Planet</th><th>Clutter there now</th><th></th></tr>'+L.map(([n,U])=>'<tr><td>'+n+'</td><td style="text-align:left;white-space:normal">'+bagStr(U)+'</td><td>'+clrBtn(n)+'</td></tr>').join('')+'</table>':'<p class="note" style="text-align:left">No clutter at any of your sites.</p>'})();
   if(d==='hr')B+=row('Fill',tog('crew','Freighter crews')+tog('post','Depot and factory places'))+(Q.full?'<p class="note" style="text-align:left;color:#ff8a6b">Your offices are full, so nobody more can be hired.</p>':'');
   if(d==='fin')B+=row('Leases',tog('renew','Renew before they lapse'))+row('Move cash to your account above',[0,100000,500000,2000000].map(n=>sbtn(n?fmtC(n)+' cr':'Never','cxQSet','sweep|'+n,false,(Q.sweep||0)===n)).join(''));
   if(d==='sec')B+=row('Answer',tog('any','Raids on others too, for the Hegemony’s bounty'));
@@ -7372,7 +7436,9 @@ function hqAct(a,id){if(!a.startsWith('cxQ'))return null;const C=CO(),Q=HQ(),P=S
     case 'cxQFire':{const d=P[0],i=+P[1]||0,e=exTeam(d)[i];if(!e)return false;const D=Q.dep&&Q.dep[d]||[];if(i)D.splice(i-1,1);else if(D.length&&DEPT[d].max){D.sort((a,b)=>b.sk-a.sk);Q.ex[d]=D.shift()}else delete Q.ex[d];const t=Q.ex[d]?deptTrim(d):0;toast(e.n+' has cleared their desk'+(t?' · '+t+' freighter'+(t>1?'s come':' comes')+' back to you':''),t?4:2.5);coLog('Let '+e.n+' go',0);return true}
     case 'cxQOff':if(!Q.ex[id])return false;Q.off[id]=Q.off[id]?0:1;Q.wake=1;return true;
     case 'cxQShip':{const s=fShip(P[0]);if(!s||s.spec==='ships')return false;const d=P[1];if(d){const m=DEPT[d]&&DEPT[d].max;if(!m)return false;if(!Q.ex[d]){toast('Hire a '+DEPT[d].boss.toLowerCase()+' first',2.5);return false}if(s.dpt!==d&&deptShips(d).length>=deptCap(d)){toast(DEPT[d].n+' cannot look after more than '+deptCap(d)+' freighters · hire another executive for it',3.5);return false}s.dpt=d;s.free=prof.clock;Q.wake=1}else delete s.dpt;s.say='';s.claim=null;return true}
-    case 'cxQSet':{const k=P[0];if(k==='to'){if(P[1]!=='best'&&!HUBS.some(h=>h.id===P[1]))return false;Q.to=P[1]}else if(['res','fx','crew','post','renew','sweep','any','hulls'].includes(k))Q[k]=Math.max(0,+P[1]||0);else return false;return true}
+    case 'cxQSet':{const k=P[0];if(k==='to'||k==='clrTo'){if(P[1]!=='best'&&!HUBS.some(h=>h.id===P[1]))return false;Q[k]=P[1]}else if(k==='clr'){Q.clr=clamp(+P[1]||0,0,2);Q.wake=1}else if(['feed','res','fx','crew','post','renew','sweep','any','hulls'].includes(k))Q[k]=Math.max(0,+P[1]||0);else return false;return true}
+    case 'cxQKeep':{const L=Q.keep||(Q.keep=[]);if(id!=='add'){Q.keep=L.filter(g=>g!==id);return true}hqK=($('hqK')||{}).value||hqK;if(!GOODS[hqK]||L.includes(hqK))return false;L.push(hqK);return true}
+    case 'cxQClr':{if(!sitePlanets().includes(id))return false;const N=Q.clrN||(Q.clrN={});if(N[id]){delete N[id];return true}if(!deptOn('exp')||!deptShips('exp').length)return false;N[id]=1;Q.wake=1;toast('Exports will clear '+id+' with the next free freighter',3);return true}
     case 'cxQTg':{const v=x=>($(x)||{}).value;hqS=v('hqS')||hqS;hqG=v('hqG')||hqG;hqQ=+v('hqQ')||hqQ;if(!GOODS[hqG]||!HUBS.some(h=>h.id===hqS))return false;const t=Q.tg.find(x=>x.s===hqS&&x.g===hqG);if(t)t.q=hqQ;else{if(Q.tg.length>=24){toast('That is as many as one department can keep track of',2.5);return false}Q.tg.push({s:hqS,g:hqG,q:hqQ})}Q.wake=1;return true}
     case 'cxQTgX':if(!Q.tg[+id])return false;Q.tg.splice(+id,1);return true}
   return null}

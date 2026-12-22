@@ -187,14 +187,16 @@ How headquarters and automation work (built):
 | Department | What it does |
 |---|---|
 | Shipping | Trades between hubs for profit with the freighters it is given |
-| Supply | Keeps factories, building sites, mills and foundries fed, and depots at the stock levels the player sets |
-| Exports | Collects from sites and factories, then sells at the best market or stores in a chosen depot |
+| Supply | Keeps factories, building sites, mills and foundries fed, and depots at the stock levels the player sets. Stocks two to four days ahead (36 hours plus 12 for each star), never more than half a planet's storage |
+| Exports | Collects from sites and factories, sends goods to the company's own sites and factories that are short of them, then sells the rest at the best market or stores it in a chosen depot. Clears clutter from mines |
 | People | Hires missing crew, depot workers and factory workers |
 | Finance | Renews leases, can move spare cash to the player, and cuts running costs by 1% a star |
 | Security | Sends free warships to raids on the company's freighters and sites |
 
 - **Freighters** are handed to a department in the Headquarters tab. Orders and routes given by hand come first. Departments act once every game hour and catch up after sleep.
 - **How well they do:** measured over 30 days with three freighters, a shipping director earns from about 58% (one star) to 98% (five stars) of what perfect trading by hand would. Shipping and Exports also pay brokers' fees of 2 to 5% on sales.
+- **Own goods first:** Exports and Supply both take what the mines dig to the company's own mills, foundries, building sites and factories before anything is bought. They wait for a worthwhile load, and Exports leaves it if a better cargo is waiting to be sold. Goods cross between galaxies only if they cannot be bought on the other side.
+- **Clutter** is anything a planet neither makes nor needs, machinery included. It can be cleared for one planet on request, when it takes up a tenth of the storage, or always; to the best market or a chosen depot. A list of goods can be left at the mines. Machinery goes to a depot with room, or back to the makers for 70%.
 - Construction workers and starship carriers are still run by hand.
 
 How the megacorporations' offices work (built):
