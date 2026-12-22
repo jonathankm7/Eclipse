@@ -202,7 +202,7 @@ table.mk button.sb{margin:0 3px 0 0;padding:5px 9px;min-height:30px;font-size:12
 #facV{display:none;font-size:13px;color:var(--dim)}#map.fac #facV{display:block}#map.fac .mapWrap{display:none}
 .facTop p,.facTop li{color:var(--ink);font-size:14px}.facGrid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.it.fac p{font-size:13px}.facK{color:var(--dim)}
 .facBar{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.08);margin:8px 0 4px}.facBar::after{content:'';position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:rgba(255,255,255,.4)}.facBar i{position:absolute;top:0;bottom:0;border-radius:4px}
-.holdGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}.holdGrid h4{margin:6px 0;color:var(--cy);font-size:13px;letter-spacing:.1em}.holdGrid ul{padding-left:16px;margin:0 0 10px}.holdGrid li{margin:4px 0}.holdGrid b{color:var(--ink)}.holdGrid span{color:var(--dim)}
+.holdGrid{columns:280px;column-gap:24px}.holdGrid li,.holdGrid p{break-inside:avoid}.holdGrid h4{break-after:avoid}.holdGrid h4{margin:6px 0;color:var(--cy);font-size:13px;letter-spacing:.1em}.holdGrid ul{padding-left:16px;margin:0 0 10px}.holdGrid li{margin:4px 0}.holdGrid b{color:var(--ink)}.holdGrid span{color:var(--dim)}
 .calMain{flex:1 1 560px;min-width:0}.calSide{flex:1 1 240px;font-size:13px;color:var(--dim)}.calSide h4{margin:4px 0 6px;color:var(--cy);font-size:13px;letter-spacing:.1em}.calSide ul{padding-left:16px;margin:0 0 12px}.calSide b{color:var(--ink)}
 .calHead{display:flex;align-items:center;gap:10px;margin-bottom:10px}.calHead>div{flex:1;text-align:center;font-size:17px}.calHead b{color:var(--gold)}.calHead .ghost{min-height:34px;padding:4px 12px}
 .calGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
@@ -219,6 +219,17 @@ table.mk button.sb{margin:0 3px 0 0;padding:5px 9px;min-height:30px;font-size:12
 #mapSide{flex:1 1 260px;font-size:13px;color:var(--dim)}
 #mapSide h4{margin:4px 0 6px;color:var(--cy);font-size:13px;letter-spacing:.1em}
 #mapSide ul{margin:0 0 12px;padding-left:16px}#mapSide li{margin:2px 0}#mapSide b{color:var(--ink)}
+#mapCtl button,#mapZoom button,#mapLay button{margin:0;min-height:0;box-shadow:none;letter-spacing:.02em}#mapCtl i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+#mapZoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}#mapLay{position:absolute;left:10px;bottom:10px;display:flex;gap:6px}
+#mapZoom button,#mapLay button{background:rgba(6,10,22,.8);border:1px solid rgba(127,216,255,.3);color:var(--dim);border-radius:8px;padding:4px 10px;font:600 12px "Chakra Petch",sans-serif;cursor:pointer}#mapZoom button{width:32px;height:32px;padding:0;font-size:16px;color:var(--ink)}#mapLay button.on{color:var(--ink);border-color:var(--cy)}
+#mapKey{position:absolute;left:10px;bottom:46px;background:rgba(6,10,22,.92);border:1px solid rgba(127,216,255,.25);border-radius:10px;padding:10px 14px;font-size:12px;color:var(--ink)}#mapKey b{display:inline-block;width:20px}#mapKey p{margin:6px 0 0;color:var(--dim)}
+#mapTip{position:absolute;left:0;top:0;display:none;max-width:270px;pointer-events:none;background:rgba(6,10,22,.94);border:1px solid rgba(127,216,255,.4);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--dim)}#mapTip b{display:block;color:var(--ink);font-size:14px}#mapTip span{display:block;margin-top:2px}#mapTip i{display:block;margin-top:5px;font-style:normal;color:var(--cy);font-size:11px}
+#map .shopHead{gap:8px}#map .shopHead h2{font-size:20px}#map .shopHead .ghost{padding:6px 12px;font-size:13px;min-height:34px;letter-spacing:.03em}#mapHint{order:9;flex-basis:100%}#map.gal #mapHint{display:none}
+#map.gal #mapTabG,#map.cal #mapTabC,#map.hold #mapTabH,#map.fac #mapTabF{border-color:var(--cy);color:var(--cy)}
+#mapSide h4{margin:14px 0 4px}#mapSide h4:first-child{margin-top:0}#mapSide p{margin:2px 0 6px}#mapSide .mr{display:flex;justify-content:space-between;gap:10px;padding:3px 6px;margin:0 -6px;border-radius:6px}#mapSide .mr span{text-align:right}#mapSide .mr[data-go]{cursor:pointer}#mapSide .mr[data-go]:hover{background:rgba(127,216,255,.1)}#mapSide summary{cursor:pointer;color:var(--ink);margin:10px 0 4px}
+@media(min-width:761px){#map.gal .mapCard{height:94vh;display:flex;flex-direction:column;overflow:hidden}#map.gal .mapWrap{flex:1;min-height:0;flex-wrap:nowrap}#mapBox{max-width:none;aspect-ratio:auto;flex:1}#mapSide{flex:0 0 300px;overflow:auto;padding-right:8px}}
+@media(max-width:760px){#mapCtl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;right:10px}#mapCtl button{flex:none}#mapBox{aspect-ratio:auto;height:58vh;flex:1 0 100%}#map .shopHead{gap:6px}#map .shopHead h2{flex:1 0 60%}#map .shopHead #mapX{order:-1;margin-left:auto}#map .shopHead h2{order:-2}#map .shopHead .ghost{padding:4px 10px;font-size:12px}}
+*{scrollbar-width:thin;scrollbar-color:#34466a transparent}
 #pause .card{max-height:94vh;overflow:auto}
 .card h3{margin:16px 0 6px;color:var(--cy);font-size:14px;letter-spacing:.1em;text-align:left}
 @media(max-width:640px){#radar{width:110px;height:110px}#br{width:130px}#grav{width:80px;height:80px}#spd{font-size:30px}#tc{top:auto;bottom:150px}#hint,#inHint{display:none}#bl{min-width:120px}#mini{width:130px;height:119px}}
@@ -309,7 +320,7 @@ table.mk button.sb{margin:0 3px 0 0;padding:5px 9px;min-height:30px;font-size:12
     <p class="note">Click the game to capture the mouse. Without mouse capture, or on touch, drag anywhere to steer.</p>
   </div>
 </div>
-<div id="map" class="ov" hidden><div class="mapCard"><div class="shopHead"><h2 id="mapTitle">ECLIPSE GALAXY</h2><button id="mapTabG" class="ghost">Galaxy · M</button><button id="mapTabC" class="ghost">Calendar · L</button><button id="mapTabH" class="ghost">Holdings · B</button><button id="mapTabF" class="ghost">Factions and Senate · Y</button><button id="mapTabK" class="ghost">Company · K</button><span id="mapHint" style="color:var(--dim);font-size:13px">Click a system or destination to set it as your target</span><button id="mapX" class="ghost">Close</button></div><div class="mapWrap"><div id="mapBox"><canvas id="mapGL"></canvas><canvas id="mapC"></canvas><div id="mapCtl"></div></div><div id="mapSide"></div></div><div id="calV"></div><div id="holdV"></div><div id="facV"></div></div></div>
+<div id="map" class="ov" hidden><div class="mapCard"><div class="shopHead"><h2 id="mapTitle">ECLIPSE GALAXY</h2><button id="mapTabG" class="ghost">Galaxy · M</button><button id="mapTabC" class="ghost">Calendar · L</button><button id="mapTabH" class="ghost">Holdings · B</button><button id="mapTabF" class="ghost">Factions and Senate · Y</button><button id="mapTabK" class="ghost">Company · K</button><span id="mapHint" style="color:var(--dim);font-size:13px">Click a system or destination to set it as your target</span><button id="mapX" class="ghost">Close</button></div><div class="mapWrap"><div id="mapBox"><canvas id="mapGL"></canvas><canvas id="mapC"></canvas><div id="mapCtl"></div><div id="mapZoom"></div><div id="mapLay"></div><div id="mapKey" hidden></div><div id="mapTip"></div></div><div id="mapSide"></div></div><div id="calV"></div><div id="holdV"></div><div id="facV"></div></div></div>
 <div id="dev" class="ov" hidden><div class="mapCard"><div class="shopHead"><h2>DEVELOPER</h2><span id="devCr" style="color:var(--gold);font-size:14px"></span><button id="devX" class="ghost">Close · `</button></div><div id="devBody"></div></div></div>
 <div id="pause" class="ov" hidden>
   <div class="card">
@@ -2018,8 +2029,9 @@ function hudStats(){const W=WEAPONS[prof.weapon];
 }
 function updateHUD(dt){
   if(state==='title')return;
-  for(const L of labels){const d=camera.position.distanceTo(L.b.pos);proj(L.b.pos,sc);
-    if(sc.f&&(d<14000||L.b.sun||L.b.station)&&(L.b.zone?d>L.b.R:(L.b.R/d)<.35)){L.d.style.display='block';L.d.style.transform=`translate(${sc.x+10}px,${sc.y-8}px)`;L.s.textContent=fmtD(d-L.b.R)}else L.d.style.display='none'}
+  const HL=[],oc=domBody&&!domBody.sun||domBody===nearestStar(ship.position).b?domBody:null,oD=oc?camera.position.distanceTo(oc.pos):1,oS=oc?Math.cos(Math.asin(Math.min(1,oc.R/oD))):2,oV=oc&&new V3().subVectors(oc.pos,camera.position).normalize(),lV=new V3();for(const L of labels){const d=camera.position.distanceTo(L.b.pos);proj(L.b.pos,sc);
+    const tgL=targets[target]===L.b,near=d<14000,hid=oc&&oc!==L.b&&d>oD&&lV.subVectors(L.b.pos,camera.position).dot(oV)>oS*d;if(sc.f&&!hid&&(near||L.b.sun||tgL)&&(L.b.zone?d>L.b.R:(L.b.R/d)<.35)&&sc.x>-20&&sc.x<innerWidth&&sc.y>0&&sc.y<innerHeight){L.x=sc.x+10;L.y=sc.y-8;L.t=near||tgL?fmtD(d-L.b.R):'';L.p=(tgL?-1e6:L.b.raid&&near?-5e5:L.b.sun&&!near?3e5:L.b.station||L.b.site?d*.4:d)-(L.on?800:0);HL.push(L)}else{L.on=false;L.d.style.display='none'}}
+  HL.sort((a,b)=>a.p-b.p);{const U=[];for(const L of HL){const n=L.d.firstChild.textContent.length*7.2+(L.t?48:4),r=[L.x-4,L.y-1,L.x+n,L.y+16];L.on=!U.some(u=>r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1]);if(L.on){U.push(r);L.d.style.display='block';L.d.style.opacity=L.t?1:.5;L.d.style.transform=`translate(${L.x}px,${L.y}px)`;L.s.textContent=L.t}else L.d.style.display='none'}}
   const tg=$('tgt'),ta=$('tgtArrow');
   prof.tgt=target>=0&&targets[target]?targets[target].name:null;
   if(target>=0){const b=targets[target],d=ship.position.distanceTo(b.pos)-b.R;proj(b.pos,sc);
@@ -3450,8 +3462,8 @@ function charterOffers(corp){const C=CO(),d=today(),ci=Object.keys(CORPS).indexO
 // every frame: ships arriving; once per game day: wages and dock fees
 function settleCo(){const C=CO();if(!C)return;
   if(!coFixed){coFixed=true;fixCo();propFix()}
+  queueFix();queueIn();
   for(const s of C.ships){const L=legOf(s);if(!L||L.helm)continue;
-    if(!L.dockAt&&prof.clock>=L.arrive)L.dockAt=queueEta(L.to,L.arrive,s);
     if(L.dockAt&&prof.clock>=L.dockAt)try{completeLeg(s)}catch(e){simErr(e)}}
   settleMines();settleFacts();try{hqTick()}catch(e){simErr(e)}if(C.payDay===undefined)C.payDay=today();
   while(C.payDay<today()){C.payDay++;propFix();propDaily(C.payDay);milDay(C.payDay);const cost=coDaily();if(!cost)continue;C.cash-=cost;coLog('Wages and dock fees',-cost);
@@ -3464,7 +3476,7 @@ function settleCo(){const C=CO();if(!C)return;
 const coBtn=()=>sbtn('Open company office','cxOpen','',false,true);
 function noCoNote(){return '<p class="note" style="text-align:left">You have no company yet. Incorporate one at the <b>Registry of Companies</b> in the Civic Hall of Expectation (reach it by skywalk from the landing deck).</p>'}
 function treasuryRow(){const C=CO(),cr=prof.credits;return `<p class="note" style="text-align:left">Treasury <b style="color:${C.cash>=0?'#7dffb0':'#ff8a6b'}">${fmtC(C.cash)} cr</b> · your own credits ${fmtC(cr)} · running costs ${fmtC(coDaily())} cr a day</p>`+
-  [1000,10000,100000].map(n=>sbtn('Deposit '+fmtC(n),'cxDep',n,cr<n)).join(' ')+' '+sbtn('Deposit all','cxDep',Math.floor(cr),cr<1)+' &nbsp; '+[1000,10000].map(n=>sbtn('Withdraw '+fmtC(n),'cxWd',n,C.cash<n)).join(' ')+' '+sbtn('Withdraw all','cxWd',Math.max(0,Math.floor(C.cash)),C.cash<1)}
+  [1000,10000,100000].concat(cr>=1e6?1e6:[]).map(n=>sbtn('Deposit '+fmtC(n),'cxDep',n,cr<n)).join(' ')+' '+sbtn('Deposit all','cxDep',Math.floor(cr),cr<1)+'<br>'+[1000,10000,100000,1000000].map(n=>sbtn('Withdraw '+fmtC(n),'cxWd',n,C.cash<n)).join(' ')+' '+sbtn('Withdraw all','cxWd',Math.max(0,Math.floor(C.cash)),C.cash<1)}
 function registryBody(){const C=CO(),cr=prof.credits;let B='<h4>REGISTRY OF COMPANIES</h4>';
   if(!C)return B+`<p class="note" style="text-align:left">“Every company in Telluria is registered here, megacorporation and corner stall alike. Name it, pay the fee, and you exist.” Incorporation costs ${fmtC(INC_FEE)} cr. Your company gets its own treasury: it buys freighters, pays crew and collects charter money. Move credits in and out at any company desk.</p>
     <input id="coName" maxlength="28" placeholder="Company name, e.g. Lantern Freight" style="width:100%;padding:10px;margin:6px 0;background:rgba(10,16,30,.8);border:1px solid #3a4a6a;color:#eaf2ff;font:inherit;border-radius:8px">`+sbtn('Incorporate · '+fmtC(INC_FEE)+' cr','cxInc','',cr<INC_FEE,true);
@@ -3721,15 +3733,20 @@ const whenStr=t=>(Math.floor(t/1440)===today()?'today':dayStr(Math.floor(t/1440)
 function npcWait(site,t){const h=t/60,si=SITES.findIndex(s=>s.id===site);
   return Math.max(0,Math.round(QBUSY[site]*(70+45*Math.sin(h*TAU/24+si*1.7)+25*Math.sin(h*TAU/7.3+si*3.1)+15*Math.sin(h*TAU/2.9+si))))}
 const npcCount=(site,t)=>Math.ceil(npcWait(site,t)*QBAYS[site]/70);
-function ownAhead(site,t,ex){let m=0;for(const s of CO().ships){const L=legOf(s);if(!L||s===ex||L.helm||L.to!==site||!L.dockAt||L.dockAt<=t)continue;m+=L.dockAt-t}return m}
+// your own ships in line: how long until a dock is free of them. Each dock takes the next ship as the last one leaves
+function ownWait(site,t,ex){const C=CO(),e=[];if(!C)return 0;for(const s of C.ships){const L=legOf(s);if(L&&s!==ex&&!L.helm&&L.to===site&&L.dockAt>t)e.push(L.dockAt)}const n=QBAYS[site]||1;return e.length<n?0:e.sort((a,b)=>b-a)[n-1]-t}
+const queueWait=(site,t,ex)=>Math.max(npcWait(site,t),ownWait(site,t,ex));
+// saves from before the line was worked out this way could hold waits of thousands of hours: line those ships up again
+function queueFix(){const C=CO();if(!C||C.qfix)return;C.qfix=1;const A=C.ships.filter(s=>{const L=legOf(s);return L&&!L.helm&&L.dockAt});for(const s of A)legOf(s).dockAt=null;queueIn()}
+function queueIn(){const A=CO().ships.filter(s=>{const L=legOf(s);return L&&!L.helm&&!L.dockAt&&prof.clock>=L.arrive});if(A.length>1)A.sort((a,b)=>legOf(a).arrive-legOf(b).arrive);for(const s of A){const L=legOf(s);L.dockAt=queueEta(L.to,L.arrive,s)}}
 // when a freighter reaching the holding area at time t will have docked and unloaded
-const queueEta=(site,t,s)=>{const sv=Math.round(FSERVE[s.type]*depMul(site)),L=legOf(s);if(L&&L.to===site)L.sv=sv;return Math.round(t+npcWait(site,t)+ownAhead(site,t,s)/QBAYS[site]+sv)};
+const queueEta=(site,t,s)=>{const sv=Math.round(FSERVE[s.type]*depMul(site)),L=legOf(s);if(L&&L.to===site)L.sv=sv;return Math.round(t+queueWait(site,t,s)+sv)};
 const svOf=s=>{const L=legOf(s);return L&&L.sv||FSERVE[s.type]};
 function legState(s){const L=legOf(s);if(!L)return 'idle';if(L.helm)return 'helm';if(!L.dockAt||prof.clock<L.arrive)return 'transit';return prof.clock<L.dockAt-svOf(s)?'queued':'unloading'}
 fStatus=s=>{const L=legOf(s),st=legState(s);if(st==='idle')return 'Idle at '+siteName(s.site);
   if(st==='helm')return 'You are at the helm · bound for '+siteName(L.to);
   const what=s.job?(s.job.trade?'Cargo run':'On charter'):'Repositioning';
-  if(st==='transit')return what+' to '+siteName(L.to)+' · reaches the holding area '+whenStr(L.arrive)+' · then about '+hmDur(npcWait(L.to,L.arrive))+' in the queue';
+  if(st==='transit')return what+' to '+siteName(L.to)+' · reaches the holding area '+whenStr(L.arrive)+' · then about '+hmDur(queueWait(L.to,L.arrive,s))+' in the queue';
   if(st==='queued')return 'In the freight queue at '+siteName(L.to)+' · docks '+whenStr(L.dockAt-svOf(s));
   return 'Unloading at '+siteName(L.to)+' · done '+hmOf(L.dockAt)};
 // ---------- where things are in space ----------
@@ -3862,7 +3879,7 @@ function comsBody(){const C=CO();if(C)fixCo();
   B+=treasuryRow()+'<h4>FREIGHTERS · '+C.ships.length+'</h4>';
   if(!C.ships.length)B+='<p class="note" style="text-align:left">No freighters yet. Buy one at Amor Shipyards (Expectation, Runga Kutta), Runga Kutta Yards (Bastion) or Runga Kutta Yards (the Ring).</p>';
   else B+='<table class="mk"><tr><th>Freighter</th><th>Status</th><th>Fuel</th><th>Cargo</th><th></th></tr>'+C.ships.map(s=>{const F=FREIGHTERS[s.type],st=legState(s);
-    return `<tr><td style="text-align:left"><b>${s.name}</b><br><span style="opacity:.7">${F.name} · crew ${shipCrew(s).length}/${Object.values(F.crew).reduce((a,b)=>a+b,0)}</span></td><td style="text-align:left">${fStatus(s)}</td><td>${Math.floor(s.fuel)}/${FTANK[s.type]}</td><td style="white-space:normal">${cargoStr(s)}</td><td>${sbtn(st==='idle'?'Load and launch':'Details','cxPick',s.id,false,st==='idle')} ${sbtn('Track','cxTrack',s.id,st==='unloading'||st==='helm')} ${sbtn(crewSel===s.id?'Done with crew':'Crew','cxCrew',s.id,atSea(s),crewSel===s.id)}</td></tr>`+(crewSel===s.id&&!atSea(s)?'<tr><td colspan="5" style="text-align:left;white-space:normal"><b>Crew of '+s.name+'</b> · '+(Object.keys(crewNeed(s)).length?'needs '+Object.entries(crewNeed(s)).map(([r,n])=>n+' '+ROLES[r].n.toLowerCase()).join(', '):'crew complete')+' '+sbtn('Auto-assign the rest','cxAuto',s.id,!Object.keys(crewNeed(s)).length)+crewEditor(s)+'</td></tr>':'')}).join('')+'</table>'+
+    return `<tr><td style="text-align:left"><b>${s.name}</b><br><span style="opacity:.7">${F.name} · crew ${shipCrew(s).length}/${Object.values(F.crew).reduce((a,b)=>a+b,0)}</span></td><td style="text-align:left;white-space:normal;min-width:220px">${fStatus(s)}</td><td>${Math.floor(s.fuel)}/${FTANK[s.type]}</td><td style="white-space:normal">${cargoStr(s)}</td><td>${sbtn(st==='idle'?'Load and launch':'Details','cxPick',s.id,false,st==='idle')} ${sbtn('Track','cxTrack',s.id,st==='unloading'||st==='helm')} ${sbtn(crewSel===s.id?'Done with crew':'Crew','cxCrew',s.id,atSea(s),crewSel===s.id)}</td></tr>`+(crewSel===s.id&&!atSea(s)?'<tr><td colspan="5" style="text-align:left;white-space:normal"><b>Crew of '+s.name+'</b> · '+(Object.keys(crewNeed(s)).length?'needs '+Object.entries(crewNeed(s)).map(([r,n])=>n+' '+ROLES[r].n.toLowerCase()).join(', '):'crew complete')+' '+sbtn('Auto-assign the rest','cxAuto',s.id,!Object.keys(crewNeed(s)).length)+crewEditor(s)+'</td></tr>':'')}).join('')+'</table>'+
     '<p class="note" style="text-align:left">The galaxy map (M) shows every route and arrival time. “Track” makes a freighter your flight target so you can fly out and escort it. Fly within 120 m of one under way and press U to dock aboard and take the helm.</p>';
   return B+'<h4>YOUR SHIPS</h4>'+shipList()}
 const cargoStr=s=>[s.job&&!s.job.trade?fmtC(s.job.units)+' '+GOODS[s.job.good].name+' (charter)':'',stockStr(holdOf(s)),hullCount(hullsOn(s))].filter(Boolean).join(', ')||'Empty';
@@ -3924,7 +3941,7 @@ function pricesBody(){
 function queuesBody(){const C=CO(),t=prof.clock;
   let B='<p class="note" style="text-align:left">Freighters are too big for landing pads. They wait in line in each hub’s holding area for a freight dock, then unload. Waits rise and fall through the day as traffic comes and goes. Your own ships in line count too.</p><div class="grid">';
   for(const x of HUBS){const id=x.id,mine=C?C.ships.filter(s=>{const L=legOf(s);return L&&L.to===id&&legState(s)!=='transit'&&legState(s)!=='helm'}):[],idle=C?C.ships.filter(s=>!legOf(s)&&s.site===id):[];
-    B+=`<div class="it"><h3>${x.name}</h3><p>${QBAYS[id]} freight dock${QBAYS[id]>1?'s':''} · <b>${npcCount(id,t)+mine.length}</b> freighter${npcCount(id,t)+mine.length===1?'':'s'} in line now<br>Wait if you arrive now: <b>${hmDur(npcWait(id,t)+(C?ownAhead(id,t)/QBAYS[id]:0))}</b>, then unloading (Drover ${FSERVE.drover} min · Carrack ${FSERVE.carrack} · Leviathan ${FSERVE.leviathan})<br>Next 12 hours: ${[3,6,9,12].map(h=>'+'+h+'h '+hmDur(npcWait(id,t+h*60))).join(' · ')}`+
+    B+=`<div class="it"><h3>${x.name}</h3><p>${QBAYS[id]} freight dock${QBAYS[id]>1?'s':''} · <b>${npcCount(id,t)+mine.length}</b> freighter${npcCount(id,t)+mine.length===1?'':'s'} in line now<br>Wait if you arrive now: <b>${hmDur(queueWait(id,t))}</b>, then unloading (Drover ${FSERVE.drover} min · Carrack ${FSERVE.carrack} · Leviathan ${FSERVE.leviathan})<br>Next 12 hours: ${[3,6,9,12].map(h=>'+'+h+'h '+hmDur(npcWait(id,t+h*60))).join(' · ')}`+
       (mine.length?'<br>Yours here: '+mine.map(s=>s.name+' ('+(legState(s)==='queued'?'docks '+hmOf(legOf(s).dockAt-svOf(s)):'unloading')+')').join(', '):'')+(idle.length?'<br>Moored: '+idle.map(s=>s.name).join(', '):'')+'</p></div>'}
   return B+'</div>'}
 function comsAct(a,id){const P=prof,C=CO();{const r=C&&mineAct(a,id);if(r!==null&&r!==undefined)return r}{const r=C&&propAct(a,id);if(r!==null&&r!==undefined)return r}{const r=C&&bldAct(a,id);if(r!==null&&r!==undefined)return r}{const r=C&&hqAct(a,id);if(r!==null&&r!==undefined)return r}{const r=C&&milAct(a,id);if(r!==null&&r!==undefined)return r}
@@ -4061,7 +4078,7 @@ const MU=1/1000,SYS_R=22,sysK=s=>SYS_R/(SYS_EXT[s]*MU),GAL_C=(()=>{let a=new V3(
 // world → map: real galaxy layout, each system enlarged around its star so its worlds can be told apart
 function mapP(p,out=new V3()){const ns=nearestStar(p),s=ns.b.sys,S=STAR_POS[s],d=ns.d,R1=SYS_EXT[s]*1.3,K=sysK(s);
   if(d<1e-6)return out.copy(S).multiplyScalar(MU);const r=d<R1?d*K:R1*K+(d-R1);return out.copy(p).sub(S).multiplyScalar(r*MU/d).addScaledVector(S,MU)}
-const MV={yaw:.35,pitch:.42,dist:GAL_D,f:GAL_C.clone(),gyaw:.35,gpitch:.42,gdist:GAL_D,gf:GAL_C.clone(),drag:null,seen:false};
+const MV={yaw:.35,pitch:.42,dist:GAL_D*.8,f:GAL_C.clone(),gyaw:.35,gpitch:.42,gdist:GAL_D*.8,gf:GAL_C.clone(),drag:null,seen:false,hov:null,foc:-1,ships:true,war:true,open:{}};
 let M3=null;
 const SYS_SUB=['Home system · Regal, the capital','Bastion Station · 4 worlds','Expectation, the city world','Vaelith space · the Radiant Vigil','Swarm space · home of the Kull'];
 function mapTex(draw){const c=document.createElement('canvas');c.width=c.height=64;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);return t}
@@ -4118,58 +4135,112 @@ function mapFrame(now){if(!M3)return;const T=M3,R=T.R,C=T.C,cv=$('mapGL'),ov=$('
   {const a=T.youDrop.geometry.attributes.position;a.setXYZ(0,yp.x,yp.y,yp.z);a.setXYZ(1,yp.x,0,yp.z);a.needsUpdate=true;T.youDrop.visible=Math.abs(yp.y)>1.5}
   const tb=targets[target];T.tgt.visible=!!(tb&&tb.pos);if(T.tgt.visible)mapP(tb.pos,T.tgt.position);
   // your freighters, rebuilt twice a second
-  const CC=CO();if(now-T.fleetT>500){T.fleetT=now;const F=T.fleet;while(F.children.length){const c=F.children.pop();c.geometry&&c.geometry.dispose();c.material.dispose()}T.fl=[];
+  const CC=CO();if(now-T.fleetT>500){T.fleetT=now;const F=T.fleet;while(F.children.length){const c=F.children.pop();c.geometry&&c.geometry.dispose();c.material.dispose()}T.fl=[];T.at={};T.stat=[];const nMv=CC?CC.ships.filter(s=>legOf(s)).length:0;
     if(CC)for(const s of CC.ships){const L=legOf(s),st=s===HELM?'helm':fleetPos(s,_fa),p=mapP(s===HELM?ship.position:st?_fa:siteFrame(L?L.to:s.site).a);
-      const m=T.spr(T.triT,s===HELM?0x9dff9d:0xffc46b,.02,true);m.position.copy(p);F.add(m);
-      if(L&&(st==='transit'||st==='helm'))F.add(T.line([p,mapP(siteFrame(L.to).a)],0xffc46b,.7,.8));
-      T.fl.push({s,p,tag:!L?'moored':st==='helm'?'you are flying':st==='transit'?'ETA '+hmOf(L.arrive)+' → '+siteName(L.to):st==='queued'?'in queue · docks '+hmOf(L.dockAt-svOf(s)):'unloading'})}}
+      {const y=st==='transit'||st==='helm'?nearestStar(s===HELM?ship.position:_fa):null,sy=y?(y.d<SYS_NEAR(y.b.sys)?y.b.sys:-1):siteSys(L?L.to:s.site);if(sy>=0)T.stat[sy]=(T.stat[sy]||0)+1;if(!y){const k=L?L.to:s.site;(T.at[k]||(T.at[k]=[])).push(s);continue}}
+      const m=T.spr(T.triT,s===HELM?0x9dff9d:0xffc46b,.016,true);m.position.copy(p);F.add(m);
+      if(L&&(st==='transit'||st==='helm'))F.add(T.line([p,mapP(siteFrame(L.to).a)],0xffc46b,nMv>12?.22:.5,.8));
+      T.fl.push({s,p,w:(s===HELM?ship.position:_fa).clone(),tag:!L?'moored':st==='helm'?'you are flying':st==='transit'?'ETA '+hmOf(L.arrive)+' → '+siteName(L.to):st==='queued'?'in queue · docks '+hmOf(L.dockAt-svOf(s)):'unloading'})}}
   R.render(T.S,C);
-  // labels and click targets, drawn flat on top
+  // labels and click targets, drawn flat on top. Far out: systems and what is going on in each. Closer in: one system in full
   const g=ov.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);mapHits=[];const v=new V3();
-  const scr=p=>{v.copy(p).project(C);return v.z<1&&v.z>-1&&Math.abs(v.x)<1.3&&Math.abs(v.y)<1.3?[(v.x+1)/2*w,(1-v.y)/2*h]:null},camD=p=>C.position.distanceTo(p);
-  const txt=(t,x,y,font,col,al='left')=>{g.font=font;g.textAlign=al;g.lineWidth=3;g.strokeStyle='rgba(2,4,12,.85)';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)};
-  const galaxy=MV.dist>140;
-  if(galaxy)for(const [a,b] of LANES){const A=mapP(STAR_POS[a]),B=mapP(STAR_POS[b]),q=scr(A.clone().add(B).multiplyScalar(.5)),d=STAR_POS[a].distanceTo(STAR_POS[b]);if(q)txt(fmtD(d)+' · ~'+Math.round(d/WARP_V+4)+'s warp',q[0],q[1]-4,'600 11px "Chakra Petch",sans-serif','rgba(127,216,255,.75)','center')}
-  for(let s=0;s<STAR_POS.length;s++){const p=mapP(STAR_POS[s]),q=scr(p);if(!q)continue;const star=stars.find(b=>b.sys===s),near=camD(p)<SYS_R*6;
-    txt(SYS_NAMES[s].toUpperCase(),q[0],q[1]+(near?-40:30),'700 '+(near?17:14)+'px Syncopate,sans-serif',SYS_COL[s],'center');txt(SYS_SUB[s],q[0],q[1]+(near?-25:45),'600 11px "Chakra Petch",sans-serif','rgba(220,230,245,.75)','center');
-    if(star)mapHits.push({x:q[0],y:q[1],r:16,b:star,label:star.name,sys:s});if(tb===star){g.strokeStyle='#7fd8ff';g.lineWidth=2;g.beginPath();g.arc(q[0],q[1],18,0,TAU);g.stroke()}}
-  for(const o of T.PL){const q=scr(o.m.position);if(!q)continue;const b=o.b,big=b.name==='Expectation'||b.name==='Regal',show=tb===b||camD(o.m.position)<SYS_R*5||(big&&MV.dist<260);
-    if(show)txt(b.name,q[0]+8,q[1]+4,'600 '+(big?12:11)+'px "Chakra Petch",sans-serif',tb===b?'#7fd8ff':big?'#ffd27a':'#dfe6f2');mapHits.push({x:q[0],y:q[1],r:8,b,label:b.name,sys:b.sys})}
-  for(const o of T.ST){const q=scr(o.m.position);if(!q)continue;if(MV.dist<260||tb===o.x.body)txt(o.x.name,q[0]+9,q[1]+13,'600 11px "Chakra Petch",sans-serif',tb===o.x.body?'#7fd8ff':'#7dffb0');mapHits.push({x:q[0],y:q[1],r:9,b:o.x.body,label:o.x.name,sys:o.x.sys})}
-  (T.fl||[]).forEach((f,i)=>{const q=scr(f.p);if(!q)return;txt(f.s.name+' · '+f.tag,q[0]+9,q[1]+(i%2?14:-6),'600 10px "Chakra Petch",sans-serif','#ffc46b');mapHits.push({x:q[0],y:q[1],r:8,fs:f.s.id,label:f.s.name})});
-  kullMap(g,scr,txt);
-  {const q=scr(yp);if(q)txt(SURF.on?'YOU · on '+SURF.w.name:'YOU',q[0]+12,q[1]-9,'700 11px "Chakra Petch",sans-serif','#9dff9d')}
-  // legend and controls hint
-  [['#7dffb0','■ station or port'],['#ff5a3d','◌ combat zone'],['#9dff9d','◎ you'],['#ffc46b','▲ your freighters · line: their route'],['#ff8ab0','⊗ Kull raid · ◆ fleet division'],['#7fd8ff','dashed: warp lanes · lines down: height above the plane']].forEach(([c,t],i)=>txt(t,12,h-95+i*15,'600 11px "Chakra Petch",sans-serif',c));
-  txt('Drag to turn · right-drag to pan · wheel to zoom · double-click a system to fly in',w-12,h-10,'600 11px "Chakra Petch",sans-serif','rgba(220,230,245,.6)','right');
+  const scr=p=>{v.copy(p).project(C);return v.z<1&&v.z>-1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05?[(v.x+1)/2*w,(1-v.y)/2*h]:null};
+  const galaxy=MV.dist>140,foc=galaxy?-1:mapFoc(),hv=MV.hov,LB=[],F6='600 12px "Chakra Petch",sans-serif';MV.foc=foc;
+  const lab=(t,x,y,col,pri,o={})=>LB.push({t,x,y,col,pri,f:o.f||F6,sub:o.sub,r:o.r||10,c:o.c,i:LB.length});
+  const isHov=o=>hv&&(o.b?hv.b===o.b:o.fs!=null&&hv.fs===o.fs);
+  // how many of your ships are at each place
+  const at=T.at||{},stat=T.stat||[],K=KU(),held=SG().cap||{};
+  if(galaxy&&hv&&hv.b&&hv.b.sun)for(const [a,b] of LANES)if(a===hv.sys||b===hv.sys){const q=scr(mapP(STAR_POS[a]).add(mapP(STAR_POS[b])).multiplyScalar(.5)),d=STAR_POS[a].distanceTo(STAR_POS[b]);if(q)lab('~'+Math.round(d/WARP_V+4)+' s warp',q[0],q[1],'rgba(127,216,255,.9)',60,{c:1})}
+  const bad=STAR_POS.map((_,s)=>K.raids.filter(r=>raidSysOf(r)===s).length);
+  for(let s=0;s<STAR_POS.length;s++){const p=mapP(STAR_POS[s]),q=scr(p);if(!q)continue;const star=stars.find(b=>b.sys===s);if(!galaxy&&s!==foc){lab(SYS_NAMES[s],q[0],q[1]+16,'rgba(200,215,240,.55)',10,{c:1});if(star)mapHits.push({x:q[0],y:q[1],r:10,b:star,label:star.name,sys:s});continue}
+    const n=stat[s]||0,bits=[];if(MV.ships&&n)bits.push(['▲ '+n,'#ffc46b']);if(MV.war&&bad[s])bits.push([(bad[s]>1?bad[s]+' raids':'Raid'),'#ff8ab0']);const cp=SITES.filter(x=>x.sys===s&&held[x.id]).length;if(MV.war&&cp)bits.push([cp+' lost','#ff6a5a']);
+    if(galaxy)lab(SYS_NAMES[s].toUpperCase(),q[0],q[1]+24,SYS_COL[s],99,{c:1,f:'700 14px Syncopate,sans-serif',sub:bits.length?bits:null});
+    if(star)mapHits.push({x:q[0],y:q[1],r:galaxy?20:12,b:star,label:star.name,sys:s});if(tb===star){g.strokeStyle='#7fd8ff';g.lineWidth=2;g.beginPath();g.arc(q[0],q[1],18,0,TAU);g.stroke()}}
+  for(const o of T.PL)o.m.visible=o.b.sys===foc&&(!o.b.moon||MV.dist<SYS_R*1.4);for(const o of T.ST){o.m.visible=o.x.sys===foc;o.m.material.color.setHex(held[o.x.id]?0xff6a5a:0x7dffb0)}
+  const ships=k=>MV.ships&&at[k]?'  ▲'+at[k].length:'';
+  if(!galaxy){
+    for(const o of T.PL){const b=o.b;if(b.sys!==foc||!o.m.visible)continue;const q=scr(o.m.position);if(!q)continue;const big=b.name==='Expectation'||b.name==='Regal',t=tb===b;
+      lab(b.name+ships('p:'+b.name),q[0],q[1],t?'#7fd8ff':big?'#ffd27a':b.moon?'#9aa8c4':'#dfe6f2',t?96:big?66:b.moon?20:50);mapHits.push({x:q[0],y:q[1],r:8,b,label:b.name,sys:b.sys})}
+    for(const o of T.ST){if(o.x.sys!==foc)continue;const q=scr(o.m.position);if(!q)continue;const t=tb===o.x.body,x=held[o.x.id];
+      lab(o.x.name+(x?' · held by the Kull':'')+ships(o.x.id),q[0],q[1],x?'#ff6a5a':t?'#7fd8ff':'#7dffb0',t?97:70);mapHits.push({x:q[0],y:q[1],r:9,b:o.x.body,label:o.x.name,sys:o.x.sys})}
+    if(MV.war)for(const z of zoneBodies)if(z.sys===foc){const q=scr(mapP(z.pos));if(q){lab(z.name,q[0],q[1],'#ff8a6b',tb===z?96:25);mapHits.push({x:q[0],y:q[1],r:9,b:z,label:z.name,sys:z.sys})}}}
+  T.fleet.visible=MV.ships;
+  if(MV.ships){const mv=(T.fl||[]).map(f=>({f,q:scr(f.p)})).filter(o=>o.q&&(galaxy||nearestStar(o.f.w).b.sys===foc)),few=!galaxy&&mv.length<=8;
+    for(const {f,q} of mv){const hit={x:q[0],y:q[1],r:7,fs:f.s.id,label:f.s.name,tag:f.tag};if(few||isHov(hit)||f.s===HELM)lab(f.s.name,q[0],q[1],'#ffc46b',f.s===HELM?90:40);mapHits.push(hit)}}
+  kullMap(g,scr,null,lab,galaxy,foc);
+  {const q=scr(yp);if(q)lab('YOU',q[0],q[1],'#9dff9d',98,{f:'700 12px "Chakra Petch",sans-serif'})}
+  mapPlace(g,LB,w,h);mapTipShow(w,h);
   if(now-T.side>1000){T.side=now;mapSide()}}
-function mapSide(){const tb=targets[target],ns=nearestStar(mapHere()),used=cargoUsed(),cap=cargoCap(),loc=SURF.on?'On the surface of '+SURF.w.name:inStation?curSite.name:(ns.d<SYS_NEAR(ns.b.sys)?SYS_NAMES[ns.b.sys]+' system':'Deep space between systems');
-  let h=`<h4>LOCATION</h4><p><b>${loc}</b>${tb?`<br>Target: <b>${tb.name}</b>`:''}</p><h4>CARGO HOLD · ${used} / ${cap}</h4>`;
-  const items=Object.entries(prof.cargo);h+=items.length?'<ul>'+items.map(([g2,q])=>`<li><b>${q}</b> × ${GOODS[g2].name}${prof.cost[g2]?` <span>(paid ${fmtC(prof.cost[g2])})</span>`:''}</li>`).join('')+'</ul>':'<p>Empty.</p>';
-  h+='<h4>FREIGHT JOBS</h4>'+(prof.jobs.length?'<ul>'+prof.jobs.map(j=>`<li>${j.name} · ${j.units}u → <b>${siteName(j.to)}</b> · ${fmtC(j.pay)} cr</li>`).join('')+'</ul>':'<p>None. Freight boards at every trading hub.</p>');
-  h+=fleetSide();
-  h+='<h4>WHAT EACH MARKET SELLS CHEAP</h4><ul>'+HUBS.map(s=>`<li><b>${s.name}</b> (${SYS_NAMES[s.sys]}): ${hubSells(s.id).map(g2=>GOODS[g2].name).join(', ')}</li>`).join('')+'</ul><p>Buy where a good is stocked, sell where it is not.</p>';
-  $('mapSide').innerHTML=h}
+const mapFoc=()=>{let s=0,d=1e9;STAR_POS.forEach((p,i)=>{const e=mapP(p).distanceTo(MV.gf);if(e<d){d=e;s=i}});return s};
+function raidSysOf(r){if(r.at)return siteSys(r.at);const b=RT[r.sl];if(!b||b.id!==r.id)return -1;const n=nearestStar(b.pos);return n.d<SYS_NEAR(n.b.sys)?n.b.sys:-1}
+// put labels down, most important first; one that has no free spot is left out (point at its marker to read it)
+function mapPlace(g,LB,w,h){const used=[[0,0,w,44],[0,h-40,330,h],[w-50,h-125,w,h]],hit=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];LB.sort((a,b)=>b.pri-a.pri||a.i-b.i);
+  for(const l of LB)if(!l.c)used.push([l.x-6,l.y-6,l.x+6,l.y+6]);
+  for(const l of LB){g.font=l.f;const tw=g.measureText(l.t).width,hh=13;let sw=0;if(l.sub){g.font='700 12px "Chakra Petch",sans-serif';for(const s of l.sub)s[2]=g.measureText(s[0]).width;sw=l.sub.reduce((a,s)=>a+s[2]+10,-10)}
+    const W=Math.max(tw,sw),H=hh+(l.sub?16:0),spots=l.c?[[l.x-W/2,l.y-hh/2],[l.x-W/2,l.y-hh/2-(l.sub?62:46)]]:[[l.x+l.r,l.y-hh/2],[l.x-l.r-W,l.y-hh/2],[l.x-W/2,l.y+9],[l.x-W/2,l.y-9-H],[l.x+9,l.y+8],[l.x+9,l.y-9-H]];
+    let S=null;for(const [x,y] of spots){const r=[x-3,y-2,x+W+3,y+H+2];if(x>2&&x+W<w-2&&!used.some(u=>hit(r,u))){S=[x,y];used.push(r);break}}
+    if(!S){if(l.pri<90)continue;S=spots[0];used.push([S[0]-3,S[1]-2,S[0]+W+3,S[1]+H+2])}
+    const put=(t,x,y,f,c)=>{g.font=f;g.textAlign='left';g.lineWidth=3;g.lineJoin='round';g.strokeStyle='rgba(2,4,12,.9)';g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)};
+    put(l.t,S[0]+(W-tw)/2*(l.c?1:0),S[1]+hh-2,l.f,l.col);if(l.sub){let x=S[0]+(W-sw)/2;for(const s of l.sub){put(s[0],x,S[1]+hh+14,'700 12px "Chakra Petch",sans-serif',s[1]);x+=s[2]+10}}}}
+// the card beside whatever you point at
+function mapInfo(m){const C=CO(),here=mapHere(),T=M3,L=[],dist=p=>{const d=here.distanceTo(p);return fmtD(d)+' away'+(d>WARP_V*3?' · ~'+Math.round(d/WARP_V+4)+' s warp':'')};
+  if(m.fs!=null){const s=fShip(m.fs);if(!s)return null;return [s.name,[FREIGHTERS[s.type].name+' · '+cargoStr(s),m.tag],'Click to track']}
+  const b=m.b;if(!b)return [m.label,m.lines||[],''];
+  if(b.raid){const r=raidBy(b.id);return r?[b.name,[raidWhere(r),raidWhen(r)],'Click to set as target']:null}
+  if(b.sun){const n=(T.stat||[])[b.sys]||0;L.push(SYS_SUB[b.sys]||'',dist(b.pos));const st=SITES.filter(x=>x.sys===b.sys).map(x=>x.name);if(st.length)L.push('Stations: '+st.join(', '));if(n)L.push(n+' of your freighters');const r=KU().raids.filter(r=>raidSysOf(r)===b.sys).length;if(r)L.push(r+' Kull attack'+(r>1?'s':'')+' under way');return [b.name,L,'Click: target · double-click: fly in']}
+  const x=SITES.find(s=>s.body===b),k=x?x.id:'p:'+b.name,A=(T.at||{})[k];L.push(dist(b.pos));
+  if(DIVS.includes(b))L.unshift('Guards '+b.on);
+  if(x&&(SG().cap||{})[x.id])L.push('Held by the Kull · closed');
+  if(x&&HUBS.some(h=>h.id===x.id)){const c=hubSells(x.id).map(g2=>GOODS[g2].name);if(c.length)L.push('Sells cheap: '+c.join(', '));if(C&&depCap(x.id))L.push('Your depot: '+fmtC(stockUsed(whOf(x.id)))+' / '+fmtC(depCap(x.id)))}
+  if(b.planet){const n=sitesOf(b.name).length;if(n)L.push(n+' of your mining site'+(n>1?'s':''))}
+  if(A){const q=A.filter(s=>legOf(s)).length;L.push(A.length-q?(A.length-q)+' of your freighters docked'+(q?' · '+q+' waiting':''):q+' of your freighters waiting to dock')}
+  return [b.name,L,'Click to set as target']}
+function mapTipShow(w,h){const e=$('mapTip'),m=MV.hov&&!MV.drag&&mapHits.find(x=>MV.hov.fs!=null?x.fs===MV.hov.fs:MV.hov.b?x.b===MV.hov.b:x.label===MV.hov.label&&!x.b&&x.fs==null),I=m&&mapInfo(m);if(!I){e.style.display='none';return}
+  const t='<b>'+I[0]+'</b>'+I[1].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')+(I[2]?'<i>'+I[2]+'</i>':'');if(e._t!==t){e._t=t;e.innerHTML=t}e.style.display='block';const W=e.offsetWidth,H=e.offsetHeight;
+  e.style.transform=`translate(${Math.round(m.x+18+W>w?Math.max(4,m.x-18-W):m.x+18)}px,${Math.round(clamp(m.y-H/2,48,Math.max(48,h-H-8)))}px)`}
+// the side panel: where you are, what needs you, and the system you are looking at
+function mapSide(){const C=CO(),T=M3,tb=targets[target],here=mapHere(),ns=nearestStar(here),used=cargoUsed(),cap=cargoCap(),K=KU(),gal=MV.gdist>140,foc=mapFoc(),
+    loc=SURF.on?'On the surface of '+SURF.w.name:inStation?curSite.name:(ns.d<SYS_NEAR(ns.b.sys)?SYS_NAMES[ns.b.sys]+' system':'Deep space between systems'),
+    row=(a,b,go)=>`<div class="mr"${go?` data-go="${go}"`:''}><b>${a}</b><span>${b}</span></div>`,more=(id,t,x)=>`<details data-d="${id}"${MV.open[id]?' open':''}><summary>${t}</summary>${x}</details>`;
+  let h='<h4>YOU</h4>'+row(loc,'');if(tb)h+=row('Target: '+tb.name,fmtD(here.distanceTo(tb.pos)));
+  if(prof.cargo&&used)h+=row('Hold '+used+' / '+cap,Object.entries(prof.cargo).map(([g2,q])=>q+' '+GOODS[g2].name).join(', '));
+  for(const j of prof.jobs)h+=row('Job: '+j.units+' u to '+siteName(j.to),fmtC(j.pay)+' cr');
+  const R=K.raids.slice().sort((a,b)=>(b.sg?2:b.fac==='co'?1:0)-(a.sg?2:a.fac==='co'?1:0)),idle=C?C.ships.filter(s=>!legOf(s)):[];
+  if(R.length)h+='<h4 style="color:#ff8ab0">KULL ATTACKS · '+R.length+'</h4>'+R.slice(0,4).map(r=>row(RT[r.sl]&&RT[r.sl].id===r.id?RT[r.sl].name:'Raid',r.sg||r.t1<=prof.clock?raidWhen(r):hmDur(r.t1-prof.clock)+' left','r:'+r.sl)).join('')+(R.length>4?'<p>and '+(R.length-4)+' more</p>':'');
+  if(!gal){const S=SITES.filter(x=>x.sys===foc),W=bodies.filter(b=>b.planet&&!b.moon&&b.sys===foc);h+=`<h4 style="color:${SYS_COL[foc]}">${SYS_NAMES[foc].toUpperCase()}</h4><p>${SYS_SUB[foc]||''}</p>`+
+    S.map(x=>{const n=((T.at||{})[x.id]||[]).length,c=HUBS.some(q=>q.id===x.id)?hubSells(x.id).map(g2=>GOODS[g2].name):[];return row(x.name,(n?'▲ '+n:''),'s:'+x.id)+(c.length?'<p>Sells cheap: '+c.slice(0,6).join(', ')+(c.length>6?' and '+(c.length-6)+' more':'')+'</p>':'')}).join('')+(W.length?'<p>Worlds: '+W.map(b=>b.name).join(', ')+'</p>':'')}
+  if(C&&C.ships.length){const A=C.ships.filter(s=>legOf(s)),mv=A.filter(s=>['transit','helm'].includes(legState(s))).sort((a,b)=>(legOf(a).arrive||0)-(legOf(b).arrive||0)),wt=A.length-mv.length;
+    h+='<h4>YOUR FREIGHTERS · '+C.ships.length+'</h4><p>'+[mv.length&&mv.length+' under way',wt&&wt+' waiting or unloading',idle.length&&idle.length+' idle'].filter(Boolean).join(' · ')+'</p>'+(mv.length?'<p>Next to arrive</p>'+mv.slice(0,4).map(s=>row(s.name,s===HELM?'you are flying':siteName(legOf(s).to)+' · '+hmDur(legOf(s).arrive-prof.clock),'f:'+s.id)).join(''):'')+
+      more('fl','Every freighter',C.ships.map(s=>row(s.name,legOf(s)?(s===HELM?'you are flying':legState(s)==='transit'?siteName(legOf(s).to)+' · '+hmDur(legOf(s).arrive-prof.clock):(legState(s)==='queued'?'waiting at ':'unloading at ')+siteName(legOf(s).to)):'idle at '+siteName(s.site),legOf(s)?'f:'+s.id:'')).join(''))}
+  h+=more('mk','What each market sells cheap',HUBS.map(s=>`<p><b>${s.name}</b> · ${hubSells(s.id).map(g2=>GOODS[g2].name).join(', ')||'nothing special'}</p>`).join('')+'<p>Buy where a good is stocked, sell where it is not.</p>');
+  const e=$('mapSide');if(e._t!==h){e._t=h;e.innerHTML=h}}
 function drawMap(){if(!M3)map3Init();if(!MV.seen){MV.seen=true;const ns=nearestStar(mapHere());if(ns.d<SYS_NEAR(ns.b.sys)){mapFocusSys(ns.b.sys);MV.f.copy(MV.gf);MV.dist=MV.gdist*3}}
   M3.last=0;M3.fleetT=-1;M3.side=0;if(!M3.raf)M3.raf=requestAnimationFrame(mapFrame)}
 // the view buttons
-$('mapCtl').innerHTML=['<button data-mv="g">Galaxy</button>',...SYS_NAMES.map((n,s)=>`<button data-mv="${s}" style="color:${SYS_COL[s]}">${n}</button>`),'<button data-mv="you">You</button>','<button data-mv="in">+</button>','<button data-mv="out">−</button>'].join('');
-$('mapCtl').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b)return;const m=b.dataset.mv;
-  if(m==='g'){mapGo(GAL_C,GAL_D);MV.gyaw=.35;MV.gpitch=.42}else if(m==='you')mapGo(mapP(mapHere()),SYS_R*1.6);else if(m==='in')MV.gdist=Math.max(1.5,MV.gdist/1.6);else if(m==='out')MV.gdist=Math.min(1400,MV.gdist*1.6);else mapFocusSys(+m)});
+$('mapCtl').innerHTML=['<button data-mv="g">Galaxy</button>',...SYS_NAMES.map((n,s)=>`<button data-mv="${s}"><i style="background:${SYS_COL[s]}"></i>${n}</button>`)].join('');
+$('mapZoom').innerHTML='<button data-mv="in" title="Zoom in">+</button><button data-mv="out" title="Zoom out">−</button><button data-mv="you" title="Go to where you are">◎</button>';
+$('mapLay').innerHTML='<button data-ml="ships" class="on">Your ships</button><button data-ml="war" class="on">War</button><button data-ml="key">Key</button>';
+$('mapKey').innerHTML=[['#9dff9d','◎','You'],['#7fd8ff','○','Your target'],['#7dffb0','■','Station'],['#ffc46b','▲','Your freighters and routes'],['#8fe8c0','◆','Your warships'],['#a8d0ff','◆','Fleet division'],['#ff8ab0','⊗','Kull attack'],['#ff5a3d','◌','Combat zone']].map(([c,s,t])=>'<div><b style="color:'+c+'">'+s+'</b>'+t+'</div>').join('')+'<p>Drag to turn, right-drag to move, wheel to zoom.</p>';
+$('mapLay').addEventListener('click',e=>{const b=e.target.closest('[data-ml]');if(!b)return;const k=b.dataset.ml;if(k==='key'){const K=$('mapKey');K.hidden=!K.hidden;b.classList.toggle('on',!K.hidden)}else{MV[k]=!MV[k];b.classList.toggle('on',MV[k])}});
+$('mapSide').addEventListener('toggle',e=>{const d=e.target.dataset&&e.target.dataset.d;if(d)MV.open[d]=e.target.open},true);
+$('mapSide').addEventListener('click',e=>{const r=e.target.closest('[data-go]');if(!r)return;const i=r.dataset.go.indexOf(':'),k=r.dataset.go.slice(0,i),id=r.dataset.go.slice(i+1);if(k==='f'){const f=(M3.fl||[]).find(x=>String(x.s.id)===id);if(f)mapGo(f.p.clone(),SYS_R*1.6);return}
+  const b=k==='r'?RT[+id]:SITES.find(s=>s.id===id).body,j=targets.indexOf(b);if(!b||j<0||k==='r'&&!b.id)return;target=j;mapGo(mapP(b.pos),SYS_R*1.6);toast('Target set: '+b.name,2);tone(700,900,.08,'sine',.05);M3.side=0});
+for(const id of ['mapCtl','mapZoom'])$(id).addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b)return;const m=b.dataset.mv;
+  if(m==='g'){mapGo(GAL_C,GAL_D*.8);MV.gyaw=.35;MV.gpitch=.42}else if(m==='you')mapGo(mapP(mapHere()),SYS_R*1.6);else if(m==='in')MV.gdist=Math.max(1.5,MV.gdist/1.6);else if(m==='out')MV.gdist=Math.min(1400,MV.gdist*1.6);else mapFocusSys(+m)});
 {const ov=$('mapC'),hitAt=e=>{const r=ov.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=1e9;for(const m of mapHits){const d=Math.hypot(m.x-x,m.y-y);if(d<m.r+6&&d<bd){bd=d;best=m}}return best};
-  ov.addEventListener('contextmenu',e=>e.preventDefault());
+  ov.addEventListener('contextmenu',e=>e.preventDefault());ov.addEventListener('pointerleave',()=>{MV.hov=null});
   ov.addEventListener('pointerdown',e=>{MV.drag={x:e.clientX,y:e.clientY,b:e.button,pan:e.button===2||e.button===1||e.ctrlKey,moved:0};ov.setPointerCapture(e.pointerId)});
-  ov.addEventListener('pointermove',e=>{const D=MV.drag;if(!D)return;const dx=e.clientX-D.x,dy=e.clientY-D.y;D.x=e.clientX;D.y=e.clientY;D.moved+=Math.abs(dx)+Math.abs(dy);
+  ov.addEventListener('pointermove',e=>{const D=MV.drag;if(!D){const m=hitAt(e);MV.hov=m;ov.style.cursor=m?'pointer':'';return}const dx=e.clientX-D.x,dy=e.clientY-D.y;D.x=e.clientX;D.y=e.clientY;D.moved+=Math.abs(dx)+Math.abs(dy);
     if(D.pan){const C=M3.C,r=new V3().setFromMatrixColumn(C.matrixWorld,0),u=new V3().setFromMatrixColumn(C.matrixWorld,1),s=MV.dist*.0016;MV.gf.addScaledVector(r,-dx*s).addScaledVector(u,dy*s);MV.f.addScaledVector(r,-dx*s).addScaledVector(u,dy*s)}
     else{MV.gyaw-=dx*.006;MV.gpitch=clamp(MV.gpitch+dy*.006,-1.5,1.5);MV.yaw=MV.gyaw;MV.pitch=MV.gpitch}});
-  ov.addEventListener('pointerup',e=>{const D=MV.drag;MV.drag=null;if(!D||D.moved>5||D.b!==0)return;const best=hitAt(e);
+  ov.addEventListener('pointerup',e=>{const D=MV.drag;MV.drag=null;if(!D||D.moved>5||D.b!==0)return;const best=hitAt(e);if(e.pointerType==='touch')MV.hov=best;if(best&&!best.b&&best.fs==null)return;
     if(best&&best.fs){trackShip(best.fs);return}
     if(best&&e.shiftKey&&devArmed){closeMap();devGoBody(best.b);return}
     if(best){const i=targets.indexOf(best.b);if(i>=0){target=i;toast('Target set: '+best.label,2);tone(700,900,.08,'sine',.05)}}});
-  ov.addEventListener('dblclick',e=>{const best=hitAt(e);if(!best||best.fs)return;if(best.b&&best.b.sun)mapFocusSys(best.sys);else mapGo(mapP(best.b.pos),SYS_R*1.2)});
+  ov.addEventListener('dblclick',e=>{const best=hitAt(e);if(!best||!best.b)return;if(best.b.sun)mapFocusSys(best.sys);else mapGo(mapP(best.b.pos),SYS_R*1.2)});
   ov.addEventListener('wheel',e=>{e.preventDefault();MV.gdist=clamp(MV.gdist*Math.exp(e.deltaY*.0012),1.5,1400)},{passive:false})}
 let mapOpen=false,mapPrev='fly',mapView='g',devArmed=false;
-function setMapView(v){mapView=v;$('map').classList.toggle('cal',v==='cal');$('map').classList.toggle('hold',v==='hold');$('map').classList.toggle('fac',v==='fac');if(v==='fac'){$('mapTitle').textContent='FACTIONS';$('mapHint').textContent='Who runs the Eclipse galaxy, what they want, and how they see you';$('facV').innerHTML=facBody();return}if(v==='hold'){$('mapTitle').textContent='HOLDINGS';$('mapHint').textContent='Every ship, berth, room, contract and locker you have';$('holdV').innerHTML=holdBody();return}$('mapTitle').textContent=v==='cal'?'CALENDAR':'ECLIPSE GALAXY';$('mapHint').textContent=v==='cal'?'The Hegemony Reckoning · leases, berths, Golddays and holidays':devArmed?'Click to set a target · Shift-click to teleport (developer)':'Click a world or station to set it as your target';if(v==='cal')$('calV').innerHTML=calBody();else drawMap()}
+function setMapView(v){mapView=v;$('map').classList.toggle('gal',v==='g');$('map').classList.toggle('cal',v==='cal');$('map').classList.toggle('hold',v==='hold');$('map').classList.toggle('fac',v==='fac');if(v==='fac'){$('mapTitle').textContent='FACTIONS';$('mapHint').textContent='Who runs the Eclipse galaxy, what they want, and how they see you';$('facV').innerHTML=facBody();return}if(v==='hold'){$('mapTitle').textContent='HOLDINGS';$('mapHint').textContent='Every ship, berth, room, contract and locker you have';$('holdV').innerHTML=holdBody();return}$('mapTitle').textContent=v==='cal'?'CALENDAR':'ECLIPSE GALAXY';$('mapHint').textContent=v==='cal'?'The Hegemony Reckoning · leases, berths, Golddays and holidays':devArmed?'Click to set a target · Shift-click to teleport (developer)':'Click a world or station to set it as your target';if(v==='cal')$('calV').innerHTML=calBody();else drawMap()}
 function openMap(view='g'){if(mapOpen||fading||!(state==='fly'||state==='inside'||state==='surf'||state==='walk'))return;mapOpen=true;mapPrev=state;state='paused';$('map').hidden=false;if(document.pointerLockElement)document.exitPointerLock();if(view==='cal')calView=null;setMapView(view);tone(600,800,.08,'sine',.04)}
 function closeMap(){if(!mapOpen)return;mapOpen=false;$('map').hidden=true;state=mapPrev;relock()}
 $('mapX').addEventListener('click',closeMap);
@@ -6869,8 +6940,11 @@ function divGuns(dt){if((divT-=dt)>0)return;divT=.2;for(const D of DIVS){const h
 // ---------- what you see of it ----------
 function kullRadar(X,Z,sy){for(const b of RT)if(b.id){const r=raidBy(b.id);if(!r||(r.at?siteSys(r.at):-1)!==sy)continue;rg.strokeStyle='#ff5a9a';rg.lineWidth=2.5;const x=X(b.pos),z=Z(b.pos),k=8+3*Math.sin(performance.now()/180);rg.beginPath();rg.arc(x,z,k,0,TAU);rg.moveTo(x-4,z-4);rg.lineTo(x+4,z+4);rg.moveTo(x+4,z-4);rg.lineTo(x-4,z+4);rg.stroke()}
   for(const D of DIVS)if(D.sys===sy){rg.fillStyle='#a8d0ff';const x=X(D.pos),z=Z(D.pos);rg.beginPath();rg.moveTo(x,z-6);rg.lineTo(x+5,z);rg.lineTo(x,z+6);rg.lineTo(x-5,z);rg.closePath();rg.fill()}}
-function kullMap(g,scr,txt){raidSync();const f='600 11px "Chakra Petch",sans-serif';for(const D of DIVS){const q=scr(mapP(D.pos));if(!q)continue;g.fillStyle='#a8d0ff';g.beginPath();g.moveTo(q[0],q[1]-6);g.lineTo(q[0]+5,q[1]);g.lineTo(q[0],q[1]+6);g.lineTo(q[0]-5,q[1]);g.closePath();g.fill();if(MV.dist<260)txt(D.name,q[0]-9,q[1]-8,f,'#a8d0ff','right');mapHits.push({x:q[0],y:q[1],r:8,b:D,label:D.name,sys:D.sys})}
-  for(const b of RT)if(b.id){const q=scr(mapP(b.pos));if(!q)continue;const k=8+3*Math.sin(performance.now()/180);g.strokeStyle='#ff5a9a';g.lineWidth=2.5;g.beginPath();g.arc(q[0],q[1],k,0,TAU);g.moveTo(q[0]-4,q[1]-4);g.lineTo(q[0]+4,q[1]+4);g.moveTo(q[0]+4,q[1]-4);g.lineTo(q[0]-4,q[1]+4);g.stroke();txt(b.name,q[0]+13,q[1]-12,f,'#ff8ab0');mapHits.push({x:q[0],y:q[1],r:12,b,label:b.name})}}
+function kullMap(g,scr,txt,lab,gal,foc){if(!MV.war)return;raidSync();
+  if(!gal)for(const D of DIVS){if(D.sys!==foc)continue;const q=scr(mapP(D.pos));if(!q)continue;g.fillStyle='#a8d0ff';g.beginPath();g.moveTo(q[0],q[1]-6);g.lineTo(q[0]+5,q[1]);g.lineTo(q[0],q[1]+6);g.lineTo(q[0]-5,q[1]);g.closePath();g.fill();lab(D.name,q[0],q[1],'#a8d0ff',45);mapHits.push({x:q[0],y:q[1],r:8,b:D,label:D.name,sys:D.sys})}
+  for(const b of RT)if(b.id){const r=raidBy(b.id),q=scr(mapP(b.pos));if(!q||!r)continue;const sy=raidSysOf(r);if(!gal&&sy>=0&&sy!==foc)continue;const k=8+2*Math.sin(performance.now()/180);g.strokeStyle='#ff5a9a';g.lineWidth=2;g.beginPath();g.arc(q[0],q[1],k,0,TAU);g.moveTo(q[0]-4,q[1]-4);g.lineTo(q[0]+4,q[1]+4);g.moveTo(q[0]+4,q[1]-4);g.lineTo(q[0]-4,q[1]+4);g.stroke();
+    // far out, a system's own line counts its raids; name only sieges, attacks on you and raids in deep space
+    if(!gal||sy<0||r.sg||r.fac==='co')lab(b.name,q[0],q[1],'#ff8ab0',gal?80:92,{r:16});mapHits.push({x:q[0],y:q[1],r:gal?8:12,b,label:b.name})}}
 const kullInfo=()=>{const L=kullOn().filter(e=>e.pos.distanceTo(ship.position)<4000),n=L.length,r=kEng&&raidBy(kEng);return 'KULL · '+n+' close'+(r?(r.sg?r.k==='siege'?' · siege: ':' · holding the station: ':' · raid: ')+raidUnits(r)+' left'+(r.sg&&sgDef(r)>0?' · defenders '+sgPc(sgDef(r),sgDef0(r))+'%':''):'')+(kullNear?' · warp jammed: boost 1.5k clear of them':'')+(WEAPONS[prof.weapon]&&!HELM?'':' · you are unarmed: run')};
 function kullBodyHtml(){settleKull();const K=KU(),T=threatOf(K.th),left=t=>'until '+whenStr(t),down=Object.keys(K.down).filter(kullDown),cut=Object.keys(K.cut).filter(s=>kullCut(s)&&!lostHub(s)),hurtS=sitesOf().filter(siteHurt);
   let h='<h4>THE KULL WAR</h4><div class="msStats"><div><small>KULL THREAT</small><b style="color:'+T[2]+'">'+T[1]+'</b>'+mBar(K.th,100,T[2])+'<small>Grows while raids succeed; falls when they are broken</small></div><div><small>RAIDS BROKEN OR FOUGHT OFF</small><b>'+K.won+'</b><small>since the war reached the lanes</small></div><div><small>RAIDS LOST</small><b>'+K.lost+'</b><small>'+fmtC(K.kills)+' Kull killed by you</small></div></div>';
@@ -7100,9 +7174,9 @@ function milAct(a,id){if(!a.startsWith('cxX'))return null;const C=CO(),M=MIL(),P
     case 'cxXUw':{const o=uwOffers().find(x=>x.id===id);if(!o||C.cash<(uwHeld()+o.lim)/2)return false;M.uwT.push(o.id);M.uw.push({fac:o.fac,kind:o.kind,lim:o.lim,prem:o.prem,end:today()+UW_DAYS});repAdd(o.fac,1,'Insured them');toast('Policy signed · '+fmtC(o.prem)+' cr a day from '+FACTIONS[o.fac].name,3);tone(660,990,.2,'triangle',.06);return true}}
   return false}
 // ---------- on the map ----------
-{const was=kullMap;kullMap=function(g,scr,txt){was(g,scr,txt);const C=CO(),L=C&&C.mil?C.mil.ships:[];if(!L.length)return;const by={},f='600 11px "Chakra Petch",sans-serif';for(const w of L){const k=milGoing(w)?'m'+w.id:w.o.k==='wing'?'you':milLoc(w);(by[k]||(by[k]=[])).push(w)}
+{const was=kullMap;kullMap=function(g,scr,txt,lab,gal,foc){was(g,scr,txt,lab,gal,foc);if(!MV.ships)return;const C=CO(),L=C&&C.mil?C.mil.ships:[];if(!L.length)return;const by={};for(const w of L){const k=milGoing(w)?'m'+w.id:w.o.k==='wing'?'you':milLoc(w);(by[k]||(by[k]=[])).push(w)}
   for(const k in by){const W=by[k],w=W[0],go=milGoing(w);if(k==='you')_m0.copy(ship.position);else if(go){_m1.copy(siteFrame(w.mv.a).a);_m2.copy(siteFrame(w.mv.b).a);_m0.lerpVectors(_m1,_m2,clamp((prof.clock-w.mv.t0)/Math.max(1,w.mv.t1-w.mv.t0),0,1));const a=scr(mapP(_m1)),b=scr(mapP(_m2));if(a&&b){g.setLineDash([2,5]);g.strokeStyle='rgba(143,232,192,.7)';g.lineWidth=1.2;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.setLineDash([])}}else _m0.copy(siteFrame(k).a);
-    const p=scr(mapP(_m0));if(!p)continue;const y=p[1]+(go?-5:14);g.fillStyle='#8fe8c0';g.beginPath();g.moveTo(p[0],y);g.lineTo(p[0]+5,y+5);g.lineTo(p[0],y+12);g.lineTo(p[0]-5,y+5);g.closePath();g.fill();txt(W.length>1?W.length+' of your warships':w.n+(go?' · '+hmDur(w.mv.t1-prof.clock):''),p[0]+9,y+10,f,'#8fe8c0')}}}
+    if(!gal&&nearestStar(_m0).b.sys!==foc)continue;const p=scr(mapP(_m0));if(!p||gal&&!go)continue;const y=p[1]+(go?-5:14);g.fillStyle='#8fe8c0';g.beginPath();g.moveTo(p[0],y);g.lineTo(p[0]+5,y+5);g.lineTo(p[0],y+12);g.lineTo(p[0]-5,y+5);g.closePath();g.fill();const nm=W.length>1?W.length+' warships':w.n;if(!gal)lab(nm,p[0],y+6,'#8fe8c0',48);mapHits.push({x:p[0],y:y+6,r:6,label:nm,lines:[W.slice(0,6).map(x=>x.n).join(', ')+(W.length>6?' and '+(W.length-6)+' more':''),go?'Arrives in '+hmDur(w.mv.t1-prof.clock):'']})}}}
 {const was=kullRadar;kullRadar=function(X,Z,sy){was(X,Z,sy);rg.fillStyle='#8fe8c0';for(const id in WMV){const v=WMV[id];if(v.g.visible&&v.pos.distanceToSquared(ship.position)<1.5e8){rg.beginPath();rg.arc(X(v.pos),Z(v.pos),2.8,0,TAU);rg.fill()}}}}
 
 /* ---------- headquarters: the management floor, executives and the departments they run ----------
