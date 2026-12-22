@@ -829,7 +829,7 @@ const kullArms=[],kullFins=[],kullGlow=[],kullLead=[];
   for(let i=0;i<8;i++){const a=i/8*TAU,L=260+rnd()*190,geo=new THREE.CylinderGeometry(1,1,1,8,26,false),m=new THREE.Mesh(geo,flesh);m.frustumCulled=false;kullG.add(m);kullArms.push({geo,base:geo.attributes.position.array.slice(),a,L,ph:rnd()*9})}
 }
 let kullPose=-1;
-function updateKull(){if(!kullG.visible||worldTime-kullPose<.03&&worldTime>=kullPose)return;kullPose=worldTime;const t=worldTime,br=1+.014*Math.sin(t*.9);kullG.scale.set(1,br,br);
+function updateKull(){if(kullG.visible&&warClear())kullG.visible=false;if(!kullG.visible||worldTime-kullPose<.03&&worldTime>=kullPose)return;kullPose=worldTime;const t=worldTime,br=1+.014*Math.sin(t*.9);kullG.scale.set(1,br,br);
   for(const a of kullLead){const ph=((t*1.1+a.i*.1)%1+1)%1;a.s.material.opacity=ph<.3?1-ph*3.3:0}
   for(const m of kullGlow)m.material.opacity=.55+.3*Math.sin(t*1.8);
   for(const q of kullFins)q.f.rotation.x=q.s*(.28*Math.sin(t*.7+q.ph)-.1);
@@ -876,6 +876,7 @@ function vaelOutpost(id,pos,name,sub,col,sys,seed,world){const g=new THREE.Group
     portW.set(0,portY,0);g.localToWorld(portW);if(ship.position.distanceTo(portW)<32){if(vel.length()<70&&noLandT<=0){land(SITES.find(q=>q.id===id));return true}}
     if(lp.y<H/2+SP&&lp.y>-H/2-34&&r<SP+1.4){crash('Crashed into '+name);return true}
     if(Math.hypot(r-R,lp.y)<T+1.4){crash('Struck '+name);return true}return false}}}
+vaelOutpost('fort',new V3(3300,1500,2600),'Fort Halden','Grand Tellurian Fleet · command',0x8fc8ff,0,97);
 vaelOutpost('constance',new V3(-60000+2300,-10000+650,250000-1600),'Fort Constance','Ithra · Tellurian outpost',0xff8a3a,5,61);
 vaelOutpost('mercy',new V3(72000-1900,12000-420,284000+1400),'Mercy Station','Solenne · Tellurian outpost',0x7dffb0,6,67);
 vaelOutpost('verity',new V3(S8.x-2100,S8.y+520,S8.z+1500),'Verity Dock','Ysmere · Tellurian outpost',0x5fc8ff,7,71);
@@ -919,12 +920,13 @@ SITES.push({id:'ilthaen',lv:'ilthaen',name:'Ilthaen',sys:5,body:VH.ilthaen.body,
   {id:'orivane',lv:'orivane',name:'Orivane',sys:7,body:VH.orivane.body,verb:'Received',where:'the Vaelith city on Lethiel'},
   {id:'verity',lv:'verity',name:'Verity Dock',sys:7,body:VH.verity.body,verb:'Docked',where:'a Tellurian outpost at Ysmere'},
   {id:'tollan',lv:'tollan',name:'Tollan Freeport',sys:8,body:VH.tollan.body,verb:'Docked',where:'a free port at Corvane'},
-  {id:'wren',lv:'wren',name:'Wren Landing',sys:8,body:VH.wren.body,verb:'Docked',where:'the colony port over Wren'});
+  {id:'wren',lv:'wren',name:'Wren Landing',sys:8,body:VH.wren.body,verb:'Docked',where:'the colony port over Wren'},
+  {id:'fort',lv:'fort',name:'Fort Halden',sys:0,body:VH.fort.body,verb:'Docked',where:'the fleet’s command station above Helion'});
 // the trading hubs: the Kull keep no market, so freight, prices and company business skip them
-const HUBS=SITES.filter(s=>s.id!=='kull');
+const HUBS=SITES.filter(s=>s.id!=='kull'&&s.id!=='fort');
 let curSite=SITES[0];
 const siteOfSys=s=>SITES.find(x=>x.sys===s);
-const siteNear=(s,p)=>SITES.reduce((a,x)=>x.sys===s&&(!a||p.distanceToSquared(x.body.pos)<p.distanceToSquared(a.body.pos))?x:a,null);
+const siteNear=(s,p)=>SITES.reduce((a,x)=>x.sys===s&&!(x.id==='kull'&&warClear())&&(!a||p.distanceToSquared(x.body.pos)<p.distanceToSquared(a.body.pos))?x:a,null);
 // Zenith Skyport pad on top of its spire (holder frame: pad centre at (0,top,0))
 function skyCheck(){
   const lp=EXPC.holder.worldToLocal(tB.copy(ship.position)),r=Math.hypot(lp.x,lp.z),h=lp.y-EXPC.top;
@@ -1074,7 +1076,10 @@ const GOOD_IDS=Object.keys(GOODS);
 // mining equipment travels as freight too: size is the hold space each piece takes up
 Object.assign(GOODS,{
   eq_core:{name:'Base Core',base:16000,size:120,desc:'No longer sold: site habitats are built on the spot from raw materials. Refunded in full.'},
-  eq_rig:{name:'Drill Rig',base:7500,size:40,desc:'Prefab drill rig for a mine. Digs iron, coal, gold or salt day and night; the richer the spot, the faster it fills.'},
+  eq_rig:{name:'Drill Rig',base:7500,size:40,desc:'Prefab drill rig for a mine. Digs any ore, metal or mineral day and night; the richer the spot, the faster it fills. Rare metals come up slowly.'},
+  eq_pump:{name:'Ice Pump',base:5200,size:40,desc:'Prefab pump for a water works. Melts and filters ice or groundwater.'},
+  eq_tap:{name:'Tap Line',base:6200,size:40,desc:'Prefab tap line for a resin station. Draws bio-resin without felling the forest.'},
+  eq_skim:{name:'Gas Scoop',base:13000,size:80,desc:'Prefab scoop for a gas skimmer. Hangs in the clouds of a gas giant and draws off helium-3.'},
   eq_gen:{name:'Reactor Pack',base:5200,size:30,desc:'No longer needed: every site habitat has its own power. Refunded in full.'},
   eq_silo:{name:'Ore Silo',base:3400,size:40,desc:'Prefab silo for any site: room for another 1,500 units, so you can collect less often.'},
   eq_farm:{name:'Farm Dome',base:6800,size:50,desc:'No longer sold: farm domes are built on the spot from alloys, silica and chips. Refunded in full.'},
@@ -1586,7 +1591,7 @@ function updateWorld(dt){
 const apKey=x=>'ap'+x.sys+(VH[x.id]?x.id:''),apSite=k=>SITES.find(x=>x.id===k.slice(3))||siteOfSys(+k[2]);
 function spawn(site='home'){
   const m4=new THREE.Matrix4(),bayN=new V3(0,0,-1);if(/^ap\d/.test(site))target=targets.indexOf(apSite(site).body);
-  if(/^ap[5-9]/.test(site)){const h=VH[apSite(site).id];site='station';h.g.updateMatrixWorld(true);h.g.localToWorld(h.world?ship.position.set(0,h.portY-300,520):ship.position.set(0,h.portY-650,0));h.g.localToWorld(tB.set(0,h.portY,0));m4.lookAt(ship.position,tB,tC.set(0,0,-1));ship.quaternion.setFromRotationMatrix(m4)}
+  if(/^ap([5-9]|0f)/.test(site)){const h=VH[apSite(site).id];site='station';h.g.updateMatrixWorld(true);h.g.localToWorld(h.world?ship.position.set(0,h.portY-300,520):ship.position.set(0,h.portY-650,0));h.g.localToWorld(tB.set(0,h.portY,0));m4.lookAt(ship.position,tB,tC.set(0,0,-1));ship.quaternion.setFromRotationMatrix(m4)}
   else if(site==='bay'&&curSite&&VH[curSite.id]){const h=VH[curSite.id];h.g.updateMatrixWorld(true);h.g.localToWorld(ship.position.set(0,h.portY-12,0));ship.quaternion.setFromAxisAngle(tB.set(1,0,0),-Math.PI/2)}
   else 
   if(site==='station'||site==='ap1'){site='station';ship.position.copy(ST).add(tA.set(0,0,HUB_F+520));ship.quaternion.identity()}
@@ -1964,7 +1969,7 @@ let showOrbits=true;
 const zoneBodies=ZONES.map(z=>z.body);
 const lblBox=$('lbls'),labels=bodies.filter(b=>!b.moon).concat([station,skyBody,vigil,ringBody,kullBody],zoneBodies).map(b=>{const d=document.createElement('div');d.innerHTML='<b></b><span></span>';d.firstChild.textContent=b.name;if(b.zone)d.style.color='#ff8a6b';lblBox.appendChild(d);return {b,d,s:d.lastChild}});
 const targets=[station,skyBody,vigil,ringBody,kullBody].concat(zoneBodies,bodies.filter(b=>!b.moon));
-for(const k of ['ilthaen','constance','mercy','maelis','orivane','verity','tollan','wren'])targets.splice(5,0,VH[k].body);
+for(const k of ['ilthaen','constance','mercy','maelis','orivane','verity','tollan','wren','fort'])targets.splice(5,0,VH[k].body);
 const emks=[];for(let i=0;i<8;i++){const d=document.createElement('div');d.className='emk';d.innerHTML='<span></span><i><b></b></i>';$('emks').appendChild(d);emks.push(d)}
 const fmtD=d=>d>=1000?(d/1000).toFixed(1)+'k':Math.round(d)+'';
 const fmtT=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
@@ -3123,7 +3128,7 @@ function boardShip(){
   if(fading)return;
   fadeTo(()=>{inStation=false;state='fly';$('inHud').hidden=true;$('hud').hidden=false;$('shop').hidden=true;
     if(matchMedia('(pointer:coarse)').matches){$('touch').hidden=false;$('inTouch').hidden=true}
-    spawn('bay');camQ.copy(ship.quaternion);banner('Launching',curSite.id==='bastion'?'Fly out of the hangar · J to warp once 4.5k from the star':curSite.id==='zenith'?'Climb away from Expectation · J to warp once 4.5k from Amor':(curSite.id==='ring'?'Drop clear of the Ring · J to warp once 4.5k from Helion':curSite.id==='kull'?'Vharumma lets you go · J to warp once 4.5k from Char':'Dropping clear of the Vigil · J to warp once 4.5k from Seraph'));tryLock()});
+    spawn('bay');camQ.copy(ship.quaternion);banner('Launching',curSite.id==='bastion'?'Fly out of the hangar · J to warp once 4.5k from the star':curSite.id==='zenith'?'Climb away from Expectation · J to warp once 4.5k from Amor':(curSite.id==='ring'?'Drop clear of the Ring · J to warp once 4.5k from Helion':curSite.id==='fort'?'Dropping clear of Fort Halden · J to warp once 4.5k from Helion':curSite.id==='kull'?'Vharumma lets you go · J to warp once 4.5k from Char':'Dropping clear of the Vigil · J to warp once 4.5k from Seraph'));tryLock()});
 }
 function updateInside(dt){
   // look
@@ -3799,7 +3804,7 @@ function completeLeg(s,early){const C=CO(),L=legOf(s),say=L.hq?()=>{}:toast,put=
 const FV={},NPCQ=[];let fvTick=0;
 const fleetTgt={name:'Your freighter',pos:new V3(),R:30,fleet:true,sid:null,hold:null};targets.push(fleetTgt);
 function trackShip(id){const s=fShip(id);if(!s)return;fleetTgt.sid=s.id;fleetTgt.hold=null;fleetTgt.name=s.name;target=targets.indexOf(fleetTgt);toast('Tracking '+s.name+' · it shows as your target in flight',3)}
-function updateFleetVis(){const C=CO(),show=!inStation&&state!=='title';
+function updateFleetVis(){skimTick();const C=CO(),show=!inStation&&state!=='title';
   const live=new Set();
   if(C&&show)for(const s of C.ships){live.add(s.id);let v=FV[s.id];
     if(!v){v=FV[s.id]={g:freighterModel(s.type),d:document.createElement('div')};scene.add(v.g);v.d.innerHTML='<b></b><span></span>';v.d.style.color='#ffc46b';$('lbls').appendChild(v.d)}
@@ -4016,6 +4021,7 @@ function closePanel(){$('shop').hidden=true;state=(panelPrev==='fly'||panelPrev=
 function renderPanel(){
   const k=panelKind,cr=prof.credits;let T='',S='',B='';
   if(k==='pol'){[T,S,B]=polPanel()}
+  else if(k==='war'){[T,S,B]=warPanel()}
   else if(k==='corp'){[T,S,B]=hxPanel()}
   else if(k==='vendor'){const v=curV;T=v.name;S=v.style==='kiosk'?siteName(v.site)+' · '+(v.tag||boardLine(v)):(v.style==='alcove'?v.keeper+' attends this alcove':v.keeper+' · '+(v.tag||boardLine(v)));repMeet(v.fac);
     if(v.fac&&v.fac!=='kull'){const x=repOf(v.fac);S+=' · '+(v.fac==='ind'?'independent':'owned by '+FACTIONS[v.fac].name+' · they see you as '+repWord(x).toLowerCase())}B=vendorBody(v)}
@@ -4189,7 +4195,7 @@ function mapInfo(m){const C=CO(),here=mapHere(),T=M3,L=[],dist=p=>{const d=here.
   if(b.raid){const r=raidBy(b.id);return r?[b.name,[raidWhere(r),raidWhen(r)],'Click to set as target']:null}
   if(b.sun){const n=(T.stat||[])[b.sys]||0;L.push(SYS_SUB[b.sys]||'',dist(b.pos));const st=SITES.filter(x=>x.sys===b.sys).map(x=>x.name);if(st.length)L.push('Stations: '+st.join(', '));if(n)L.push(n+' of your freighters');const r=KU().raids.filter(r=>raidSysOf(r)===b.sys).length;if(r)L.push(r+' Kull attack'+(r>1?'s':'')+' under way');return [b.name,L,'Click: target · double-click: fly in']}
   const x=SITES.find(s=>s.body===b),k=x?x.id:'p:'+b.name,A=(T.at||{})[k];L.push(dist(b.pos));
-  if(DIVS.includes(b))L.unshift('Guards '+b.on);
+  if(DIVS.includes(b))L.unshift(b.ef?'Strength '+Math.round(WP().ef.s)+' · '+b.on:'Guards '+b.on);
   if(x&&(SG().cap||{})[x.id])L.push('Held by the Kull · closed');
   if(x&&HUBS.some(h=>h.id===x.id)){const c=hubSells(x.id).map(g2=>GOODS[g2].name);if(c.length)L.push('Sells cheap: '+c.join(', '));if(C&&depCap(x.id))L.push('Your depot: '+fmtC(stockUsed(whOf(x.id)))+' / '+fmtC(depCap(x.id)))}
   if(b.planet){const n=sitesOf(b.name).length;if(n)L.push(n+' of your mining site'+(n>1?'s':''))}
@@ -4970,10 +4976,27 @@ function leaveCapitol(){if(fading)return;fadeTo(()=>{const W=SURF.w,r=CAP.ret||{
   gunShow(true);if(W.bot){W.bot.visible=W.botSh.visible=true}$('inLoc').textContent=(W.name+' · surface').toUpperCase();$('inRoom').textContent=W.name.toUpperCase();$('inRoom').style.opacity=1;roomT=3;banner('Regal','The Capitol steps · '+clockStr())})}
 /* ---------- going down and coming back ---------- */
 const SURF_NAMES=Object.keys(SURF_DEF);
+// ---------- gas skimmers: orbital platforms over gas giants. Marked from your ship, close by; x holds the angle round the planet
+const GIANT_NEAR=b=>b.R*2+260;
+function skimNear(){if(state!=='fly'||HELM||warp||activeZone||fading||!CO())return null;for(const b of bodies)if(b.planet&&SKY_AT.includes(b.name)&&ship.position.distanceTo(b.pos)-b.R<GIANT_NEAR(b)&&!sitesOf(b.name).some(s=>s.st==='mark')&&sitesOf(b.name).length<SITE_MAX)return b;return null}
+function skimMark(){const b=skimNear();if(!b)return false;let a=Math.atan2(ship.position.z-b.pos.z,ship.position.x-b.pos.x);for(let i=0;i<9&&sitesOf(b.name).some(s=>Math.abs(Math.atan2(Math.sin(s.x-a),Math.cos(s.x-a)))<.35);i++)a+=.7;return siteMark(b.name,Math.atan2(Math.sin(a),Math.cos(a)),0)}
+const SKV={};
+function skimTick(){const show=state==='fly'||state==='paused',live={};if(show)for(const s of sitesOf()){if(!SKY_AT.includes(s.n))continue;const b=bodies.find(x=>x.name===s.n);if(!b||ship.position.distanceToSquared(b.pos)>4.9e7)continue;live[s.id]=1;const k=s.st+(s.units||0);let v=SKV[s.id];if(!v||v.k!==k){if(v)scene.remove(v.g);v=SKV[s.id]={g:skimMesh(s),k};scene.add(v.g)}
+    v.g.position.set(b.pos.x+Math.cos(s.x)*b.R*1.3,b.pos.y+b.R*.12,b.pos.z+Math.sin(s.x)*b.R*1.3);v.g.rotation.y=-s.x}
+  for(const id in SKV)if(!live[id]){scene.remove(SKV[id].g);SKV[id].g.traverse(o=>{if(o.geometry)o.geometry.dispose()});delete SKV[id]}}
+function skimMesh(s){const g=new THREE.Group(),box=new THREE.BoxGeometry(1,1,1),cyl=new THREE.CylinderGeometry(1,1,1,16),sph=new THREE.SphereGeometry(1,16,12),L=[],G=[],ST=0x8d97a6,DK=0x3a424e,OR=0xe07a2c,WH=0xdfe4ea;
+  if(s.st==='mark'){L.push([cyl,OR,M4(0,0,0,0,0,0,.25,2.4,.25)],[box,DK,M4(0,0,0,0,0,0,1.6,.3,.3)]);G.push([sph,0xffb040,M4(0,1.6,0,0,0,0,.35)])}
+  else{const done=s.st==='done',U=done?s.units||0:0;L.push([box,ST,M4(0,0,0,0,0,0,5,.5,5)],[cyl,DK,M4(0,.9,0,0,0,0,1.4,1.4,1.4)]);if(done){L.push([box,WH,M4(0,2.1,0,0,0,0,2.2,1,2.2)]);G.push([box,0xffe0a0,M4(0,2.1,1.12,0,0,0,1.6,.35,.05)])}else for(const [x,z] of [[-2,-2],[2,-2],[2,2],[-2,2]])L.push([box,OR,M4(x,2,z,0,0,0,.15,4,.15)]);
+    for(let i=0;i<U;i++){const a=i/Math.max(1,U)*TAU+.4,x=Math.cos(a)*3.6,z=Math.sin(a)*3.6;L.push([sph,WH,M4(x,.7,z,0,0,0,1)],[cyl,ST,M4(x,-3.4,z,0,0,0,.14,7,.14)],[cyl,OR,M4(x,-7,z,0,0,0,.7,.9,.7)]);G.push([sph,0x7fe8ff,M4(x,-7.6,z,0,0,0,.35)])}
+    G.push([sph,0xff5040,M4(0,3,0,0,0,0,.16)])}
+  g.add(new THREE.Mesh(mergeG(L),new THREE.MeshLambertMaterial({vertexColors:true})),new THREE.Mesh(mergeG(G),new THREE.MeshBasicMaterial({vertexColors:true})));return g}
+// sites marked before every resource could be dug: read the ground again, and leave each mine digging what it dug
+function resFix(){const C=CO();if(!C||C.resV||!C.sites)return;C.resV=1;for(const s of C.sites.slice()){if(!MINE_AT.includes(s.n))continue;if(s.kind==='mine'&&!s.dig){const d=['iron','coal','gold','salt'].filter(g=>siteGrade(s,g)).sort((a,b)=>siteGrade(s,b)-siteGrade(s,a))[0];if(d)s.dig=d}
+    s.g=s.g||{};for(const g of siteGoods(s.n))if(s.g[g]===undefined)s.g[g]=gradeAt(s.n,g,s.x,s.z);if(s.st==='mark'){const i=C.sites.indexOf(s);C.sites.splice(i,1);const F=siteFit(s.n,s.x,s.z);C.sites.splice(i,0,s);if(F.ok.length)s.ok=F.ok}}}
 function descendTo(){if(state!=='fly'||HELM||warp||activeZone||fading)return null;for(const b of bodies)if(b.planet&&SURF_NAMES.includes(b.name)&&ship.position.distanceTo(b.pos)-b.R<Math.min(300,70+b.R*3.5)){if(lostPlanet(b.name)){if(worldTime>(descendTo.t||0)){descendTo.t=worldTime+12;toast(b.name+' is held by the Kull · destroy every ship there to land again',4)}return null}return b}return null}
-function planetKey(){if(fading)return;if(state==='surf'){fadeTo(leaveSurface);tone(300,900,1.2,'sine',.06);return}const b=descendTo();if(b&&!planetKey.w){planetKey.w=1;tone(900,220,1.4,'sine',.07);Promise.race([loadWorldArt(b.name),new Promise(r=>setTimeout(r,6000))]).then(()=>{planetKey.w=0;if(descendTo()===b)fadeTo(()=>enterSurface(b))})}}
+function planetKey(){if(fading)return;if(state==='surf'){fadeTo(leaveSurface);tone(300,900,1.2,'sine',.06);return}const b=descendTo();if(!b&&skimNear()){skimMark();return}if(b&&!planetKey.w){planetKey.w=1;tone(900,220,1.4,'sine',.07);Promise.race([loadWorldArt(b.name),new Promise(r=>setTimeout(r,6000))]).then(()=>{planetKey.w=0;if(descendTo()===b)fadeTo(()=>enterSurface(b))})}}
 const pill=$('desc'),COARSE=matchMedia('(pointer:coarse)').matches;pill.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(pill.k==='L')landKey();else planetKey()});
-function updatePill(){let t='';pill.k='Enter';if(state==='fly'){const b=descendTo();if(b)t='Descend to '+b.name}else if(canLand()&&act().fuel>0){t='Land and step out';pill.k='L'}else if(canLand())t='Return to orbit';else if(state==='surf'&&!fading&&(COARSE||SURF.t<9||SURF.alt>1600||act().fuel<=0))t='Return to orbit';
+function updatePill(){let t='';pill.k='Enter';if(state==='fly'){const b=descendTo();if(b)t='Descend to '+b.name;else{const q=skimNear();if(q)t='Mark an orbit over '+q.name+' for a gas skimmer'}}else if(canLand()&&act().fuel>0){t='Land and step out';pill.k='L'}else if(canLand())t='Return to orbit';else if(state==='surf'&&!fading&&(COARSE||SURF.t<9||SURF.alt>1600||act().fuel<=0))t='Return to orbit';
   if(pill.t!==t){pill.t=t;pill.style.display=t?'block':'none';pill.innerHTML=t?(COARSE?'':'<kbd>'+pill.k+'</kbd> ')+t:''}}
 const FX_OBJS=()=>[ship,trail,sparks,dust,explosion,flash].concat(bolts.flatMap(b=>[b.m,b.gl]),missiles.map(m=>m.g));
 function resetTrail(){const a=trailGeo.attributes.position.array;for(let i=0;i<TN;i++){a[i*3]=ship.position.x;a[i*3+1]=ship.position.y;a[i*3+2]=ship.position.z}trailGeo.attributes.position.needsUpdate=true}
@@ -5155,9 +5178,14 @@ const RES_OF={Cinder:{sulfur:3,iron:2,titan:2,platinum:1},Veyra:{silica:3,iron:2
 const RICH=['','traces of','fair','rich'],isP=id=>typeof id==='string'&&id.startsWith('p:'),pOf=id=>id.slice(2);
 const resLine=n=>Object.entries(RES_OF[n]||{}).sort((a,b)=>b[1]-a[1]).map(([g,r])=>`<span style="color:${r===3?'#7dffb0':r===2?'#ffd27a':'#9fb4d0'}">${GOODS[g].name}</span> ${'●'.repeat(r)}`).join(' · ');
 // worlds with solid ground and no city in the way
+Object.assign(RES_OF,{Seliath:{he3:2},Varne:{he3:3},Ombra:{he3:2},Anselm:{he3:3}});
 const MINE_AT=SURF_NAMES.filter(n=>n!=='Expectation'&&RES_OF[n]);
-for(const n of MINE_AT){QBAYS['p:'+n]=2;QBUSY['p:'+n]=0}
-const EQ_AT=['bastion','ring'],DIG=['iron','coal','gold','salt'];
+// gas giants: nothing to stand on, but platforms in orbit can skim them
+const SKY_AT=PL.filter(p=>p.type==='gas'&&(RES_OF[p.name]||{}).he3).map(p=>p.name);
+for(const n of MINE_AT.concat(SKY_AT)){QBAYS['p:'+n]=2;QBUSY['p:'+n]=0}
+const EQ_AT=['bastion','ring'],DIG=['iron','coal','gold','salt','silica','copper','nickel','sulfur','lithium','cobalt','titan','uranium','platinum'],
+  // units an hour for each ● and each rig, scoop or pump
+  DIG_R={copper:2.4,nickel:2.4,lithium:2.2,cobalt:2,titan:2,uranium:1.3,platinum:.9},digRate=g=>DIG_R[g]||2.5;
 // ---------- collection sites: scouted and marked on the ground, then built by your crews ----------
 // A site starts as a marker you place with the survey scanner. In the company's Mines and sites tab you order it built:
 // big structures (habitats, farm domes) are put up from raw materials, machinery comes prefab, and construction workers
@@ -5166,13 +5194,16 @@ const SK={
   mine:{n:'Mine',unit:'drill rig',units:'drill rigs',base:{alloys:60,lumber:40,chips:6},bwh:90,per:{eq_rig:1,alloys:10},pwh:30,max:8,need:'ore in the ground, rocky hills close by and a level pad'},
   farm:{n:'Farm',unit:'farm dome',units:'farm domes',base:{alloys:40,lumber:40,chips:4},bwh:70,per:{alloys:25,silica:50,chips:2},pwh:45,max:6,need:'fertile soil and wide, flat, open ground'},
   camp:{n:'Logging camp',unit:'saw line',units:'saw lines',base:{alloys:30,lumber:20,chips:2},bwh:50,per:{eq_saw:1,alloys:6},pwh:20,max:6,need:'forest close by and a level pad'},
+  water:{n:'Water works',unit:'pump',units:'pumps',base:{alloys:50,lumber:20,chips:4},bwh:60,per:{eq_pump:1,alloys:8},pwh:25,max:6,need:'ice or groundwater and a level pad'},
+  resin:{n:'Resin station',unit:'tap line',units:'tap lines',base:{alloys:40,lumber:30,chips:4},bwh:60,per:{eq_tap:1,alloys:6},pwh:25,max:6,need:'living growth with resin in it and a level pad'},
+  skim:{n:'Gas skimmer',unit:'gas scoop',units:'gas scoops',base:{alloys:120,chips:12},bwh:110,per:{eq_skim:1,alloys:20},pwh:45,max:6,need:'a gas giant with helium-3, marked from your ship close by'},
   mill:{n:'Lumber mill',unit:'mill line',units:'mill lines',base:{alloys:50,lumber:60,chips:4},bwh:70,per:{eq_mill:1,alloys:15},pwh:40,max:4,use:{logs:3},make:{lumber:2},rate:2,need:'flat, open ground'},
   smelt:{n:'Foundry',unit:'furnace',units:'furnaces',base:{alloys:80,silica:60,chips:6},bwh:100,per:{eq_smelt:1,alloys:20,silica:20},pwh:50,max:4,use:{iron:3,coal:1},make:{alloys:2},rate:2,need:'flat, open ground away from forest'}};
 const SK_IDS=Object.keys(SK),SILO_NEED={eq_silo:1,alloys:10},SILO_WH=15,SITE_PERMIT=2500,SITE_GAP=90,SITE_MAX=8,SEATS={drover:4,carrack:8,leviathan:16};
 const MODS=SK,MOD_IDS=SK_IDS;
 // ---- what the ground holds, spot by spot: a planet's ●●● sets the odds, the exact place decides
 function gradeAt(n,g,x,z){const R=(RES_OF[n]||{})[g]||0;if(!R)return 0;const k=GOOD_IDS.indexOf(g)+1,v=f2(x/1400+k*31.7,z/1400-k*17.3,401+k*7,3)+(R-2)*.07;return Math.min(R+1,3,v>.63?3:v>.55?2:v>.47?1:0)}
-const siteGoods=n=>DIG.concat(['grain','logs']).filter(g=>(RES_OF[n]||{})[g]);
+const siteGoods=n=>(SKY_AT.includes(n)?['he3']:DIG.concat(['water','bio','grain','logs'])).filter(g=>(RES_OF[n]||{})[g]);
 const fertile=D=>!D.city&&!D.regal&&(D.life||!(D.dry||D.lava||D.ice));
 function treesAt(D,x,z){const h=D.h(x,z);if(D.fungus)return h>2&&h<240?sstep(.46,.62,f2(x/700,z/700,257,3)):0;if(!fertile(D))return 0;return h>10&&h<560?forestAt(x,z):0}
 function siteTerrain(D,x,z){const h0=D.h(x,z),ring=(r,k=12)=>{let lo=h0,hi=h0;for(let i=0;i<k;i++){const a=i/k*TAU,h=D.h(x+Math.cos(a)*r,z+Math.sin(a)*r);if(h<lo)lo=h;if(h>hi)hi=h}return hi-lo};
@@ -5180,13 +5211,16 @@ function siteTerrain(D,x,z){const h0=D.h(x,z),ring=(r,k=12)=>{let lo=h0,hi=h0;fo
   let wet=!D.ice&&!D.dry&&h0<3;if(D.lava){const q=volcanoAt(x,z);if(h0<14||(q&&q[1]<q[0].R*.9))wet=true}
   return {pad:Math.max(ring(6),ring(12)),wide:Math.max(ring(6),ring(12),ring(22),ring(32)),hills:Math.max(ring(60),ring(110),ring(160)),trees:tr,wet}}
 // which kinds of site a spot is good for, and why not
-function siteFit(n,x,z){const D=SURF_DEF[n],out={ok:[],why:{},g:{},t:null};if(!D||!MINE_AT.includes(n))return out;const t=out.t=siteTerrain(D,x,z);for(const g of siteGoods(n))out.g[g]=gradeAt(n,g,x,z);
+function siteFit(n,x,z){const D=SURF_DEF[n],out={ok:[],why:{},g:{},t:null};if(SKY_AT.includes(n))return {ok:['skim'],why:{},g:{he3:RES_OF[n].he3},t:null};if(!D||!MINE_AT.includes(n))return out;const t=out.t=siteTerrain(D,x,z);for(const g of siteGoods(n))out.g[g]=gradeAt(n,g,x,z);
   const C=CO(),near=C&&(C.sites||[]).find(s=>s.n===n&&Math.hypot(s.x-x,s.z-z)<SITE_GAP);
   const base=t.wet?'under water':near?'too close to your other site':t.pad>5?'the ground is not level':'';
   const ore=DIG.some(g=>out.g[g]>0);
   const test={mine:()=>!ore?'no ore here':t.hills<40?'no rocky hills close by':'',
     farm:()=>!fertile(D)?'no soil that will grow grain':!out.g.grain?'the soil here is poor':t.wide>9?'not enough flat ground':t.trees>.35?'too much forest':'',
     camp:()=>!out.g.logs?'no timber worth felling':t.trees<.5?'no forest close by':'',
+    water:()=>!out.g.water?'no ice or groundwater here':'',
+    resin:()=>!out.g.bio?'no resin worth tapping':'',
+    skim:()=>'only over gas giants',
     mill:()=>t.wide>12?'not enough flat ground':t.trees>.5?'too much forest':'',
     smelt:()=>t.wide>12?'not enough flat ground':t.trees>.35?'too close to the forest':''};
   for(const k of SK_IDS){const w=base||test[k]();if(w)out.why[k]=w;else out.ok.push(k)}return out}
@@ -5207,7 +5241,8 @@ const sitePlanets=()=>[...new Set(sitesOf().map(s=>s.n))];
 const builders=(at,free)=>{const C=CO();return C?C.crew.filter(c=>c.role==='builder'&&(at===undefined||(!c.ride&&c.at===at))):[]};
 const riders=s=>CO().crew.filter(c=>c.role==='builder'&&c.ride===s.id);
 const crewPower=list=>list.reduce((a,c)=>a+.8+.1*c.skill,0);
-function siteRates(s){const o={};if(!siteDone(s))return o;const u=s.units||0;if(s.kind==='mine'){const d=siteDig(s);if(d)o[d]=u*2.5*siteGrade(s,d)}
+function siteRates(s){const o={};if(!siteDone(s))return o;const u=s.units||0;if(s.kind==='mine'){const d=siteDig(s);if(d)o[d]=u*digRate(d)*siteGrade(s,d)}
+  else if(s.kind==='water')o.water=u*6*siteGrade(s,'water');else if(s.kind==='resin')o.bio=u*2.5*siteGrade(s,'bio');else if(s.kind==='skim')o.he3=u*3*siteGrade(s,'he3');
   else if(s.kind==='farm')o.grain=u*3*siteGrade(s,'grain');else if(s.kind==='camp')o.logs=u*3*siteGrade(s,'logs');return o}
 function mineRates(n){const o={};for(const s of sitesOf(n))for(const [g,r] of Object.entries(siteRates(s)))o[g]=(o[g]||0)+r;return o}
 const mineRate=n=>Object.values(mineRates(n)).reduce((a,b)=>a+b,0);
@@ -5253,7 +5288,7 @@ function orderSay(s,got){const j=siteJob(s),used=needStr(got),left=needStr(j.nee
   return [used&&'used '+used+' from storage',needStr(mv)&&'you have '+needStr(mv)+' elsewhere to ship in',needStr(buy)&&'still to buy: '+needStr(buy)].filter(Boolean).join(' · ')}
 function drawAll(n,s){let got={};for(const x of openJobs(n)){const q=drawJob(x);if(x===s)got=q}return got}
 // ---- every game hour or so: sites draw on their planet's storage, crews build, finished sites produce
-function settleMines(){const C=CO();if(!C)return;fixSites();if(!C.sites.length)return;
+function settleMines(){const C=CO();if(!C)return;fixSites();resFix();if(!C.sites.length)return;
   for(const n of sitePlanets()){const w=whOf('p:'+n),list=sitesOf(n);
     // construction: materials are taken from storage as they arrive; one job at a time gets the crews
     const jobs=list.filter(siteJob).sort((a,b)=>(a.ord||0)-(b.ord||0));let crew=crewPower(builders('p:'+n));
@@ -5274,7 +5309,7 @@ function siteState(s){const n=s.n,w=whOf('p:'+n);
   const job=siteJob(s);let t='';
   if(job){const miss=needStr(job.need),b=builders('p:'+n).length,first=sitesOf(n).filter(siteJob).sort((a,c)=>(a.ord||0)-(c.ord||0))[0]===s;
     t=(s.up?'Adding a '+(s.up.what==='silo'?'silo':SK[s.kind].unit)+' · ':'Building · ')+(miss?'waiting for '+miss:!b?'materials in place · waiting for construction workers':!first?'materials in place · crews busy on another job':'materials in place · '+b+' worker'+(b>1?'s':'')+' · about '+hmDur(Math.max(0,job.wh)/crewPower(builders('p:'+n))*60)+' to go')}
-  if(siteDone(s)){const R=siteRates(s),M=SK[s.kind],o=[];for(const g in R)o.push((g==='grain'?'growing ':g==='logs'?'felling ':'digging ')+(+R[g].toFixed(1))+' '+GOODS[g].name.toLowerCase()+' an hour');
+  if(siteDone(s)){const R=siteRates(s),M=SK[s.kind],o=[];for(const g in R)o.push((({grain:'growing ',logs:'felling ',water:'pumping ',bio:'tapping ',he3:'skimming '})[g]||'digging ')+(+R[g].toFixed(1))+' '+GOODS[g].name.toLowerCase()+' an hour');
     if(M.use){const miss=Object.keys(M.use).filter(g=>stockQ(w,g)<M.use[g]);o.push(s.units+' '+(s.units>1?M.units:M.unit)+(miss.length?' waiting for '+miss.map(g=>GOODS[g].name.toLowerCase()).join(' and '):' running'))}
     if(!s.units)o.push('no '+M.units+' yet');if(mineStock(n)>=mineCap(n))o.unshift('storage full · work stopped');t=(t?t+' · ':'')+o.join(' · ')}
   return t.replace(/^./,c=>c.toUpperCase())}
@@ -5293,7 +5328,7 @@ function landFreight(s,L){const C=CO(),n=pOf(L.to),h=holdOf(s),msg=[],say=L.hq?(
       if(dropped.length){put(s.name+' unloaded '+dropped.join(', ')+' at '+n,0);msg.push(dropped.join(', ')+' unloaded');settleMines()}
       if(stockUsed(h))msg.push('storage full · '+fmtC(stockUsed(h))+' units still aboard')}
     else if(stockUsed(h))msg.push('nowhere to unload · order a site built here first')}
-  if(msg.length)say(s.name+' has landed on '+n+' · '+msg.join(' · '),5);else if(!L.fetch)say(s.name+' is in orbit over '+n,3);
+  if(msg.length)say(s.name+(SKY_AT.includes(n)?' has docked over ':' has landed on ')+n+' · '+msg.join(' · '),5);else if(!L.fetch)say(s.name+' is in orbit over '+n,3);
   s.site=L.to;s.job=null;s.ferry=null;s.runs=(s.runs||0)+1;
   if(L.fetch){const keep=mineInputs(n);if(L.pick){s.claim=null;const P=hqSpare(n);for(const g in L.pick)if(P[g])stockMove(w,h,g,Math.min(L.pick[g],P[g].q,fitQ(g,holdRoom(s))))}else if(L.hq){const P=hqPile(n);for(const g in P)stockMove(w,h,g,Math.min(P[g].q,fitQ(g,holdRoom(s))))}else for(const g of Object.keys(w)){if(keep.has(g)||GOODS[g].size)continue;stockMove(w,h,g,Math.min(stockQ(w,g),fitQ(g,holdRoom(s))))}
     if(!siteBusy(n)){const idle=builders(L.to).slice(0,SEATS[s.type]-riders(s).length);for(const c of idle)c.ride=s.id;if(idle.length)msg.push(idle.length+' idle worker'+(idle.length>1?'s':'')+' aboard')}
@@ -5304,7 +5339,7 @@ function landFreight(s,L){const C=CO(),n=pOf(L.to),h=holdOf(s),msg=[],say=L.hq?(
 function ridersOff(s,to){let k=0;for(const c of CO().crew)if(c.role==='builder'&&c.ride===s.id){c.ride=null;c.at=to;k++}return k}
 // ---------- the equipment counters (prefab machinery only) ----------
 let eqSite='bastion';
-function eqShop(site){const C=CO(),w=whOf(site),room=whRoom(site);return `<h4>PREFAB MACHINERY · ${siteName(site).toUpperCase()}</h4><p class="note" style="text-align:left">Drill rigs, saw lines, mill lines, furnaces and silos come ready-made. Paid for by your company and stored in its ${siteName(site)} warehouse; ship them to the planet with the raw materials, and construction workers fit them. Treasury <b>${fmtC(C.cash)} cr</b></p><div class="grid">`+EQ_IDS.map(k=>{const E=GOODS[k],have=stockQ(w,k);
+function eqShop(site){const C=CO(),w=whOf(site),room=whRoom(site);return `<h4>PREFAB MACHINERY · ${siteName(site).toUpperCase()}</h4><p class="note" style="text-align:left">Drill rigs, pumps, tap lines, gas scoops, saw lines, mill lines, furnaces and silos come ready-made. Paid for by your company and stored in its ${siteName(site)} warehouse; ship them to the planet with the raw materials, and construction workers fit them. Treasury <b>${fmtC(C.cash)} cr</b></p><div class="grid">`+EQ_IDS.map(k=>{const E=GOODS[k],have=stockQ(w,k);
   return `<div class="it${have?' own':''}"><h3>${E.name}</h3><p>${E.desc}<br>Takes <b>${E.size}</b> units of hold${have?' · <b>'+have+'</b> in the warehouse':''}</p>${[1,3].map(n=>sbtn((n>1?n+' · ':'Buy · ')+fmtC(E.base*n)+' cr','cxEq',site+'|'+k+'|'+n,C.cash<E.base*n||room<E.size*n,n===1)).join(' ')}${have?' '+sbtn('Return one · '+fmtC(Math.round(E.base*.7)),'cxEqR',site+'|'+k):''}</div>`}).join('')+'</div>'}
 function miningShop(v){return CO()?treasuryRow()+eqShop(v.site)+'<p class="note" style="text-align:left">Sites are scouted first: land on a planet, press <b>G</b> for the survey scanner, and mark a spot. Then order it built in the <b>Mines and sites</b> tab at any Coms Hub, which lists the raw materials and machinery each kind needs.</p>':'<h4>PREFAB MACHINERY</h4>'+noCoNote()}
 const resCell=n=>{const R=RES_OF[n]||{},c=g=>R[g]?`<span style="color:${R[g]===3?'#7dffb0':R[g]===2?'#ffd27a':'#9fb4d0'}">${GOODS[g].name}</span> ${'●'.repeat(R[g])}`:'';return siteGoods(n).map(c).join(' · ')||'—'};
@@ -5352,12 +5387,12 @@ function planetNext(n){{const r=KU().raids.find(x=>x.own===n);if(r)return ['Unde
 function sitePill(s,F){if(siteHurt(s))return msPill('Kull damage · back '+whenStr(s.hurt),PC.bad);if(s.st==='mark')return msPill('Marked',PC.off);if(siteJob(s)&&!siteDone(s))return jobShort(s)?msPill('Needs supplies',PC.wait):builders('p:'+s.n).length?msPill('Building',PC.info):msPill('Needs workers',PC.wait);
   if(!s.units)return msPill('No '+SK[s.kind].units,PC.off);const b=F.by[s.id];if(F.full&&!SK[s.kind].use)return msPill('Storage full',PC.bad);return !b||b.k<=0?msPill('Waiting for supplies',PC.bad):b.k<.99?msPill('Running at '+Math.round(b.k*100)+'%',PC.wait):msPill('Running',PC.ok)}
 const flowStr=o=>Object.entries(o).filter(([,q])=>q>0).map(([g,q])=>r1(q*24)+' '+GOODS[g].name.toLowerCase()).join(', ');
-function siteCard(s,F){const C=CO();F=F||planetFlow(s.n);const j=siteJob(s),grades=Object.keys(s.g||{}).map(g=>gradeCell(g,s.g[g])).join(' · ');
+function siteCard(s,F){const C=CO();F=F||planetFlow(s.n);const j=siteJob(s),grades=Object.keys(s.g||{}).filter(g=>s.g[g]).map(g=>gradeCell(g,s.g[g])).join(' · ');
   let h=`<div class="it${s.st==='mark'?'':' own'}"><div class="msHead"><h3>${siteLabel(s)}</h3>${sitePill(s,F)}</div>`+(grades?`<p>Ground: ${grades}</p>`:'');
   if(s.st==='mark')return h+(s.ok.length?s.ok.map(k=>{const M=SK[k];return `<div class="msOpt"><b>${M.n}</b> <small>one ${M.unit} · ${orderWh(k,1)} worker-hours</small>${stockLines(s.n,orderNeed(k,1))}${sbtn('Order · '+fmtC(SITE_PERMIT)+' cr permit','cxSOrder',s.id+'|'+k+'|1',C.cash<SITE_PERMIT,true)}${M.max>1?sbtn('With two '+M.units,'cxSOrder',s.id+'|'+k+'|2',C.cash<SITE_PERMIT):''}</div>`}).join(''):'<p>This spot no longer suits any site.</p>')+sbtn('Take up the marker','cxSDrop',s.id)+'</div>';
   if(siteDone(s)){const M=SK[s.kind],b=F.by[s.id]||{make:{},use:{}},mk=flowStr(b.make),us=flowStr(b.use);
     h+=`<div class="msOut">${mk?'<b>'+mk+'</b> a day':'<b>Nothing</b> being made'}${us?'<small>uses '+us+' a day</small>':''}</div><p>${s.units||0} of ${M.max} ${M.units} · ${s.silo||0} of 4 silos · ${fmtC(s.tot||0)} ${M.use?'batches':'units'} so far</p>`;
-    if(s.kind==='mine'){const digs=DIG.filter(g=>siteGrade(s,g));if(digs.length>1)h+='<div class="devRow" style="align-items:center"><span class="note" style="margin:0">Dig for</span>'+digs.map(g=>sbtn(GOODS[g].name,'cxDig',s.id+'|'+g,false,siteDig(s)===g)).join('')+'</div>'}}
+    if(s.kind==='mine'){const digs=DIG.filter(g=>siteGrade(s,g)),pay=g=>r1((s.units||1)*digRate(g)*siteGrade(s,g)*24)+' a day';if(digs.length>1)h+='<div class="devRow" style="align-items:center"><span class="note" style="margin:0">Dig for</span>'+digs.map(g=>sbtn(GOODS[g].name+' · '+pay(g),'cxDig',s.id+'|'+g,false,siteDig(s)===g)).join('')+'</div>'}}
   if(j){const tot=j.wh0||(s.up?SK[s.kind].pwh:orderWh(s.kind,s.ordU||1)),left=Math.max(0,j.wh),bd=builders('p:'+s.n);
     h+=`<div class="msOpt"><b>${s.up?'Adding a '+(s.up.what==='silo'?'silo':SK[s.kind].unit):'Under construction'}</b>`+(jobShort(s)?'<small> still needs</small>'+chips(j.need):mBar(tot-left,tot,PC.info)+`<small>${Math.ceil(left)} worker-hours left${bd.length?' · about '+hmDur(left/crewPower(bd)*60):''}</small>`)+'<div>'+sbtn(s.up?'Cancel the addition':'Cancel the order','cxSCancel',s.id)+'</div></div>'}
   if(siteDone(s)&&!s.up){const M=SK[s.kind],add=(l,need,a)=>`<div class="msOpt"><b>${l}</b>${stockLines(s.n,need)}${sbtn('Order','cxSUp',s.id+'|'+a)}</div>`;h+='<div class="msGrow">'+(s.units<M.max?add('Add a '+M.unit,M.per,'u'):'')+((s.silo||0)<4?add('Add a silo',SILO_NEED,'s'):'')+'</div>'}
@@ -5370,11 +5405,12 @@ function planetCard(n){const C=CO(),id='p:'+n,w=whOf(id),q=mineStock(n),cap=mine
     clutterRow(n)+supplyTable(n)+(here.length?'<h5>FREIGHTERS IN ORBIT</h5>'+here.map(s=>{const used=stockUsed(holdOf(s)),ok=crewReady(s);return `<div class="msShip"><div><b>${s.name}</b><small>${used?fmtC(used)+' units aboard':'empty'} · fuel ${Math.floor(s.fuel)} / ${FTANK[s.type]}${riders(s).length?' · '+riders(s).length+' construction workers aboard':''}${ok?'':` · <span style="color:${PC.bad}">needs crew</span>`}</small></div><div class="devRow">${sbtn('Load, fuel and launch','cxPick',s.id,false,true)}${ok?workPlanets(id).map(m=>{const fu=fuelNeed(s,'p:'+m);return sbtn('Move to '+m+' · '+coHours(id,'p:'+m)+'h · '+(s.fuel<fu?'needs ':'')+fu+' fuel','cxGo',s.id+'|p:'+m,s.fuel<fu)}).join(''):''}</div></div>`}).join(''):'')+
     (done&&ready.length?'<h5>SEND A FREIGHTER TO COLLECT GOODS</h5><div class="devRow">'+ready.map(s=>{const fu=fuelNeed(s,id);return sbtn(s.name+' · from '+siteName(s.site)+(s.fuel<fu?' · needs '+fu+' fuel':''),'cxFetch',s.id+'|'+n,s.fuel<fu)}).join('')+'</div>':'')+
     '<h5>SITES</h5><div class="grid msSites">'+sitesOf(n).map(s=>siteCard(s,F)).join('')+'</div></section>'}
-const MSTEPS=[['Scout','Land on a planet and press <b>G</b> for the survey scanner. Press <b>T</b> (or E on foot) to mark a good spot.'],['Order','Pick what to build on the marked spot, here in Your sites.'],['Ship','Send the listed supplies and construction workers down with <b>Load, launch and routes</b>.'],['Collect','Finished sites fill the planet’s storage. Send a freighter to bring the goods back.']];
+const MSTEPS=[['Scout','Land on a planet and press <b>G</b> for the survey scanner. Press <b>T</b> (or E on foot) to mark a good spot. Gas giants are marked from your ship, close by.'],['Order','Pick what to build on the marked spot, here in Your sites.'],['Ship','Send the listed supplies and construction workers down with <b>Load, launch and routes</b>.'],['Collect','Finished sites fill the planet’s storage. Send a freighter to bring the goods back.']];
 const stepsHtml=()=>'<div class="msSteps">'+MSTEPS.map(([a,b],i)=>`<div><b>${i+1}. ${a}</b><span>${b}</span></div>`).join('')+'</div>';
-function scoutBody(){return '<p class="note" style="text-align:left">●●● rich · ●● fair · ● traces, for the planet as a whole. The scanner finds the best spots. Lumber mills and foundries can go on any of these planets.</p><div class="msScroll"><table class="mk"><tr><th>Planet</th><th>You can collect</th><th>Sites it suits</th><th>Also in the ground (not collectable yet)</th></tr>'+MINE_AT.map(n=>{const D=SURF_DEF[n],R=RES_OF[n],k=[];if(DIG.some(g=>R[g]))k.push('Mine');if(fertile(D)&&R.grain)k.push('Farm');if(R.logs)k.push('Logging camp');const G=siteGoods(n),oth=Object.keys(R).filter(g=>!G.includes(g)),mine=sitesOf(n).length;
-    return `<tr><td><b>${n}</b>${mine?`<small style="color:${PC.ok}">${mine} of your sites</small>`:''}${n==='Strive'?`<small style="color:${PC.bad}">Kull territory</small>`:''}</td><td style="white-space:normal">${resCell(n)}</td><td style="white-space:normal">${k.join(', ')||'—'}</td><td style="white-space:normal;opacity:.7">${oth.map(g=>GOODS[g].name).join(', ')||'—'}</td></tr>`}).join('')+'</table></div>'}
-function costBody(){const OUT={mine:'2.5 ore an hour for each ●',farm:'3 grain an hour for each ●',camp:'3 logs an hour for each ●',mill:'3 logs → 2 lumber, twice an hour',smelt:'3 iron + 1 coal → 2 alloys, twice an hour'};
+function scoutBody(){const mine=n=>{const k=sitesOf(n).length;return k?`<small style="color:${PC.ok}">${k} of your sites</small>`:''},row=(n,k)=>`<tr><td><b>${n}</b><small>${SYS_NAMES[siteSys('p:'+n)]}</small>${mine(n)}${siteSys('p:'+n)===4?`<small style="color:${PC.bad}">Kull territory</small>`:''}</td><td style="white-space:normal">${resCell(n)}</td><td style="white-space:normal">${k.join(', ')||'—'}</td></tr>`,tab=(t,x)=>'<div class="msScroll"><table class="mk"><tr><th>'+t+'</th><th>You can collect</th><th>Sites it suits</th></tr>'+x+'</table></div>';
+  return '<p class="note" style="text-align:left">●●● rich · ●● fair · ● traces, for the planet as a whole. The scanner (G, down on the planet) finds the best spots. Lumber mills and foundries can go on any of these planets.</p>'+tab('Planet',MINE_AT.map(n=>{const D=SURF_DEF[n],R=RES_OF[n],k=[];if(DIG.some(g=>R[g]))k.push('Mine');if(R.water)k.push('Water works');if(R.bio)k.push('Resin station');if(fertile(D)&&R.grain)k.push('Farm');if(R.logs)k.push('Logging camp');return row(n,k)}).join(''))+
+    '<h4>GAS GIANTS</h4><p class="note" style="text-align:left">Helium-3 is skimmed from orbit. Fly close to one of these and press Enter to mark an orbit, then order the skimmer built like any other site.</p>'+tab('Gas giant',SKY_AT.map(n=>row(n,['Gas skimmer'])).join(''))}
+function costBody(){const OUT={mine:'2.5 ore an hour for each ●; rare metals 0.9 to 2.4',water:'6 ice water an hour for each ●',resin:'2.5 bio-resin an hour for each ●',skim:'3 helium-3 an hour for each ●',farm:'3 grain an hour for each ●',camp:'3 logs an hour for each ●',mill:'3 logs → 2 lumber, twice an hour',smelt:'3 iron + 1 coal → 2 alloys, twice an hour'};
   return stepsHtml()+'<div class="grid msSites">'+SK_IDS.map(k=>{const M=SK[k];return `<div class="it"><h3>${M.n}</h3><p>Needs ${M.need}.</p><div class="msOut"><b>${OUT[k]}</b><small>per ${M.unit}, up to ${M.max}</small></div><div class="msOpt"><b>To build, with one ${M.unit}</b> <small>${orderWh(k,1)} worker-hours</small>${chips(orderNeed(k,1))}</div><div class="msOpt"><b>Each extra ${M.unit}</b> <small>${M.pwh} worker-hours</small>${chips(M.per)}</div></div>`}).join('')+
     `<div class="it"><h3>Silo</h3><p>Adds 1,500 units of storage to a finished site, up to 4 each.</p><div class="msOpt"><b>To build</b> <small>${SILO_WH} worker-hours</small>${chips(SILO_NEED)}</div></div></div><p class="note" style="text-align:left">A permit costs ${fmtC(SITE_PERMIT)} cr. A finished site costs 40 cr a day to run, plus 25 for each unit.</p>`}
 function mineBody(){settleMines();const planets=sitePlanets();
@@ -5657,7 +5693,7 @@ function polNew(P,p,R){const F=POL_FIRST2.concat(POL_FIRST),used=new Set(P.pols.
   const lean=POL_IDEO[p]||['term','prag','blase'][Math.floor(R()*3)],w={term:R()*.6,prag:R()*.6,blase:R()*.6};w[lean]+=.7+R()*.5;const s=w.term+w.prag+w.blase;for(const k in w)w[k]=Math.round(w[k]/s*100);
   const x={id:i,n,p,hon:Math.round(clamp(20+R()*75+(p==='civ'?15:p==='ec'?-15:0),5,98)),stub:Math.round(10+R()*85),fame:Math.round(15+R()*50),ideo:w,alive:true};polGiveRel(x,R,false);P.pols.push(x);return x}
 function polGrow(P){const R=lcg(7351),L=[];for(const p in POL_MORE)for(let i=0;i<POL_MORE[p];i++)L.push(p);for(let i=L.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[L[i],L[j]]=[L[j],L[i]]}while(P.pols.length<POL_SIZE)polNew(P,L[P.pols.length-48]||'ind',R)}
-const PP=()=>{const P=prof.pol||polInit();if(!P.nb)polMigrate(P);if(P.pols.length<POL_SIZE){polGrow(P);if(!P.vac.length&&P.next&&P.next.c.length<4&&!P.next.c.includes("me")&&!P.voted&&!Object.keys(P.funds).length){P.next=null;polPrepNext(today())}}return P};
+const PP=()=>{const P=prof.pol||polInit();if(!P.nb)polMigrate(P);if(P.laws.mil===undefined)P.laws.mil=4;if(P.laws.sqn===undefined)P.laws.sqn=0;if(P.pols.length<POL_SIZE){polGrow(P);if(!P.vac.length&&P.next&&P.next.c.length<4&&!P.next.c.includes("me")&&!P.voted&&!Object.keys(P.funds).length){P.next=null;polPrepNext(today())}}return P};
 const polEpoch=()=>prof&&prof.pol?prof.pol.ep:0;
 const polSeat=i=>PP().seats[i];
 function polMe(){const P=PP(),C=CO();return {id:'me',n:'You',p:P.party?'co':'ind',hon:100,stub:50,fame:Math.round(clamp(10+worthOf()/50000+(repOf('heg')+repOf('civ'))/8,5,90)),ideo:{term:34,prag:33,blase:33},alive:true,me:1}}
@@ -5710,17 +5746,16 @@ function polKill(id,d,how){const P=PP(),p=polP(id),o=polOffice(id);p.alive=false
   polNews(how||(polSeatName(o)+' '+p.n+' ('+polParty(p.p).short+') is dead. '+(P.vac.length>1?'Another Eclipse is called; one seat is filled each morning.':'An Eclipse is called for tomorrow at 10:00.')),true)}
 // ---- bills ----
 const rint=n=>Math.floor(Math.random()*n);
-const POL_IDEAL={corp:{ec:[4,7],rk:[4,7],ds:[4,7],civ:22,ind:6,co:3},res:{ec:8,rk:7,ds:8,civ:0,ind:2,co:2},sales:{ec:3,rk:3,ds:3,civ:0,ind:1,co:1},shipT:{ec:2,rk:0,ds:0,civ:5,ind:1,co:0},tariff:{ec:[8,0],rk:0,ds:0,civ:3,ind:5,co:0}};
-const POL_SCALE={corp:6,res:4,sales:2,shipT:2,tariff:5},POL_STEP={corp:[2,4],res:[1,2],sales:[1,1],shipT:[1,1],tariff:[3,3]},POL_LAW0={corp:{prop:12,mine:10,ship:10,prod:12,farm:8},res:3,sales:2,shipT:2,tariff:{prop:0,mine:0,ship:0,prod:0,farm:0}};
-function polIdeal(p,k,s){let v=(POL_IDEAL[k]||{})[p];if(Array.isArray(v))v=k==='corp'?(POL_CARE[p].includes(s)?v[0]:v[1]):(s==='prod'||s==='mine'?v[0]:v[1]);return v==null?(k==='corp'?8:2):v}
+const POL_IDEAL={corp:{ec:[4,7],rk:[4,7],ds:[4,7],civ:22,ind:6,co:3},res:{ec:8,rk:7,ds:8,civ:0,ind:2,co:2},sales:{ec:3,rk:3,ds:3,civ:0,ind:1,co:1},shipT:{ec:2,rk:0,ds:0,civ:5,ind:1,co:0},tariff:{ec:[8,0],rk:0,ds:0,civ:3,ind:5,co:0},mil:{ec:6,rk:5,ds:7,civ:3,ind:4,co:4}};
+const POL_SCALE={corp:6,res:4,sales:2,shipT:2,tariff:5,mil:4},POL_STEP={corp:[2,4],res:[1,2],sales:[1,1],shipT:[1,1],tariff:[3,3],mil:[1,2]},POL_LAW0={mil:4,corp:{prop:12,mine:10,ship:10,prod:12,farm:8},res:3,sales:2,shipT:2,tariff:{prop:0,mine:0,ship:0,prod:0,farm:0}};
+function polIdeal(p,k,s){let v=(POL_IDEAL[k]||{})[p];if(Array.isArray(v))v=k==='corp'?(POL_CARE[p].includes(s)?v[0]:v[1]):(s==='prod'||s==='mine'?v[0]:v[1]);if(k==='mil'&&warClear())v-=2;return v==null?(k==='corp'?8:2):v}
 const polLawAt=(L,k,s)=>s?L[k][s]:L[k];
 function polMakeBill(p,d){const P=PP(),L=P.laws,o=[];
-  for(const k of ['corp','res','sales','shipT','tariff'])for(const s of (k==='corp'||k==='tariff'?Object.keys(POL_SECT):[null])){const now=polLawAt(L,k,s),I=polIdeal(p,k,s);if(now===I)continue;const [a,b]=POL_STEP[k],st=a+rint(b-a+1),to=now<I?Math.min(I,now+st):Math.max(I,now-st);o.push([k,s,to,Math.abs(now-I)/POL_SCALE[k]])}
+  for(const k of ['corp','res','sales','shipT','tariff','mil'])for(const s of (k==='corp'||k==='tariff'?Object.keys(POL_SECT):[null])){const now=polLawAt(L,k,s),I=polIdeal(p,k,s);if(now===I)continue;const [a,b]=POL_STEP[k],st=a+rint(b-a+1),to=now<I?Math.min(I,now+st):Math.max(I,now-st);o.push([k,s,to,Math.abs(now-I)/POL_SCALE[k]])}
   if(MEGA.includes(p)&&L.trust)o.push(['trust',null,false,3]);if((p==='civ'||p==='ind')&&!L.trust)o.push(['trust',null,true,p==='civ'?2.5:.6]);
-  if(POL_IDEO[p]&&L.fleet!==POL_IDEO[p])o.push(['fleet',null,POL_IDEO[p],p==='ec'?2:.8]);
-  if(!o.length)return null;let t=o.reduce((a,x)=>a+x[3],0)*Math.random(),pick=o[0];for(const x of o){t-=x[3];if(t<=0){pick=x;break}}const [k,s,to]=pick,from=k==='corp'?L.corp[s]:k==='tariff'?L.tariff[s]:L[k];const up=to>from,S=s?POL_SECT[s].toLowerCase():'';
-  const title=k==='corp'?(up?'Raise':'Cut')+' corporate tax on '+S+' to '+to+'%':k==='res'?(up?'Raise':'Cut')+' the resident tax to '+to+' cr a day':k==='sales'?(up?'Raise':'Cut')+' sales tax to '+to+'%':k==='shipT'?(up?'Raise':'Cut')+' shipping tax to '+to+'%':
-    k==='tariff'?(up?'Raise':'Lower')+' tariffs on '+S+' goods to '+to+'%':k==='trust'?(to?'The Anti-Trust Act: break up the megacorporations':'Repeal the Anti-Trust Act'):'Fleet order: '+WAR_GOALS[to][0];
+  if(POL_IDEO[p]&&L.fleet!==POL_IDEO[p])o.push(['fleet',null,POL_IDEO[p],p==='ec'?2:KU().th>45?1.8:.8]);
+  if(L.sqn<3&&L.fleet!=='blase'&&!warClear())o.push(['sqn',null,L.sqn+1,MEGA.includes(p)?.9:.4]);
+  if(!o.length)return null;let t=o.reduce((a,x)=>a+x[3],0)*Math.random(),pick=o[0];for(const x of o){t-=x[3];if(t<=0){pick=x;break}}const [k,s,to]=pick,from=k==='corp'?L.corp[s]:k==='tariff'?L.tariff[s]:L[k];const title=polTitle(k,s,to,from);
   return {id:P.bid++,d,by:p,k,s,to,from,title,fleet:k==='fleet'}}
 function polStance(p,b){const mega=MEGA.includes(p),up=b.to>b.from;if(POL_SCALE[b.k]){const I=polIdeal(p,b.k,b.s);return clamp((Math.abs(b.from-I)-Math.abs(b.to-I))/POL_SCALE[b.k]*1.5,-1,1)}switch(b.k){
   case 'corp':{const care=POL_CARE[p].includes(b.s);return mega?(up?-(care?1:.6):(care?1:.5)):p==='civ'?(up?1:-1):p==='ind'?(up?-.4:.4):(up?-.8:.8)}
@@ -5729,6 +5764,7 @@ function polStance(p,b){const mega=MEGA.includes(p),up=b.to>b.from;if(POL_SCALE[
   case 'shipT':return (p==='rk'||p==='ds')?(up?-1:1):p==='ec'?(up?-.2:.2):p==='civ'?(up?.4:-.3):(up?-.6:.6);
   case 'tariff':return p==='ec'?(up?.6:-.6):(p==='rk'||p==='ds')?(up?-.8:.8):p==='ind'?(up?.5:-.5):p==='civ'?(up?.2:-.2):0;
   case 'trust':return mega?(b.to?-1:1):p==='civ'?(b.to?1:-1):p==='ind'?(b.to?.7:-.7):(b.to?(bigCo()?-1:.3):(bigCo()?1:-.3));
+  case 'sqn':return {ec:.6,rk:.8,ds:.6,civ:-.2,ind:.1,co:0}[p]||0;
   case 'fleet':{const F=POL_FLEET[p]||{};return clamp((F[b.to]||0)-(F[b.from]||0)*.5,-1,1)}}return 0}
 // how strongly someone leans towards yes; above zero, they vote yes
 function polScore(id,b){const P=PP(),p=polP(id),my=P.stance[b.id],dir=my==='y'?1:my==='n'?-1:0,W=P.whip[b.id]||{};
@@ -5737,7 +5773,7 @@ function polScore(id,b){const P=PP(),p=polP(id),my=P.stance[b.id],dir=my==='y'?1
   // their own mind, then every party they are tied to pulls them its way; a pledge pulls hard, a loose tie a little
   let s=own*.7-(p.stub/100)*.25+.05;const give=1-p.stub/250;
   for(const f of POL_PARTIES){const t=polTie(p,f);if(t<=0)continue;const st=f==='co'?dir:(W[f]&&dir?dir:polStance(f,b));if(st)s+=st*(t>=POL_PLEDGE?.55+Math.min(60,p.bond[f])/100:t/150)*give}
-  const nb=(P.nb[b.id]||{})[id];if(nb)s+=nb.d*1.8;if(dir){s+=dir*((P.lob[b.id]||{})[id]||0);if((P.bribe[b.id]||{})[id]===1)s+=dir*2.5}return s}
+  const nb=(P.nb[b.id]||{})[id];if(nb)s+=nb.d*1.8;if(dir){s+=dir*((P.lob[b.id]||{})[id]||0);if((P.bribe[b.id]||{})[id]===1)s+=dir*2.5}return s+warMood(b)}
 const polLean=s=>s>.2?['Yes','#7dffb0']:s<-.2?['No','#ff9a80']:['Undecided','#ffd27a'];
 function polTally(b){const P=PP();let yes=0;const roll={};P.seats.forEach(id=>{let v;if(id==='me')v=P.myVote&&P.myVote.b===b.id?P.myVote.v:'a';else v=polScore(id,b)>0?'y':'n';roll[id]=v;if(v==='y')yes++});
   const ev=P.emp==='me'?(P.myVote&&P.myVote.b===b.id?P.myVote.v:'a'):polScore(P.emp,b)>0?'y':'n';return {yes,roll,ev}}
@@ -5764,7 +5800,7 @@ function polDaily(d){const P=PP(),L=P.laws,C=CO();
 let res=0,corp=0;
   if(L.res>0){res=Math.min(Math.max(0,prof.credits),L.res);prof.credits-=res}
   if(C){const hg=new Set(prof.berths.filter(b=>b.hg).map(b=>b.hg)).size,n={prop:[C.depots,C.offices].reduce((a,B)=>a+Object.values(B||{}).reduce((q,v)=>q+(Array.isArray(v)?v.length:1),0),0)+Object.keys(C.bld||{}).length+hg,mine:sitesOf().filter(q=>siteDone(q)&&q.kind!=='farm').length,ship:C.ships.length,prod:(C.facts||[]).length,farm:sitesOf().filter(q=>siteDone(q)&&q.kind==='farm').reduce((a,q)=>a+(q.units||0),0)};
-    for(const s in n)corp+=Math.round(POL_TAXBASE[s]*n[s]*(L.corp[s]+(L.trust&&bigCo()?5:0))/100);if(corp>0){C.cash-=corp;coLog('Hegemony corporate tax',-corp)}}
+    for(const s in n)corp+=Math.round(POL_TAXBASE[s]*n[s]*(L.corp[s]+milLevy()+(L.trust&&bigCo()?5:0))/100);if(corp>0){C.cash-=corp;coLog('Hegemony corporate tax',-corp)}}
   P.tax={d,res,corp,ship:P.shipAcc||0};P.shipAcc=0;for(const p in P.boost)if(P.boost[p].until<d)delete P.boost[p];
   for(const k of ['stance','lob','bribe','whip','nb'])for(const id in P[k])if(+id<P.bid-6)delete P[k][id];
   const reach=P.seats.concat([P.emp],P.next?P.next.c:[]).filter((x,i,a)=>x!=null&&x!=='me'&&a.indexOf(x)===i).map(polP);
@@ -5787,7 +5823,7 @@ function polStats(p){return p.me?'':`${polVotesWith(p)}<br>honesty ${p.hon}${pol
 function polLawsTable(){const L=PP().laws;return '<table class="mk"><tr><th style="text-align:left">Law</th><th>In force</th></tr>'+
   Object.keys(POL_SECT).map(s=>`<tr><td style="text-align:left">Corporate tax · ${POL_SECT[s]}</td><td>${L.corp[s]}%</td></tr>`).join('')+
   Object.keys(POL_SECT).filter(s=>L.tariff[s]).map(s=>`<tr><td style="text-align:left">Tariff · ${POL_SECT[s]} goods</td><td>${L.tariff[s]}%</td></tr>`).join('')+
-  `<tr><td style="text-align:left">Resident tax</td><td>${L.res} cr a day</td></tr><tr><td style="text-align:left">Sales tax (added to what you buy)</td><td>${L.sales}%</td></tr><tr><td style="text-align:left">Shipping tax (taken from freight pay)</td><td>${L.shipT}%</td></tr><tr><td style="text-align:left">Anti-Trust Act</td><td>${L.trust?'<b style="color:#7dffb0">In force</b>':'Not law'}</td></tr><tr><td style="text-align:left">Fleet orders</td><td><b>${WAR_GOALS[L.fleet][0]}</b></td></tr></table>`}
+  `<tr><td style="text-align:left">Resident tax</td><td>${L.res} cr a day</td></tr><tr><td style="text-align:left">Sales tax (added to what you buy)</td><td>${L.sales}%</td></tr><tr><td style="text-align:left">Shipping tax (taken from freight pay)</td><td>${L.shipT}%</td></tr><tr><td style="text-align:left">Anti-Trust Act</td><td>${L.trust?'<b style="color:#7dffb0">In force</b>':'Not law'}</td></tr><tr><td style="text-align:left">Fleet budget${milLevy()?' (adds '+milLevy()+'% to corporate tax)':''}</td><td>${L.mil} million cr a day</td></tr><tr><td style="text-align:left">Extra fleet squadrons</td><td>${L.sqn} of 3</td></tr><tr><td style="text-align:left">Fleet orders</td><td><b>${WAR_GOALS[L.fleet][0]}</b></td></tr></table>`}
 function polSeatsTable(btn){const P=PP(),b=P.bill;const row=(lab,id)=>{if(id==null)return `<tr><td style="text-align:left"><small>${lab}</small><i>Vacant</i></td><td style="text-align:left" colspan="3"><i>An Eclipse election is called</i></td></tr>`;const p=polP(id),ln=b&&!p.me?polLean(polScore(id,b)):null;
     return `<tr><td style="text-align:left"><small>${lab}</small><b>${p.n}</b><br>${polChip(p.p)} · ${p.me?'that’s you':P.since[id]!=null?Math.max(0,today()-P.since[id])+' days in office':'in office'}</td><td style="text-align:left;font-size:12px;white-space:normal">${polStats(p)}</td><td>${ln?`<b style="color:${ln[1]}">${ln[0]}</b>`:''}</td><td>${btn&&!p.me?sbtn('Profile','plView','p:'+id):''}</td></tr>`};
   const hd='<table class="mk"><tr><th style="text-align:left">Office and holder</th><th style="text-align:left">Character</th><th>'+(b?'Lean':'')+'</th><th></th></tr>';
@@ -5806,7 +5842,7 @@ function polBody(){const P=PP(),t=P.tax;return '<div class="facTop"><p>The Senat
 const facTabs=()=>`<div class="devTabs"><button class="sb${facTab==='f'?' alt':''}" data-ptab="f">Factions</button> <button class="sb${facTab==='s'?' alt':''}" data-ptab="s">The Senate</button> <button class="sb${facTab==='x'?' alt':''}" data-ptab="x">Regal Exchange</button> <button class="sb${facTab==='k'?' alt':''}" data-ptab="k">Kull war</button></div>`;
 // the panels in the Capitol and at senators' houses
 function polPanel(){const P=PP(),v=polView,cr=prof.credits;
-  if(v==='floor')return ['Senate chamber',P.bill?'Today’s bill is voted on at 15:00':'No bill before the Senate today','<h4>TODAY’S BILL</h4>'+polBillCard(true)+(P.bill&&P.stance[P.bill.id]?'<p class="note" style="text-align:left">Open a senator’s profile to lobby them (free, once a bill) or offer a bribe. Party envoys in the lobby can whip a whole party.</p>':P.bill?'<p class="note" style="text-align:left">Pick a side to lobby or bribe senators.</p>':'')+polPropBody()+'<h4>THE SENATE</h4>'+polSeatsTable(true)];
+  if(v==='floor')return ['Senate chamber',P.bill?'Today’s bill is voted on at 15:00':'No bill before the Senate today','<h4>TODAY’S BILL</h4>'+polBillCard(true)+(P.bill&&P.stance[P.bill.id]?'<p class="note" style="text-align:left">Open a senator’s profile to lobby them (free, once a bill) or offer a bribe. Envoys in the lobby can bring in Tel Civic’s votes, or votes a company president owes you.</p>':P.bill?'<p class="note" style="text-align:left">Pick a side to lobby or bribe senators.</p>':'')+polPropBody()+'<h4>THE SENATE</h4>'+polSeatsTable(true)];
   if(v==='booth'){const N=P.next,open=polPollsOpen(),vt=P.voted&&N&&P.voted.d===N.d;return ['Ballot booths',open?'Polls are open until 10:00':'Voting is in person, on election mornings until 10:00',
     polElectionCard(false)+(N&&open&&!vt&&CAP.in?'<h4>CAST YOUR VOTE</h4><div class="grid">'+N.c.map(id=>`<div class="it"><h3>${polP(id).n}</h3><p>${polChip(polP(id).p)}</p>`+sbtn('Vote','plVote',id,false,true)+'</div>').join('')+'</div>':vt?'<p class="note" style="text-align:left">You have voted in this election. Results are posted at 10:00.</p>':'')]}
   if(v==='board')return ['Election board','Results, the laws in force and the news from Regal','<h4>LAWS IN FORCE</h4>'+polLawsTable()+'<h4>RECENT VOTES</h4>'+(P.votes.length?'<table class="mk">'+P.votes.slice(0,8).map(x=>`<tr><td style="text-align:left">${dateStr(x.d)}</td><td style="text-align:left;white-space:normal">${x.title}</td><td style="color:${x.pass?'#7dffb0':'#ff9a80'}">${x.pass?'Passed':x.veto?'Vetoed':'Failed'} ${x.yes}–${12-x.yes}</td></tr>`).join('')+'</table>':'<p class="note">None yet.</p>')+
@@ -5817,9 +5853,9 @@ function polPanel(){const P=PP(),v=polView,cr=prof.credits;
     if(!P.party){const ok=worthOf()>=1e6;return ['Party registry','Any company may register as a political party','<div class="it" style="text-align:left"><h3>Register '+C.name+' as a party</h3><p>It takes real power to sway voters: a net worth of at least 1,000,000 cr (yours is '+fmtC(Math.round(worthOf()))+'). Registration costs '+fmtC(POL_PARTY_FEE)+' cr. Your party fields candidates in elections, and politicians can be signed to it.</p>'+sbtn('Register the party · '+fmtC(POL_PARTY_FEE)+' cr','plParty','',!ok||cr<POL_PARTY_FEE,true)+'</div>']}
     const ch=p=>clamp((polTie(p,'co')-polTie(p,p.p))/80+(p.p==='ind'?.3:.1),.03,.95),free=P.pols.filter(p=>p.alive&&p.p!=='co'&&polOffice(p.id)==null).sort((a,b)=>ch(b)-ch(a)).slice(0,12);
     return ['Party registry',C.name+' is a registered party · strength '+Math.round(polStr('co')*100),'<h4>SIGN A POLITICIAN</h4><p class="note" style="text-align:left">The closer your ties and the weaker theirs to their own party, the likelier they are to run under your name. Running under your name still doesn’t make them vote with you; ties do. The fee is paid either way.</p><table class="mk">'+free.map(p=>{const c=Math.round(20000*(1+p.fame/40));return `<tr><td style="text-align:left"><b>${p.n}</b> · ${polChip(p.p)} · chance ${Math.round(ch(p)*100)}%<br><span style="font-size:12px">${polStats(p)}</span></td><td>${sbtn('Offer · '+fmtC(c)+' cr','plSign',p.id,cr<c)}</td></tr>`}).join('')+'</table>']}
-  if(v==='envoy'){const b=P.bill,my=b&&P.stance[b.id];return ['Faction envoys','Deals with the parties: money for goodwill, or for votes','<div class="grid">'+['civ','ec','rk','ds'].map(f=>{const F=FACTIONS[f],x=repOf(f),bo=P.boost[f]&&P.boost[f].until>=today(),ws=b&&my?(Math.sign(polStance(f,b))===(my==='y'?1:-1)?6000:x>=20?45000:0):0,done=b&&(P.whip[b.id]||{})[f];
-    return `<div class="it" style="text-align:left"><h3 style="color:${F.col}">${F.name}</h3><p>They see you as <b style="color:${repCol(x)}">${repWord(x)}</b>. Running under their name: ${polSeatsOf(f)}. Pledged to vote with them: ${polPledgeCount(f)} of 13.</p>`+sbtn(bo?'Campaigns backed until '+dateStr(P.boost[f].until):'Back their campaigns · 30,000 cr','plBack',f,bo||cr<30000)+
-      (b?(my?(done?'<p>Their senators vote your way today.</p>':ws?sbtn('Have their pledged senators vote your way · '+fmtC(ws)+' cr','plWhip',f,cr<ws):'<p class="note" style="text-align:left">They won’t vote against their own line for you. Earn their respect first.</p>'):'<p class="note" style="text-align:left">Pick a side on today’s bill to ask for their votes.</p>'):'')+'</div>'}).join('')+'</div>']}
+  if(v==='envoy'){const b=P.bill,my=b&&P.stance[b.id];return ['Faction envoys','Tel Civic deals here. The corporations’ presidents deal in person; their envoys carry out what you agreed','<div class="grid">'+['civ','ec','rk','ds'].map(f=>{const F=FACTIONS[f],x=repOf(f),bo=P.boost[f]&&P.boost[f].until>=today(),ws=b&&my?(Math.sign(polStance(f,b))===(my==='y'?1:-1)?6000:x>=20?45000:0):0,done=b&&(P.whip[b.id]||{})[f];
+    return `<div class="it" style="text-align:left"><h3 style="color:${F.col}">${F.name}</h3><p>They see you as <b style="color:${repCol(x)}">${repWord(x)}</b>. Running under their name: ${polSeatsOf(f)}. Pledged to vote with them: ${polPledgeCount(f)} of 13.</p>`+(MEGA.includes(f)?hxEnvoy(f)+'</div>':sbtn(bo?'Campaigns backed until '+dateStr(P.boost[f].until):'Back their campaigns · 30,000 cr','plBack',f,bo||cr<30000)+
+      (b?(my?(done?'<p>Their senators vote your way today.</p>':ws?sbtn('Have their pledged senators vote your way · '+fmtC(ws)+' cr','plWhip',f,cr<ws):'<p class="note" style="text-align:left">They won’t vote against their own line for you. Earn their respect first.</p>'):'<p class="note" style="text-align:left">Pick a side on today’s bill to ask for their votes.</p>'):'')+'</div>')}).join('')+'</div>']}
   if(v==='emp'){const id=P.emp;if(id==null)return ['Chambers of the Emperor Elect','The chair is empty until the Eclipse','<p class="note">Nobody receives you.</p>'];return polProfile(id,'Chambers of the Emperor Elect')}
   if(v.startsWith('p:'))return polProfile(v.slice(2)==='me'?'me':+v.slice(2));
   return ['The Senate','',polBody()]}
@@ -5851,8 +5887,9 @@ function polAct(a,id){const P=PP(),b=P.bill,cr=prof.credits,pid=x=>x==='me'?'me'
     case 'plRun':if(id==='1'){if(cr<POL_RUN_FEE||repOf('heg')<-60||polOffice('me')!=null)return false;prof.credits-=POL_RUN_FEE;P.run=true;if(P.next&&!P.next.ecl&&!P.next.c.includes('me'))P.next.c.push('me');toast('You are a candidate for '+(P.next?polSeatName(P.next.seat):'the next seat'),3)}else{P.run=false;if(P.next)P.next.c=P.next.c.filter(x=>x!=='me')}return true;
     case 'plParty':if(!CO()||P.party||worthOf()<1e6||cr<POL_PARTY_FEE)return false;prof.credits-=POL_PARTY_FEE;P.party=true;for(const f of MEGA)repAdd(f,-3,'Registered a rival party');polNews(CO().name+' registers as a political party.',true);return true;
     case 'plSign':{const p=polP(+id),c=Math.round(20000*(1+p.fame/40));if(!P.party||cr<c||polOffice(p.id)!=null)return false;prof.credits-=c;if(Math.random()<clamp((polTie(p,'co')-polTie(p,p.p))/80+(p.p==='ind'?.3:.1),.03,.95)){const was=p.p;p.p='co';polBondAdd(p,'co',10);P.ep++;if(was!=='ind')repAdd(was,-4,'Poached one of their politicians');const w=polBallotAdd(p.id);polNews(p.n+' leaves '+polParty(was).short+' for '+CO().name+' and will stand in '+w+'.',true)}else toast(p.n+' keeps your money and stays put',3);return true}
-    case 'plBack':{if(cr<30000)return false;prof.credits-=30000;P.boost[id]={a:.12,until:today()+10};repAdd(id,4,'Backed their campaigns');for(const f of (id==='civ'?MEGA:['civ']))repAdd(f,-1,'Backed a rival’s campaigns',true);toast(FACTIONS[id].short+' will remember this',2);return true}
-    case 'plWhip':{if(!b||!P.stance[b.id])return false;const my=P.stance[b.id],x=repOf(id),ws=Math.sign(polStance(id,b))===(my==='y'?1:-1)?6000:x>=20?45000:0;if(!ws||cr<ws)return false;prof.credits-=ws;(P.whip[b.id]||(P.whip[b.id]={}))[id]=1;repAdd(id,ws>6000?-2:1,'Bought their votes',true);toast(FACTIONS[id].short+' will whip its senators your way',3);return true}
+    case 'plFavor':return hxCallIn(id);
+    case 'plBack':{if(MEGA.includes(id)||cr<30000)return false;prof.credits-=30000;P.boost[id]={a:.12,until:today()+10};repAdd(id,4,'Backed their campaigns');for(const f of (id==='civ'?MEGA:['civ']))repAdd(f,-1,'Backed a rival’s campaigns',true);toast(FACTIONS[id].short+' will remember this',2);return true}
+    case 'plWhip':{if(MEGA.includes(id)||!b||!P.stance[b.id])return false;const my=P.stance[b.id],x=repOf(id),ws=Math.sign(polStance(id,b))===(my==='y'?1:-1)?6000:x>=20?45000:0;if(!ws||cr<ws)return false;prof.credits-=ws;(P.whip[b.id]||(P.whip[b.id]={}))[id]=1;repAdd(id,ws>6000?-2:1,'Bought their votes',true);toast(FACTIONS[id].short+' will whip its senators your way',3);return true}
     case 'plResp':if(P.resp===today())return false;P.resp=today();repAdd('heg',1,'Paid respects to the Emperor Elect');if(P.emp!=null)polBondAdd(polP(P.emp),'co',1);return true;
     case 'plFriend':{const i=pid(id),p=polP(i),c=polFriendCost(p);if(p.me||!p.alive||cr<c||(P.fr[i]!=null&&today()-P.fr[i]<3))return false;P.fr[i]=today();
       if(p.con.co>p.pro.co+30){p.con.co=Math.max(0,p.con.co-3);toast(p.n+' sends their regrets. They don’t care for you, but they noticed the invitation.',3);return true}
@@ -5888,6 +5925,8 @@ function mineBuild(W){const n=W.name;if(!MINE_AT.includes(n))return;const sig=si
       const dr=new THREE.Mesh(mergeG([[cyl,0xb8c0cc,M4(0,3,0,0,0,0,.2,7.4,.2)],[box,DARK,M4(0,5.8,0,0,0,0,1.1,.9,1.1)]].concat([0,1,2,3,4,5,6].map(k=>[box,0x9aa4b2,M4(0,.2+k*.55,0,0,k*.9,.25,1.1,.08,.24)]))),mat);q.add(dr);anim.push({o:dr,k:i})}
     if(s.kind==='farm')for(let i=0;i<Math.min(6,U);i++){const [x,z,a]=slot(i,20);put(x,z,[[cyl,WHITE,M4(0,.4,0,0,0,0,5.4,.8,5.4)],[box,0x4a7a3a,M4(0,.82,0,0,0,0,7,.05,7)]],[[dome,0x9fe8b0,M4(0,.8,0,0,0,0,5,3.4,5)]],5.6,-a)}
     if(s.kind==='camp')for(let i=0;i<Math.min(6,U);i++){const [x,z,a]=slot(i,17),L=[[box,0x6a4a2c,M4(0,1.6,0,0,0,0,4.4,3.2,3.4)],[box,DARK,M4(0,3.4,0,0,0,0,4.8,.3,3.8)]];for(let k=0;k<6;k++)L.push([cyl,WOOD,M4(4.6,.5+Math.floor(k/3)*.9,-1.2+(k%3)*1.2,Math.PI/2,0,0,.45,4.6,.45)]);put(x,z,L,[[box,0xffe0a0,M4(0,1.8,1.72,0,0,0,1.4,.6,.06)]],4.2,-a)}
+    if(s.kind==='water')for(let i=0;i<Math.min(6,U);i++){const [x,z,a]=slot(i,17);put(x,z,[[cyl,WHITE,M4(0,2.2,0,0,0,0,2.4,4.4,2.4)],[cyl,0x3a7ab8,M4(0,3.2,0,0,0,0,2.45,.6,2.45)],[dome,STEEL,M4(0,4.4,0,0,0,0,2.4,1,2.4)],[cyl,STEEL,M4(3.4,.9,0,0,0,Math.PI/2,.3,3,.3)],[box,DARK,M4(4.6,1.1,0,0,0,0,1.6,2.2,1.8)]],[[box,0x7fe8ff,M4(4.6,1.5,.92,0,0,0,1,.4,.05)]],4.4,-a)}
+    if(s.kind==='resin')for(let i=0;i<Math.min(6,U);i++){const [x,z,a]=slot(i,17),L=[[box,0x4a6a4a,M4(0,1.5,0,0,0,0,4,3,3)],[box,DARK,M4(0,3.2,0,0,0,0,4.4,.3,3.4)]],G=[];for(let k=0;k<3;k++){L.push([cyl,STEEL,M4(3.4,1.4,-1.4+k*1.4,0,0,0,.5,2.8,.5)]);G.push([cyl,0xffb84a,M4(3.4,1.4,-1.4+k*1.4,0,0,0,.53,1,.53)])}put(x,z,L,G,4,-a)}
     if(s.kind==='mill'||s.kind==='smelt'){const [col,lit]=s.kind==='mill'?[0x8a6a44,0xffc070]:[0x5a4a48,0xff7030];for(let i=0;i<Math.min(4,U);i++){const [x,z,a]=slot(i,19);
       put(x,z,[[box,col,M4(0,2.4,0,0,0,0,7,4.8,5)],[box,DARK,M4(0,5,0,0,0,0,7.4,.4,5.4)],[cyl,STEEL,M4(2.4,7,1.4,0,0,0,.6,5,.6)]],[[box,lit,M4(0,2.2,2.53,0,0,0,4.4,.7,.06)],[ico,lit,M4(2.4,9.7,1.4,0,0,0,.3)]],5,-a)}}
     for(let i=0;i<Math.min(4,s.silo||0);i++){const a=3.6+i*.5,d=12+(i%2)*4;put(p[0]+Math.cos(a)*d,p[1]+Math.sin(a)*d,[[cyl,WHITE,M4(0,4,0,0,0,0,2.2,7,2.2)],[cone,STEEL,M4(0,8.3,0,0,0,0,2.3,1.6,2.3)],[cyl,ORG,M4(0,5.8,0,0,0,0,2.25,.7,2.25)],[box,DARK,M4(2.2,3.6,0,0,0,0,.16,7,.7)]],[[ico,0xff5040,M4(0,9.3,0,0,0,0,.18)]],2.5)}}
@@ -5911,9 +5950,9 @@ function scanTick(dt){if(!SCAN.on)return;if(!SURF.on||(state!=='walk'&&state!=='
   const W=SURF.w,n=W.name,on=state==='walk',x=on?pil.pos.x:ship.position.x,z=on?pil.pos.z:ship.position.z;
   if(!on&&SURF.alt>SCAN_ALT){SCAN.fit=null;scanBox.innerHTML=`<b style="color:#ffb060">SURVEY SCANNER</b><br>Too high to read the ground · come below ${SCAN_ALT} (now ${Math.round(SURF.alt)})`;return}
   const F=SCAN.fit=siteFit(n,x,z),t=F.t,yes=k=>`<span style="color:#7dffb0">✔ ${SK[k].n}</span>`,no=k=>`<span style="color:#8a94a8">✘ ${SK[k].n} · ${F.why[k]}</span>`;
-  scanBox.innerHTML=`<b style="color:#ffb060">SURVEY SCANNER · ${n.toUpperCase()}</b><br>`+Object.keys(F.g).map(g=>gradeCell(g,F.g[g])).join(' · ')+
+  scanBox.innerHTML=`<b style="color:#ffb060">SURVEY SCANNER · ${n.toUpperCase()}</b><br>`+(Object.keys(F.g).filter(g=>F.g[g]).map(g=>gradeCell(g,F.g[g])).join(' · ')||'Nothing useful in the ground here')+
     `<br><span style="opacity:.75">Ground ${t.wet?'under water':t.pad<2.5?'level':t.pad<5?'fairly level':'uneven'} · ${t.hills>90?'mountains':t.hills>40?'rocky hills':'gentle country'} close by${t.trees>.5?' · forest':t.trees>.25?' · scattered trees':''}</span><br>`+
-    SK_IDS.map(k=>F.ok.includes(k)?yes(k):no(k)).join('<br>')+'<br>'+(F.ok.length?`<b>${on?'E or T':'T'}</b> to mark this spot`:'<span style="opacity:.7">Keep looking</span>')}
+    ((W,ys)=>!ys.length&&new Set(W.map(k=>F.why[k])).size===1?'<span style="color:#8a94a8">✘ No site fits here · '+F.why[W[0]]+'</span>':W.map(k=>F.ok.includes(k)?yes(k):no(k)).join('<br>'))(SK_IDS.filter(k=>k!=='skim'),F.ok)+'<br>'+(F.ok.length?`<b>${on?'E or T':'T'}</b> to mark this spot`:'<span style="opacity:.7">Keep looking</span>')}
 // ---- Expectation at street level and the Skyport are one place: the tower's foot opens into the skyport, and its street lifts bring you down.
 // East of the tower nine blocks are cleared for the shipyards: Amor Shipyards' slipways, plots for company shipworks lines, and two sales lots.
 const YARD=new Set();for(let i=2;i<=4;i++)for(let j=-13;j<=-11;j++)YARD.add(i+','+j);for(const k of ['0,-11','1,-11','1,-12','1,-13','-1,-11'])YARD.add(k); // the plaza between the tower and the yards
@@ -6240,7 +6279,7 @@ const rtAt=(ty,site)=>pxAt(ROOMTYPES[ty],site);
 function pmRun(site){const E=prof.eco,fs=ECO_SITES.filter(f=>f.at===site);if(!E||!E.run||!fs.length)return 1;return fs.reduce((a,f)=>a+(E.run[f.n]===undefined?1:E.run[f.n]),0)/fs.length}
 function pmDaily(){const M=prof.pm||(prof.pm={day:today(),s:{}});let n=Math.min(60,today()-M.day);if(n<=0)return;M.day=today();
   while(n-->0)for(const h of HUBS){const P=pmS(h.id),run=pmRun(h.id);P.ema=.85*P.ema+.15*P.tr;P.tr=0;
-    const target=1+.3*(run-1)+.3*Math.tanh(P.ema/40000)-.15*Math.min(1,kullFear(h.id))-(lostHub(h.id)?.4:0);let jolt=0;
+    const target=1+.3*(run-1)+.3*Math.tanh(P.ema/40000)+boomK()*1.3-.15*Math.min(1,kullFear(h.id))-(lostHub(h.id)?.4:0);let jolt=0;
     if(Math.random()<.03){jolt=(Math.random()<.5?-1:1)*(.06+Math.random()*.08);if(n===0)toast('Property news · values at '+h.name+(jolt>0?' jump on a big new contract':' slide on a trade scare'),4)}
     P.v=clamp(P.v+.06*(target-P.v)+(Math.random()-.5)*.03+jolt,.55,1.9);P.h.push(Math.round(P.v*1000)/1000);if(P.h.length>30)P.h.shift()}}
 function pmTrend(site){const P=prof.pm&&prof.pm.s[site];if(!P||P.h.length<2)return 0;return P.v/P.h[0]-1}
@@ -6273,11 +6312,11 @@ function polAskBox(){const P=PP(),N=P.next,cr=prof.credits,on=new Set((N?N.c:[])
   return '<h4>PUT A CANDIDATE ON THE BALLOT</h4><p class="note" style="text-align:left">Pay a politician to stand in '+(N?'the election for '+polSeatName(N.seat)+' on '+dateStr(N.d):'the next election')+'. They decide whether to run: the closer their ties to you, the likelier, and members of your own party almost always do. They run under their own party’s name. The money is theirs either way.</p><table class="mk">'+
     L.map(p=>{const c=polAskCost(p);return `<tr><td style="text-align:left"><b>${p.n}</b> · ${polChip(p.p)} · fame ${p.fame} · chance ${Math.round(polAskChance(p)*100)}%</td><td>${sbtn('Ask them to run · '+fmtC(c)+' cr','plAsk',p.id,cr<c)}</td></tr>`}).join('')+'</table>'}
 // ---- bills you bring ----
-const POL_LIM={corp:[0,40],tariff:[0,30],res:[0,20],sales:[0,15],shipT:[0,15]};
+const POL_LIM={corp:[0,40],tariff:[0,30],res:[0,20],sales:[0,15],shipT:[0,15],mil:[1,10]};
 let polDK='fleet',polDS='prop';
 function polTitle(k,s,to,from){const up=to>from,S=s?POL_SECT[s].toLowerCase():'';
   return k==='corp'?(up?'Raise':'Cut')+' corporate tax on '+S+' to '+to+'%':k==='res'?(up?'Raise':'Cut')+' the resident tax to '+to+' cr a day':k==='sales'?(up?'Raise':'Cut')+' sales tax to '+to+'%':k==='shipT'?(up?'Raise':'Cut')+' shipping tax to '+to+'%':
-    k==='tariff'?(up?'Raise':'Lower')+' tariffs on '+S+' goods to '+to+'%':k==='trust'?(to?'The Anti-Trust Act: break up the megacorporations':'Repeal the Anti-Trust Act'):'Fleet order: '+WAR_GOALS[to][0]}
+    k==='tariff'?(up?'Raise':'Lower')+' tariffs on '+S+' goods to '+to+'%':k==='mil'?(up?'Raise':'Cut')+' the fleet’s budget to '+to+' million cr a day':k==='sqn'?'Fleet expansion: build squadron '+to+' of 3':k==='trust'?(to?'The Anti-Trust Act: break up the megacorporations':'Repeal the Anti-Trust Act'):'Fleet order: '+WAR_GOALS[to][0]}
 function polSponsors(){const P=PP();return P.seats.concat([P.emp]).filter(id=>id!=null&&id!=='me'&&polPledged(polP(id),'co'))}
 const polSpCost=p=>Math.round(8000*(1+p.fame/40));
 function polCanBringToday(){const P=PP(),d=today();return !P.bill&&polFull()&&calOf(d).wd!==0&&prof.clock%1440<15*60}
@@ -6286,7 +6325,7 @@ function polPropBody(){const P=PP(),L=P.laws,me=polOffice('me')!=null,sp=polSpon
   if(P.queue)return h+'<div class="it" style="text-align:left"><p>Your bill “'+P.queue.title+'” is waiting for the floor. It comes up at 09:00 on the next day with no other bill before the Senate'+(polFull()?'':' and a full Senate')+'.</p>'+sbtn('Withdraw it','plPropX','')+'</div>';
   if(!me&&!sp.length)return h+'<p class="note" style="text-align:left">Only members bring bills. Win a seat yourself, or earn a senator’s pledge (campaigning, dinners, bribes) and pay them to sponsor your bill.</p>';
   h+='<p class="note" style="text-align:left">'+(me?'You hold office, so you can bring a bill yourself.':'You hold no office: a senator pledged to you must sponsor it, for a fee.')+' One bill is debated a day, voted at 15:00. If the floor is free today it comes up at once; otherwise it waits for the next free day. Taxes and tariffs need 7 of 12 (9 to beat the Emperor Elect’s veto); fleet orders need 9 and the Emperor Elect.</p>';
-  const K=[['fleet','Fleet orders'],['corp','Corporate tax'],['tariff','Tariffs'],['res','Resident tax'],['sales','Sales tax'],['shipT','Shipping tax'],['trust','Anti-Trust Act']];
+  const K=[['fleet','Fleet orders'],['mil','Fleet budget'],['sqn','Fleet expansion'],['corp','Corporate tax'],['tariff','Tariffs'],['res','Resident tax'],['sales','Sales tax'],['shipT','Shipping tax'],['trust','Anti-Trust Act']];
   h+='<div class="devRow">'+K.map(([k,l])=>sbtn(l,'plDK',k,false,polDK===k)).join('')+'</div>';
   if(polDK==='corp'||polDK==='tariff')h+='<div class="devRow">'+Object.keys(POL_SECT).map(s=>sbtn(POL_SECT[s]+' · '+(polDK==='corp'?L.corp[s]:L.tariff[s])+'%','plDS',s,false,polDS===s)).join('')+'</div>';
   const spSel=me?'':'<div class="devRow" style="align-items:center"><span class="note" style="margin:0">Sponsor</span>'+sp.map(id=>{const p=polP(id);return sbtn(p.n+' · '+fmtC(polSpCost(p))+' cr','plSp',id,cr<polSpCost(p),P.sp===id)}).join('')+'</div>';
@@ -6294,8 +6333,9 @@ function polPropBody(){const P=PP(),L=P.laws,me=polOffice('me')!=null,sp=polSpon
   let v='';
   if(polDK==='fleet')v=Object.keys(WAR_GOALS).filter(k=>k!==L.fleet).map(k=>sbtn('Propose: '+WAR_GOALS[k][0],'plProp','fleet||'+k,false,true)+' <span class="note">'+WAR_GOALS[k][1]+'</span>').join('<br>')+'<p class="note" style="text-align:left">In force now: '+WAR_GOALS[L.fleet][0]+'.</p>';
   else if(polDK==='trust')v=sbtn(L.trust?'Propose: repeal the Anti-Trust Act':'Propose: the Anti-Trust Act','plProp','trust||'+(L.trust?0:1),false,true);
-  else{const [lo,hi]=POL_LIM[polDK],now=polDK==='corp'||polDK==='tariff'?L[polDK][polDS]:L[polDK],unit=polDK==='res'?' cr a day':'%';
-    v=`<div class="devRow" style="align-items:center"><span class="note" style="margin:0">Now ${now}${unit} · new rate (${lo}–${hi})</span><input id="plVal" inputmode="numeric" maxlength="3" value="${now}" style="width:70px;padding:6px 8px;background:rgba(10,16,30,.8);border:1px solid #3a4a6a;color:#eaf2ff;font:inherit;font-size:13px;border-radius:8px">`+sbtn('Propose it','plProp',polDK+'|'+(polDK==='corp'||polDK==='tariff'?polDS:'')+'|in',false,true)+'</div>'}
+  else if(polDK==='sqn')v=L.sqn>=3?'<p class="note" style="text-align:left">All three extra squadrons are approved.</p>':sbtn('Propose: build squadron '+(L.sqn+1)+' of 3','plProp','sqn||'+(L.sqn+1),false,true)+'<p class="note" style="text-align:left">Each squadron adds strength 230 to the Expeditionary Force, for good. It takes one to two weeks to build, faster with a bigger budget.</p>';
+  else{const [lo,hi]=POL_LIM[polDK],now=polDK==='corp'||polDK==='tariff'?L[polDK][polDS]:L[polDK],unit=polDK==='res'?' cr a day':polDK==='mil'?' million cr a day':'%';
+    v=`<div class="devRow" style="align-items:center"><span class="note" style="margin:0">Now ${now}${unit} · new rate (${lo}–${hi})</span><input id="plVal" inputmode="numeric" maxlength="3" value="${now}" style="width:70px;padding:6px 8px;background:rgba(10,16,30,.8);border:1px solid #3a4a6a;color:#eaf2ff;font:inherit;font-size:13px;border-radius:8px">`+sbtn('Propose it','plProp',polDK+'|'+(polDK==='corp'||polDK==='tariff'?polDS:'')+'|in',false,true)+'</div>'+(polDK==='mil'?'<p class="note" style="text-align:left">A bigger budget makes the Expeditionary Force larger and quicker to rebuild, and the fleet buys more arms. Each million above 4 adds half a percent to corporate tax.</p>':'')}
   return h+spSel+v}
 function polBring(b,d){const P=PP();b.id=P.bid++;b.d=d;P.bill=b;P.ep++;P.stance[b.id]='y';
   polNews((b.sp==='me'?'You bring':polP(b.sp).n+' brings')+' a bill before the Senate'+(b.sp==='me'?'':' for '+polWho('co'))+': “'+b.title+'”. The vote is at 15:00.',true)}
@@ -6306,7 +6346,7 @@ function polPropAct(a,id){const P=PP(),L=P.laws,cr=prof.credits;
     case 'plSp':P.sp=+id;return true;
     case 'plPropX':if(!P.queue)return false;P.queue=null;toast('Bill withdrawn',2);return true;
     case 'plProp':{if(P.queue)return false;let [k,s,v]=id.split('|');s=s||null;let to;
-      if(k==='fleet'){if(!WAR_GOALS[v])return false;to=v}else if(k==='trust')to=v==='1';
+      if(k==='fleet'){if(!WAR_GOALS[v])return false;to=v}else if(k==='trust')to=v==='1';else if(k==='sqn'){to=L.sqn+1;if(to>3)return false}
       else{const n=Math.round(+((($('plVal')||{}).value||'').replace(/[^0-9.]/g,'')));const [lo,hi]=POL_LIM[k]||[0,0];if(!(n>=lo&&n<=hi)){toast('Pick a rate from '+lo+' to '+hi,2.5);return false}to=n}
       const from=k==='corp'||k==='tariff'?L[k][s]:L[k];if(to===from){toast('That is already the law',2);return false}
       const me=polOffice('me')!=null;let spId='me';
@@ -6329,13 +6369,13 @@ function MK(){const M=prof.mkt||(prof.mkt={day:today(),tp:0,c:{}});for(const f o
 const trustP=()=>prof&&prof.mkt?prof.mkt.tp||0:0;
 // one corporation's books for a day
 function mktBook(f){const P=PP(),L=P.laws,E=prof.eco,tp=trustP(),out={rev:0,tax:0,sec:{},why:[]};
-  const fleet=1+.06*((POL_FLEET[f]||{})[L.fleet]||0);
+  const fleet=(1+.06*((POL_FLEET[f]||{})[L.fleet]||0))*(1+boomK()*.6);
   for(const s in MKT_SHARE[f]){let base=MKT_MS[s]*MKT_SHARE[f][s],act=1;
     const sites=ECO_SITES.filter(x=>x.fac===f&&siteSect(x)===s);if(sites.length&&E&&E.run)act=.6+.4*sites.reduce((a,x)=>a+(E.run[x.n]===undefined?1:E.run[x.n]),0)/sites.length;
     if(s==='ship')act*=1-kullHit(f);if(s==='prop')act=HUBS.reduce((a,h)=>a+pv(h.id),0)/HUBS.length;
     const tar=(L.tariff[s]||0)/100,tarF=f==='ec'&&(s==='prod'||s==='mine')?1+tar*.5:1-tar*.3;
     const mine=mySecShare(s),r=base*act*(1-mine)*tarF*fleet*(1-.4*tp);
-    const tax=r*(1-MKT_OPEX)*L.corp[s]/100*1.5;
+    const tax=r*(1-MKT_OPEX)*(L.corp[s]+milLevy())/100*1.5;
     out.sec[s]={r,share:MKT_SHARE[f][s]*(1-mine)*(1-.4*tp),act,mine};out.rev+=r;out.tax+=tax}
   out.opex=out.rev*MKT_OPEX+(tp>0&&tp<1?out.rev*.03:0);out.profit=out.rev-out.opex-out.tax;out.fleet=fleet;out.spin=tp>0?out.rev/(1-.4*tp)*.4*tp:0;return out}
 function mktDaily(){const M=MK();let n=Math.min(60,today()-M.day);if(n<=0)return;M.day=today();const C=CO();
@@ -6382,7 +6422,7 @@ function officeLockNote(){if(!bigCo()||canManage())return '';const offs=PROP_AT.
 /* ---------- Vael, continued: freighter tables, the radar, interiors, the streets of Ilthaen, traffic ---------- */
 Object.assign(FTANK,{reliquary:1000});Object.assign(FBURN,{reliquary:9});Object.assign(FSERVE,{reliquary:80});
 Object.assign(QBAYS,{ilthaen:2,constance:1,mercy:1,maelis:1,orivane:2,verity:1,tollan:2,wren:1});Object.assign(QBUSY,{ilthaen:.8,constance:.5,mercy:.5,maelis:.4,orivane:.7,verity:.5,tollan:.9,wren:.5});
-SYS_LOD.push([sys6,VH.ilthaen.g,VH.constance.g],[sys7,VH.mercy.g,VH.maelis.g],[sys8,VH.orivane.g,VH.verity.g],[sys9,VH.tollan.g,VH.wren.g]);
+SYS_LOD[0].push(VH.fort.g);SYS_LOD.push([sys6,VH.ilthaen.g,VH.constance.g],[sys7,VH.mercy.g,VH.maelis.g],[sys8,VH.orivane.g,VH.verity.g],[sys9,VH.tollan.g,VH.wren.g]);
 SYS_SUB.push('Vael · Aelune and Ilthaen, city of the Vaelith','Vael · Mercy Station · Maelis Reach','Vael · Lethiel and Orivane, second city of the Vaelith','Vael · Tollan Freeport · the colony on Wren');
 const VAEL_CITY_NAMES=['Aurenne','Caelis','Ithrien','Lumae','Naeris','Oriane','Saelith','Thaelon','Vaenya','Ylisse','Seren','Iolanthe'];
 const VAEL_CITY_LINES=['You came the whole Long Lane? In that? We are impressed, truly.','Ilthaen was old when Telluria was a rumor.','The Tellurians at Constance dig. We grow. Both are kinds of patience.','Silk from Amor sells very well here. Do not tell them we said so.','The Skyharbor sings at dusk. You will hear it if you stay.','Our ships are made, not built. There is a difference, though it is hard to explain.'];
@@ -6751,7 +6791,7 @@ function offKull(e){if(e.rid&&e.kull==='mother'){const r=KU().raids.find(x=>x.id
 const RAID_LEN=360; // game minutes a raid lasts if nobody flies out to it
 function KU(){if(prof.kul)return prof.kul;const h=Math.floor(prof.clock/60);return prof.kul={h,th:10,thD:10,ship:h+30+Math.floor(Math.random()*24),post:h+110+Math.floor(Math.random()*60),raids:[],log:[],id:1,down:{},cut:{},fear:{},hit:{},kills:0,won:0,lost:0}}
 const kullDown=n=>{if(!prof.kul)return false;if(prof.kul.down[n]>prof.clock)return true;if(!prof.kul.cap)return false;const f=ECO_SITES.find(x=>x.n===n);return !!f&&!f.raw&&lostHub(f.at)},kullCut=s=>!!prof.kul&&(prof.kul.cut[s]>prof.clock||lostHub(s)),kullFear=s=>prof.kul&&prof.kul.fear[siteSys(s)]||0,kullHit=f=>Math.min(.35,prof.kul&&prof.kul.hit[f]||0);
-const kullPay=()=>1+.35*(prof.kul?prof.kul.thD:0)/100; // danger money on corporate charters
+const kullPay=()=>1+.35*(prof.kul?prof.kul.thD:0)/100+boomK(); // danger money on corporate charters
 const siteHurt=s=>s.hurt>prof.clock;
 const THREAT=[[20,'Scattered raids','#7dffb0'],[45,'Growing','#ffd27a'],[70,'Severe','#ff9a5a'],[101,'Overrunning the lanes','#ff5a5a']],threatOf=t=>THREAT.find(x=>t<x[0]);
 function kullLog(t,big){const K=KU();K.log.unshift({t:prof.clock,s:t});if(K.log.length>30)K.log.length=30;if(big)toast(t,5)}
@@ -6770,10 +6810,10 @@ function raidForce(K,post){const t=K.th,early=K.won+K.lost<2,L={rasp:3+Math.floo
 function startRaid(kind,forced){const K=KU(),C=CO();if(K.raids.filter(r=>!r.sg).length>=3)return null;const used=new Set(K.raids.map(r=>r.sl)),sl=[0,1,2].find(i=>!used.has(i)),r={id:K.id++,sl,k:kind,t0:prof.clock,t1:Math.ceil((prof.clock+RAID_LEN)/60)*60},pick=a=>a[Math.floor(Math.random()*a.length)],vael=Math.random()<.08;
   if(kind==='lane'){const mine=C?C.ships.filter(s=>{const L=legOf(s);return L&&legState(s)==='transit'&&!L.raid&&L.arrive-prof.clock>45&&!milScare(null,s.id)}):[],hot=mine.filter(s=>[legOf(s).from,legOf(s).to].includes('p:Strive')),s=forced?fShip(forced):hot.length&&Math.random()<(hxPact()?.35:.7)?pick(hot):mine.length&&Math.random()<Math.min(.5,.1+.05*mine.length)*(hxPact()?.5:1)?pick(mine):null;
     if(s){const L=legOf(s);fleetPos(s,_k0);r.sid=s.id;r.p=_k0.toArray().map(Math.round);r.fac='co';L.raid=r.id;L.p0=r.p.slice();L.start=r.t1;L.arrive+=r.t1-prof.clock}
-    else{const hp=HUBS.filter(x=>(vael?x.sys>=5:x.sys<5)&&!lostHub(x.id)&&!sgAt(x.id)),hs=hp.filter(x=>!milScare(x.id)),h=pick(hs.length?hs:hp);r.at=h.id;r.off=milGuarded(h.id)?raidOff(h.id,1200,1900):raidOff(h.id,3600,5200);r.fac=Math.random()<.45?'rk':Math.random()<.6?'ds':'ec'}}
-  else{const own=sitePlanets().filter(n=>sitesOf(n).some(siteDone)&&!K.raids.some(x=>x.own===n)&&!milScare('p:'+n)),n=forced||(own.includes('Strive')&&Math.random()<.5?'Strive':own.length&&Math.random()<Math.min(.5,.15*own.length)?pick(own):null);
+    else{const hp=HUBS.filter(x=>(vael?x.sys>=5:x.sys<5)&&!lostHub(x.id)&&!sgAt(x.id)&&!warClr(x.sys)),hs=hp.filter(x=>!milScare(x.id)),h=pick(hs.length?hs:hp);if(!h)return null;r.at=h.id;r.off=milGuarded(h.id)?raidOff(h.id,1200,1900):raidOff(h.id,3600,5200);r.fac=Math.random()<.45?'rk':Math.random()<.6?'ds':'ec'}}
+  else{const own=sitePlanets().filter(n=>sitesOf(n).some(siteDone)&&!K.raids.some(x=>x.own===n)&&!milScare('p:'+n)&&!warClr(siteSys('p:'+n))),n=forced||(own.includes('Strive')&&Math.random()<.5?'Strive':own.length&&Math.random()<Math.min(.5,.15*own.length)?pick(own):null);
     if(n){r.own=n;r.at='p:'+n;r.fac='co'}
-    else{const L=ECO_SITES.filter(f=>f.raw&&f.fac!=='vae'&&(siteSys(f.at)>=5)===vael&&!kullDown(f.n)&&!K.raids.some(x=>x.post===f.n));if(!L.length)return null;const f=pick(L),b=bodies.find(b=>b.planet&&f.n.includes(b.name));r.post=f.n;r.fac=f.fac;r.at=b?'p:'+b.name:f.at}
+    else{const L=ECO_SITES.filter(f=>f.raw&&f.fac!=='vae'&&(siteSys(f.at)>=5)===vael&&!kullDown(f.n)&&!warClr(siteSys(f.at))&&!K.raids.some(x=>x.post===f.n));if(!L.length)return null;const f=pick(L),b=bodies.find(b=>b.planet&&f.n.includes(b.name));r.post=f.n;r.fac=f.fac;r.at=b?'p:'+b.name:f.at}
     r.off=r.at.startsWith('p:')?raidOff(r.at,300,700):milGuarded(r.at)?raidOff(r.at,1200,1900):raidOff(r.at,3600,5000)}
   r.left=raidForce(K,kind==='post');r.n=raidSize(r);K.raids.push(r);const mineHit=r.fac==='co',m=r.left.mother?' A Gravemother leads them.':'';
   kullLog('The Kull attack '+raidWhat(r)+' '+raidWhere(r)+'.'+m,true);if(mineHit||r.left.mother){banner(mineHit?'Kull raid on '+raidWhat(r):'Gravemother sighted',raidWhere(r)+' · about '+hmDur(RAID_LEN)+' to reach them');tone(220,110,1.1,'sawtooth',.06)}
@@ -6814,7 +6854,7 @@ function settleKull(){if(!prof)return;const K=KU(),now=Math.floor(prof.clock/60)
 const RT=[0,1,2,3,4,5,6].map(i=>({name:'Kull raid '+(i+1),pos:new V3(0,1e9,0),R:60,raid:true,id:0}));
 for(const b of RT){targets.push(b);const d=document.createElement('div');d.innerHTML='<b></b><span></span>';d.style.color='#ff7a9a';lblBox.appendChild(d);labels.push({b,d,s:d.lastChild})}
 let kEng=0,kullT=0,charT=-8,birthT=0,chase=0,chaseT=0,divT=0,kullNear=0;
-function raidSync(){for(let i=0;i<RT.length;i++){const r=KU().raids.find(x=>x.sl===i),b=RT[i];if(!r){b.id=0;b.pos.set(0,1e9,0);if(targets[target]===b)target=-1;continue}if(b.id!==r.id||b.k!==r.k){b.id=r.id;b.k=r.k;b.name=r.sg?(r.k==='siege'?'Siege of ':'Kull holding ')+siteName(r.at):'Kull raid · '+raidWhat(r).replace(/^(your freighter|a) /,'');labels.find(L=>L.b===b).d.firstChild.textContent=b.name}raidPos(r,b.pos)}}
+function raidSync(){for(let i=0;i<RT.length;i++){const r=KU().raids.find(x=>x.sl===i),b=RT[i];if(!r){b.id=0;b.pos.set(0,1e9,0);if(targets[target]===b)target=-1;continue}if(b.id!==r.id||b.k!==r.k){b.id=r.id;b.k=r.k;b.name=r.sg?(r.k==='push'?'Fleet battle at ':r.k==='siege'?'Siege of ':'Kull holding ')+siteName(r.at):'Kull raid · '+raidWhat(r).replace(/^(your freighter|a) /,'');labels.find(L=>L.b===b).d.firstChild.textContent=b.name}raidPos(r,b.pos)}}
 // what they are attacking, when it is not one of your own freighters
 const preyG=new THREE.Group();scene.add(preyG);preyG.visible=false;let preyShips=null,preyPost=null;
 function preyShow(r){if(!preyShips){preyShips=new THREE.Group();[['carrack',0,0,0],['drover',90,20,60],['drover',-80,-25,90]].forEach(([t,x,y,z])=>{const m=freighterModel(t);m.position.set(x,y,z);preyShips.add(m)});
@@ -6861,14 +6901,14 @@ function updateKullShips(dt){const vs=vel.length();kAcc.lerp(_k0.subVectors(vel,
     const w=big?.7:e.kull==='gorger'?2.4:sp>200?9:5.5;for(const q of e.fins)q.f.rotation.z=q.s*(.12+.38*Math.sin(worldTime*w+e.ph+q.ph));for(const q of e.arms){q.m.rotation.x=(q.bx||0)+(q.k||.3)*Math.sin(worldTime*w*.7+q.ph);q.m.rotation.y=(q.by||0)+(q.k||.3)*Math.cos(worldTime*w*.6+q.ph)}
     if(e.flash>0){e.flash=Math.max(0,e.flash-dt);if(!big)e.g.scale.setScalar((e.kull==='rasp'?1.9:1.05)*(1+e.flash*1.2))}}}
 // ---------- Char: the swarm smells you ----------
-function charTick(dt){const inChar=ship.position.distanceTo(S5)<9500&&!warp;
+function charTick(dt){const inChar=!warClear()&&ship.position.distanceTo(S5)<9500&&!warp;
   if(inChar){const was=charT;charT+=dt;if(was<0&&charT>=0){banner('Swarm space','The Kull have your scent · boost clear of them to break the warp jam');tone(160,70,1.6,'sawtooth',.08)}
     if(charT>0){chase=Math.min(4,1+Math.floor(charT/15));let n=0,g=0,m=0;for(const e of enemies)if(e.on&&e.chr){if(e.kull==='rasp')n++;else if(e.kull==='gorger')g++;else m++}
       if((birthT-=dt)<=0){birthT=1.5;if(n<Math.min(14,4+charT/9)){spawnKull('rasp',_k0.copy(rdir()).multiplyScalar(rr(1300,2100)).add(ship.position),{chr:1,hit:true});n++}if(charT>25&&g<Math.min(3,charT/40))spawnKull('gorger',_k0.copy(rdir()).multiplyScalar(rr(1500,2200)).add(ship.position),{chr:1,hit:true})}
       // two Gravemothers keep watch over Strive
       if(m<2){const b=bodies.find(x=>x.name==='Strive');if(b&&b.pos.distanceTo(ship.position)<7500){const s=enemies.some(e=>e.on&&e.chr&&e.kull==='mother'&&e.side>0)?-1:1,h=new V3(s*1500,500,s*900).add(b.pos);if(h.distanceTo(ship.position)>1200&&charT>(charTick.dead||0))spawnKull('mother',h,{chr:1,home:h,side:s})}}}}
   else if(!warp){charT=Math.max(-8,Math.min(charT,0)-dt*4);if(chase&&ship.position.distanceTo(S5)>20000){if((chaseT+=dt)>5){chaseT=0;const n=chase;chase=0;if(Math.random()<.65){for(let i=0;i<n;i++)spawnKull('rasp',_k0.copy(fwd).multiplyScalar(-1500).addScaledVector(rdir(),400).add(ship.position),{hit:true});banner('They followed you',n+' Rasp'+(n>1?'s':'')+' came through behind you');tone(160,70,1,'sawtooth',.07)}}}}}
-function kullTick(dt){if((kullT-=dt)<=0){kullT=.5;raidSync()}
+function kullTick(dt){if((kullT-=dt)<=0){kullT=.5;raidSync();charGone()}
   if(!kEng){for(const b of RT)if(b.id&&b.pos.distanceTo(ship.position)<6500){const r=raidBy(b.id);if(r){engageRaid(r);break}}}
   else{const r=raidBy(kEng);if(!r||raidPos(r,_k0).distanceTo(ship.position)>10500){for(const e of kullOn())if(e.rid===kEng)offKull(e);kEng=0;preyG.visible=false}else if(r.t1<prof.clock+30){const add=prof.clock+30-r.t1;r.t1+=add;const s=r.sid&&CO()&&fShip(r.sid),L=s&&legOf(s);if(L&&L.raid===r.id){L.start+=add;L.arrive+=add}}}
   if(!kEng&&preyG.visible)preyG.visible=false;
@@ -6895,8 +6935,8 @@ const FLT_SAY='1 flagship, 3 carriers, 4 battleships, 8 cruisers, 14 destroyers,
 const _fm=new THREE.Matrix4(),_fq=new THREE.Quaternion(),_fs=new V3(),_f0=new V3(),_f1=new V3(),_f2=new V3(),_fz=new THREE.Matrix4().makeScale(0,0,0);
 // engine glows and lamps, one draw per size
 function fltPts(D,n,size,col){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3).fill(1e7),3));const p=new THREE.Points(g,new THREE.PointsMaterial({map:softTex,size,color:col,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));p.frustumCulled=false;D.g.add(p);return p}
-const DIVS=[{name:'First Division · GTF',sys:0,on:'Regal',where:'Regal',off:[-700,-1750,800]},{name:'Second Division · GTF',sys:2,on:'Expectation',where:'Expectation',off:[-1900,900,1500]}];
-for(const D of DIVS){const g=D.g=new THREE.Group();D.pos=g.position;D.R=1200;D.div=true;D.body=bodies.find(b=>b.name===D.on);D.ships=[];g.rotation.y=.5;
+const DIVS=[{name:'First Division · GTF',sys:0,on:'Regal',where:'Regal',off:[-700,-1750,800]},{name:'Second Division · GTF',sys:2,on:'Expectation',where:'Expectation',off:[-1900,900,1500]},{name:'Expeditionary Force · GTF',sys:0,on:'Fort Halden',where:'Fort Halden',off:[-2600,500,-900],ef:1}];
+for(const D of DIVS){const g=D.g=new THREE.Group();D.pos=g.position;D.R=1200;D.div=true;D.body=D.ef?VH.fort.body:bodies.find(b=>b.name===D.on);D.ships=[];g.rotation.y=.5;
   for(const k in FLT)FLT[k].at.forEach(([x,y,z],i)=>{const m=new THREE.Object3D();m.position.set(x,y,z);m.rotation.y=((x*7+z*3)%11)*.006;m.userData={k,i,name:FLT[k].n,hw:0,hh:0,hl:0};g.add(m);D.ships.push(m)});
   // the order they are lost in: the screen first, the flagship last
   D.ships.map((m,i)=>[m,{destroyer:0,cruiser:12,platform:14,battle:20,carrier:24,flag:99}[m.userData.k]+(i*7%11)]).sort((a,b)=>b[1]-a[1]).forEach(([m],r)=>m.userData.rank=r);
@@ -6931,7 +6971,7 @@ function divSquads(D,hp){const P=D.fe.geometry.attributes.position,on=Math.ceil(
     for(let k=0;k<SQN_N;k++){const i=s*SQN_N+k;if(s>=on){D.fi.setMatrixAt(i,_fz);P.setXYZ(i,1e7,0,0);continue}const r=Math.floor((k+1)/2),x=(k%2?1:-1)*r*24+Math.sin(worldTime*.7+i*2)*3,y=Math.sin(worldTime*.9+i)*3-r*3,z=r*19;_f2.set(x,y,z).applyQuaternion(_fq).add(_f0);
       D.fi.setMatrixAt(i,_fm.compose(_f2,_fq,_fs.setScalar(17)));_f2.addScaledVector(_f1.set(0,0,1).applyQuaternion(_fq),8);P.setXYZ(i,_f2.x,_f2.y,_f2.z)}}
   D.fi.instanceMatrix.needsUpdate=true;P.needsUpdate=true}
-function divWorld(){for(const D of DIVS){D.pos.fromArray(D.off).add(D.body.pos);const d2=camera.position.distanceToSquared(D.pos);D.g.visible=d2<2.5e8;if(!D.g.visible)continue;
+function divWorld(){for(const D of DIVS){if(D.ef)efPlace(D);else D.pos.fromArray(D.off).add(D.body.pos);const d2=camera.position.distanceToSquared(D.pos);D.g.visible=d2<2.5e8;if(!D.g.visible)continue;
     if(!D.built){if(window.ART_WAR)divBuild(D,ART_WAR);else{if(!D.ask){D.ask=1;artReady('warships.js','ART_WAR')}continue}}const hp=divHp(DIVS.indexOf(D));divShow(D,hp);const near=d2<6e7;D.fi.visible=D.fe.visible=near;if(near)divSquads(D,hp)}}
 function divHit(){for(const D of DIVS){if(!D.built||ship.position.distanceToSquared(D.pos)>1900*1900)continue;D.g.updateMatrixWorld();for(const m of D.ships){if(!m.visible)continue;const u=m.userData;m.worldToLocal(_k0.copy(ship.position));const x=Math.abs(_k0.x),y=Math.abs(_k0.y),z=Math.abs(_k0.z);if(x<u.hw&&y<u.hh&&z<u.hl||FLT[u.k].deck&&x<u.hw+FLT[u.k].len*.1&&y<FLT[u.k].len*.035&&z<FLT[u.k].len*.29){crash('Crashed into '+u.name);return true}}}return false}
 // every ship in reach fires: the nearest hulls to the enemy, not one lucky gun
@@ -6946,12 +6986,12 @@ function kullMap(g,scr,txt,lab,gal,foc){if(!MV.war)return;raidSync();
   for(const b of RT)if(b.id){const r=raidBy(b.id),q=scr(mapP(b.pos));if(!q||!r)continue;const sy=raidSysOf(r);if(!gal&&sy>=0&&sy!==foc)continue;const k=8+2*Math.sin(performance.now()/180);g.strokeStyle='#ff5a9a';g.lineWidth=2;g.beginPath();g.arc(q[0],q[1],k,0,TAU);g.moveTo(q[0]-4,q[1]-4);g.lineTo(q[0]+4,q[1]+4);g.moveTo(q[0]+4,q[1]-4);g.lineTo(q[0]-4,q[1]+4);g.stroke();
     // far out, a system's own line counts its raids; name only sieges, attacks on you and raids in deep space
     if(!gal||sy<0||r.sg||r.fac==='co')lab(b.name,q[0],q[1],'#ff8ab0',gal?80:92,{r:16});mapHits.push({x:q[0],y:q[1],r:gal?8:12,b,label:b.name})}}
-const kullInfo=()=>{const L=kullOn().filter(e=>e.pos.distanceTo(ship.position)<4000),n=L.length,r=kEng&&raidBy(kEng);return 'KULL · '+n+' close'+(r?(r.sg?r.k==='siege'?' · siege: ':' · holding the station: ':' · raid: ')+raidUnits(r)+' left'+(r.sg&&sgDef(r)>0?' · defenders '+sgPc(sgDef(r),sgDef0(r))+'%':''):'')+(kullNear?' · warp jammed: boost 1.5k clear of them':'')+(WEAPONS[prof.weapon]&&!HELM?'':' · you are unarmed: run')};
+const kullInfo=()=>{const L=kullOn().filter(e=>e.pos.distanceTo(ship.position)<4000),n=L.length,r=kEng&&raidBy(kEng);return 'KULL · '+n+' close'+(r?(r.sg?r.k==='push'?' · fleet battle: ':r.k==='siege'?' · siege: ':' · holding the station: ':' · raid: ')+raidUnits(r)+' left'+(r.sg&&sgDef(r)>0?' · defenders '+sgPc(sgDef(r),sgDef0(r))+'%':''):'')+(kullNear?' · warp jammed: boost 1.5k clear of them':'')+(WEAPONS[prof.weapon]&&!HELM?'':' · you are unarmed: run')};
 function kullBodyHtml(){settleKull();const K=KU(),T=threatOf(K.th),left=t=>'until '+whenStr(t),down=Object.keys(K.down).filter(kullDown),cut=Object.keys(K.cut).filter(s=>kullCut(s)&&!lostHub(s)),hurtS=sitesOf().filter(siteHurt);
   let h='<h4>THE KULL WAR</h4><div class="msStats"><div><small>KULL THREAT</small><b style="color:'+T[2]+'">'+T[1]+'</b>'+mBar(K.th,100,T[2])+'<small>Grows while raids succeed; falls when they are broken</small></div><div><small>RAIDS BROKEN OR FOUGHT OFF</small><b>'+K.won+'</b><small>since the war reached the lanes</small></div><div><small>RAIDS LOST</small><b>'+K.lost+'</b><small>'+fmtC(K.kills)+' Kull killed by you</small></div></div>';
   const RL=K.raids.filter(r=>!r.sg);h+=sgCards();h+='<h4>RAIDS UNDER WAY · '+RL.length+'</h4>'+(RL.length?'<div class="grid">'+RL.map(r=>{const b=RT[r.sl],on=targets[target]===b;return `<div class="it${r.fac==='co'?' own':''}"><h3>${raidWhat(r).replace(/^./,c=>c.toUpperCase())}</h3><p>${raidWhere(r).replace(/^./,c=>c.toUpperCase())}<br><b style="color:#ff8ab0">${raidUnits(r)}</b><br>${raidWhen(r)}</p><button class="sb${on?'':' alt'}" data-kul="${r.id}">${on?'✓ Your target · clear':'Set as target'}</button></div>`}).join('')+'</div><p class="note" style="text-align:left">Set a raid as your target, launch, point at the marker and warp (J). You drop out beside the raid. Break it and the Hegemony pays; every ship you kill counts even if you leave. To send warships, use the Military tab of the Coms Hub.</p>':'<p class="note" style="text-align:left">None right now. They strike shipping every two or three days and an outpost or mine about once a week, more often as the threat grows.</p>');
   if(down.length||cut.length||hurtS.length){h+='<h4>WHAT THE KULL HAVE SHUT DOWN</h4><table class="mk"><tr><th>Where</th><th>Effect</th><th>Until</th></tr>'+hurtS.map(s=>`<tr><td><b>${siteLabel(s)}</b></td><td>Your site is damaged and makes nothing</td><td>${whenStr(s.hurt)}</td></tr>`).join('')+cut.map(s=>`<tr><td>${siteName(s)}</td><td style="white-space:normal">Haulers stay away: imports run short and prices climb, while local goods pile up</td><td>${whenStr(K.cut[s])}</td></tr>`).join('')+down.map(n=>{const f=ECO_SITES.find(x=>x.n===n);return `<tr><td>${n}</td><td style="white-space:normal">No ${f?Object.keys(f.make).map(g=>GOODS[g].name.toLowerCase()).join(', '):'goods'} from here</td><td>${whenStr(K.down[n])}</td></tr>`}).join('')+'</table>'}
-  h+=sgTable();h+='<h4>GRAND TELLURIAN FLEET</h4><div class="grid">'+DIVS.map((D,i)=>`<div class="it"><h3>${D.name}</h3><p>${divHp(i)>.99?FLT_SAY.replace(/^./,c=>c.toUpperCase()):divHp(i)>0?'At '+Math.round(divHp(i)*100)+'% strength, rebuilding':'Beaten. Being rebuilt, about 4% a day'}<br>Holding over ${D.where} · ${SYS_NAMES[D.sys]}. Its guns cover the space around it, but it does not escort shipping.</p><button class="sb" data-kul="d${i}">${targets[target]===D?'✓ Your target · clear':'Set as target'}</button></div>`).join('')+'</div>';
+  h+=sgTable();h+='<h4>GRAND TELLURIAN FLEET</h4><div class="grid">'+DIVS.slice(0,2).map((D,i)=>`<div class="it"><h3>${D.name}</h3><p>${divHp(i)>.99?FLT_SAY.replace(/^./,c=>c.toUpperCase()):divHp(i)>0?'At '+Math.round(divHp(i)*100)+'% strength, rebuilding':'Beaten. Being rebuilt, about 4% a day'}<br>Holding over ${D.where} · ${SYS_NAMES[D.sys]}. Its guns cover the space around it, but it does not escort shipping.</p><button class="sb" data-kul="d${i}">${targets[target]===D?'✓ Your target · clear':'Set as target'}</button></div>`).join('')+'</div>';
   h+='<h4>WAR LOG</h4>'+(K.log.length?'<table class="mk">'+K.log.slice(0,15).map(e=>`<tr><td style="white-space:nowrap">${dateStr(Math.floor(e.t/1440))} ${hmOf(e.t)}</td><td style="white-space:normal;text-align:left">${e.s}</td></tr>`).join('')+'</table>':'<p class="note" style="text-align:left">The lanes are quiet so far. Char is swarm space: anything that flies there is hunted, and some of them follow you home.</p>');return h}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kul]');if(!b)return;const id=b.dataset.kul,T=id[0]==='d'?DIVS[+id[1]]:RT.find(x=>x.id===+id);if(!T)return;raidSync();const i=targets.indexOf(T);target=target===i?-1:i;toast(target<0?'Target cleared':'Target set: '+T.name,2.5);if($('facV').contains(b))$('facV').innerHTML=facBody();else renderPanel()});
 
@@ -7001,7 +7041,7 @@ function milScare(at,sid){const M=CO()&&CO().mil;if(!M)return false;let d=0;for(
 const milGuarded=at=>{const M=CO()&&CO().mil;return !!M&&M.ships.some(w=>WAR[w.t].still&&w.o.k==='guard'&&w.o.at===at&&!milGoing(w))};
 // one hour of a battle you are not at: both sides wear each other down
 function milFight(r){const F=milAt(r),g=raidSquads(r),G=g?squadPow(g)*.6:0,f=F.reduce((a,x)=>a+x.pw,0)+G,S=raidSize(r);if(f<=0||S<=0)return;const M=MIL(),R=Math.random;
-  if(!r.seen){r.seen=1;kullLog((F.length?F.map(x=>x.w.n).slice(0,3).join(', ')+(F.length>3?' and '+(F.length-3)+' more':''):'Your soldiers')+(F.length===1?' engages':' engage')+(r.k==='occ'?' the Kull holding ':' the Kull attacking ')+raidWhat(r)+'.',true)}
+  if(!r.seen){r.seen=1;kullLog((F.length?F.map(x=>x.w.n).slice(0,3).join(', ')+(F.length>3?' and '+(F.length-3)+' more':''):'Your soldiers')+(F.length===1?' engages':' engage')+(r.k==='occ'||r.k==='push'?' the Kull holding ':' the Kull attacking ')+raidWhat(r)+'.',true)}
   let k=(r.dmg||0)+f*(.13+.16*R())*(r.sg?.3:1);r.mf=(r.mf||0)+Math.min(S,k-(r.dmg||0));const L=r.left;
   while(L.rasp&&k>=1&&(R()<.7||!L.gorger)){L.rasp--;k--}while(L.gorger&&k>=4){L.gorger--;k-=4}while(L.rasp&&k>=1){L.rasp--;k--}
   if(L.mother&&k>0&&!L.rasp&&!L.gorger){r.mhp=(r.mhp||KT.mother.hp)-k*130;k=0;if(r.mhp<=0){L.mother--;r.mhp=0}}r.dmg=k;
@@ -7016,7 +7056,7 @@ function milHour(t){const C=CO(),M=C&&C.mil;if(!M)return;
     else if(o.k==='guard'&&isP(o.at)&&!sitesOf(pOf(o.at)).length)milHome(w);
     else if((o.k==='dock'||o.k==='repair')&&w.hp<1){const d=Math.min(1-w.hp,repRate(w));w.hp+=d;if(!T.hire)C.cash-=Math.round(d*T.price*.1);if(w.hp>=.995){w.hp=1;if(o.k==='repair'){const b=w.was;w.was=null;kullLog(w.n+' is repaired'+(b?' and returns to its orders':'')+'.');if(b&&b.k!=='dock'&&!(b.k==='escort'&&!fShip(b.s)))milOrder(w,b,true);else w.o={k:'dock'}}}}}
   M.sq=M.sq.filter(q=>!(q.at[0]==='s'&&!fShip(q.at.slice(2))));
-  for(const r of KU().raids.slice())if(kEng!==r.id&&!(r.k==='siege'&&t<r.ar))milFight(r);
+  for(const r of KU().raids.slice())if(kEng!==r.id&&!(r.ar&&t<r.ar))milFight(r);
   if(M.cl>0&&t%1440===0)M.cl=Math.max(0,M.cl*.96-.002)}
 // pay when your forces win without you, or alongside you
 function milBounty(r){const C=CO();if(!C||!(r.mf>0))return '';const part=Math.min(1,r.mf/r.n),rw=Math.round((1200+r.n*130)*part/100)*100;if(rw<=0)return '';C.cash+=rw;coLog('Hegemony bounty · your forces broke a Kull raid',rw);if(FACTIONS[r.fac])repAdd(r.fac,2,'Your warships saved them from the Kull');repTrickle('heg',1,3,'Your warships fight the Kull');return rw}
@@ -7260,12 +7300,43 @@ function hqShip(b){const k=exSkill('ship'),L=deptShips('ship').slice(0,deptCap('
 // money made when a department's freighter sells its cargo: its agents take a cut
 function hqSold(s,L,what,rev,gain){const fee=Math.round(rev*feeOf(L.hq));CO().cash-=fee;hqBook(L.hq,gain-fee);hqNote(L.hq,s.name+' sold '+what+' at '+siteName(L.to)+' · '+(gain-fee>=0?'profit ':'loss ')+fmtC(Math.abs(gain-fee))+' cr after fees',rev-fee)}
 // ---- supply: what every factory, site and depot should hold, and what is missing
-function hqWants(){const C=CO(),Q=HQ(),h=36+12*exSkill('sup'),W={},add=(d,g,q)=>{if(q>0){const o=W[d]||(W[d]={});o[g]=(o[g]||0)+Math.ceil(q)}};
-  for(const f of C.facts){if(!propOk(f))continue;if(f.k==='chips')for(const g in FACTS.chips.use)add(f.site,g,FACTS.chips.use[g]*FACTS.chips.per*h);
-    else if(f.line){const n=hullNeed(f.line.t),k=(f.line.go?0:1)+(f.line.rep?1:0);for(const g in n)add(f.site,g,n[g]*k)}}
-  for(const n of sitePlanets()){const {left}=planetNeeds(n),F=planetFlow(n),cap=Math.max(0,mineCap(n)*.5);let k=1,u=0;const w={};for(const g in F.want){const own=(mineRates(n)[g]||0);if(own<F.want[g])w[g]=(F.want[g]-own)*h}for(const g in w)u+=w[g];if(u>cap)k=cap/u;for(const g in left)add('p:'+n,g,left[g]);for(const g in w)add('p:'+n,g,w[g]*k)}
+// How far ahead to stock: the days you asked for, or a full load of the biggest supply freighter if that lasts longer (up to 60 days),
+// and never more than the storage there can take. SUP holds the use per hour, the hours covered and what limits them.
+let SUP={r:{},h:{},cap:{}};
+const supDays=()=>HQ().sd||14;
+function hqWants(){const C=CO(),Q=HQ(),W={},R={},least={},cap={},H={},add=(d,g,q)=>{if(q>0){const o=W[d]||(W[d]={});o[g]=(o[g]||0)+Math.ceil(q)}},use=(d,g,q)=>{if(q>0){const o=R[d]||(R[d]={});o[g]=(o[g]||0)+q}};
+  for(const f of C.facts){if(!propOk(f))continue;if(f.k==='chips')for(const g in FACTS.chips.use)use(f.site,g,FACTS.chips.use[g]*FACTS.chips.per);
+    else if(f.line){const n=hullNeed(f.line.t),k=(f.line.go?0:1)+(f.line.rep?1:0),t=hullHours(f.line.t),l=least[f.site]||(least[f.site]={});for(const g in n){l[g]=(l[g]||0)+n[g]*k;if(f.line.rep)use(f.site,g,n[g]/t)}}}
+  for(const n of sitePlanets()){const {left}=planetNeeds(n),F=planetFlow(n),M=mineRates(n);for(const g in left)add('p:'+n,g,left[g]);for(const g in F.want)use('p:'+n,g,F.want[g]-(M[g]||0))}
   for(const t of Q.tg)add(t.s,t.g,t.q);
-  return W}
+  const big=Math.max(400,...deptShips('sup').map(s=>FREIGHTERS[s.type].cap));
+  for(const d in R){let u=0;for(const g in R[d])u+=R[d][g];const w=whOf(d),all=isP(d)?mineCap(pOf(d)):depCap(d);let other=0;for(const g in w)if(!R[d][g])other+=w[g].q*sizeOf(g);
+    const room=isP(d)?all*.5:Math.max(all*.4,all*.88-other),t=Math.max(supDays()*24,Math.min(1440,big*1.25/u));H[d]=Math.min(t,room/u);cap[d]=room/u<supDays()*24;
+    for(const g in R[d])add(d,g,Math.max(R[d][g]*H[d],least[d]&&least[d][g]||0))}
+  for(const d in least)for(const g in least[d])if(!(R[d]&&R[d][g]))add(d,g,least[d][g]);
+  SUP={r:R,h:H,cap};return W}
+// hours until a place runs out of something it uses, counting what is on the way
+const supLeft=(d,g)=>{const r=SUP.r[d]&&SUP.r[d][g];return r?(stockQ(whOf(d),g)+claimed(d,g))/r:0};
+// time to hurry: under a third of what it keeps, or less than three days
+const supLate=(d,g)=>{const h=SUP.h[d];return h&&SUP.r[d][g]?supLeft(d,g)<Math.max(h*.35,Math.min(72,h*.6)):true};
+// what is already on its way there, by space
+const comingTo=d=>CO().ships.reduce((a,x)=>{const L=legOf(x);return a+(L&&L.to===d&&!L.fetch&&L.plan==='store'?stockUsed(holdOf(x)):0)+(x.claim&&x.claim.d===d?Object.keys(x.claim.o).reduce((b,g)=>b+x.claim.o[g]*sizeOf(g),0):0)},0);
+function supBody(){hqWants();const D=Object.keys(SUP.r).filter(d=>Object.keys(SUP.r[d]).length),dy=h=>h>=48?Math.floor(h/24)+' days':Math.floor(h)+' hours';
+  let B='<div class="devRow" style="align-items:center"><span class="note" style="margin:0">Keep production stocked for</span>'+[7,14,30,60].map(n=>sbtn(n+' days','cxQSet','sd|'+n,false,supDays()===n)).join('')+'</div><p class="note" style="text-align:left">Freighters wait for a full hold unless something is about to run out, and stock further ahead than this when that fills the ship.</p>';
+  if(D.length)B+='<div class="msScroll"><table class="mk"><tr><th>Where</th><th>Uses</th><th>A day</th><th>There now</th><th>On the way</th><th>Lasts</th></tr>'+D.map(d=>Object.keys(SUP.r[d]).map((g,i)=>{const r=SUP.r[d][g],q=stockQ(whOf(d),g),c=claimed(d,g),h=q/r;return `<tr><td>${i?'':'<b>'+siteName(d)+'</b>'}</td><td>${GOODS[g].name}</td><td>${fmtC(Math.ceil(r*24))}</td><td>${fmtC(Math.floor(q))}</td><td>${c?fmtC(Math.floor(c)):'—'}</td><td style="color:${h<24?'#ff8a6b':h<96?'#ffd27a':'#7dffb0'}">${h<1?'Out':dy(h)}</td></tr>`}).join('')).join('')+'</table></div>';
+  const L=D.filter(d=>SUP.cap[d]);if(L.length)B+='<p class="note" style="text-align:left;color:#ffd27a">Storage is the limit at '+L.map(d=>siteName(d)+' (room for '+dy(SUP.h[d])+')').join(', ')+'. '+(L.some(d=>!isP(d))?'A bigger depot':'')+(L.some(d=>!isP(d))&&L.some(isP)?' or ':'')+(L.some(isP)?(L.some(d=>!isP(d))?'more':'More')+' silos':'')+' would let them stock further ahead.</p>';
+  const n=deptOn('sup')?supStretch():0;if(n)B+='<p class="note" style="text-align:left;color:#ff8a6b">'+(deptShips('sup').length?'All your supply freighters are out and '+(n>1?n+' places are':'one place is')+' still running low. Give the department another freighter, or a bigger one.':'The department has no freighters, so nothing is being delivered.')+'</p>';
+  return B}
+// share a hold out so that everything a place uses lasts equally long: gives the most to load of each good. L: [{g,m}] with m the most there is
+function supEven(d,L,room){const R=SUP.r[d]||{},o={};let r=room;const U=[];for(const x of L){if(R[x.g])U.push({g:x.g,m:x.m,r:R[x.g],have:stockQ(whOf(d),x.g)+claimed(d,x.g)});else{o[x.g]=(o[x.g]||0)+x.m;r-=x.m*sizeOf(x.g)}}
+  const at=(x,T)=>Math.min(x.m,Math.max(0,x.r*T-x.have)),sum=T=>U.reduce((a,x)=>a+at(x,T),0);let lo=0,hi=20000;if(sum(hi)>r)for(let i=0;i<36;i++){const T=(lo+hi)/2;if(sum(T)>r)hi=T;else lo=T}else lo=hi;
+  for(const x of U)o[x.g]=Math.floor(at(x,lo)+1e-6);return o}
+// how badly a place waits for a good: 0 when well stocked, 1 when it has run out
+const supNeed=(d,g)=>{const h=SUP.h[d];return h&&SUP.r[d][g]?clamp(1-supLeft(d,g)/Math.max(h*.35,Math.min(72,h*.6)),0,1):0};
+// what will be used up while a ship is on its way, so the next load can leave before there is room for it
+const SUP_LEAD=10,supUse=(d,g)=>(SUP.r[d]&&SUP.r[d][g]||0)*SUP_LEAD,supRoom=d=>{let u=0;for(const g in SUP.r[d]||{})u+=Math.min(stockQ(whOf(d),g),SUP.r[d][g]*SUP_LEAD);return u};
+// every supply ship is out and something is still running down
+function supStretch(){const S=deptShips('sup').slice(0,deptCap('sup')),n=Object.keys(SUP.r).filter(d=>Object.keys(SUP.r[d]).some(g=>supLeft(d,g)<Math.min(36,SUP.h[d]*.4))).length;return n&&(!S.length||S.every(s=>legOf(s)||s.claim))?n:0}
 const claimed=(d,g)=>CO().ships.reduce((a,s)=>{const L=legOf(s);if(L&&L.to===d&&!L.fetch&&L.trade&&L.plan==='store')a+=stockQ(holdOf(s),g);if(s.claim&&s.claim.d===d)a+=s.claim.o[g]||0;return a},0);
 // where a good can be had: spare stock in our own depots first, then the exchanges
 function spareAt(h,g,W){return Math.max(0,stockQ(whOf(h),g)-(W[h]&&W[h][g]||0))}
@@ -7274,20 +7345,22 @@ function hqSupply(b){const C=CO(),W=hqWants(),short=[],jobs={};for(const n of si
   for(const d in W)for(const g in W[d]){let q=W[d][g]-stockQ(whOf(d),g)-claimed(d,g);
     if(q>0&&!isP(d)){ // bought on the spot when the local exchange stocks it
       if(GOODS[g].size){if(EQ_AT.includes(d)){const n=Math.min(Math.ceil(q),fitQ(g,whRoom(d)),Math.floor(hqCash()/GOODS[g].base));if(n>0){C.cash-=n*GOODS[g].base;hqBook('sup',-n*GOODS[g].base);stockPut(whOf(d),g,n,GOODS[g].base);q-=n}}}
-      else if(b.buy[d][g]&&b.buy[d][g]<GOODS[g].base*1.7&&hqCash()>0){const n=Math.min(buyMax(d,g,q,whRoom(d)),Math.floor(hqCash()/b.buy[d][g]*.8));if(n>0){const c=coBuy(d,g,n,whOf(d));hqBook('sup',-c);hqNote('sup','Bought '+fmtC(n)+' '+GOODS[g].name+' at '+siteName(d),-c);q-=n}}}
-    if(q>=1)short.push({d,g,q,want:W[d][g]})}
+      else if(b.buy[d][g]&&b.buy[d][g]<GOODS[g].base*(supLate(d,g)?1.7:1.25)&&hqCash()>0){const lt=supLate(d,g),n=Math.floor(Math.min(buyMax(d,g,q,whRoom(d)),hqCash()/b.buy[d][g]*(lt?.8:.25),lt?1e9:stk(d,g)*.4));if(n>0&&(lt||n>=W[d][g]*.08)){const c=coBuy(d,g,n,whOf(d));hqBook('sup',-c);hqNote('sup','Bought '+fmtC(n)+' '+GOODS[g].name+' at '+siteName(d),-c);q-=n}}}
+    if(q>=1||SUP.h[d]&&q+supUse(d,g)>=1&&supUse(d,g)>0)short.push({d,g,q:q+supUse(d,g),want:W[d][g]})}
   HQ().short=short.map(x=>[x.d,x.g,Math.ceil(x.q)]).slice(0,30);
   const k=exSkill('sup');for(const s of deptShips('sup').slice(0,deptCap('sup'))){if(!hqIdle(s)||!crewReady(s))continue;s.say='';
     if(stockUsed(holdOf(s))){ // cargo that did not fit is taken where it is wanted, or put away
       const h=holdOf(s);if(!isP(s.site)){for(const g of Object.keys(h))stockMove(h,whOf(s.site),g,Math.min(h[g].q,fitQ(g,whRoom(s.site))))}if(stockUsed(h)){const at=HUBS.find(x=>x.id!==s.site&&whRoom(x.id)>=stockUsed(h));if(at)hqLeg(s,at.id,{trade:1,plan:'store'},'sup');else clearHold(s,'sup',b);continue}}
     const cap=holdRoom(s),cash=hqCash()*.7;let best=null;
-    for(const d of new Set(short.map(x=>x.d))){const L=short.filter(x=>x.d===d&&x.q>=1);if(!L.length)continue;const room=isP(d)?whRoom(d):whRoom(d);
-      for(const X of HUBS){const x=X.id;if(x===d||!hubSafe(x)||(!isP(d)&&!hubSafe(d)))continue;let r=Math.min(cap,room),c=cash,u=0,v=0;const load=[];
-        for(const z of L){const sz=sizeOf(z.g),own=Math.min(z.q,spareAt(x,z.g,W));let n=Math.min(own,Math.floor(r/sz));if(n>0){load.push([z.g,n,0]);r-=n*sz;u+=n*sz;v+=n*GOODS[z.g].base}
-          const p=sz>1?(EQ_AT.includes(x)?GOODS[z.g].base:0):b.buy[x][z.g]||0;if(p&&p<GOODS[z.g].base*1.7){const m=Math.floor(Math.min(z.q-n,r/sz,c/(p*1.1),sz>1?1e9:stk(x,z.g)*.8));if(m>0){load.push([z.g,m,1]);r-=m*sz;c-=m*p*1.1;u+=m*sz;v+=m*GOODS[z.g].base*Math.min(1.4,GOODS[z.g].base/p)}}}
-        if(!u)continue;const Z=L.filter(z=>load.some(l=>l[0]===z.g)),aim=Z.reduce((a,z)=>a+z.want*sizeOf(z.g),0),job=Z.some(z=>jobs[d]&&jobs[d][z.g]>0),late=Z.some(z=>stockQ(whOf(d),z.g)+claimed(d,z.g)<z.want*.35);if(u<Math.min(cap*.25,aim*.4)&&!late&&!job)continue;
-        const t=(x===s.site?0:coHours(s.site,x))+coHours(x,d)+4,sc=(u/cap+Math.min(1,v/20000)+(late?.6:0)+(job?1.5:0))/t;if(!best||sc>best.sc)best={sc,x,d,load}}}
-    if(!best){s.say=short.length?'Waiting for enough of a load':'Everything is stocked';continue}
+    for(const d of new Set(short.map(x=>x.d))){const L=short.filter(x=>x.d===d&&x.q>=1).sort((a,b)=>supLeft(d,a.g)-supLeft(d,b.g));if(!L.length)continue;const room=whRoom(d)-comingTo(d)+supRoom(d);
+      for(const X of HUBS){const x=X.id;if(x===d||!hubSafe(x)||(!isP(d)&&!hubSafe(d)))continue;let r=Math.min(cap,room),c=cash,u=0,v=0;const load=[],E=supEven(d,L.map(z=>{const o=spareAt(x,z.g,W),p=sizeOf(z.g)>1?0:b.buy[x][z.g]||0;return {g:z.g,m:Math.min(z.q,o+(sizeOf(z.g)>1?1e9:p&&p<GOODS[z.g].base*(supLate(d,z.g)?1.7:1.4)?stk(x,z.g)*(supLate(d,z.g)?.8:.65):0))}}),r);
+        for(const y of L){const z=Object.assign({},y,{q:Math.min(y.q,E[y.g])}),sz=sizeOf(z.g),own=Math.min(z.q,spareAt(x,z.g,W));let n=Math.min(own,Math.floor(r/sz));if(n>0){load.push([z.g,n,0]);r-=n*sz;u+=n*sz;v+=n*GOODS[z.g].base}
+          const p=sz>1?(EQ_AT.includes(x)?GOODS[z.g].base:0):b.buy[x][z.g]||0;if(p&&p<GOODS[z.g].base*(supLate(d,z.g)?1.7:1.4)){const m=Math.floor(Math.min(z.q-n,r/sz,c/(p*1.1),sz>1?1e9:stk(x,z.g)*(supLate(d,z.g)?.8:.65)));if(m>0){load.push([z.g,m,1]);r-=m*sz;c-=m*p*1.1;u+=m*sz;v+=m*GOODS[z.g].base*Math.min(1.4,GOODS[z.g].base/p)}}}
+        if(!u)continue;const Z=L.filter(z=>load.some(l=>l[0]===z.g)),aim=Z.reduce((a,z)=>a+z.want*sizeOf(z.g),0),job=Z.some(z=>jobs[d]&&jobs[d][z.g]>0),late=Z.some(z=>supLate(d,z.g)&&load.some(l=>l[0]===z.g&&l[1]>=Math.min(z.want*.12,z.q))),lack=L.reduce((a,z)=>a+z.q*sizeOf(z.g),0);
+        // a full hold, or half of everything the place keeps; less only when something is about to run out or a building waits
+        if(!job&&u<(late?Math.min(cap*.2,aim*.15):Math.min(cap*.8,aim*.5,room*.9)))continue;
+        const t=(x===s.site?0:coHours(s.site,x))+coHours(x,d)+4,sc=(u/cap+Math.min(1,v/20000)+(late?.3+1.5*Math.max(...Z.map(z=>supNeed(d,z.g))):0)+(job?1.5:0))/t;if(!best||sc>best.sc)best={sc,x,d,load}}}
+    if(!best){s.say=short.length?'Waiting for a full load':'Everything is stocked';continue}
     const o={};for(const [g,n] of best.load)o[g]=(o[g]||0)+n;const used=()=>{for(const z of short)if(z.d===best.d&&o[z.g])z.q-=o[z.g]};
     if(best.x!==s.site){if(hqLeg(s,best.x,null,'sup')){s.claim={d:best.d,o};used();hqNote('sup',s.name+' is going to '+siteName(best.x)+' to load for '+siteName(best.d),0)}continue}
     let paid=0;const h=holdOf(s),w=whOf(s.site);for(const [g,n,buy] of best.load){if(!buy){stockMove(w,h,g,Math.min(n,stockQ(w,g),fitQ(g,holdRoom(s))));continue}
@@ -7315,15 +7388,16 @@ function hqTaken(n){const o={};let cap=0;for(const s of CO().ships){const L=legO
 function hqFeed(d,b){const Q=HQ();for(const s of deptShips(d))if(!legOf(s))s.claim=null;if(!Q.feed)return;const S=hqReadyShips(d);if(!S.length)return;
   const W=hqWants(),src=[],short=[];for(const n of sitePlanets()){if(!siteDoneAt(n))continue;const P=hqSpare(n,W),T=hqTaken(n),u=bagSize(P),f=u?Math.max(0,1-T.cap/u):0;for(const g in P){P[g].q=Math.floor((P[g].q-(T.o[g]||0))*f);if(P[g].q<1)delete P[g]}if(Object.keys(P).length)src.push({n,P})}
   if(!src.length)return;const jobs={};for(const n of sitePlanets())jobs['p:'+n]=planetNeeds(n).left;
-  for(const t in W){if(!isP(t)&&!hubSafe(t))continue;for(const g in W[t]){const have=stockQ(whOf(t),g)+claimed(t,g),q=Math.floor(W[t][g]-have);if(q>=1)short.push({t,g,q,want:W[t][g],late:have<W[t][g]*.35,job:!!(jobs[t]&&jobs[t][g]>0)})}}
+  for(const t in W){if(!isP(t)&&!hubSafe(t))continue;for(const g in W[t]){const have=stockQ(whOf(t),g)+claimed(t,g),q=Math.floor(W[t][g]-have);if(q>=1)short.push({t,g,q,want:W[t][g],late:supLate(t,g),job:!!(jobs[t]&&jobs[t][g]>0)})}}
   for(const s of S){const cap=holdRoom(s),alt=d==='exp'?expBest(s,b,W):null;let best=null;
     for(const {n,P} of src)for(const t of new Set(short.map(z=>z.t))){const p='p:'+n;if(t===p)continue;const far=REGION(siteSys(p))!==REGION(siteSys(t));let r=Math.min(cap,whRoom(t)-CO().ships.reduce((a,x)=>{const L=legOf(x);return a+(L&&L.to===t&&!L.fetch?stockUsed(holdOf(x)):0)+(x.claim&&x.claim.d===t?Object.keys(x.claim.o).reduce((b,g)=>b+x.claim.o[g]*sizeOf(g),0):0)},0)),u=0,v=0,aim=0,lack=0,late=0,job=0;const load={};
+      const E=supEven(t,short.filter(z=>z.t===t&&z.q>=1&&P[z.g]).map(z=>({g:z.g,m:Math.min(z.q,P[z.g].q)})),r);
       for(const z of short){if(z.t!==t||z.q<1||!P[z.g])continue;
         // across the long lane only for what cannot be had on the other side
         if(far&&HUBS.some(h=>REGION(h.sys)===REGION(siteSys(t))&&mkSells(h.id).includes(z.g)))continue;
-        lack+=z.q*sizeOf(z.g);const m=Math.min(z.q,P[z.g].q,fitQ(z.g,r));if(m<1)continue;load[z.g]=m;r-=m*sizeOf(z.g);u+=m*sizeOf(z.g);aim+=z.want*sizeOf(z.g);v+=m*GOODS[z.g].base*1.2;if(z.late)late=1;if(z.job)job=1}
+        lack+=z.q*sizeOf(z.g);const m=Math.min(z.q,P[z.g].q,E[z.g],fitQ(z.g,r));if(m<1)continue;load[z.g]=m;r-=m*sizeOf(z.g);u+=m*sizeOf(z.g);aim+=z.want*sizeOf(z.g);v+=m*GOODS[z.g].base*1.2;if(z.late)late=1;if(z.job)job=1}
       // a worthwhile load: half a hold, or half of what the place keeps; less will do when it is about to stop or a building waits
-      if(!u||u<(job?Math.min(cap*.12,lack):late?Math.min(cap*.25,aim*.4):Math.min(cap*.5,aim*.5)))continue;const h=(s.site===p?0:coHours(s.site,p))+coHours(p,t)+4,sc=(u/cap+late*.6+job*1.5)/h;
+      if(!u||u<(job?Math.min(cap*.12,lack):late?Math.min(cap*.25,aim*.3):Math.min(cap*.8,aim*.5)))continue;const h=(s.site===p?0:coHours(s.site,p))+coHours(p,t)+4,sc=(u/cap+(late?.3+1.5*Math.max(...Object.keys(load).map(g=>supNeed(t,g))):0)+job*1.5)/h;
       // the exports people leave it alone when a better cargo is waiting to be sold
       if(alt&&(v*(job?3:late?2:1)-fuelCr(s,h))/h<alt.sc)continue;if(!best||sc>best.sc)best={sc,n,P,t,load}}
     if(!best)continue;const {n,P,t,load}=best,was=s.site==='p:'+n;if(!hqTrip(s,d,n,load,t,'store'))continue;if(!was)s.claim={d:t,o:load};s.say='';
@@ -7420,7 +7494,7 @@ function deptBody(d){const C=CO(),Q=HQ(),D=DEPT[d],e=Q.ex[d],tog=(k,l)=>sbtn((Q[
   if(d==='hr')B+=row('Fill',tog('crew','Freighter crews')+tog('post','Depot and factory places'))+(Q.full?'<p class="note" style="text-align:left;color:#ff8a6b">Your offices are full, so nobody more can be hired.</p>':'');
   if(d==='fin')B+=row('Leases',tog('renew','Renew before they lapse'))+row('Move cash to your account above',[0,100000,500000,2000000].map(n=>sbtn(n?fmtC(n)+' cr':'Never','cxQSet','sweep|'+n,false,(Q.sweep||0)===n)).join(''));
   if(d==='sec')B+=row('Answer',tog('any','Raids on others too, for the Hegemony’s bounty'));
-  if(d==='sup'){B+='<p class="note" style="text-align:left"><b>Stock to keep in your depots</b></p>'+(Q.tg.length?'<table class="mk"><tr><th>Depot</th><th>Good</th><th>Keep</th><th>There now</th><th></th></tr>'+Q.tg.map((t,i)=>`<tr><td>${siteName(t.s)}</td><td>${GOODS[t.g].name}</td><td>${fmtC(t.q)}</td><td>${fmtC(stockQ(whOf(t.s),t.g))}</td><td>${sbtn('Remove','cxQTgX',i)}</td></tr>`).join('')+'</table>':'');
+  if(d==='sup'){B+=supBody();B+='<p class="note" style="text-align:left"><b>Stock to keep in your depots</b></p>'+(Q.tg.length?'<table class="mk"><tr><th>Depot</th><th>Good</th><th>Keep</th><th>There now</th><th></th></tr>'+Q.tg.map((t,i)=>`<tr><td>${siteName(t.s)}</td><td>${GOODS[t.g].name}</td><td>${fmtC(t.q)}</td><td>${fmtC(stockQ(whOf(t.s),t.g))}</td><td>${sbtn('Remove','cxQTgX',i)}</td></tr>`).join('')+'</table>':'');
     const H=HUBS.filter(h=>depCap(h.id)>0);if(H.length){if(!H.some(h=>h.id===hqS))hqS=H[0].id;B+=row('Keep',pick2('hqQ',[100,250,500,1000,2500,5000].map(n=>[String(n),fmtC(n)]),String(hqQ))+pick2('hqG',DEPTH_IDS().map(g=>[g,GOODS[g].name]).sort((a,b)=>a[1]<b[1]?-1:1),hqG)+'<span class="note" style="margin:0">at</span>'+pick2('hqS',H.map(h=>[h.id,h.name]),hqS)+sbtn('Add','cxQTg','',false,true))}else B+='<p class="note" style="text-align:left">Rent or buy a depot to keep stock in.</p>';
     if(Q.short&&Q.short.length&&deptOn('sup'))B+='<p class="note" style="text-align:left">Still short: '+Q.short.slice(0,8).map(([p,g,q])=>fmtC(q)+' '+GOODS[g].name.toLowerCase()+' at '+siteName(p)).join(', ')+(Q.short.length>8?' and '+(Q.short.length-8)+' more':'')+'.</p>';
     B+='<p class="note" style="text-align:left">Factories, building sites, mills and foundries are looked after without being listed here. Construction workers are still yours to send.</p>'}
@@ -7436,7 +7510,7 @@ function hqAct(a,id){if(!a.startsWith('cxQ'))return null;const C=CO(),Q=HQ(),P=S
     case 'cxQFire':{const d=P[0],i=+P[1]||0,e=exTeam(d)[i];if(!e)return false;const D=Q.dep&&Q.dep[d]||[];if(i)D.splice(i-1,1);else if(D.length&&DEPT[d].max){D.sort((a,b)=>b.sk-a.sk);Q.ex[d]=D.shift()}else delete Q.ex[d];const t=Q.ex[d]?deptTrim(d):0;toast(e.n+' has cleared their desk'+(t?' · '+t+' freighter'+(t>1?'s come':' comes')+' back to you':''),t?4:2.5);coLog('Let '+e.n+' go',0);return true}
     case 'cxQOff':if(!Q.ex[id])return false;Q.off[id]=Q.off[id]?0:1;Q.wake=1;return true;
     case 'cxQShip':{const s=fShip(P[0]);if(!s||s.spec==='ships')return false;const d=P[1];if(d){const m=DEPT[d]&&DEPT[d].max;if(!m)return false;if(!Q.ex[d]){toast('Hire a '+DEPT[d].boss.toLowerCase()+' first',2.5);return false}if(s.dpt!==d&&deptShips(d).length>=deptCap(d)){toast(DEPT[d].n+' cannot look after more than '+deptCap(d)+' freighters · hire another executive for it',3.5);return false}s.dpt=d;s.free=prof.clock;Q.wake=1}else delete s.dpt;s.say='';s.claim=null;return true}
-    case 'cxQSet':{const k=P[0];if(k==='to'||k==='clrTo'){if(P[1]!=='best'&&!HUBS.some(h=>h.id===P[1]))return false;Q[k]=P[1]}else if(k==='clr'){Q.clr=clamp(+P[1]||0,0,2);Q.wake=1}else if(['feed','res','fx','crew','post','renew','sweep','any','hulls'].includes(k))Q[k]=Math.max(0,+P[1]||0);else return false;return true}
+    case 'cxQSet':{const k=P[0];if(k==='to'||k==='clrTo'){if(P[1]!=='best'&&!HUBS.some(h=>h.id===P[1]))return false;Q[k]=P[1]}else if(k==='clr'){Q.clr=clamp(+P[1]||0,0,2);Q.wake=1}else if(['sd','feed','res','fx','crew','post','renew','sweep','any','hulls'].includes(k))Q[k]=Math.max(0,+P[1]||0);else return false;return true}
     case 'cxQKeep':{const L=Q.keep||(Q.keep=[]);if(id!=='add'){Q.keep=L.filter(g=>g!==id);return true}hqK=($('hqK')||{}).value||hqK;if(!GOODS[hqK]||L.includes(hqK))return false;L.push(hqK);return true}
     case 'cxQClr':{if(!sitePlanets().includes(id))return false;const N=Q.clrN||(Q.clrN={});if(N[id]){delete N[id];return true}if(!deptOn('exp')||!deptShips('exp').length)return false;N[id]=1;Q.wake=1;toast('Exports will clear '+id+' with the next free freighter',3);return true}
     case 'cxQTg':{const v=x=>($(x)||{}).value;hqS=v('hqS')||hqS;hqG=v('hqG')||hqG;hqQ=+v('hqQ')||hqQ;if(!GOODS[hqG]||!HUBS.some(h=>h.id===hqS))return false;const t=Q.tg.find(x=>x.s===hqS&&x.g===hqG);if(t)t.q=hqQ;else{if(Q.tg.length>=24){toast('That is as many as one department can keep track of',2.5);return false}Q.tg.push({s:hqS,g:hqG,q:hqQ})}Q.wake=1;return true}
@@ -7481,7 +7555,7 @@ function leaveMgmt(){const T=TOWERS[TWN.in];if(fading||!T)return;fadeTo(()=>{$('
 // what guards each station before any fleet arrives, on the same scale as Kull and warship strength
 const GAR={bastion:75,zenith:60,ring:70,vigil:130,ilthaen:80,constance:60,mercy:50,maelis:65,orivane:75,verity:50,tollan:45,wren:40,'p:Regal':60};
 const DIV_PW=400,SG_WARN=8*60; // a full fleet division, and the minutes between sighting a siege and first contact
-const divOf=at=>at==='p:Regal'?0:at==='zenith'?1:-1,divHp=i=>{const D=prof&&prof.kul&&prof.kul.div;return D?D[i]:1};
+const divOf=at=>at==='p:Regal'?0:at==='zenith'?1:-1,divHp=i=>{const D=prof&&prof.kul&&prof.kul.div;return i===2?efVis():D?D[i]:1};
 const SG=()=>{const K=KU();if(!K.cap)K.cap={};if(!K.gar)K.gar={};if(!K.div)K.div=[1,1];if(K.sg===undefined)K.sg=K.h+24*8+Math.floor(Math.random()*24*6);K.sw=K.sw||0;K.sl=K.sl||0;K.sf=K.sf||0;return K};
 const garOf=at=>{const K=SG();return GAR[at]*(K.gar[at]===undefined?1:K.gar[at])};
 const lostHub=s=>!!(prof&&prof.kul&&prof.kul.cap&&prof.kul.cap[s]);
@@ -7504,7 +7578,7 @@ function raidWhen(r){if(!r.sg)return r.t1>prof.clock?'Decided in '+hmDur(r.t1-pr
 // Kull ships adding up to about S
 function sgForce(S){const L={rasp:0,gorger:0,mother:Math.max(1,Math.floor((S-10)/75))};let k=S-40*L.mother;L.gorger=Math.max(1,Math.floor(k*.45/4));k-=4*L.gorger;L.rasp=Math.max(4,Math.round(k));return L}
 function startSiege(at,size){const K=SG();const held=Object.keys(K.cap).length;if(K.raids.some(r=>r.k==='siege')||held>=3)return null;
-  if(!at){const t=K.th,vael=t>=30&&Math.random()<.12,L=(vael?HUBS.filter(h=>h.sys>=5).map(h=>[h.id,1]):[['bastion',1],['ring',1],['vigil',.45]].concat(t>=50?[['zenith',.8],['p:Regal',.6]]:[])).filter(x=>!lostHub(x[0])&&!sgAt(x[0]));
+  if(!at){const t=K.th,vael=t>=30&&Math.random()<.12,L=(vael?HUBS.filter(h=>h.sys>=5).map(h=>[h.id,1]):[['bastion',1],['ring',1],['vigil',.45]].concat(t>=50?[['zenith',.8],['p:Regal',.6]]:[])).filter(x=>!lostHub(x[0])&&!sgAt(x[0])&&!warClr(siteSys(x[0])));
     const S=L.filter(x=>!milScare(x[0])),P=S.length?S:L;if(!P.length)return null;let q=Math.random()*P.reduce((a,x)=>a+x[1],0);at=P[P.length-1][0];for(const x of P)if((q-=x[1])<=0){at=x[0];break}}
   if(lostHub(at)||sgAt(at))return null;const sl=[3,4,5,6].find(i=>!K.raids.some(r=>r.sl===i));if(sl===undefined)return null;const dv=divOf(at)>=0;
   const r={id:K.id++,sl,k:'siege',sg:1,at,t0:prof.clock,ar:Math.ceil(prof.clock/60)*60+SG_WARN,t1:9e9,off:raidOff(at,dv?2200:1500,dv?3400:2200)};
@@ -7577,7 +7651,7 @@ function sgFill(r,first){raidPos(r,_k2);const n={rasp:0,gorger:0,mother:0};for(c
 function sgEngage(r){preyG.visible=false;sgFill(r,true);sgT=2;SGW={id:r.id,L:[],n:0,t:0};banner(r.k==='siege'?'Siege of '+siteName(r.at):'Kull hold '+siteName(r.at),raidUnits(r)+(sgDef(r)>0?' · the defenders fight beside you':' · you are alone out here'));tone(150,70,1.8,'sawtooth',.09)}
 // the defenders you can see: each one lost takes a slice off the garrison
 function sgGuards(){const r=kEng&&raidBy(kEng);if(!r||!r.sg||!milShow())return [];if(SGW.id!==r.id)SGW={id:r.id,L:[],n:0,t:0};const s=sgDef(r),want=s<4?0:Math.min(6,1+Math.ceil(s/16));
-  if(SGW.L.length<want&&worldTime>=SGW.t){const i=++SGW.n,big=s>=45&&!SGW.L.some(w=>w.t==='rampart'),nm=r.k==='occ'?'Relief force':r.at==='zenith'||r.at==='p:Regal'?'GTF':siteName(r.at).split(' ')[0];SGW.L.push({id:'g'+i,grd:r.id,t:big?'rampart':i%3?'falchion':'partisan',n:nm+' '+(big?'cutter':'guard')+' '+i,hp:1,ret:0,xp:0,o:{k:'grd'}});SGW.t=SGW.n<want?0:worldTime+14}
+  if(SGW.L.length<want&&worldTime>=SGW.t){const i=++SGW.n,big=s>=45&&!SGW.L.some(w=>w.t==='rampart'),nm=r.k==='occ'?'Relief force':r.k==='push'||r.at==='zenith'||r.at==='p:Regal'?'GTF':siteName(r.at).split(' ')[0];SGW.L.push({id:'g'+i,grd:r.id,t:big?'rampart':i%3?'falchion':'partisan',n:nm+' '+(big?'cutter':'guard')+' '+i,hp:1,ret:0,xp:0,o:{k:'grd'}});SGW.t=SGW.n<want?0:worldTime+14}
   if(SGW.L.length>want)SGW.L.length=want;return SGW.L}
 function sgLost(w){SGW.L=SGW.L.filter(x=>x!==w);SGW.t=Math.max(SGW.t,worldTime+14);milDrop(w.id);const r=raidBy(w.grd);if(r&&r.sg)sgHurtDef(r,WAR[w.t].pw*(w.t==='rampart'?.8:1.4))}
 function sgSpot(w,k,out,look){const r=raidBy(w.grd);if(!r)return false;raidPos(r,look);sgAim(r,out);const a=k*2.399+worldTime*.03;out.x+=Math.cos(a)*(130+k*22);out.z+=Math.sin(a)*(130+k*22);out.y+=50*Math.sin(a*2);return true}
@@ -7598,7 +7672,7 @@ function wingFly(v,w,T,spot,dt){const big=!!T.big,z=big?1.8:1;wU.set(0,1,0).appl
   mE.lookAt(v.pos,wA.copy(v.pos).add(wB),wU);qE.setFromRotationMatrix(mE);v.g.quaternion.slerp(qE,1-Math.exp(-(big?.9:3)*dt));v.fwd.set(0,0,-1).applyQuaternion(v.g.quaternion)}
 // ---------- what you see of it ----------
 const sgBar=(l,n,c)=>'<div style="display:flex;gap:8px;align-items:center;margin:3px 0"><small style="width:74px">'+l+'</small><div style="flex:1">'+mBar(n,100,c)+'</div><small style="width:34px;text-align:right">'+Math.round(n)+'%</small></div>';
-function sgCards(){const L=KU().raids.filter(r=>r.sg);if(!L.length)return '';
+function sgCards(){const L=KU().raids.filter(r=>r.sg&&r.k!=='push');if(!L.length)return '';
   return '<h4>SIEGES AND CAPTURED STATIONS · '+L.length+'</h4><div class="grid">'+L.map(r=>{const on=targets[target]===RT[r.sl],f=sgMine(r),occ=r.k==='occ',D=sgDef(r),mine=whatIsMine(r.at);return `<div class="it" style="border-color:#ff5a7a"><h3>${occ?'Captured: ':'Siege of '}${sgName(r.at)}</h3><p>${SYS_NAMES[siteSys(r.at)]} · <b style="color:#ff8ab0">${raidUnits(r)} · strength ${Math.round(sgEff(r))}</b><br>${raidWhen(r)}${f?'<br><b style="color:#8fe8c0">Your warships there: strength '+Math.round(f)+'</b>':''}${mine?'<br>'+mine+(occ?' Locked until it is retaken.':''):''}</p>${sgBar('Kull',sgPc(sgEff(r),r.n),'#ff7a9a')}${occ&&!(r.rg>0)?'':sgBar(occ?'Relief':'Defenders',sgPc(D,sgDef0(r)),'#8fd8ff')}<button class="sb${on?'':' alt'}" data-kul="${r.id}">${on?'✓ Your target · clear':'Set as target'}</button></div>`}).join('')+'</div><p class="note" style="text-align:left">A siege lasts a day or more. Every Kull ship you or your warships destroy counts, and you can leave and come back. '+(L.some(r=>r.k==='occ')?'A captured station reopens once every ship there is gone. The Hegemony also sends relief forces, larger each time.':'If the defenders are beaten, the station shuts until it is retaken.')+' Order warships in from the Military tab of the Coms Hub.</p>'}
 function sgTable(){const K=SG(),row=(at)=>{const r=sgAt(at),i=divOf(at),g=garOf(at),p=r&&r.k==='siege'?r.g/r.g0*100:g/GAR[at]*100,lost=lostHub(at);return `<tr><td>${sgName(at)}</td><td>${SYS_NAMES[siteSys(at)]}</td><td>${lost?'—':Math.round((r&&r.k==='siege'?r.g:g))+(p<99?' <small>of '+GAR[at]+'</small>':'')}${i>=0&&!lost?'<small> + fleet division '+Math.round(DIV_PW*divHp(i))+'</small>':''}</td><td style="color:${lost?'#ff6a7a':r?'#ffb060':p<99?'#ffd27a':'#7dffb0'}">${lost?'Captured by the Kull':r?'Under siege':p<99?'Rebuilding':'Holding'}</td></tr>`};
   return '<h4>STATION DEFENSES</h4><div class="msScroll"><table class="mk"><tr><th>Station</th><th>System</th><th>Garrison strength</th><th>State</th></tr>'+Object.keys(GAR).map(row).join('')+'</table></div><p class="note" style="text-align:left">Sieges held '+K.sw+' · stations lost '+K.sl+' · retaken '+K.sf+'. A Rasp counts 1, a Gorger 4 and a Gravemother 40. Expectation and Regal can only fall if their fleet division is beaten first.</p>'}
@@ -7705,18 +7779,19 @@ const HX_DEAL={
   truce:{n:'Hands off their people',d:f=>'You promise not to hire anyone from their floor for '+HX_DAYS+' days. They think better of you for it, and will be furious if you break it.',o:f=>[['As a courtesy',0,0],['For 25,000 cr',25000,24],['For 75,000 cr',75000,46]]},
   votes:{n:'Their votes today',ok:f=>{const P=PP(),b=P.bill;return !!(b&&P.stance[b.id]&&!((P.whip[b.id]||{})[f]))},d:f=>'Their senators vote your way on today’s bill, “'+PP().bill.title+'”.',o:f=>{const P=PP(),b=P.bill,w=Math.sign(polStance(f,b))===(P.stance[b.id]==='y'?1:-1);return hxPay(w?8000:70000)}}};
 function hxPay(c){return [[1,0],[.8,16],[.6,34],[.4,54]].map(([m,h])=>[fmtC(Math.round(c*m/1000)*1000)+' cr',Math.round(c*m/1000)*1000,h])}
-function hxOffer(f,k,i){const M=HX.meet,B=HX_BOSS[f],D=HX_DEAL[k],C=CO(),o=D&&D.o(f)[i];if(!M||M.over||!o||!C||hxHas(f,k)||D.ok&&!D.ok(f))return false;const cost=['order','loan','truce'].includes(k)?0:o[1];if(C.cash<cost){toast('Your treasury cannot cover that',2.5);return false}
+function hxOffer(f,k,i){const M=HX.meet,B=HX_BOSS[f],D=hxD(k),C=CO(),o=D&&D.o(f)[i];if(!M||M.over||!o||!C||hxHas(f,k)||D.ok&&!D.ok(f))return false;const cost=hxFree(k)?0:o[1];if(C.cash<cost){toast('Your treasury cannot cover that',2.5);return false}
   const s=repOf(f)*.4+B.ease+M.mood+8-o[2]*(f==='ds'&&cost?1.15:1)+(Math.random()-.5)*14;if(M.tried[k+i]){M.pat--;M.mood-=4;M.say='“Asking twice does not make it a different question.”'}
-  else if(s>=0||M.ok===k+i){hxClose(f,k,o,cost);M.n++;M.ok=null;M.say=B.yes;if(M.n>=2){M.over=1;M.say+=' '+B.end}return true}
+  else if(s>=0||M.ok===k+i){hxClose(f,k,o,cost);M.n++;M.ok=null;M.say=B.yes;if(M.n>=3){M.over=1;M.say+=' '+B.end}return true}
   else{M.tried[k+i]=1;M.pat--;M.ok=null;if(i>0&&s>-22){M.ok=k+(i-1);M.say='“'+D.o(f)[i-1][0]+(k==='loan'?', and not a point less':'')+'. That is my last word on it.”'}else M.say=B.no}
   if(M.pat<=0){M.over=1;M.say+=' '+B.end}return true}
-function hxClose(f,k,o,cost){const C=CO(),P=HXP(),K=FACTIONS[f],d={f,k,until:today()+HX_DAYS},n=HX_DEAL[k].n;if(cost){C.cash-=cost;coLog(n+' deal with '+K.short,-cost)}
+function hxClose(f,k,o,cost){const C=CO(),P=HXP(),K=FACTIONS[f],d={f,k,until:today()+HX_DAYS},n=hxD(k).n;if(cost){C.cash-=cost;coLog(n+' deal with '+K.short,-cost)}
+  if(hxCloseIn(f,k,o))return;if(k==='favor')d.v=3;if(k==='prom'){if(o[1]){C.cash+=o[1];coLog('Paid by '+K.short+' for your word on a bill',o[1])}else repAdd(f,5,'Gave your word on a bill')}
   if(k==='order'){const q=hxOrder(f);Object.assign(d,{g:q.g,q:q.q,p:o[1],until:today()+10})}
   if(k==='loan'){const a=hxLoan(f);C.cash+=a;d.pay=Math.ceil(a*(1+o[1])/HX_DAYS);d.left=HX_DAYS;delete d.until;coLog('Loan from '+K.name,a)}
   if(k==='truce'){repAdd(f,8,'Promised to leave their people alone');if(o[1]){C.cash+=o[1];coLog('Paid by '+K.short+' to leave their people alone',o[1])}}
   if(k==='votes'){const Q=PP();(Q.whip[Q.bill.id]||(Q.whip[Q.bill.id]={}))[f]=1}else P.deals.push(d);
   repAdd(f,2,'Did business with '+HX_BOSS[f].n,true);toast(n+' agreed with '+K.name,3);tone(880,1320,.3,'triangle',.07)}
-const hxDealSay=d=>{const n=HX_DEAL[d.k].n,by=d.until?' · until '+dateStr(d.until):'';return d.k==='order'?`${n}: ${fmtC(d.q)} ${GOODS[d.g].name.toLowerCase()} to your depot at ${siteName(hxAt(d.f))} for ${fmtC(d.p)} cr each · you have ${CO()?fmtC(stockQ(whOf(hxAt(d.f)),d.g)):0} there · due ${dateStr(d.until)}`:d.k==='loan'?`${n}: ${fmtC(d.pay)} cr a day for ${d.left} more day${d.left===1?'':'s'}`:n+by};
+const hxDealSay=d=>{const n=HX_DEAL[d.k].n,by=d.until?' · until '+dateStr(d.until):'';return d.k==='order'?`${n}: ${fmtC(d.q)} ${GOODS[d.g].name.toLowerCase()} to your depot at ${siteName(hxAt(d.f))} for ${fmtC(d.p)} cr each · you have ${CO()?fmtC(stockQ(whOf(hxAt(d.f)),d.g)):0} there · due ${dateStr(d.until)}`:d.k==='loan'?`${n}: ${fmtC(d.pay)} cr a day for ${d.left} more day${d.left===1?'':'s'}`:d.k==='favor'?`${d.v} vote${d.v===1?'':'s'} owed to you${by}`:n+by};
 function hxDealList(f){const L=hxDeals(f);return L.length?'<h4>DEALS IN FORCE</h4><ul style="text-align:left;margin:4px 0 0 18px;padding:0">'+L.map(d=>`<li>${f?'':'<b>'+FACTIONS[d.f].short+'</b> · '}${hxDealSay(d)}</li>`).join('')+'</ul>':''}
 // appointments: sooner if they like you, never if they hate you
 function hxSlot(f){const x=repOf(f),F=HXF(f),d0=today()*1440,h=hxHour();if(x<=-60)return null;let t;if(x>=20&&h>=8&&h<17)t=prof.clock+20;else if(x>=-20&&h<16)t=d0+Math.max(9,h+1)*60;else t=d0+1440+600;if(F.last!==undefined&&t<(F.last+3)*1440)t=(F.last+3)*1440+600;if(F.ban===today()&&t<d0+1440)t=d0+1440+600;return Math.ceil(t/5)*5}
@@ -7745,9 +7820,9 @@ function hxPanel(){const f=HX.f,B=HX_BOSS[f],K=FACTIONS[f],F=HXF(f),C=CO();
     if(p.ex&&!hqReady())h+='<p class="note" style="text-align:left;color:#ffd27a">Executives work from a management floor. Buy a whole building in Expectation and fit one out in the Headquarters tab first.</p>';
     return [p.n,hxJob(p)+' at '+K.name,h]}
   const M=HX.meet;let h=`<p class="quote">${M.say}</p>`;if(M.over)return [B.n,'President of '+K.name,h+hxDealList(f)+sbtn('Shake hands and leave','hxBye','',false,true)];
-  h+=`<p>They see you as <b style="color:${repCol(repOf(f))}">${repWord(repOf(f))}</b> · patience <b style="color:${M.pat>1?'#7dffb0':'#ff8a6b'}">${'●'.repeat(M.pat)}</b> · deals this meeting <b>${M.n} of 2</b> · treasury <b>${fmtC(C.cash)} cr</b></p>`;
+  h+=`<p>They see you as <b style="color:${repCol(repOf(f))}">${repWord(repOf(f))}</b> · patience <b style="color:${M.pat>1?'#7dffb0':'#ff8a6b'}">${'●'.repeat(M.pat)}</b> · deals this meeting <b>${M.n} of 3</b> · treasury <b>${fmtC(C.cash)} cr</b></p>`;
   if(!M.small)h+='<h4>BREAK THE ICE</h4><div class="devRow">'+[['term','“The Kull should be finished for good.”'],['blase','“The war is good for business.”'],['num','“Let me show you my numbers.”']].map(([k,t])=>sbtn(t,'hxSmall',k)).join('')+'</div>';
-  h+='<h4>WHAT YOU COULD AGREE ON</h4><div class="grid">'+Object.keys(HX_DEAL).filter(k=>!HX_DEAL[k].ok||HX_DEAL[k].ok(f)).map(k=>{const D=HX_DEAL[k],on=hxHas(f,k);return `<div class="it${on?' own':''}"><h3>${D.n}</h3><p>${D.d(f)}</p>${on?'<p><b style="color:#7dffb0">In force</b></p>':D.o(f).map((o,i)=>sbtn((M.ok===k+i?'Accept · ':'')+o[0],'hxDeal',k+'|'+i,!!M.tried[k+i]||!['order','loan','truce'].includes(k)&&C.cash<o[1],M.ok===k+i)).join(' ')}</div>`}).join('')+'</div>';
+  h+='<h4>WHAT YOU COULD AGREE ON</h4>'+hxMeetBody(f,M,C);
   return [B.n,'President of '+K.name+' · the first figure is what they would ask, the rest is up to you',h+hxDealList(f)]}
 function hxAct(a,id){const f=HX.f,p=HX.p;switch(a){
   case 'hxUp':setTimeout(()=>toCorp(id),0);return true;
@@ -7759,6 +7834,7 @@ function hxAct(a,id){const f=HX.f,p=HX.p;switch(a){
   case 'hxYes':{const T=hxTalk(p);return T.ctr?hxAsk(p,T.ctr.r,T.ctr.b,true):false}
   case 'hxBye':setTimeout(closePanel,0);return true;
   case 'hxSmall':{const M=HX.meet,B=HX_BOSS[f];if(!M||M.small||!B.say[id])return false;M.small=1;M.say=B.say[id];M.mood+=id===B.like?12:id==='blase'&&f!=='ec'||id==='term'&&f==='ec'?-9:3;return true}
+  case 'hxTab':if(!HX.meet)return false;HX.meet.tab=id;return true;case 'hxPress':return hxPress();
   case 'hxDeal':{const [k,i]=id.split('|');return hxOffer(f,k,+i)}}
   return false}
 function hxTalkTo(p){if(hxBan(p.f))return;HX={mode:'talk',f:p.f,p};hxRaise=p.ex?3:2;hxBonus=p.ex?2:1;openPanel('corp')}
@@ -7842,6 +7918,231 @@ for(const f in HX_LIFT){const [lv,x,z]=HX_LIFT[f],L=LEVELS[lv],e2=L.extra2;L.ext
 {const was=hubAct;hubAct=(a,id)=>a.startsWith('hx')?hxAct(a,id):was(a,id)}
 const hxPact=()=>MEGA.some(f=>hxHas(f,'convoy'));
 
+/* ---------- war politics: Fort Halden and its general, the fleet's money, the campaign to clear Char, orders for arms, and security contracts ----------
+   prof.war={st:standing with the fleet, met, on, stage, kl:[Kull left at each stage], clr:{system:1}, ef:{s:strength}, sup:strength on its way from supplies, sq:squadrons built, bld:[hours they are ready], ord:[], sec:[], pur} */
+const FORT_GEN='General Oriel Sarn',VAE_WING=200;
+const PUSH=[{n:'the Kull nests in Vesper',sys:1,at:'p:Glass',S:150},{n:'the Kull nests in Seraph',sys:3,at:'p:Cantor',S:230},{n:'the outer swarm at Gnarl',sys:4,at:'p:Gnarl',S:470},{n:'the heart of the swarm at Strive',sys:4,at:'p:Strive',S:980}];
+const WP=()=>{const W=prof.war||(prof.war={st:0,stage:0,kl:[],clr:{},ef:{s:0},sup:0,sq:0,bld:[],ord:[],sec:[]});return W};
+const warClear=()=>!!(prof&&prof.kul&&prof.kul.clear),warClr=sy=>!!(prof&&prof.war&&(prof.kul&&prof.kul.clear||prof.war.clr[sy]));
+// the good months after Char is cleared
+const boomK=()=>{const c=prof&&prof.kul&&prof.kul.clear;return c?.2*clamp(1-(today()-c)/60,0,1):0};
+const milLevy=()=>{const P=prof.pol;return P&&P.laws.mil>4?(P.laws.mil-4)*.5:0};
+const warLaw=()=>PP().laws,warGoal=()=>warLaw().fleet;
+const efCap=()=>160+80*warLaw().mil+230*WP().sq,efGrow=()=>6+4*warLaw().mil;
+const efVis=()=>{const W=prof&&prof.war;return W&&W.on?clamp(W.ef.s/900,.12,1):.12};
+const warAlly=()=>warGoal()==='prag'&&WP().stage>=2&&repOf('vae')>=40?VAE_WING:0;
+const pushNow=()=>KU().raids.find(r=>r.k==='push'),pushKull=()=>{const W=WP(),i=W.stage;return PUSH[i]?W.kl[i]===undefined?PUSH[i].S*(.85+.3*KU().th/100):W.kl[i]:0};
+const RANKS=[[0,'A stranger to the fleet'],[15,'Known to the fleet'],[35,'Trusted by the fleet'],[60,'A friend of the fleet']],rankOf=s=>RANKS.filter(x=>s>=x[0]).pop()[1];
+function standAdd(n){const W=WP();W.st=clamp(W.st+n*(n>0?1-W.st/140:1),0,100)}
+const genOk=()=>!!WP().met||WP().st>=15||prof.pol&&polOffice('me')!=null||KU().kills>=60||repOf('heg')>=30||worthOf()>=5e6;
+const isEmp=()=>!!prof.pol&&prof.pol.emp==='me';
+// what the war does to a senator's mind: fear moves votes, and so does the general
+function warMood(b){if(!prof.kul||!['fleet','mil','sqn'].includes(b.k))return 0;const K=prof.kul,W=WP(),cap=K.cap?Object.keys(K.cap).length:0,up=b.k==='fleet'?(b.to==='blase'?-1:b.from==='blase'?1:0):b.to>b.from?1:-1,t=W.tst===b.id?.4:0;
+  if(K.clear)return b.k==='fleet'?0:-.35*up;return up*(clamp((K.th-35)/120,-.12,.5)+.15*cap)+(up>0?t:0)}
+// ---------- the campaign, hour by hour ----------
+function warHour(K){if(!prof.pol)return;const W=WP(),L=warLaw(),o=L.fleet;
+  if(!W.inv&&K.h%6===0&&genOk()){W.inv=1;polNews(FORT_GEN+' of the Grand Tellurian Fleet asks to meet you at Fort Halden, in the Helion system.',true)}
+  if(L.sqn>W.sq+W.bld.length){W.bld.push(K.h+24*(16-L.mil));kullLog('The yards lay down a new squadron for the Expeditionary Force. It will be ready in '+(16-L.mil)+' days.',true)}
+  while(W.bld.length&&K.h>=W.bld[0]){W.bld.shift();W.sq++;W.ef.s+=150;kullLog('A new fleet squadron is commissioned at Fort Halden.',true);polNews('A new fleet squadron is commissioned at Fort Halden.')}
+  if(K.h%24===0){for(const c of W.sec)if(c.until<=K.h/24)c.end=1;W.st=Math.max(0,W.st-.15)}
+  if(K.clear){K.th=5;if(o==='term'&&!K.dead)warPursue(K,W,L);else if(W.pur&&o!=='term'&&!W.pq){W.pq=1;kullLog('The fleet turns back from the pursuit beyond Char.',true)}return}
+  if(o==='blase'){if(W.on)warStand(W);return}
+  if(!W.on){W.on=1;W.stage=0;W.kl=[];W.clr={};W.rdy=0;W.go=0;W.hold=0;W.ef.s=Math.max(W.ef.s,efCap()*.45);kullLog('The fleet has its orders: '+WAR_GOALS[o][0]+'. The Expeditionary Force musters at Fort Halden.',true);polNews('The Expeditionary Force of the Grand Tellurian Fleet musters at Fort Halden.');banner('The fleet goes to war',WAR_GOALS[o][1])}
+  if(pushNow())return;
+  const cap=efCap(),g=efGrow()/24,add=Math.min(W.sup,5);W.sup-=add;if(W.ef.s<cap*1.25)W.ef.s=Math.min(cap*1.25,W.ef.s+(W.ef.s<cap?g:0)+add);
+  const st=PUSH[W.stage];if(W.kl[W.stage]!==undefined)W.kl[W.stage]=Math.min(st.S*1.1,W.kl[W.stage]+st.S*.028/24);
+  if(W.ef.s>=cap*.9){W.rdy=(W.rdy||0)+1;if(!W.hold&&K.h%6===0){const own=W.ef.s+warAlly(),k=pushKull();if(own>=k*.85||W.rdy>=24*25||W.go)startPush();else if(!W.warn){W.warn=1;kullLog('The Expeditionary Force is ready but outnumbered: strength '+Math.round(own)+' against '+Math.round(k)+' at '+st.at.slice(2)+'. '+FORT_GEN+' is waiting for more ships, supplies or money.',true)}}}
+  else if(W.go&&W.ef.s>60)startPush()}
+function warStand(W){const r=pushNow();if(r){endRaid(r)}W.on=0;W.stage=0;W.kl=[];W.clr={};W.rdy=0;W.go=0;kullLog('The fleet is called home. The Expeditionary Force stands down, and the systems it cleared are open to the Kull again.',true);polNews('The Expeditionary Force is recalled.')}
+function startPush(){const K=SG(),W=WP(),p=PUSH[W.stage],sl=[3,4,5,6].find(i=>!K.raids.some(r=>r.sl===i));if(!p||sl===undefined)return null;const al=warAlly(),k=pushKull();
+  const r={id:K.id++,sl,k:'push',sg:1,nm:p.n,at:p.at,fac:'heg',t0:prof.clock,ar:Math.ceil(prof.clock/60)*60+600,t1:9e9,off:raidOff(p.at,900,1500),va:al};r.left=sgForce(k);r.n=raidSize(r);r.rg=r.rg0=Math.round(W.ef.s+al);K.raids.push(r);W.go=0;W.rdy=0;W.warn=0;
+  kullLog('The Expeditionary Force sails against '+p.n+': strength '+r.rg+(al?', with a Vaelith wing beside it,':'')+' against '+r.n+'. First contact in '+hmDur(r.ar-prof.clock)+'.',true);polNews('The Expeditionary Force sails against '+p.n+'.'+(al?' The Vaelith sail with it.':''));
+  banner('The fleet attacks',p.n.replace(/^./,c=>c.toUpperCase())+' · send warships or fly there yourself');tone(220,440,1.2,'triangle',.07);raidSync();save();return r}
+function pushHour(K,r,t){if(t<r.ar)return;const W=WP(),live=kEng===r.id,R=Math.random;if(!r.on){r.on=1;kullLog('The battle for '+siteName(r.at)+' has begun.',true)}
+  const D=r.rg,S=sgEff(r),f=sgMine(r);if(!live)sgHit(r,D*(.03+.03*R()));sgHurtDef(r,S*(.03+.03*R())*(live?.6:1)*D/Math.max(1,D+f));W.ef.s=r.rg*(1-(r.va||0)/r.rg0);
+  if(raidSize(r)<=0||!live&&sgEff(r)<=r.n*.12){siegeWon(r,!!r.me);return}
+  const p=sgPc(r.rg,r.rg0);for(const m of [50,30])if(p<=m&&!(r.nt<=m)){r.nt=m;kullLog('The Expeditionary Force is down to '+p+'% at '+siteName(r.at)+'. The Kull are at '+sgPc(sgEff(r),r.n)+'%.',true)}
+  if(r.rg<=r.rg0*.15&&f<sgEff(r)*.35)pushLost(r)}
+function pushLost(r){const W=WP(),K=KU();W.kl[W.stage]=sgEff(r);W.rdy=0;W.warn=0;K.th=clamp(K.th+4,5,100);const l=Math.round(sgEff(r));endRaid(r);kullLog('The Expeditionary Force breaks off at '+siteName(r.at)+' and falls back to Fort Halden. The Kull there are down to strength '+l+' and will rebuild.',true);polNews('The fleet is thrown back at '+siteName(r.at)+'.');banner('The attack fails','The fleet falls back to rebuild');tone(160,60,1.8,'sawtooth',.08);save()}
+function pushWon(r,me){const K=KU(),W=WP(),C=CO(),p=PUSH[W.stage]||PUSH[0];me=me||r.me;for(const e of kullOn())if(e.rid===r.id&&!e.born){e.on=false;e.g.visible=false}
+  W.ef.s=Math.max(30,r.rg*(1-(r.va||0)/r.rg0));endRaid(r);K.won++;K.th=clamp(K.th-10,5,100);const pk=Math.min(1,(r.pk||0)/r.n),mf=Math.min(1-pk,(r.mf||0)/r.n);let say='';
+  if(pk>0||me){const rw=Math.round((12000+(16000+r.n*260)*pk)/100)*100;prof.credits+=rw;prof.earned+=rw;W.help=(W.help||0)+1;standAdd(8);repAdd('heg',5,'Fought beside the fleet');repAdd('civ',3,'Fought beside the fleet');if(r.va)repAdd('vae',4,'Fought beside the Vaelith');say+=' The Hegemony pays you '+fmtC(rw)+' cr.'}
+  if(C&&mf>.01){const b=Math.round((14000+r.n*320)*mf/100)*100;C.cash+=b;W.help=(W.help||0)+1;standAdd(5);coLog('Hegemony bounty · your forces with the fleet at '+siteName(r.at),b);repTrickle('heg',2,4,'Your warships fight the Kull');say+=' Your company receives '+fmtC(b)+' cr for its warships.'}
+  W.stage++;const last=W.stage>=PUSH.length,done=!PUSH.some((q,i)=>q.sys===p.sys&&i>=W.stage);if(done)W.clr[p.sys]=1;
+  kullLog('Victory: the fleet has destroyed '+p.n+'.'+(done&&!last?' No raids will start in '+SYS_NAMES[p.sys]+' while the campaign goes on.':'')+say,true);polNews('Victory for the fleet at '+siteName(r.at)+'.');
+  if(last)warWon(me);else{banner('Victory at '+siteName(r.at),done?SYS_NAMES[p.sys]+' is clear of the Kull':'One battle left in Char');tone(523,1047,1.1,'triangle',.08)}save()}
+// Char is clear: the raids are over
+function warWon(){const K=SG(),W=WP(),h=W.help||0;K.clear=today();K.th=5;W.on=0;for(const r of K.raids.slice()){if(r.k==='occ')delete K.cap[r.at];endRaid(r)}for(const at in K.cap)delete K.cap[at];K.down={};K.cut={};K.fear={};K.hit={};kullClear();charGone();
+  repAdd('vae',h?12:4,'The Kull are driven out');repAdd('civ',h?12:3,'The Swarm war is over');if(h){repAdd('ds',8,'The Kull are driven out');repAdd('rk',6,'The Kull are driven out');repAdd('ec',-10,'Ended the war that fed them')}
+  kullLog('Char is clear. The living ship Vharumma has fled beyond the galaxy, and the raids are over.',true);polNews('The Swarm war is over. Char is clear, and the lanes of Telluria are safe. Markets boom.');banner('The Swarm war is over','Char is clear · trade, property and charters will boom for two months');tone(392,1568,2.4,'triangle',.09)}
+function charGone(){const c=warClear();if(charGone.c===c)return;charGone.c=c;kullG.visible=!c;kullBody.name=c?'Where Vharumma lay':'Vharumma';const l=labels.find(x=>x.b===kullBody);if(l)l.d.firstChild.textContent=kullBody.name}
+// Terminus after Char: the fleet follows them home
+function warPursue(K,W,L){W.pq=0;if(!W.pur){W.pur=.01;kullLog('The fleet leaves the galaxy after the Kull. '+WAR_GOALS.term[0]+' has begun.',true);polNews('Terminus: the fleet crosses out of the galaxy in pursuit of the Kull.')}W.pur=Math.min(100,W.pur+(1+.28*L.mil+.6*W.sq+Math.min(W.sup,3)*.3)/24);W.sup=Math.max(0,W.sup-3/24);
+  if(W.pur<100)return;K.dead=today();const no=W.no,yes=W.yes;repAdd('vae',-15,'The Kull were wiped out');repAdd('civ',-8,'The Kull were wiped out');repAdd('rk',8,'Terminus is done');repAdd('ds',8,'Terminus is done');
+  kullLog('Terminus is complete. There are no more Kull.',true);polNews('Terminus is complete. The fleet reports that there are no more Kull, anywhere.');banner('Terminus is complete',no&&!yes?'You tried to stop it. A whole people is gone.':yes?'You wanted this. A whole people is gone.':'A whole people is gone.');tone(110,40,3,'sine',.1)}
+// ---------- hooks into the war ----------
+{const was=siegeHour;siegeHour=(K,r,t)=>r.k==='push'?pushHour(K,r,t):was(K,r,t)}
+{const was=siegeWon;siegeWon=(r,me)=>{if(r.k==='push')return pushWon(r,me);if(me||r.me)standAdd(5);else if(r.mf>0)standAdd(2);return was(r,me)}}
+{const was=raidWon;raidWon=(r,me)=>{if(me&&!r.sg)standAdd(2.5);return was(r,me)}}
+{const was=kullHour;kullHour=K=>{was(K);warHour(K)}}
+{const was=startRaid;startRaid=(k,f)=>warClear()?null:was(k,f)}
+{const was=startSiege;startSiege=(a,s)=>warClear()?null:was(a,s)}
+{const was=raidWhen;raidWhen=r=>r.k!=='push'?was(r):prof.clock<r.ar?'The fleet is closing in · first contact in '+hmDur(r.ar-prof.clock):'Fleet at '+sgPc(r.rg,r.rg0)+'% · Kull at '+sgPc(sgEff(r),r.n)+'%'}
+{const was=sgEngage;sgEngage=r=>{was(r);if(r.k==='push')banner('The battle for '+siteName(r.at),raidUnits(r)+' · the Expeditionary Force is with you')}}
+{const was=kullBodyHtml;kullBodyHtml=()=>{const h=was();return h.replace('<h4>RAIDS UNDER WAY',campCard()+'<h4>RAIDS UNDER WAY')}}
+{const was=kullCheck;kullCheck=()=>warClear()?false:was()}
+{const was=polVote;polVote=d=>{const P=PP(),b=P.bill,my=b&&P.stance[b.id];was(d);if(b&&b.k==='fleet'&&my){const W=WP();if(b.to==='term'){W[my==='y'?'yes':'no']=1;if(my==='n')W.yes=0;else W.no=0}}}}
+{const was=milDay;milDay=d=>{was(d);secDay(d)}}
+{const was=milBody;milBody=()=>was().replace('<h4>HIRE SECURITY</h4>',()=>secBody()+'<h4>HIRE SECURITY</h4>')}
+// the Emperor Elect can send ships from a home division to a station under siege
+function relAsk(r,i){const K=SG();if(!r||r.k!=='siege'||r.rl||divOf(r.at)>=0||!(K.div[i]>.5))return false;r.rl=1;K.div[i]-=.2;r.g+=80;r.g0=Math.max(r.g0,r.g);kullLog('The '+DIVS[i].name.split(' ·')[0]+' sends a squadron to '+sgName(r.at)+'.',true);return true}
+{const was=siegeHour;siegeHour=(K,r,t)=>{if(r.k==='siege'&&!r.rl&&!r.ra&&t>=r.ar-180){r.ra=1;const e=prof.pol&&prof.pol.emp;if(e!=null&&e!=='me'){const p=polP(e);if(Math.random()<.2+.5*(1-p.ideo.blase/100)){const i=SG().div[0]>=SG().div[1]?0:1;if(relAsk(r,i))polNews('The Emperor Elect orders a squadron to '+sgName(r.at)+'.')}}}return was(K,r,t)}}
+// ---------- what the fleet buys ----------
+const ARMS=['alloys','food','meds','circuits','chips','he3','titan','uranium','water','nickel'];
+function armsOrders(){const W=WP(),w=Math.floor(today()/4);if(W.ow!==w){W.ow=w;const R=lcg(w*3571+19),L=ARMS.slice();for(let i=0;i<3;i++)R();const m=warLaw().mil,war=W.on?1.7:warClear()?.5:1,n=3+Math.min(3,Math.floor(m/2.5));W.ord=[];
+    for(let i=0;i<n;i++){const g=L.splice(Math.floor(R()*L.length),1)[0],v=(18000+R()*42000)*(.4+m*.15)*war,p=Math.round(GOODS[g].base*(1.15+R()*.27)*(1+KU().th*.001));W.ord.push({g,q:Math.max(20,Math.round(v/p/10)*10),got:0,p})}W.shp=Math.round(m*(W.on?6:3))}return W.ord}
+const armsHave=g=>HUBS.filter(h=>h.sys<5&&!lostHub(h.id)).map(h=>[h.id,stockQ(whOf(h.id),g)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+function armsSell(i){const C=CO(),W=WP(),o=armsOrders()[i];if(!C||!o)return false;let left=o.q-o.got,n=0;for(const [h,q] of armsHave(o.g)){const k=Math.min(left,q);if(k<=0)break;stockTake(whOf(h),o.g,k);left-=k;n+=k}if(!n)return false;const pay=n*o.p;o.got+=n;C.cash+=pay;C.earned=(C.earned||0)+pay;W.sup+=pay/10000;W.sold=(W.sold||0)+pay;standAdd(pay/40000);repTrickle('heg',pay,30000,'Supplied the fleet');coLog('Sold '+fmtC(n)+' '+GOODS[o.g].name+' to the fleet',pay);toast('The fleet’s tenders collect '+fmtC(n)+' '+GOODS[o.g].name.toLowerCase()+' · '+fmtC(pay)+' cr',3.5);tone(660,990,.25,'triangle',.07);return true}
+const fltOffer=w=>Math.round(WAR[w.t].price*.85*(.4+.6*w.hp)/100)*100;
+function fltSell(id){const C=CO(),M=MIL(),W=WP(),w=C&&milShip(id);armsOrders();if(!w||WAR[w.t].hire||w.o.k!=='dock'||milGoing(w)||w.hp<.6||WAR[w.t].pw>W.shp)return false;const p=fltOffer(w);W.shp-=WAR[w.t].pw;M.ships=M.ships.filter(x=>x!==w);milDrop(w.id);C.cash+=p;W.sup+=WAR[w.t].pw*1.2;standAdd(p/60000);repTrickle('heg',p,40000,'Sold warships to the fleet');coLog('Sold '+w.n+' to the fleet',p);toast(w.n+' joins the Grand Tellurian Fleet · '+fmtC(p)+' cr',3.5);return true}
+// ---------- security contracts: corporations pay for your warships by the day ----------
+function secOffers(){const W=WP(),d=Math.floor(today()/3),R=lcg(d*2909+53),out=[],th=KU().th;for(let i=0;i<3;i++)R();if(warClear())return out;for(let i=0;i<6;i++){const f=MEGA[i%3],H=HUBS.filter(h=>h.sys<5),h=H[Math.floor(R()*H.length)].id,x=R(),pw=x<.45?3+Math.floor(R()*5):x<.8?10+Math.floor(R()*12):30+Math.floor(R()*35),n=6+Math.floor(R()*9);out.push({id:d+'-'+i,f,h,pw,n,pay:Math.round(pw*(255+R()*90)*(1+th/160)/10)*10})}return out.filter(o=>!(W.took||[]).includes(o.id)&&!lostHub(o.h))}
+// each warship counts toward one contract only: ships on guard at the hub first, then patrols of its system
+function secForce(){const M=CO()&&CO().mil,used=new Set(),out={};if(!M)return out;for(const c of WP().sec.slice().sort((a,b)=>b.pay-a.pay)){let s=0;for(const k of ['guard','patrol'])for(const w of M.ships){if(s>=c.pw)break;if(used.has(w.id)||milGoing(w)||w.o.k!==k||!(k==='guard'?w.o.at===c.h:w.o.y===siteSys(c.h)))continue;used.add(w.id);s+=WAR[w.t].pw*(k==='guard'?1:.75)}out[c.id]=s}return out}
+function secDay(d){const C=CO(),W=WP();if(!C||!W.sec.length)return;const F=secForce();for(const c of W.sec.slice()){if(warClear()||lostHub(c.h)&&!c.end){W.sec=W.sec.filter(x=>x!==c);toast(FACTIONS[c.f].short+' ends its security contract at '+siteName(c.h),3);continue}
+    if((F[c.id]||0)>=c.pw-.01){C.cash+=c.pay;C.earned=(C.earned||0)+c.pay;coLog('Security contract · '+FACTIONS[c.f].short+' at '+siteName(c.h),c.pay);c.ok=(c.ok||0)+1}else if(d>c.from){c.miss=(c.miss||0)+1;if(c.miss>=3){W.sec=W.sec.filter(x=>x!==c);repAdd(c.f,-6,'Left their convoys unguarded');toast(FACTIONS[c.f].short+' cancels the contract at '+siteName(c.h)+': their convoys were left unguarded',4.5);continue}toast('Too few warships at '+siteName(c.h)+' for '+FACTIONS[c.f].short+' · no pay today'+(c.miss===2?', and one more day ends the contract':''),4)}
+    if(d>=c.until){W.sec=W.sec.filter(x=>x!==c);if(!c.miss){(W.good=W.good||{})[c.f]=(W.good[c.f]||0)+1;repAdd(c.f,3,'Kept their convoys safe');C.cash+=c.pay;coLog('Bonus for a perfect contract · '+FACTIONS[c.f].short,c.pay)}toast('Security contract finished · '+FACTIONS[c.f].short+(c.miss?'':' pays a day extra for a perfect record'),3.5)}}}
+function secBody(){const W=WP(),F=secForce(),O=secOffers();let h='<h4>SECURITY CONTRACTS</h4><p class="note" style="text-align:left">Corporations pay by the day to have your warships near their convoys. Put enough strength on guard at the hub, or on patrol in its system (which counts for three quarters). Each ship counts for one contract. Miss three days and they cancel.</p>';
+  if(warClear())return h+'<p class="note" style="text-align:left">With the Kull gone, nobody is hiring.</p>';
+  if(W.sec.length)h+='<table class="mk"><tr><th>Client</th><th>Where</th><th>Your strength there</th><th>Pay a day</th><th>Until</th><th></th></tr>'+W.sec.map(c=>{const s=F[c.id]||0,ok=s>=c.pw-.01;return `<tr><td>${FACTIONS[c.f].name}</td><td>${siteName(c.h)}</td><td style="color:${ok?'#7dffb0':'#ff9a6b'}">${+s.toFixed(1)} of ${c.pw}${c.miss?' · '+c.miss+' missed':''}</td><td>${fmtC(c.pay)}</td><td>${dayStr(c.until)}</td><td>${sbtn('Drop it','wpSecX',c.id)}</td></tr>`}).join('')+'</table>';
+  return h+(O.length?'<table class="mk"><tr><th>Looking for guards</th><th>Where</th><th>Strength</th><th>Days</th><th>Asking around</th><th>Settle it with</th></tr>'+O.map(o=>`<tr><td>${FACTIONS[o.f].name}</td><td>${siteName(o.h)}</td><td>${o.pw}</td><td>${o.n}</td><td>${fmtC(o.pay)} cr a day</td><td>${HX_BOSS[o.f].n}, ${siteName(hxAt(o.f))}</td></tr>`).join('')+'</table><p class="note" style="text-align:left">Presidents sign these in person. Book a meeting at the reception of their offices and haggle over the pay.</p>':'<p class="note" style="text-align:left">Nobody is asking right now. New ones come up every three days.</p>')}
+// ---------- what you see: the campaign ----------
+function campCard(){const W=WP(),K=KU(),L=warLaw(),r=pushNow(),on=targets[target]===DIVS[2];
+  if(K.clear)return '<h4>THE CAMPAIGN</h4><div class="it" style="text-align:left"><h3>Char is clear</h3><p>The Kull were driven out on '+dateStr(K.clear)+'. No raids, no sieges.'+(boomK()>0?' Trade, property and charters are booming.':'')+(W.pur?K.dead?'<br>Terminus is complete. There are no more Kull.':'<br>Terminus: the pursuit beyond the galaxy is '+Math.floor(W.pur)+'% done'+(L.fleet==='term'?'':', and halted')+'.':'')+'</p></div>';
+  const top='<h4>THE CAMPAIGN · FLEET ORDERS: '+WAR_GOALS[L.fleet][0].toUpperCase()+'</h4>';
+  if(!W.on)return top+'<p class="note" style="text-align:left">'+WAR_GOALS[L.fleet][1]+' For the fleet to attack Char, the Senate must pass the Pragmatic Plan or Terminus: 9 of 12 senators and the Emperor Elect.</p>';
+  const al=warAlly(),own=Math.round((r?r.rg:W.ef.s+al)),k=Math.round(r?sgEff(r):pushKull()),cap=efCap(),d=(cap*.9-W.ef.s)/efGrow();
+  return top+'<div class="it" style="text-align:left"><h3>Expeditionary Force · strength '+own+(al&&!r?' with the Vaelith':'')+'</h3><p>'+(r?'<b>Fighting '+r.nm+'.</b> '+raidWhen(r):W.ef.s<cap*.9?'Gathering at Fort Halden. Ready in about '+Math.max(1,Math.ceil(d))+' day'+(d>1?'s':''):W.hold?'Ready, and told to wait':own<k*.85?'Ready, but too weak for the next battle':'Ready to sail')+'<br>Next: '+(PUSH[W.stage]||{}).n+' · Kull strength '+k+'<br>Budget '+L.mil+' million cr a day · '+W.sq+' extra squadron'+(W.sq===1?'':'s')+(W.bld.length?', '+W.bld.length+' building':'')+(W.sup>1?' · supplies worth '+Math.round(W.sup)+' strength on the way':'')+'</p>'+sgBar('Fleet',clamp(own/Math.max(own,k)*100,0,100),'#8fd8ff')+sgBar('Kull',clamp(k/Math.max(own,k)*100,0,100),'#ff7a9a')+
+    '<ol style="margin:8px 0 6px 18px;padding:0">'+PUSH.map((p,i)=>'<li style="color:'+(i<W.stage?'#7dffb0':i===W.stage?'#ffd27a':'#8a94a8')+'">'+p.n.replace(/^./,c=>c.toUpperCase())+(i<W.stage?' · won':i===W.stage?' · next':'')+'</li>').join('')+'</ol>'+(r?'<button class="sb'+(targets[target]===RT[r.sl]?'':' alt')+'" data-kul="'+r.id+'">'+(targets[target]===RT[r.sl]?'✓ Your target · clear':'Set the battle as target')+'</button> ':'')+'<button class="sb'+(on?'':' alt')+'" data-kul="d2">'+(on?'✓ Your target · clear':'Find the fleet')+'</button></div><p class="note" style="text-align:left">The fleet grows with its budget, new squadrons, and the arms and warships you sell it at Fort Halden. Order your own warships into the battle from the Military tab, or fly there yourself.</p>'}
+// ---------- inside Fort Halden ----------
+let warV='gen';const warOpen=v=>{warV=v;openPanel('war')};
+function warPanel(){const W=WP(),K=KU(),P=PP(),L=P.laws,C=CO(),b=P.bill,r=pushNow(),sg=K.raids.filter(x=>x.k==='siege'),emp=isEmp();
+  if(warV==='arms'){const O=armsOrders(),m=C?MIL().ships.filter(w=>!WAR[w.t].hire):[];if(!C)return ['Quartermaster of the fleet','The fleet buys from companies','<p class="note" style="text-align:left">You need a company to sell to the fleet.</p>'];
+    return ['Quartermaster of the fleet','New orders every four days · the fleet’s own tenders collect from your depots',treasuryRow()+'<h4>WANTED BY THE FLEET</h4><table class="mk"><tr><th>Goods</th><th>Pays each</th><th>Still wanted</th><th>In your depots</th><th></th></tr>'+O.map((o,i)=>{const h=armsHave(o.g).reduce((a,x)=>a+x[1],0),n=Math.min(h,o.q-o.got);return `<tr><td><b>${GOODS[o.g].name}</b></td><td>${fmtC(o.p)} cr <small>${Math.round((o.p/GOODS[o.g].base-1)*100)}% over the usual price</small></td><td>${fmtC(o.q-o.got)} of ${fmtC(o.q)}</td><td>${fmtC(h)}</td><td>${o.got>=o.q?'<b style="color:#7dffb0">Filled</b>':sbtn(n?'Sell '+fmtC(n)+' · '+fmtC(n*o.p)+' cr':'None in stock','wpArms',i,!n,!!n)}</td></tr>`}).join('')+'</table><p class="note" style="text-align:left">Orders grow with the fleet’s budget and when it is at war. Goods count from any of your depots in Telluria. Everything you sell also strengthens the fleet.</p>'+
+      '<h4>WARSHIPS · THE FLEET WILL TAKE STRENGTH '+W.shp+' MORE</h4>'+(m.length?'<div class="grid">'+m.map(w=>{const T=WAR[w.t],why=w.o.k!=='dock'||milGoing(w)?'Bring it into dock first':w.hp<.6?'Too damaged':T.pw>W.shp?'More than they want now':'';return `<div class="it"><h3>${w.n} · ${T.n}</h3><p>Strength ${T.pw} · hull ${Math.round(w.hp*100)}%</p>${sbtn(why||'Sell to the fleet · '+fmtC(fltOffer(w))+' cr','wpShip',w.id,!!why,!why)}</div>`}).join('')+'</div>':'<p class="note" style="text-align:left">You have no warships to sell. The fleet pays more for them than the yards do.</p>')]}
+  if(warV==='table')return ['War table','The fleet’s own picture of the war',campCard()+sgCards()+sgTable()];
+  if(!genOk())return [FORT_GEN,'Commander of the Grand Tellurian Fleet','<div class="it" style="text-align:left"><p>An aide stops you at the door. “The General sees senators, people who fight, and people who matter. Come back when you are one of them.”</p><p>Any one of these will do:</p><ul style="margin:4px 0 0 18px;padding:0"><li>Win a seat in the Senate</li><li>Destroy 60 Kull ships (you have '+fmtC(K.kills)+')</li><li>Break raids or sieges, or sell to the quartermaster, until the fleet knows you</li><li>Earn the Hegemony’s respect (standing 30; yours is '+Math.round(repOf('heg'))+')</li><li>Be worth 5,000,000 cr</li></ul></div>'];
+  const s=W.st,wb=b&&(b.k==='mil'&&b.to>b.from||b.k==='sqn'||b.k==='fleet'&&b.to!=='blase'),can=(n,t)=>s>=n||emp?'':'<span class="note" style="margin:0">Needs standing '+n+' · '+t+'</span>';
+  let h='<div class="msStats"><div><small>YOUR STANDING WITH THE FLEET</small><b>'+Math.round(s)+' of 100</b>'+mBar(s,100,'#8fd8ff')+'<small>'+rankOf(s)+'</small></div><div><small>FLEET BUDGET</small><b>'+L.mil+' million cr a day</b><small>'+(milLevy()?'Adds '+milLevy()+'% to corporate tax':'No extra tax')+'</small></div><div><small>FLEET ORDERS</small><b>'+WAR_GOALS[L.fleet][0]+'</b><small>'+(emp?'You command as Emperor Elect':'Set by the Senate and the Emperor Elect')+'</small></div></div>';
+  h+='<div class="it" style="text-align:left"><p>'+(K.clear?'“Quiet out there. I keep listening for it.”':r?'“We are in it now. Every hull you can spare, send it.”':W.on?(W.ef.s+warAlly()<pushKull()*.85?'“I will not throw crews away. Get me more money, more ships or more supplies, and I will finish this.”':'“We sail as soon as the last crews are aboard.”'):L.fleet==='blase'?'“My orders are to guard two worlds and watch the rest burn. If you know nine senators, I would like to meet them.”':'“Orders have come through. We are mustering.”')+'</p></div>';
+  h+=campCard();
+  if(!K.clear)h+='<p class="note" style="text-align:left">'+(warGoal()==='term'?'The Vaelith will not join a war of extermination.':'The Vaelith send a wing (strength '+VAE_WING+') for the two battles in Char if the orders are the Pragmatic Plan and your standing with them is at least 40. Yours is '+Math.round(repOf('vae'))+'.')+'</p>';
+  h+='<h4>ASK THE GENERAL</h4><div class="grid"><div class="it"><h3>Speak to the Senate</h3><p>'+(wb?'“'+b.title+'” is before the Senate today. The General’s word moves senators who are afraid of the Kull.':'The General will speak for a bill that gives the fleet money, squadrons or orders to attack. None is before the Senate today. You can propose one in the Senate chamber.')+'</p>'+(wb?W.tst===b.id?'<b style="color:#7dffb0">The General is speaking for it</b>':can(20,rankOf(s))||sbtn('Ask the General to speak for it','wpTest','',false,true):'')+'</div>'+
+    '<div class="it"><h3>Send ships to a siege</h3><p>A squadron from a home division adds strength 80 to a station’s defenders. The division is weaker until it rebuilds.</p>'+(sg.length?sg.map(x=>divOf(x.at)>=0?'<p>'+sgName(x.at)+' already has a fleet division.</p>':x.rl?'<p>A squadron is already at '+sgName(x.at)+'.</p>':can(30,rankOf(s))||sbtn('Send one to '+sgName(x.at),'wpRel',x.id,false,true)).join(' '):'<p class="note" style="text-align:left">No station is under siege.</p>')+'</div>'+
+    (W.on&&!r?'<div class="it"><h3>When to attack</h3><p>'+(W.hold?'The fleet is holding until told otherwise.':'The General attacks once the fleet is ready and the odds are fair.')+'</p>'+(can(40,rankOf(s))||sbtn('Attack now','wpGo','',W.ef.s<=60,true)+' '+sbtn(W.hold?'Stop holding':'Hold and build up','wpHold',''))+'</div>':'')+'</div>';
+  return [FORT_GEN,'Commander of the Grand Tellurian Fleet · '+rankOf(s).toLowerCase(),h]}
+function warAct(a,id){const W=WP(),P=PP(),C=CO();switch(a){
+  case 'wpArms':return armsSell(+id);case 'wpShip':return fltSell(id);
+  case 'wpTest':{const b=P.bill;if(!b||W.tst===b.id||W.st<20&&!isEmp())return false;W.tst=b.id;P.ep++;polNews(FORT_GEN+' speaks before the Senate for “'+b.title+'”.',true);return true}
+  case 'wpRel':{const r=raidBy(+id),K=SG();if(!r||W.st<30&&!isEmp())return false;const ok=relAsk(r,K.div[0]>=K.div[1]?0:1);if(!ok)toast('No division can spare a squadron right now',3);else if(!isEmp())standAdd(-6);return ok}
+  case 'wpGo':if(!W.on||pushNow()||W.st<40&&!isEmp())return false;W.go=1;W.hold=0;toast('“Then we go now.”',3);return true;
+  case 'wpHold':if(!W.on||W.st<40&&!isEmp())return false;W.hold=W.hold?0:1;return true;
+  case 'wpSecX':{const c=W.sec.find(x=>x.id===id);if(!c)return false;W.sec=W.sec.filter(x=>x!==c);repAdd(c.f,-3,'Dropped their security contract');return true}
+  case 'wpFuel':{const A=act(),n=Math.max(0,fuelCap()-A.fuel),c=W.st>=35?0:Math.round(n*3);if(n<1||prof.credits<c)return false;prof.credits-=c;A.fuel=fuelCap();toast('Tank full'+(c?' · '+fmtC(c)+' cr':' · on the fleet'),2.5);return true}}
+  return null}
+{const was=hubAct;hubAct=(a,id)=>a.startsWith('wp')?warAct(a,id):was(a,id)}
+// ---------- the station itself ----------
+{const map=gridMap(42,26,(put,fill)=>{fill(5,20,2,13,'D');fill(6,19,15,27,'W');fill(2,10,29,39,'G');fill(15,23,29,39,'Q');for(const r of [12,13]){put(r,14,'.')}for(const r of [8,9])put(r,28,'.');for(const r of [16,17])put(r,28,'.');
+    for(let c=16;c<=26;c++){put(5,c,'%');put(20,c,'%')}for(let r=7;r<=18;r++)if(r<11||r>14)put(r,14,'%');for(let r=4;r<=9;r++)put(r,40,'%');for(let c=30;c<=38;c++)put(1,c,'%');for(let r=7;r<=18;r++)put(r,1,'%')}),acc=0x8fc8ff;
+  LEVELS.fort={name:'Fort Halden',map,skin:'corp_rk',HGT:{'.':4,D:10,W:7,G:5.2,Q:5.6},ROOM:{'.':'Doorway',D:'Fort Halden · flight dock',W:'War room',G:'Office of '+FORT_GEN,Q:'Quartermaster’s stores'},TINT:{'.':[1,1,1],D:[.95,1,1.05],W:[.95,1,1.08],G:[1.06,1.02,.96],Q:[1.04,1.02,.96]},ACC:{'.':acc,D:0x7dffb0,W:acc,G:0xffd27a,Q:0xffb070},
+    LDEF:[[5,9,8.5,0xe4f0ff,1.4,19],[11,9,8.5,0xe4f0ff,1.4,19],[5,17,8.5,0xe4f0ff,1.4,19],[11,17,8.5,0xe4f0ff,1.4,19],[18,9,6.4,0xcfe4ff,1.2,15],[25,9,6.4,0xcfe4ff,1.2,15],[18,17,6.4,0xcfe4ff,1.2,15],[25,17,6.4,0xcfe4ff,1.2,15],[21.5,13,3.4,0x5fb8ff,1.4,11],[32,6,4.8,0xffe6c0,1.3,13],[37,6,4.8,0xffe6c0,1.3,13],[32,19,5.2,0xfff0d8,1.25,14],[37,19,5.2,0xfff0d8,1.25,14]],
+    open:{},noCeil:{},base:[.4,.43,.5],spawn:[12.4*CELL,7.4*CELL],bg:0x01020a,MC:{'.':'#3a4050',D:'#2e4a40',W:'#26385a',G:'#5a4a30',Q:'#4a4034'},npc:[{ch:'W',n:6},{ch:'D',n:4},{ch:'Q',n:2}],names:SUITE_NAMES,
+    lines:['“Fort Halden holds. That is all you need to know.”','“First Division sits over Regal, Second over Expectation. The rest of us wait here.”','“I had a cousin on the Seraph run. Had.”','“If the Senate ever gives the word, half this station will cheer.”','“Kull do not retreat. They just stop coming, for a while.”','“The General reads every casualty list. Every name.”','“Mind the yellow lines. That dock has eaten bigger ships than yours.”'],hangar:'the flight dock',vend:[],inter:()=>fortInter(),extras:d=>fortBuild(d)}}
+function fortInter(){const C=CELL;return [boardInter(7.5*C,10.5*C),{x:21.5*C,z:13*C,r:4.6,label:'War table · the campaign and every station’s defenses',act:()=>warOpen('table')},{x:34.5*C,z:6*C,r:4.2,label:()=>genOk()?'Speak to '+FORT_GEN:FORT_GEN+' · by invitation',act:()=>{const W=WP();if(genOk()&&!W.met){W.met=1;W.st=Math.max(W.st,15);toast(FORT_GEN+': “So you are the one. Sit down.”',4)}warOpen('gen')}},{x:34.5*C,z:19*C,r:4,label:'Quartermaster · sell arms and supplies to the fleet',act:()=>warOpen('arms')},
+    {x:3.4*C,z:18.6*C,r:2.8,label:()=>{const n=Math.max(0,fuelCap()-act().fuel);return n<1?'Fuel line · your tank is full':'Fuel line · fill your tank · '+(WP().st>=35?'free':fmtC(Math.round(n*3))+' cr')},act:()=>{if(warAct('wpFuel')===false)tone(200,150,.2,'square',.05)}}]}
+function fortBuild(darkM){const C=CELL,M=(c,r=.6,me=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:me}),add=(g,m,x,y,z,ry=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry;inScene.add(o);return o},Bx=(m,w,h,d,x,y,z,ry)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,ry),steel=M(0x7c8698,.35,.7),wood=M(0x3a2c22,.5),rug=M(0x1a2c4c,.95),chair=M(0x242832,.8),blue=new THREE.MeshBasicMaterial({color:0x8fc8ff}),gold=new THREE.MeshBasicMaterial({color:0xffd27a}),yel=new THREE.MeshBasicMaterial({color:0xd8b040}),crate=M(0x5a6450,.8),crate2=M(0x4a5a70,.8);
+  hangarSlot=new THREE.Group();hangarSlot.position.set(7.5*C,2.2,10.5*C);hangarSlot.rotation.y=Math.PI;inScene.add(hangarSlot);circles.push({x:7.5*C,z:10.5*C,r:4.4});
+  const pad=add(new THREE.RingGeometry(5.6,6,48),yel,7.5*C,.04,10.5*C);pad.rotation.x=-Math.PI/2;for(let i=0;i<4;i++)Bx(yel,.3,.03,3,7.5*C+Math.cos(i*1.571+.785)*7.6,.03,10.5*C+Math.sin(i*1.571+.785)*7.6,-(i*1.571+.785)+Math.PI/2);
+  // space outside, with ships at anchor painted in
+  const sky=new THREE.MeshBasicMaterial({map:cvTex(1024,256,g=>{const R=lcg(77);g.fillStyle='#03050e';g.fillRect(0,0,1024,256);for(let i=0;i<520;i++){g.fillStyle='rgba(220,232,255,'+(.2+R()*.8)+')';const s=R()<.06?2.4:1.2;g.fillRect(R()*1024,R()*256,s,s)}for(let i=0;i<7;i++){const x=60+i*140+R()*50,y=70+R()*110,w=40+R()*70;g.fillStyle='#1a2436';g.beginPath();g.moveTo(x-w/2,y);g.lineTo(x+w*.3,y-7);g.lineTo(x+w/2,y);g.lineTo(x+w*.3,y+8);g.fill();g.fillStyle='#8fc8ff';for(let k=0;k<6;k++)g.fillRect(x-w*.35+k*w*.13,y-1,2,2)}})});
+  add(new THREE.PlaneGeometry(170,40),sky,21*C,6,-6);add(new THREE.PlaneGeometry(170,40),sky,21*C,6,26*C+6,Math.PI);add(new THREE.PlaneGeometry(110,40),sky,-6,6,13*C,Math.PI/2);add(new THREE.PlaneGeometry(110,40),sky,42*C+6,6,13*C,-Math.PI/2);
+  const stack=(x,z,n,m)=>{for(let i=0;i<n;i++)Bx(i%2?crate:m||crate2,1.7,1.4,1.7,x+(i%3)*1.85,.7+Math.floor(i/3)*1.42,z,.05*(i%2));boxes.push({x:x+1.85,z,hx:2.8,hz:1,h:1.42*Math.ceil(n/3),c:1,s:0})};stack(3*C,6*C,7);stack(10.6*C,6*C,5);stack(31*C,22.6*C,9,crate);stack(36*C,22.6*C,8);
+  Bx(steel,1.4,2.2,1.4,2.7*C,1.1,18.6*C);Bx(blue,1.45,.12,1.45,2.7*C,1.7,18.6*C);boxes.push({x:2.7*C,z:18.6*C,hx:.8,hz:.8,h:2.2,c:1,s:0});
+  // the war table: the two galaxies in light, Char in red
+  add(new THREE.CylinderGeometry(3.4,3.7,1,40),darkM,21.5*C,.5,13*C);const rg=add(new THREE.TorusGeometry(3.4,.07,8,64),blue,21.5*C,1.03,13*C);rg.rotation.x=Math.PI/2;circles.push({x:21.5*C,z:13*C,r:3.7});const h=new THREE.Group();h.position.set(21.5*C,2.4,13*C);inScene.add(h);
+  {const T=[0,1,2,3,4].map(i=>STAR_POS[i]),c0=new V3();T.forEach(p=>c0.add(p));c0.multiplyScalar(.2);let far=1;T.forEach(p=>far=Math.max(far,p.distanceTo(c0)));const at=i=>T[i].clone().sub(c0).multiplyScalar(2.7/far).multiply(new V3(1,.5,1)),red=addSprite(softTex,1.6,0xff4a5a,1);T.forEach((p,i)=>{const s=i===4?red:addSprite(softTex,.95,0x9fd0ff,1);s.position.copy(at(i));h.add(s);const t=textSprite([SYS_NAMES[i].toUpperCase(),''],i===4?'#ff8a9a':'#a8d0ff',.9);t.position.copy(at(i)).y+=.5;h.add(t)});for(const i of [1,3,4]){const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([at(0),at(i)]),new THREE.LineBasicMaterial({color:i===4?0xff5a6a:0x3a6aa0}));h.add(l)}lvAnim.push(t=>{h.rotation.y=t*.12;red.material.opacity=warClear()?.15:.6+.4*Math.sin(t*3)})}
+  for(const [c,r] of [[17,8],[26,8],[17,18],[26,18]]){Bx(darkM,3.2,1.05,1.3,c*C,.52,r*C);Bx(blue,2.8,.75,.06,c*C,1.55,r*C);boxes.push({x:c*C,z:r*C,hx:1.7,hz:.75,h:1.1,c:1,s:0})}
+  // the general's office
+  Bx(rug,8*C,.03,6*C,34.5*C,.02,6.2*C);Bx(wood,6,1.1,1.9,34.5*C,.55,5*C);Bx(gold,6.1,.06,2,34.5*C,1.13,5*C);boxes.push({x:34.5*C,z:5*C,hx:3.1,hz:1.05,h:1.2,c:1,s:0});for(const k of [-1.6,1.6]){Bx(chair,1.1,.5,1.1,34.5*C+k,.45,7*C);Bx(chair,1.1,1,.18,34.5*C+k,1.05,7*C+.5)}
+  const gen=makeOrbBot(0x6a7688,0xffd27a);gen.scale.setScalar(1.1);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.42,.36,.2,20),M(0x1a2c4c));cap.position.y=.62;gen.add(cap);const br=new THREE.Mesh(new THREE.TorusGeometry(.4,.04,8,30).rotateX(Math.PI/2),gold);br.position.y=.55;gen.add(br);gen.position.set(34.5*C,1.85,3.7*C);gen.rotation.y=Math.PI;inScene.add(gen);lvAnim.push(t=>{gen.position.y=1.85+Math.sin(t*1.3)*.05});
+  const go=A=>{const m=milModel(A,'colony',4.6);m.position.set(38.2*C,2.1,8.6*C);inScene.add(m);lvAnim.push(t=>{m.rotation.y=t*.2})};if(window.ART_WAR)go(ART_WAR);else artReady('warships.js','ART_WAR').then(A=>A&&go(A));add(new THREE.CylinderGeometry(.9,1,1,24),darkM,38.2*C,.5,8.6*C);circles.push({x:38.2*C,z:8.6*C,r:1.1});
+  // the quartermaster's counter
+  Bx(steel,7,1.1,1.4,34.5*C,.55,17.6*C+3.6);Bx(gold,7.1,.06,1.5,34.5*C,1.13,17.6*C+3.6);boxes.push({x:34.5*C,z:17.6*C+3.6,hx:3.6,hz:.8,h:1.2,c:1,s:0});keeperBot(0xffb070,34.5*C,1.3,17.6*C+5.4,false);
+  const sg=(a,b,x,y,z,ry,w,c)=>add(new THREE.PlaneGeometry(w,w/4),new THREE.MeshBasicMaterial({map:vSignTex(a,b,c||'#8fc8ff','700 38px Syncopate,sans-serif','rgba(8,12,24,.94)')}),x,y,z,ry);sg('GRAND TELLURIAN FLEET','Fort Halden · flight dock',8*C,7.6,5*C+.08,0,16);sg('WAR ROOM','Authorised crews only',14*C-.08,5.4,13*C,-Math.PI/2,7);sg('ORIEL SARN','Commander of the fleet',28*C-.08,5.4,9*C,-Math.PI/2,6,'#ffd27a');sg('QUARTERMASTER','Arms, food, medicine and warships bought',28*C-.08,5.4,17*C,-Math.PI/2,6,'#ffb070');
+  // sentries
+  const post=()=>{for(const [k,c,r,ry] of [['trooper',27.3,7.2,-1.57],['trooper',27.3,10.8,-1.57],['soldier',13.2,11.2,-1.57],['soldier',13.2,14.8,-1.57],['officer',19.2,10.2,.6],['officer',30.3,3.4,.8]]){const T=troopGeo(k),g=new THREE.Mesh(T.fr[0],T.mat);g.scale.setScalar(1.92);g.position.set(c*C,0,r*C);g.rotation.y=ry;inScene.add(g);circles.push({x:c*C,z:r*C,r:.5});let n=T.fr.length;if(k!=='soldier')lvAnim.push(t=>{let f=Math.floor((t+c)*4)%(2*n-2);g.geometry=T.fr[f<n?f:2*n-2-f]})}},S=inScene;
+  if(window.ART_TROOPS)post();else artReady('troops.js','ART_TROOPS').then(A=>{if(!A)return;const keep=[inScene,circles,lvAnim];if(LV===LEVELS.fort)post();else if(LEVELS.fort.c){inScene=S;circles=LEVELS.fort.c.circles;lvAnim=LEVELS.fort.c.anim;try{post()}finally{[inScene,circles,lvAnim]=keep}}})}
+{const was=enterStation;enterStation=(s=curSite)=>{const r=was(s);if(s.id==='fort')repMeet('heg');return r}}
+
+// where the Expeditionary Force is: at anchor off Fort Halden, or beside the battle
+function efPlace(D){const r=prof&&prof.kul&&prof.kul.raids.find(x=>x.k==='push');if(!r){D.sys=0;D.on='Fort Halden';D.rid=0;D.pos.fromArray(D.off).add(VH.fort.body.pos);return}
+  raidPos(r,_ef);if(D.rid!==r.id){D.rid=r.id;const sy=siteSys(r.at),S=STAR_POS[sy];let bs=-1e9;for(let i=0;i<20;i++){const a=i/20*TAU,v=new V3(Math.cos(a)*2300,(i%3-1)*350,Math.sin(a)*2300),p=v.clone().add(_ef);let s=Math.min(0,p.distanceTo(S)-3500);for(const x of bodies)if(x.planet&&x.sys===sy)s+=Math.min(0,p.distanceTo(x.pos)-x.R-1500);if(s>bs){bs=s;D.at=v}}}
+  D.sys=siteSys(r.at);D.on='at '+siteName(r.at);D.pos.copy(_ef).add(D.at)}
+const _ef=new V3();
+// ---------- settled in person: security contracts and political leverage are talked through with the presidents ----------
+const HX_NOPAY=['order','loan','truce','prom'];
+const hxFree=k=>HX_NOPAY.includes(k)||k.startsWith('sec:');
+// how much each company wants its convoys guarded: two places each, fresh every three days
+const hxArmy=()=>{const M=CO()&&CO().mil;return M?M.ships.reduce((a,w)=>a+WAR[w.t].pw,0):0};
+const hxSecs=f=>secOffers().filter(o=>o.f===f);
+// the deal for one place that needs guarding; a small army makes a high price harder to believe
+function hxSecD(id){const o=secOffers().find(x=>x.id===id);if(!o)return null;const doubt=hxArmy()<o.pw?9:0,ask=KU().th/12;return {n:'Guard '+siteName(o.h),sec:o,ok:f=>o.f===f&&WP().sec.length<6,d:()=>`Strength <b>${o.pw}</b> on guard there, or a third more on patrol in its system, for ${o.n} days. Your warships add up to ${+hxArmy().toFixed(1)}.`+(doubt?' <span style="color:#ff9a6b">They doubt you can do it.</span>':''),
+  o:()=>[[1,0],[1.15,17],[1.3,34],[1.5,54]].map(([m,h])=>{const p=Math.round(o.pay*m/10)*10;return [fmtC(p)+' cr a day',p,h+doubt-ask]})}}
+const hxD=k=>k.startsWith('sec:')?hxSecD(k.slice(4)):HX_DEAL[k];
+const hxSide=(f,b)=>polStance(f,b)>0?'y':'n',hxCares=(f,b)=>Math.abs(polStance(f,b))>=.45;
+Object.assign(HX_DEAL,{
+  favor:{n:'Three votes owed',pol:1,d:()=>'Their senators owe you three votes in the next '+HX_DAYS+' days. Call them in at the envoys’ desk in the Capitol: one for a bill they like, two for one they do not.',o:()=>hxPay(110000)},
+  camp:{n:'Back their candidates',pol:1,ok:f=>!(PP().boost[f]&&PP().boost[f].until>=today()),d:f=>'Your company pays for '+FACTIONS[f].short+'’s campaigns for 10 days. Their party grows stronger and they think better of you.',o:()=>hxPay(30000)},
+  back:{n:'Their backing for you',pol:1,ok:()=>polOffice('me')!=='emp',d:f=>'If you stand for office in the next '+HX_DAYS+' days, '+FACTIONS[f].short+'’s voters are told to choose you.',o:()=>hxPay(80000)},
+  prom:{n:'Your word on a bill',pol:1,d:()=>'You promise to take their side on the next bill they care about. Go back on it and they will not forget.',o:()=>[['For their goodwill',0,-6],['For 30,000 cr',30000,14],['For 70,000 cr',70000,34],['For 120,000 cr',120000,54]]}});
+HX_DEAL.votes.pol=1;
+const hxOwed=f=>{const d=HXP().deals.find(x=>x.f===f&&x.k==='favor'&&x.until>today());return d?d.v:0};
+// what you hold over a president
+function hxLev(f){const P=PP(),o=polOffice('me'),W=WP(),L=[],n=polPledgeCount('co');
+  if(o==='emp')L.push(['You are Emperor Elect',20]);else if(o!=null)L.push(['You sit in the Senate',9]);
+  if(n>0)L.push([n+(n===1?' official is':' officials are')+' pledged to you',Math.min(15,n*4)]);
+  if(P.bill&&P.stance[P.bill.id]&&hxCares(f,P.bill)&&P.stance[P.bill.id]!==hxSide(f,P.bill))L.push(['You stand against them on today’s bill',6]);
+  if(W.good&&W.good[f])L.push(['You kept their convoys safe',Math.min(10,W.good[f]*5)]);
+  if(W.st>=50)L.push(['The fleet listens to you',6]);return L}
+const hxLevSum=f=>Math.min(30,hxLev(f).reduce((a,x)=>a+x[1],0));
+function hxPress(){const M=HX.meet,f=HX.f;if(!M||M.over||M.prs)return false;M.prs=1;const v=hxLevSum(f);if(v<6){M.mood-=8;M.pat--;M.say='“With what? You hold nothing over me.”';if(M.pat<=0){M.over=1;M.say+=' '+HX_BOSS[f].end}return true}
+  M.mood+=v;repAdd(f,-Math.ceil(v/6),'Leaned on '+HX_BOSS[f].n);M.say=v>=18?'“...I see. Then let us find something we can both live with.”':'“You have friends. Noted. Go on.”';return true}
+function hxCloseIn(f,k,o){const C=CO(),P=HXP(),K=FACTIONS[f],W=WP();
+  if(k.startsWith('sec:')){const D=hxSecD(k.slice(4)),s=D.sec;(W.took=W.took||[]).push(s.id);if(W.took.length>40)W.took.splice(0,20);W.sec.push({id:s.id,f,h:s.h,pw:s.pw,pay:o[1],from:today()+1,until:today()+s.n});toast('Agreed · have strength '+s.pw+' on guard at '+siteName(s.h)+' by tomorrow',4.5)}
+  else if(k==='camp'){PP().boost[f]={a:.12,until:today()+10};repAdd(f,4,'Backed their campaigns');repAdd('civ',-1,'Backed a rival’s campaigns',true);toast('Your company backs '+K.short+'’s campaigns',3)}
+  else return false;
+  repAdd(f,2,'Did business with '+HX_BOSS[f].n,true);tone(880,1320,.3,'triangle',.07);return true}
+// a promise is judged when the vote is counted
+{const was=polVote;polVote=d=>{const b=PP().bill,my=b&&PP().stance[b.id];const r=was(d);if(!b||!prof.corp||!PP().votes[0]||PP().votes[0].id!==b.id)return r;
+  for(const x of HXP().deals.slice()){if(x.k!=='prom'||!hxCares(x.f,b))continue;HXP().deals=HXP().deals.filter(y=>y!==x);const B=HX_BOSS[x.f];if(my===hxSide(x.f,b)){repAdd(x.f,5,'Kept your word in the Senate');toast(B.n+' notes that you kept your word',4)}else{repAdd(x.f,my?-18:-9,my?'Broke your word in the Senate':'Stayed silent after giving your word');toast(B.n+' will remember that you '+(my?'broke your word':'stayed silent'),5)}}return r}}
+const hxWords=b=>prof.corp?HXP().deals.filter(x=>x.k==='prom'&&hxCares(x.f,b)):[];
+{const was=polPropose;polPropose=d=>{const o=PP().bill,r=was(d),b=PP().bill;if(b&&b!==o)for(const x of hxWords(b))toast('You gave '+HX_BOSS[x.f].n+' your word: support '+(hxSide(x.f,b)==='y'?'Yes':'No')+' on “'+b.title+'” before 15:00',6);return r}}
+{const was=polBillCard;polBillCard=(...a)=>{const b=PP().bill;return was(...a)+(b?hxWords(b).map(x=>`<p class="note" style="text-align:left;color:#ffd27a">You gave ${HX_BOSS[x.f].n} your word: take the <b>${hxSide(x.f,b)==='y'?'Yes':'No'}</b> side on this bill.</p>`).join(''):'')}}
+{const was=polWeight;polWeight=(id,E,bk)=>{let w=was(id,E,bk);if(id==='me'&&prof.corp)for(const f of MEGA)if(hxHas(f,'back'))w*=1+.6*polStr(f);return w}}
+function hxCallIn(f){const P=PP(),b=P.bill,my=b&&P.stance[b.id],x=HXP().deals.find(y=>y.f===f&&y.k==='favor'&&y.until>today());if(!my||!x||(P.whip[b.id]||{})[f])return false;const n=Math.sign(polStance(f,b))===(my==='y'?-1:1)?2:1;if(x.v<n)return false;x.v-=n;if(x.v<=0)HXP().deals=HXP().deals.filter(y=>y!==x);(P.whip[b.id]||(P.whip[b.id]={}))[f]=1;toast(FACTIONS[f].short+' votes your way today'+(x.v>0?' · '+x.v+' owed':' · nothing more owed'),3.5);return true}
+// the envoys' desk: a megacorporation's envoy only carries out what was agreed with its president
+function hxEnvoy(f){const P=PP(),b=P.bill,my=b&&P.stance[b.id],o=hxOwed(f),B=HX_BOSS[f],done=b&&(P.whip[b.id]||{})[f],n=b&&my&&Math.sign(polStance(f,b))===(my==='y'?-1:1)?2:1;
+  let h=P.boost[f]&&P.boost[f].until>=today()?'<p>Campaigns backed until '+dateStr(P.boost[f].until)+'.</p>':'';
+  if(done)return h+'<p>Their senators vote your way today.</p>';
+  if(o)return h+`<p>They owe you <b>${o} vote${o===1?'':'s'}</b>.</p>`+(my?(o<n?'<p class="note" style="text-align:left">Going against their own line takes two.</p>':sbtn('Call in '+(n===1?'one vote':'two votes')+' on today’s bill','plFavor',f,false,true)):'<p class="note" style="text-align:left">'+(b?'Pick a side on today’s bill to call them in.':'No bill today.')+'</p>');
+  return h+`<p class="note" style="text-align:left">“${B.n} settles these things in person.” Book a meeting at the ${B.floor}, ${siteName(hxAt(f))}.</p>`}
+const HX_TABS=[['biz','Business'],['sec','Security'],['pol','Politics']];
+function hxMeetBody(f,M,C){const T=M.tab||'biz',card=k=>{const D=hxD(k),on=hxHas(f,k);return `<div class="it${on?' own':''}"><h3>${D.n}</h3><p>${D.d(f)}</p>${on?'<p><b style="color:#7dffb0">In force</b></p>':D.o(f).map((o,i)=>sbtn((M.ok===k+i?'Accept · ':'')+o[0],'hxDeal',k+'|'+i,!!M.tried[k+i]||!hxFree(k)&&C.cash<o[1],M.ok===k+i)).join(' ')}</div>`},grid=L=>'<div class="grid">'+L.map(card).join('')+'</div>',keys=p=>Object.keys(HX_DEAL).filter(k=>!!HX_DEAL[k].pol===p&&(!HX_DEAL[k].ok||HX_DEAL[k].ok(f)));
+  let h='<div class="devRow">'+HX_TABS.map(([k,n])=>sbtn(n,'hxTab',k,false,T===k)).join('')+'</div>';
+  if(T==='biz')return h+grid(keys(false));
+  if(T==='sec'){const L=hxSecs(f);return h+'<p class="note" style="text-align:left">Miss three days and they cancel. A perfect record earns an extra day’s pay.</p>'+(warClear()?'<p>With the Kull gone, they need no guards.</p>':WP().sec.length>=6?'<p>You already have six contracts, which is the limit.</p>':L.length?grid(L.map(o=>'sec:'+o.id)):'<p>They have no convoys to guard right now. New ones come up every three days.</p>')}
+  const V=hxLev(f),b=PP().bill;return h+'<h4>WHAT YOU HOLD OVER THEM</h4>'+(V.length?'<ul style="text-align:left;margin:4px 0 8px 18px;padding:0">'+V.map(x=>`<li>${x[0]}</li>`).join('')+'</ul>':'<p class="note" style="text-align:left">Nothing yet. Hold office, tie politicians to your company, guard their convoys or win the fleet’s trust.</p>')+sbtn(M.prs?'You have made your point':'Press your advantage','hxPress','',!!M.prs)+'<p class="note" style="text-align:left">Makes every deal in this meeting easier, business and security too, but costs some goodwill.</p>'+
+    (b&&!PP().stance[b.id]?'<p class="note" style="text-align:left">Pick a side on today’s bill at the Capitol first if you want to talk about it.</p>':'')+grid(keys(true))}
 /* ---------- loop ---------- */
 updateWorld(0);spawn();
 $('load').remove();

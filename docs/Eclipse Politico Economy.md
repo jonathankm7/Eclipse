@@ -36,7 +36,7 @@ The galaxy is called **Eclipse**.
 |---|---|
 | **Property** | Buy, sell, rent, rent out, lease and lease out rooms in buildings and stations, long or short term. The same for hangars and depots. |
 | **Spaceship production** | Factories build each type of spaceship, freighters included. Designs are proprietary: Runga Kutta and Euclid-Creon build different types. If you own a production line, you can lease the right to build their designs. Ships and freighters can be sold, and can be very lucrative. |
-| **Collection sites** | Planets hold resources that fit their look. On suitable planets you can open farms, logging camps, lumber mills, foundries, and iron, coal, gold and salt mines. A site starts as a spot you scout and mark; you order it built, ship the materials and construction workers, and it is built on the spot. |
+| **Collection sites** | Planets hold resources that fit their look. On suitable planets you can open farms, logging camps, lumber mills, foundries, water works, resin stations and mines for thirteen ores and minerals; gas skimmers collect helium-3 over the gas giants. A site starts as a spot you scout and mark; you order it built, ship the materials and construction workers, and it is built on the spot. |
 | **Shipping and freight** | Each planet and station has its own market, so you ship cargo to get better prices. Take shipping contracts from companies such as Dirac Sun or Runga Kutta to carry their cargo to their other holdings. Losing their cargo (destroyed, robbed, or stolen by you) hurts your standing with them. Lots of freight to pick up from collection and production sites. |
 | **Production sites** | Factories, mills and similar turn materials into products: ships of every type, computer chips (an ingredient in ships), lumber from logs, and so on. They can be inside a city or station, or built on a planet. |
 
@@ -140,7 +140,7 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 | 3 | Your military | Combat ships, soldiers, lane patrols, hired security, stationary defense platforms, and insurance (bought or sold). *(Built.)* |
 | 4 | Headquarters and automation | A management floor in a building you own, executives hired from the megacorporations' buildings, and a shipping department: runs for profit, factory supply, holding stock in depots, and exports from collection sites. *(Built.)* |
 | 5 | Sieges | Station defense forces, long battles the player can influence, stations lost and retaken. *(Built.)* |
-| 6 | War politics | A military station in Helion and its general, spending and fleet bills, the Pragmatic Plan campaign to clear Char, the Senate and Emperor directing the fleet, arms sales to the military, and paid security for corporations. |
+| 6 | War politics | A military station in Helion and its general, spending and fleet bills, the Pragmatic Plan campaign to clear Char, the Senate and Emperor directing the fleet, arms sales to the military, and paid security for corporations. *(Built.)* |
 | 7 | Corporate power | Corporate political budgets the player can weaken, corporate warships, attacks on their liners, and a special session that breaks up companies one by one. |
 | 8 | Assassins | Player health and armor, assassins and their ships, alarms, security details, threats, and the black market station with its mailed invitation. |
 | 9 | Absolute power | Commandeering private armies, suspending elections and martial law. |
@@ -187,7 +187,7 @@ How headquarters and automation work (built):
 | Department | What it does |
 |---|---|
 | Shipping | Trades between hubs for profit with the freighters it is given |
-| Supply | Keeps factories, building sites, mills and foundries fed, and depots at the stock levels the player sets. Stocks two to four days ahead (36 hours plus 12 for each star), never more than half a planet's storage |
+| Supply | Keeps factories, building sites, mills and foundries fed, and depots at the stock levels the player sets. Stocks 7, 14, 30 or 60 days ahead (14 unless changed), or a full load of its biggest freighter if that lasts longer, as far as storage allows |
 | Exports | Collects from sites and factories, sends goods to the company's own sites and factories that are short of them, then sells the rest at the best market or stores it in a chosen depot. Clears clutter from mines |
 | People | Hires missing crew, depot workers and factory workers |
 | Finance | Renews leases, can move spare cash to the player, and cuts running costs by 1% a star |
@@ -196,6 +196,7 @@ How headquarters and automation work (built):
 - **Freighters** are handed to a department in the Headquarters tab. Orders and routes given by hand come first. Departments act once every game hour and catch up after sleep.
 - **How well they do:** measured over 30 days with three freighters, a shipping director earns from about 58% (one star) to 98% (five stars) of what perfect trading by hand would. Shipping and Exports also pay brokers' fees of 2 to 5% on sales.
 - **Own goods first:** Exports and Supply both take what the mines dig to the company's own mills, foundries, building sites and factories before anything is bought. They wait for a worthwhile load, and Exports leaves it if a better cargo is waiting to be sold. Goods cross between galaxies only if they cannot be bought on the other side.
+- **Supply loads:** freighters wait for a nearly full hold unless something is about to run out, and share the hold so that everything a place uses runs out at the same time. The department's page lists what each place uses a day, what is there, what is on the way and how long it lasts. It says when storage is the limit and when there are too few freighters.
 - **Clutter** is anything a planet neither makes nor needs, machinery included. It can be cleared for one planet on request, when it takes up a tenth of the storage, or always; to the best market or a chosen depot. A list of goods can be left at the mines. Machinery goes to a depot with room, or back to the makers for 70%.
 - Construction workers and starship carriers are still run by hand.
 
@@ -204,7 +205,7 @@ How the megacorporations' offices work (built):
 - **Three offices to walk into**, by lift beside each headquarters desk: Euclid-Creon's Foundry Floor on Bastion, Dirac Sun's Counting House in Expectation and Runga Kutta's Drawing Office on the Halvorsen Ring. Each has reception, thirty people, a canteen, a meeting room, up to six executives and the president's office. The day shift is 07:00 to 21:00; at night about a quarter are there. New people every week.
 - **Hiring people away:** walk up and talk. Everyone has a wage, loyalty, patience and one thing they care about (money, a way up, safety, time at home, a cause). Asking how they like it hints at which. The right argument helps a lot, one of the others offends. Offer daily pay and a signing bonus; they accept, name their own price or refuse. About one in seven never leaves. Executives can be bargained with too. Each worker taken costs 1 standing.
 - **The president** walks the floor between 08:00 and 19:00, more often the more recruiting goes on, and a loyal worker may fetch them. A door sounds, and a warning shows when they are close: change the subject in time. If they see you recruiting you are thrown out until the next day and lose 5 standing.
-- **Meetings** are booked at reception: within the hour if they respect you, later if not, never if they are hostile. One every three days, up to two deals each. Euclid is hard, Magnus Dirac wants money, Ray Kutta is reasonable.
+- **Meetings** are booked at reception: within the hour if they respect you, later if not, never if they are hostile. One every three days with each president, up to three deals a meeting, under Business, Security and Politics. Euclid is hard, Magnus Dirac wants money, Ray Kutta is reasonable.
 - **Deals:** preferred carrier (charters pay 25% more), fleet buyer (12% off their ships), shared designs (40% off licences), convoy pact (raiders find your freighters half as often), bulk order for your depot at their station, a loan repaid daily over 30 days, a promise to leave their people alone (breaking it costs 20 standing), and their senators' votes on today's bill. Most last 30 days.
 
 How sieges work (built):
@@ -217,6 +218,20 @@ How sieges work (built):
 - **It reopens when every Kull ship there is destroyed.** The Hegemony sends a relief force after 7 to 11 days, and a stronger one every few days after that. At most three places can be held at once, so a safe dock always remains.
 - **Sieges are listed in the Kull war tab**, with both sides' strength and a table of every station's defenses.
 - **Warships that fly with the player** now really fly: they lag, bank, drift and catch up.
+
+How war politics works (built):
+
+- **Fort Halden**, the fleet's command station, orbits above Helion. It has a flight dock, a war room with a campaign table, the office of General Oriel Sarn and the quartermaster's stores.
+- **The General** meets people who matter: a senator, someone with 60 Kull kills, good standing with the Hegemony, or 5 million cr in worth. Standing with the fleet runs from 0 to 100 and grows by fighting, selling to the fleet and winning battles. The General can speak for a fleet bill, send a squadron to a siege (standing 30), and attack early or wait.
+- **Two new laws:** the fleet's budget (1 to 10 million cr a day, 4 at the start; each million above 4 adds 0.5% to corporate tax) and extra fleet squadrons (0 to 3). Senators back both more readily when the Kull threat is high or stations have fallen.
+- **The campaign** starts when the Senate or the Emperor orders the Pragmatic Plan or Terminus. The Expeditionary Force gathers at the fort and fights four battles: Glass in Vesper (Kull strength 150), Cantor in Seraph (230), then Gnarl (470) and Strive (980) in Char. A cleared system sees no new raids while the campaign goes on. A lost battle sends the fleet home to rebuild, and the Kull there slowly rebuild too.
+- **Strength decides it.** Tested over 90 to 150 days: the starting budget alone fails in Char. A budget of 6 with one or two squadrons, supplies or Vaelith help can win, sometimes at the second try. A budget of 8 or more with two squadrons wins in about three weeks.
+- **Helping:** fly to a battle, order company warships to it, or sell the fleet arms and warships. The Vaelith send a wing of strength 200 to the battles in Char under the Pragmatic Plan if the player's standing with them is at least 40. They will not join Terminus.
+- **Arms sales:** the quartermaster posts new orders every four days, larger with a bigger budget and in wartime, and pays above the usual price. The fleet collects from the company's depots.
+- **Security contracts are settled in person.** The Military tab only shows who is looking for guards, where and for how long. The pay is haggled over with that company's president, who doubts a player with too few warships. Corporations then pay by the day for warships on guard at the hub or on patrol in its system. A perfect record earns an extra day's pay; three missed days end the contract.
+- **So is political leverage.** The corporations' envoys in the Capitol no longer sell anything. With a president the player can agree on three votes owed (called in at the envoys' desk: one for a bill they like, two for one they do not), backing for their candidates, their backing for the player's own election, or the player's word on the next bill they care about. A broken promise costs a lot of goodwill. Tel Civic is not a company and still deals through its envoy.
+- **Pressing an advantage:** office, politicians pledged to the player, a good record guarding their convoys, the fleet's trust, or standing against them on today's bill make every deal in that meeting easier, at the cost of some goodwill. With nothing to press, it backfires.
+- **When Char is cleared** raids and sieges stop, captured stations reopen, Vharumma is gone and the economy booms for 60 days, fading as it goes. Under Terminus the fleet then pursues the Kull beyond the galaxy until none are left, which costs standing with the Vaelith and Tel Civic. The Senate can still call it off.
 
 Decisions:
 
@@ -286,6 +301,7 @@ Models collected for updates 3 and 8. The soldier, trooper and officer are in th
 ### Mining and collection sites, and Expectation at street level
 
 - **Scouting**: on any planet with something to collect, press **G** for the survey scanner, on foot or flying below 300. It reads how rich the ground is right where you are (each resource ●, ●● or ●●●, varying across the planet) and which kinds of site the spot suits. Each kind has its own needs: mines want rocky hills or mountains nearby and the ore underfoot; farms need flat open ground with good soil on a living world; logging camps need forest; lumber mills and foundries need flat ground clear of trees. No site goes in water or within 90 m of another of yours. Press **T** (or **E** on foot) to mark a spot; a stake, flag and beacon go up. Up to 8 sites a planet.
+- **What can be collected**: mines dig iron, coal, gold, salt, silica, copper, nickel, sulfur, lithium, cobalt, titanium, uranium and platinum, the rare ones more slowly. Water works pump water, resin stations tap resin, and gas skimmers collect helium-3 over gas giants (mark the spot from the ship with **Enter**).
 - **Ordering**: the Mines and sites tab at any Coms Hub lists your markers. Order one built as a mine, farm, logging camp, lumber mill or foundry (2,500 cr permit), with one or two working units. Each kind needs different materials: refined alloys, lumber, silica sand and computer chips for the habitat and buildings, plus prefab machinery (drill rigs, saw lines, mill lines, furnaces, silos) bought at Bastion or Halvorsen Ring. Whole domes and habitats are never prefab.
 - **Building**: ship the materials down by freighter (Load and launch); they go into the planet's storage and the order takes what it needs. Hire **construction workers** at any labour exchange and put them aboard a freighter going down; they step off at the planet and stay there. Work starts once everything has arrived and goes at the crew's pace (worker-hours, faster with skill); one job a planet at a time. You see crates, then scaffolding rising, then the finished habitat and its works. Add units and silos later the same way.
 - **Old saves**: each old composite mine becomes one finished site per kind, at the old spot, with the planet's average richness. Base cores, farm domes and reactor packs, no longer sold, are refunded in full.
@@ -352,4 +368,4 @@ Expectation's blocks around the Skyport were remapped for eleven named towers yo
 - **Real counts of ships**: shipyards holding a counted stock of finished ships (your hulls would add to it).
 - **Taking delivery of a personal ship** built in your own shipworks (for now they are sold to the dealers).
 - **3D interiors** for offices, depots, hangars and factories (they are run from counters and the Coms Hub for now).
-- **Collecting the other resources** (copper, nickel, silica, lithium and so on) and more recipes.
+- **More recipes** for the newer resources.
