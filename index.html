@@ -3240,7 +3240,7 @@ function vendorBody(v){const cr=prof.credits,A=act();let B='';
       (prof.locker?`<p class="note" style="text-align:left">Locker rented · ${stashUsed('zenith')} units inside${due?' · <b>'+due+' cr owed</b>':''}</p>`+sbtn(stashUsed('zenith')?'Empty it to give it back':'Give the locker back'+(due?' · pay '+due+' cr':''),'kEnd','',!!stashUsed('zenith')||cr<due)
         :sbtn('Rent a day locker · '+LOCKER+' cr','kNew','',cr<LOCKER,true))}
   if(v.freight)B+='<h4>FREIGHT</h4>'+sbtn('Open the freight board','frt','',false,true);
-  if(v.registry)B+=registryBody();if(v.prop)B+=propDeskBody(v);if(v.tower)B+=towerDeskBody(v);if(v.bld)B+=bldBody(v);if(v.labour)B+=labourBody(v);if(v.charter)B+=charterBody(v);if(v.freighters)B+=freighterSaleBody(v);if(v.mining)B+=miningShop(v);if(v.arms)B+=armsBody(v);
+  if(v.registry)B+=registryBody();if(v.prop)B+=propDeskBody(v);if(v.tower)B+=towerDeskBody(v);if(v.bld)B+=bldBody(v);if(v.labour)B+=labourBody(v);if(v.charter)B+=charterBody(v)+execBody(v);if(v.freighters)B+=freighterSaleBody(v);if(v.mining)B+=miningShop(v);if(v.arms)B+=armsBody(v);
   return B}
 function fleetBody(){const here=curSite.id;
   return '<p class="note" style="text-align:left">Ships berthed here can be swapped onto your pad. Any berthed ship can be moved to another free, paid-up berth: within a hub you pay only the old berth’s release fee; across hubs a Hegemony ferry takes it there for '+FERRY_FEE+' cr and '+FERRY_H+' hours.</p><div class="grid">'+prof.fleet.map(e=>{const b=berthOf(e),s=SHIPS[e.type];let where,btn='';
@@ -3434,7 +3434,7 @@ const crewReady=s=>!Object.keys(crewNeed(s)).length;
 const crewSkill=s=>{const c=shipCrew(s);return c.length?c.reduce((a,b)=>a+b.skill,0)/c.length:1};
 const atSea=s=>!!(s.job||s.ferry);
 let fStatus=s=>s.job?'On charter to '+siteName(s.job.to)+' · arrives '+dayStr(Math.floor(s.job.arrive/1440))+' '+hmOf(s.job.arrive):s.ferry?'Repositioning to '+siteName(s.ferry.to)+' · arrives '+dayStr(Math.floor(s.ferry.arrive/1440))+' '+hmOf(s.ferry.arrive):'Idle at '+siteName(s.site);
-const coDaily=()=>{const C=CO();return C.crew.reduce((a,c)=>a+c.wage,0)+C.ships.filter(s=>!atSea(s)).reduce((a,s)=>a+(isP(s.site)?0:FREIGHTERS[s.type].dock),0)+mineCost()+milCost()};
+const coDaily=()=>{const C=CO();return Math.round((C.crew.reduce((a,c)=>a+c.wage,0)+C.ships.filter(s=>!atSea(s)).reduce((a,s)=>a+(isP(s.site)?0:FREIGHTERS[s.type].dock),0)+mineCost()+milCost()+hqCost())*hqCut())};
 function coLog(text,amt){const C=CO();C.ledger.unshift({d:today(),t:text,amt});C.ledger.length=Math.min(C.ledger.length,40)}
 function candidates(site){const C=CO(),d=today(),R=lcg(d*7919+site.charCodeAt(0)*131+site.length*17),out=[];
   for(let i=0;i<8;i++){const x=R(),role=x<.23?'deckhand':x<.37?'pilot':x<.51?'engineer':x<.6?'captain':x<.71?'depot':x<.81?'factory':x<.9?'builder':x<.95?'manager':'propman',skill=Math.min(5,1+Math.floor(Math.pow(R(),1.5)*5)),name=FIRSTN[Math.floor(R()*FIRSTN.length)]+' '+LASTN[Math.floor(R()*LASTN.length)];
@@ -3451,11 +3451,11 @@ function settleCo(){const C=CO();if(!C)return;
   for(const s of C.ships){const L=legOf(s);if(!L||L.helm)continue;
     if(!L.dockAt&&prof.clock>=L.arrive)L.dockAt=queueEta(L.to,L.arrive,s);
     if(L.dockAt&&prof.clock>=L.dockAt)try{completeLeg(s)}catch(e){simErr(e)}}
-  settleMines();settleFacts();if(C.payDay===undefined)C.payDay=today();
+  settleMines();settleFacts();try{hqTick()}catch(e){simErr(e)}if(C.payDay===undefined)C.payDay=today();
   while(C.payDay<today()){C.payDay++;propFix();propDaily(C.payDay);milDay(C.payDay);const cost=coDaily();if(!cost)continue;C.cash-=cost;coLog('Wages and dock fees',-cost);
     if(C.cash<0&&prof.credits>0){const n=Math.min(-C.cash,Math.floor(prof.credits));if(n>0){prof.credits-=n;C.cash+=n;coLog('Owner covered payroll from personal credits',n);if(C.cash>=0)toast('Payroll was short · '+fmtC(n)+' cr came out of your own credits',3.5)}}
     if(C.cash<0){C.unpaid=(C.unpaid||0)+1;toast(C.name+' is '+fmtC(-C.cash)+' cr in debt · deposit funds or the crew will walk',4);
-      if(C.unpaid>=3){const gone=C.crew.filter(c=>{const s=c.ship&&fShip(c.ship);return !(s&&atSea(s))});C.crew=C.crew.filter(c=>!gone.includes(c));if(gone.length){coLog(gone.length+' crew quit over unpaid wages',0);toast(gone.length+' crew quit '+C.name+' over unpaid wages',4)}C.unpaid=0}}
+      if(C.unpaid>=3){hqQuit();const gone=C.crew.filter(c=>{const s=c.ship&&fShip(c.ship);return !(s&&atSea(s))});C.crew=C.crew.filter(c=>!gone.includes(c));if(gone.length){coLog(gone.length+' crew quit over unpaid wages',0);toast(gone.length+' crew quit '+C.name+' over unpaid wages',4)}C.unpaid=0}}
     else C.unpaid=0}
 }
 // ---------- panels ----------
@@ -3760,21 +3760,21 @@ function startLeg(s,to,job,helm){const need=fuelNeed(s,to);if(s.fuel<need||to===
   const dur=Math.round(coHours(s.site,to)*(1.15-.05*crewSkill(s))*60),L=Object.assign(job||{},{from:s.site,to,start:prof.clock,arrive:prof.clock+dur,sched:prof.clock+dur,helm:!!helm});
   L.spd=slotPos(s.site,'m',0,_fc).distanceTo(slotPos(to,'q',0,_fd))/dur;
   if(job){s.job=L;s.ferry=null}else{s.ferry=L;s.job=null}return true}
-function completeLeg(s,early){const C=CO(),L=legOf(s);
+function completeLeg(s,early){const C=CO(),L=legOf(s),say=L.hq?()=>{}:toast,put=L.hq?()=>{}:coLog;s.free=L.dockAt||prof.clock;if(L.hq)C.hq.wake=1;
   fixHold(s);L.off=ridersOff(s,L.to);
   if(isP(L.to)){landFreight(s,L);return}
   if(s.job&&s.job.trade){const h=holdOf(s),to=L.to,plan=s.job.plan,what=stockStr(h);hullArrive(s,to,plan);
     if(!what){}else if(plan==='sell'){let rev=0,gain=0;for(const g of Object.keys(h)){if(GOODS[g].size){stockMove(h,whOf(to),g,Math.min(h[g].q,fitQ(g,whRoom(to))));continue}const x=coSell(to,g,h[g].q,h);rev+=x.r;gain+=x.gain}
-      coLog(s.name+' sold '+what+' at '+siteName(to)+' · '+(gain>=0?'profit ':'loss ')+fmtC(Math.abs(gain))+' cr',rev);
-      toast(C.name+' · '+s.name+' sold its cargo at '+siteName(to)+' · '+(gain>=0?'+':'−')+fmtC(Math.abs(gain))+' cr profit',4)}
+      if(L.hq)hqSold(s,L,what,rev,gain);put(s.name+' sold '+what+' at '+siteName(to)+' · '+(gain>=0?'profit ':'loss ')+fmtC(Math.abs(gain))+' cr',rev);
+      say(C.name+' · '+s.name+' sold its cargo at '+siteName(to)+' · '+(gain>=0?'+':'−')+fmtC(Math.abs(gain))+' cr profit',4)}
     else if(plan==='store'){const w=whOf(to);for(const g of Object.keys(h))stockMove(h,w,g,Math.min(h[g].q,fitQ(g,whRoom(to))));const left=stockUsed(h);
-      coLog(s.name+' unloaded at the '+siteName(to)+' warehouse'+(left?' · '+fmtC(left)+' units stayed aboard, warehouse full':''),0);
-      toast(s.name+' unloaded at '+siteName(to)+(left?' · warehouse full, '+fmtC(left)+' units still aboard':''),4)}
-    else toast(s.name+' has docked at '+siteName(to)+' with its cargo aboard',3)}
+      put(s.name+' unloaded at the '+siteName(to)+' warehouse'+(left?' · '+fmtC(left)+' units stayed aboard, warehouse full':''),0);
+      say(s.name+' unloaded at '+siteName(to)+(left?' · warehouse full, '+fmtC(left)+' units still aboard':''),4)}
+    else say(s.name+' has docked at '+siteName(to)+' with its cargo aboard',3)}
   else if(s.job){const j=s.job,eng=Math.max(1,...shipCrew(s).filter(c=>c.role==='engineer').map(c=>c.skill)),inc=!early&&Math.random()<.14-.025*eng,bonus=early?.1:0;let pay=Math.round(j.pay*(inc?.7:1)*(1+bonus+.03*(crewSkill(s)-3)));
-    pay-=polShipTax(pay);C.cash+=pay;C.earned=(C.earned||0)+pay;if(j.corp&&CORPS[j.corp])repAdd(CORPS[j.corp].fac,inc?1:3,'Delivered a charter for them',true);coLog(s.name+' delivered '+fmtC(j.units)+' '+GOODS[j.good].name+' to '+siteName(j.to)+(inc?' · cargo damaged in transit':early?' · early-delivery bonus':''),pay);
-    toast(C.name+' · '+s.name+' delivered to '+siteName(j.to)+' · +'+fmtC(pay)+' cr'+(inc?' (damaged cargo)':early?' (early bonus)':''),4)}
-  else toast(s.name+' has docked at '+siteName(L.to),3);
+    pay-=polShipTax(pay);C.cash+=pay;C.earned=(C.earned||0)+pay;if(j.corp&&CORPS[j.corp])repAdd(CORPS[j.corp].fac,inc?1:3,'Delivered a charter for them',true);put(s.name+' delivered '+fmtC(j.units)+' '+GOODS[j.good].name+' to '+siteName(j.to)+(inc?' · cargo damaged in transit':early?' · early-delivery bonus':''),pay);
+    say(C.name+' · '+s.name+' delivered to '+siteName(j.to)+' · +'+fmtC(pay)+' cr'+(inc?' (damaged cargo)':early?' (early bonus)':''),4)}
+  else say(s.name+' has docked at '+siteName(L.to),3);
   s.site=L.to;s.job=null;s.ferry=null;s.runs=(s.runs||0)+1;routeNext(s)}
 // ---------- freighters in the sky ----------
 const FV={},NPCQ=[];let fvTick=0;
@@ -3844,12 +3844,12 @@ function helmArrive(){if(isP(legOf(HELM).to)){const n=pOf(legOf(HELM).to);endHel
 function openComs(where){comsWhere=where;atOffice=null;openPanel('coms')}
 function shipList(){return '<table class="mk"><tr><th>Ship</th><th>Where</th><th>Fuel</th></tr>'+prof.fleet.map(e=>{const b=berthOf(e);return `<tr><td>${shipLabel(e)}</td><td style="text-align:left">${!b?'Active · '+(inStation?'on your pad at '+curSite.name:'flying'):inTransit(e)?'Hegemony ferry to '+siteName(b.site)+' · arrives '+dayStr(Math.floor(e.arrive/1440)):siteName(b.site)+' · '+vendorName(b.v)+(berthOk(b)?'':' · berth lapsed')}</td><td>${Math.floor(e.fuel)}/${fuelCap(e.type)}</td></tr>`}).join('')+'</table>'}
 function comsBody(){const C=CO();if(C)fixCo();
-  let B='<div class="devTabs">'+[['co','Company'],['hold','Your ship’s hold'],['fleet','Fleet'],['market','Depots and trading'],['orders','Load, launch and routes'],['mining','Mines and sites'],['prod','Production'],['prop','Property'],['prices','Prices'],['eco','Economy'],['queues','Dock queues'],['exch','Regal Exchange'],['mil','Military'],['ins','Insurance'],['war','Kull war']].map(([k,l])=>sbtn(l,'cxTab',k,false,comsTab===k)).join(' ')+'</div>';
+  let B='<div class="devTabs">'+[['co','Company'],['hold','Your ship’s hold'],['fleet','Fleet'],['market','Depots and trading'],['orders','Load, launch and routes'],['mining','Mines and sites'],['prod','Production'],['prop','Property'],['prices','Prices'],['eco','Economy'],['queues','Dock queues'],['exch','Regal Exchange'],['hq','Headquarters'],['mil','Military'],['ins','Insurance'],['war','Kull war']].map(([k,l])=>sbtn(l,'cxTab',k,false,comsTab===k)).join(' ')+'</div>';
   if(comsTab==='prices')return B+pricesBody();
   if(comsTab==='queues')return B+queuesBody();
   if(comsTab==='eco')return B+ecoBody();if(comsTab==='exch')return B+mktBody();if(comsTab==='war')return B+kullBodyHtml();
   if(!C)return B+'<h4>YOUR SHIPS</h4>'+shipList()+noCoNote();
-  if(comsTab==='mil')return B+milBody();if(comsTab==='ins')return B+insBody();
+  if(comsTab==='hq')return B+hqBody();if(comsTab==='mil')return B+milBody();if(comsTab==='ins')return B+insBody();
   if(comsTab==='co')return B+companyBody();
   if(comsTab==='hold')return B+myHoldBody();
   if(comsTab==='market')return B+marketBody();
@@ -3901,6 +3901,7 @@ function ordersBody(){const C=CO(),s=comsSel&&fShip(comsSel);
   if(legOf(s))return B+routeLine(s)+'<p class="note" style="text-align:left">This freighter is under way. New orders can be given once it has docked and unloaded. Aboard: '+cargoStr(s)+'.</p>'+(s.job&&s.job.trade?'<h4>WHEN IT DOCKS</h4><div class="devRow">'+Object.entries(PLANS).map(([k,l])=>sbtn(l,'cxPlanS',s.id+'|'+k,false,s.job.plan===k)).join('')+'</div>':'');
   B+=`<h4>FUEL · ${Math.floor(s.fuel)} / ${FTANK[s.type]}</h4><p class="note" style="text-align:left">Bought from ${siteName(here)}’s fuel desk at ${fp.toFixed(1)} cr a unit and pumped aboard by the dock crew. Burns ${FBURN[s.type]} units an hour under way.</p>`+
     sbtn(gap>0?'Fill the tank · '+fmtC(Math.ceil(gap*fp))+' cr':'Tank full','cxFuel',s.id+'|'+gap,gap<=0||C.cash<gap*fp,gap>0)+' '+[50,200].map(n=>sbtn('+'+n+' units · '+fmtC(Math.ceil(n*fp))+' cr','cxFuel',s.id+'|'+n,gap<n||C.cash<n*fp)).join(' ');
+  if(s.dpt)B+='<p class="note" style="text-align:left;color:#ffd27a">'+DEPT[s.dpt].n+' runs this freighter. Orders you give here come first, then it goes back to them. '+sbtn('Take it back','cxQShip',s.id+'|')+'</p>';
   B+=loadBody(s,ready,fly);if(ready&&!isP(here))B+=routeBody(s);
   if(!ready)return B+'<p class="note" style="text-align:left;color:#ff8a6b">This freighter needs a full crew before it can fly. Assign crew at a company desk or hire at a labour exchange.</p>'+fleetCards(x=>x===s);
   const flyBtn=(lbl,act,id,dis)=>fly?' '+sbtn(lbl+' · fly it yourself',act,id+'|h',dis):'';
@@ -3924,7 +3925,7 @@ function queuesBody(){const C=CO(),t=prof.clock;
     B+=`<div class="it"><h3>${x.name}</h3><p>${QBAYS[id]} freight dock${QBAYS[id]>1?'s':''} · <b>${npcCount(id,t)+mine.length}</b> freighter${npcCount(id,t)+mine.length===1?'':'s'} in line now<br>Wait if you arrive now: <b>${hmDur(npcWait(id,t)+(C?ownAhead(id,t)/QBAYS[id]:0))}</b>, then unloading (Drover ${FSERVE.drover} min · Carrack ${FSERVE.carrack} · Leviathan ${FSERVE.leviathan})<br>Next 12 hours: ${[3,6,9,12].map(h=>'+'+h+'h '+hmDur(npcWait(id,t+h*60))).join(' · ')}`+
       (mine.length?'<br>Yours here: '+mine.map(s=>s.name+' ('+(legState(s)==='queued'?'docks '+hmOf(legOf(s).dockAt-svOf(s)):'unloading')+')').join(', '):'')+(idle.length?'<br>Moored: '+idle.map(s=>s.name).join(', '):'')+'</p></div>'}
   return B+'</div>'}
-function comsAct(a,id){const P=prof,C=CO();{const r=C&&mineAct(a,id);if(r!==null&&r!==undefined)return r}{const r=C&&propAct(a,id);if(r!==null&&r!==undefined)return r}{const r=C&&bldAct(a,id);if(r!==null&&r!==undefined)return r}{const r=C&&milAct(a,id);if(r!==null&&r!==undefined)return r}
+function comsAct(a,id){const P=prof,C=CO();{const r=C&&mineAct(a,id);if(r!==null&&r!==undefined)return r}{const r=C&&propAct(a,id);if(r!==null&&r!==undefined)return r}{const r=C&&bldAct(a,id);if(r!==null&&r!==undefined)return r}{const r=C&&hqAct(a,id);if(r!==null&&r!==undefined)return r}{const r=C&&milAct(a,id);if(r!==null&&r!==undefined)return r}
   switch(a){
     case 'cxTab':comsTab=id;return true;
     case 'cxReg':hubReg=id;return true;
@@ -4046,6 +4047,7 @@ function shopAct(act,id){if(/^pl[A-Z]/.test(act)){const r=polAct(act,id);if(r===
   if(['buyShip','buyW','rack','ammo','upg','paint'].includes(act))tone(880,1320,.18,'triangle',.07);
   const ph=hull>=ps.maxHull;recalc();if(ph||state!=='fly'){hull=ps.maxHull;shield=ps.maxShield}setShipModel();refreshHangar();save();renderPanel();
 }
+$('shopBody').addEventListener('change',e=>{const t=e.target;if(t.id==='hqQ')hqQ=+t.value;else if(t.id==='hqG')hqG=t.value;else if(t.id==='hqS')hqS=t.value});
 $('shopBody').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled&&b.dataset.act)shopAct(b.dataset.act,b.dataset.id)});
 $('shopX').addEventListener('click',closePanel);
 
@@ -5210,20 +5212,20 @@ function siteMark(n,x,z){const C=CO();if(!C){toast('Found a company first · sit
   C.sites=C.sites||[];C.sid=C.sid||1;const s={id:C.sid++,n,x:Math.round(x*10)/10,z:Math.round(z*10)/10,st:'mark',ok:F.ok,g:F.g,day:today(),ord:C.sid};C.sites.push(s);
   coLog('Marked '+siteLabel(s),0);toast('Site marked on '+n+' · good for '+F.ok.map(k=>SK[k].n.toLowerCase()).join(', ')+' · order it built in your company’s Mines and sites tab',5);tone(880,1320,.25,'triangle',.06);save();return true}
 // ---- a freighter reaches a planet: crews step off, cargo goes into the planet's storage, or the site's goods come aboard
-function landFreight(s,L){const C=CO(),n=pOf(L.to),h=holdOf(s),msg=[];settleMines();
+function landFreight(s,L){const C=CO(),n=pOf(L.to),h=holdOf(s),msg=[],say=L.hq?()=>{}:toast,put=L.hq?()=>{}:coLog;settleMines();
   const off=L.off||0;if(off)msg.push(off+' construction worker'+(off>1?'s':'')+' went down to the sites');
   const w=whOf(L.to),cap=mineCap(n);
   if(!L.fetch){if(cap>0){const dropped=[];for(const g of Object.keys(h)){const q=Math.min(h[g].q,fitQ(g,cap-mineStock(n)));if(q>0){stockMove(h,w,g,q);dropped.push(fmtC(q)+' '+GOODS[g].name)}}
-      if(dropped.length){coLog(s.name+' unloaded '+dropped.join(', ')+' at '+n,0);msg.push(dropped.join(', ')+' unloaded');settleMines()}
+      if(dropped.length){put(s.name+' unloaded '+dropped.join(', ')+' at '+n,0);msg.push(dropped.join(', ')+' unloaded');settleMines()}
       if(stockUsed(h))msg.push('storage full · '+fmtC(stockUsed(h))+' units still aboard')}
     else if(stockUsed(h))msg.push('nowhere to unload · order a site built here first')}
-  if(msg.length)toast(s.name+' has landed on '+n+' · '+msg.join(' · '),5);else if(!L.fetch)toast(s.name+' is in orbit over '+n,3);
+  if(msg.length)say(s.name+' has landed on '+n+' · '+msg.join(' · '),5);else if(!L.fetch)say(s.name+' is in orbit over '+n,3);
   s.site=L.to;s.job=null;s.ferry=null;s.runs=(s.runs||0)+1;
-  if(L.fetch){const keep=mineInputs(n);for(const g of Object.keys(w)){if(keep.has(g)||GOODS[g].size)continue;stockMove(w,h,g,Math.min(stockQ(w,g),fitQ(g,holdRoom(s))))}
+  if(L.fetch){const keep=mineInputs(n);if(L.hq){const P=hqPile(n);for(const g in P)stockMove(w,h,g,Math.min(P[g].q,fitQ(g,holdRoom(s))))}else for(const g of Object.keys(w)){if(keep.has(g)||GOODS[g].size)continue;stockMove(w,h,g,Math.min(stockQ(w,g),fitQ(g,holdRoom(s))))}
     if(!siteBusy(n)){const idle=builders(L.to).slice(0,SEATS[s.type]-riders(s).length);for(const c of idle)c.ride=s.id;if(idle.length)msg.push(idle.length+' idle worker'+(idle.length>1?'s':'')+' aboard')}
-    const n2=stockUsed(h),fu=Math.ceil(fuelNeed(s,L.back)-s.fuel),took=stockStr(h);if(fu>0){const c=Math.ceil(fu*fuelPriceAt(L.to));if(C.cash>=c){C.cash-=c;s.fuel+=fu;coLog('Fuel sent up to '+s.name+' at '+n,-c)}}
-    if(crewReady(s)&&startLeg(s,L.back,n2?{trade:1,plan:L.plan||'sell'}:null)){coLog(s.name+' left '+n+' for '+siteName(L.back)+(n2?' with '+took:', empty'),0);toast(s.name+(n2?' picked up '+took:' found nothing to collect')+' on '+n+' · bound for '+siteName(L.back),4)}
-    else toast(s.name+' is waiting at '+n+' · it needs fuel or crew for the trip back',4)}
+    const n2=stockUsed(h),fu=Math.ceil(fuelNeed(s,L.back)-s.fuel),took=stockStr(h);if(fu>0){const c=Math.ceil(fu*fuelPriceAt(L.to));if(C.cash>=c){C.cash-=c;s.fuel+=fu;if(L.hq)hqBook(L.hq,-c);put('Fuel sent up to '+s.name+' at '+n,-c)}}
+    if(crewReady(s)&&startLeg(s,L.back,n2?{trade:1,plan:L.plan||'sell',hq:L.hq}:null)){put(s.name+' left '+n+' for '+siteName(L.back)+(n2?' with '+took:', empty'),0);say(s.name+(n2?' picked up '+took:' found nothing to collect')+' on '+n+' · bound for '+siteName(L.back),4)}
+    else say(s.name+' is waiting at '+n+' · it needs fuel or crew for the trip back',4)}
   save()}
 function ridersOff(s,to){let k=0;for(const c of CO().crew)if(c.role==='builder'&&c.ride===s.id){c.ride=null;c.at=to;k++}return k}
 // ---------- the equipment counters (prefab machinery only) ----------
@@ -6027,6 +6029,7 @@ function towerInter(id){const T=TWR(id),C=CELL,ste=!!T.site,out=[ste?{x:18*C,z:2
   else{out.push({x:18*C,z:14*C,r:3,label:()=>towerGateOk(id)?'Security gate · it opens for you':'Security gate · '+(T.kind==='office'?'tenants only · lease an office at the desk':bldOf(id)?'let to tenants':'private · this building is for sale'),act:()=>toast(towerGateOk(id)?'Walk on through':'The gate stays shut',2)});
     out.push({x:28*C,z:4.5*C,r:3.2,label:()=>towerGateOk(id)?'Your desk · run '+(CO()?CO().name:'the company')+' from here':'An empty corner office',act:()=>{if(!towerGateOk(id))return;atOffice=ste?T.site:'zenith';comsWhere='Your office · '+T.name;openPanel('company')}});
     out.push({x:26*C,z:10*C,r:3.6,mk:'look',label:'Meeting table',act:()=>{const C2=CO();toast(C2?C2.crew.length+' on the payroll · '+C2.crew.filter(c=>!c.ship&&c.post==='o').length+' working in your offices · company cash '+fmtC(C2.cash)+' cr':'Empty chairs',4)}})}
+  if(T.kind==='sale')out.push({x:15*C+1.4,z:15*C,r:2.3,label:()=>{const Q=CO()&&CO().hq;return Q&&Q.fl===id&&towerGateOk(id)?'Lift · up to the management floor':'Lift · no management floor here yet'},act:()=>toMgmt(id)});
   return out}
 function towerExtras(id,darkM){const T=TWR(id),C=CELL,acc=parseInt(T.acc.slice(1),16),accM=new THREE.MeshBasicMaterial({color:acc});
   hangarSlot=new THREE.Group();hangarSlot.visible=false;inScene.add(hangarSlot);
@@ -6071,7 +6074,7 @@ function leaveTower(){if(fading)return;const T=TOWERS[TWN.in];if(!T)return;fadeT
   gunShow(true);if(W.bot){W.bot.visible=W.botSh.visible=true}townRefresh(W);$('inLoc').textContent=(W.name+' · surface').toUpperCase();$('inRoom').textContent=W.name.toUpperCase();$('inRoom').style.opacity=1;roomT=3;banner('Expectation',T.name+' · '+clockStr())})}
 // ---------- the leasing desks and the sales offices ----------
 function towerDeskBody(v){const C=CO(),T=TOWERS[v.tower];if(!C)return noCoNote();propFix();return pmNote('zenith')+'<h4>OFFICES IN '+T.name.toUpperCase()+'</h4>'+staffLine()+'<div class="grid">'+propCards('o','zenith',v.tower)+'</div>'}
-function bldBody(v){const T=pxAt(TOWERS[v.bld],'zenith'),C=CO(),own=bldOf(v.bld);let B=`<h4>${T.name.toUpperCase()} · ${T.fl} FLOORS</h4><p class="note" style="text-align:left">The whole building, freehold. Let it to tenants for about ${fmtC(T.let)} cr a day, or move your company in: as headquarters it holds ${fmtC(T.staff)} employees and ${fmtC(T.dep)} units of storage in Expectation, and its executive floor is your office. Upkeep ${fmtC(T.up)} cr a day either way. Sells back for 75%.</p>`+pmNote('zenith');
+function bldBody(v){const T=pxAt(TOWERS[v.bld],'zenith'),C=CO(),own=bldOf(v.bld);let B=`<h4>${T.name.toUpperCase()} · ${T.fl} FLOORS</h4><p class="note" style="text-align:left">The whole building, freehold. Let it to tenants for about ${fmtC(T.let)} cr a day, or move your company in: as headquarters it holds ${fmtC(T.staff)} employees and ${fmtC(T.dep)} units of storage in Expectation, and its executive floor is your office. Upkeep ${fmtC(T.up)} cr a day either way. A management floor can be fitted out here for executives who run your departments. Sells back for 75%.</p>`+pmNote('zenith');
   if(!C)return B+noCoNote();
   if(!own)return B+sbtn('Buy the building · '+fmtC(T.price)+' cr','cxBldBuy',v.bld,C.cash<T.price,true)+(C.cash<T.price?' <span class="note">Your treasury holds '+fmtC(C.cash)+' cr</span>':'');
   return B+`<div class="it own"><h3>Yours · ${own.use==='hq'?'company headquarters':'let to tenants'}</h3><p>Bought ${dayStr(own.day)}.</p>`+sbtn('Use it as headquarters','cxBldUse',v.bld+'|hq',own.use==='hq',own.use!=='hq')+' '+sbtn('Let it to tenants','cxBldUse',v.bld+'|let',own.use==='let')+' '+sbtn('Sell · '+fmtC(Math.round(T.price*.75)),'cxBldSell',v.bld,!canManage())+'</div>'}
@@ -7061,6 +7064,226 @@ function milAct(a,id){if(!a.startsWith('cxX'))return null;const C=CO(),M=MIL(),P
     const p=scr(mapP(_m0));if(!p)continue;const y=p[1]+(go?-5:14);g.fillStyle='#8fe8c0';g.beginPath();g.moveTo(p[0],y);g.lineTo(p[0]+5,y+5);g.lineTo(p[0],y+12);g.lineTo(p[0]-5,y+5);g.closePath();g.fill();txt(W.length>1?W.length+' of your warships':w.n+(go?' · '+hmDur(w.mv.t1-prof.clock):''),p[0]+9,y+10,f,'#8fe8c0')}}}
 {const was=kullRadar;kullRadar=function(X,Z,sy){was(X,Z,sy);rg.fillStyle='#8fe8c0';for(const id in WMV){const v=WMV[id];if(v.g.visible&&v.pos.distanceToSquared(ship.position)<1.5e8){rg.beginPath();rg.arc(X(v.pos),Z(v.pos),2.8,0,TAU);rg.fill()}}}}
 
+/* ---------- headquarters: the management floor, executives and the departments they run ----------
+   C.hq={fl:building id,ex:{dept:{n,sk,w,fac,off,day}},res,ship..,tg:[{s,g,q}],bk:{day:{dept:cr}},log:[]}
+   Each game hour every staffed department looks after the freighters put in its hands (s.dpt) or its own duty. */
+const HQ_FIT=150000,HQ_POACH=4,HQ_KEEP=40;
+const DEPT={
+  ship:{n:'Shipping',boss:'Shipping director',col:0x7fd8ff,css:'#7fd8ff',max:k=>4+2*k,d:'Buys low and sells high between hubs with the freighters you give it, fuel included.',sk:'A better director leads more freighters, picks better runs and pays smaller brokers’ fees.'},
+  sup:{n:'Supply',boss:'Supply manager',col:0xffc46b,css:'#ffc46b',max:k=>2+2*k,d:'Keeps your factories, building sites, mills and foundries fed, and your depots at the stock levels you set. Buys on the spot where it can and ships in the rest.',sk:'A better manager leads more freighters and plans further ahead.'},
+  exp:{n:'Exports',boss:'Exports manager',col:0x7dffb0,css:'#7dffb0',max:k=>2+2*k,d:'Collects what your mines, farms, camps and factories make, and sells it where it pays best or stores it in a depot.',sk:'A better manager leads more freighters and pays smaller brokers’ fees.'},
+  hr:{n:'People',boss:'People officer',col:0xff9ad0,css:'#ff9ad0',d:'Hires crew for freighters that are short, and workers for depots and factories with empty places. Agencies charge four days’ wages a head.',sk:'A better officer finds more skilled people.'},
+  fin:{n:'Finance',boss:'Finance officer',col:0xffe36b,css:'#ffe36b',d:'Renews leases before they lapse, moves spare cash to your own account if you ask, and cuts running costs.',sk:'Running costs fall by 1% for each star.'},
+  sec:{n:'Security',boss:'Security chief',col:0xff8a6b,css:'#ff8a6b',d:'Sends your free warships to Kull raids on your freighters and sites when they can get there in time and expect to win.',sk:'A better chief sends the right strength and leaves the rest at their posts.'}};
+const DEPT_IDS=Object.keys(DEPT);
+// each megacorporation trains its own kind of executive
+const EX_FROM={rk:['ship','sup','ship','sec'],ec:['exp','sec','sup','hr'],ds:['fin','hr','exp','fin']};
+function HQ(){const C=CO();if(!C)return null;const Q=C.hq||(C.hq={fl:null,ex:{},off:{},res:20000,to:'best',fx:1,crew:1,post:1,renew:1,sweep:0,any:0,hulls:0,tg:[],bk:{},log:[],took:[]});if(Q.fl&&!bldOf(Q.fl))Q.fl=null;return Q}
+const hqReady=()=>{const Q=HQ(),b=Q&&Q.fl&&bldOf(Q.fl);return !!b&&b.use==='hq'};
+const deptOn=d=>{const Q=HQ();return hqReady()&&!!Q.ex[d]&&!Q.off[d]};
+const exSkill=d=>{const Q=HQ();return Q&&Q.ex[d]?Q.ex[d].sk:0};
+const hqCost=()=>{const C=CO(),Q=C&&C.hq;return Q?Object.values(Q.ex).reduce((a,e)=>a+e.w,0):0};
+const hqCut=()=>CO()&&CO().hq&&deptOn('fin')?1-.01*exSkill('fin'):1;
+const feeOf=d=>(5.5-.7*exSkill(d))/100;
+function hqNote(d,t,amt){const Q=HQ();Q.log.unshift({d:today(),h:prof.clock,k:d,t,a:Math.round(amt||0)});if(Q.log.length>40)Q.log.length=40}
+function hqBook(d,amt){const Q=HQ(),k=today(),b=Q.bk[k]||(Q.bk[k]={});b[d]=(b[d]||0)+Math.round(amt);for(const x in Q.bk)if(+x<k-14)delete Q.bk[x]}
+const hqWeek=d=>{const Q=HQ(),t=today();let n=0;for(const k in Q.bk)if(+k>t-7)n+=Q.bk[k][d]||0;return n};
+const deptShips=d=>CO().ships.filter(s=>s.dpt===d);
+const hqCash=()=>CO().cash-HQ().res;
+// ---- executives for hire: four a week from each megacorporation, at its headquarters desk
+function execOffers(fac){const Q=HQ(),w=Math.floor(today()/7),R=lcg(w*6151+fac.charCodeAt(0)*977+fac.charCodeAt(1)*31),out=[];
+  EX_FROM[fac].forEach((d,i)=>{const sk=1+Math.min(4,Math.floor(Math.pow(R(),1.15)*5)),n=FIRSTN[Math.floor(R()*FIRSTN.length)]+' '+LASTN[Math.floor(R()*LASTN.length)],wg=Math.round((600+480*sk+R()*150)/10)*10;out.push({id:fac+'-'+w+'-'+i,d,sk,n,w:wg,sign:wg*15,fac})});
+  return Q?out.filter(e=>!Q.took.includes(e.id)):out}
+function execBody(v){const K=CORPS[v.charter],f=K&&K.fac;if(!EX_FROM[f])return '';const Q=HQ();let B='<h4>EXECUTIVES AT '+K.name.toUpperCase()+'</h4><p class="note" style="text-align:left">Department heads who could be talked into running yours. They work from the management floor of a building you own, for a daily salary and fifteen days’ pay up front. '+K.name+' will hold each one you take against you. New names every week.</p>';
+  if(!Q)return B+noCoNote();const mad=repOf(f)<=-60;
+  if(!hqReady())B+='<p class="note" style="text-align:left;color:#ffd27a">Nobody here will talk until you have a management floor. Buy a whole building in Expectation and fit one out in the Headquarters tab of any Coms Hub.</p>';else if(mad)B+='<p class="note" style="text-align:left;color:#ff8a6b">Security walks you back to the lift. '+K.name+' thinks too little of you to let you near its people.</p>';
+  return B+'<div class="grid">'+execOffers(f).map(e=>{const cur=Q.ex[e.d];return `<div class="it"><h3>${e.n}</h3><p><b style="color:${DEPT[e.d].css}">${DEPT[e.d].boss}</b> · ${skillStars(e.sk)}<br>${fmtC(e.w)} cr a day · ${fmtC(e.sign)} cr to sign<br>${DEPT[e.d].d}${cur?'<br><span style="color:#ffd27a">Would replace '+cur.n+' ('+skillStars(cur.sk)+')</span>':''}</p>${sbtn(cur?'Hire as replacement':'Hire','cxQHire',f+'|'+e.id,!hqReady()||mad||CO().cash<e.sign,true)}</div>`}).join('')+'</div>'}
+// ---- freighters in a department's hands
+const hqIdle=s=>!legOf(s)&&s!==HELM&&!(s.route&&s.route.length)&&s.spec!=='ships';
+function hqFuel(s,d){const gap=Math.ceil(FTANK[s.type]-s.fuel);if(gap<=0)return true;const c=Math.ceil(gap*fuelPriceAt(s.site));if(CO().cash<c)return false;CO().cash-=c;s.fuel=FTANK[s.type];hqBook(d,-c);return true}
+// send a ship off. Time lost to a long sleep or a slow frame is given back
+function hqLeg(s,to,job,d){if(!hqFuel(s,d)||!startLeg(s,to,job))return false;const L=legOf(s),lag=clamp(prof.clock-(s.free||prof.clock),0,4320);L.start-=lag;L.arrive-=lag;L.sched-=lag;L.hq=d;return true}
+// goods already on their way to a hub to be sold there
+function hqComing(site){const o={};for(const s of CO().ships){const L=legOf(s);if(L&&L.to===site&&L.trade&&L.plan==='sell'&&!L.fetch)for(const g in s.hold||{})o[g]=(o[g]||0)+s.hold[g].q}return o}
+const saleOf=(site,g,q,co)=>{const p=co[site]&&co[site][g]||0;return p?sellQuote(site,g,q+p)-sellQuote(site,g,p):sellQuote(site,g,q)};
+const hubSafe=h=>!kullCut(h);
+function hqBoard(){const b={co:{},buy:{},sell:{}};for(const h of HUBS){b.co[h.id]=hqComing(h.id);const B=b.buy[h.id]={},S=b.sell[h.id]={};for(const g of DEPTH_IDS()){S[g]=unitPrice(h.id,g,'sell');if(mkSells(h.id).includes(g))B[g]=unitPrice(h.id,g,'buy')}}return b}
+const fuelCr=(s,h)=>FBURN[s.type]*h*4;
+// what a hold is worth, hub by hub: the best place to take cargo already aboard
+function bestSale(s,b,bag){let best=null;for(const h of HUBS){if(!hubSafe(h.id))continue;let v=0;for(const g in bag)if(!GOODS[g].size)v+=saleOf(h.id,g,bag[g].q,b.co);const t=h.id===s.site?0:coHours(s.site,h.id),x=(v-fuelCr(s,t))/(t+8);if(v>0&&(!best||x>best.x))best={x,to:h.id,v,t}}return best}
+function clearHold(s,d,b){const h=holdOf(s);if(!stockUsed(h))return false;const B=bestSale(s,b,h);
+  if(!B){for(const g of Object.keys(h))if(!isP(s.site))stockMove(h,whOf(s.site),g,Math.min(h[g].q,fitQ(g,whRoom(s.site))));return stockUsed(h)>0}
+  if(B.to===s.site){let gain=0,rev=0;const what=stockStr(h);for(const g of Object.keys(h))if(!GOODS[g].size){const x=coSell(s.site,g,h[g].q,h);gain+=x.gain;rev+=x.r}hqBook(d,gain);hqNote(d,s.name+' sold '+what+' at '+siteName(s.site),rev);for(const g of Object.keys(h))stockMove(h,whOf(s.site),g,Math.min(h[g].q,fitQ(g,whRoom(s.site))));return stockUsed(h)>0}
+  hqLeg(s,B.to,{trade:1,plan:'sell'},d);return true}
+// ---- shipping: the best runs from here or from another hub, scored by profit an hour
+function tradeRuns(s,b){const cap=holdRoom(s),out=[],F=[1,.7,.45,.25],fee=feeOf('ship'),purse=hqCash()*.6;if(cap<=0||purse<1000)return out;
+  for(const X of HUBS){const x=X.id;if(!hubSafe(x))continue;const t0=x===s.site?0:coHours(s.site,x);
+    for(const Y of HUBS){const y=Y.id;if(y===x||!hubSafe(y))continue;const t=t0+coHours(x,y)+4,L=[];
+      for(const g in b.buy[x]){const m=b.sell[y][g]*(1-fee)-b.buy[x][g];if(m>b.buy[x][g]*.04)L.push([m,g])}if(!L.length)continue;L.sort((p,q)=>q[0]-p[0]);
+      let room=cap,cash=purse,sum=0;const load=[];
+      for(const [,g] of L.slice(0,4)){if(room<cap*.1)break;let bp=0,bq=0,bc=0;for(const f of F){const q=Math.floor(Math.min(room*f,stk(x,g)*.8));if(q<1)continue;const c=buyQuote(x,g,q);if(c>cash)continue;const p=saleOf(y,g,q,b.co)*(1-fee)-c;if(p>bp){bp=p;bq=q;bc=c}}if(bq){load.push([g,bq]);room-=bq;cash-=bc;sum+=bp}}
+      const net=sum-fuelCr(s,t-4);if(net>0)out.push({x,y,load,net,r:net/t})}}
+  return out.sort((p,q)=>q.r-p.r)}
+function hqShip(b){const k=exSkill('ship'),L=deptShips('ship').slice(0,DEPT.ship.max(k));
+  for(const s of L){if(!hqIdle(s)||!crewReady(s))continue;if(clearHold(s,'ship',b))continue;if(isP(s.site)){hqLeg(s,hubIn(siteSys(s.site)),null,'ship');continue}
+    const R=tradeRuns(s,b);if(!R.length){s.say='No run worth making right now';continue}
+    // only the best directors always see the best run
+    const r=R[Math.min(R.length-1,Math.floor(Math.pow(Math.random(),1.4)*(6-k)*.6))];s.say='';
+    if(r.x!==s.site){if(hqLeg(s,r.x,null,'ship'))hqNote('ship',s.name+' left '+siteName(s.free0||s.site)+' for '+siteName(r.x)+' to load',0);continue}
+    let paid=0;for(const [g,q0] of r.load){const q=buyMax(s.site,g,q0,holdRoom(s));if(q>0)paid+=coBuy(s.site,g,q,holdOf(s))}
+    if(!stockUsed(holdOf(s)))continue;const what=stockStr(holdOf(s));
+    if(hqLeg(s,r.y,{trade:1,plan:'sell'},'ship')){hqNote('ship',s.name+' left '+siteName(s.site)+' for '+siteName(r.y)+' with '+what,-paid);b.co[r.y]=hqComing(r.y)}}}
+// money made when a department's freighter sells its cargo: its agents take a cut
+function hqSold(s,L,what,rev,gain){const fee=Math.round(rev*feeOf(L.hq));CO().cash-=fee;hqBook(L.hq,gain-fee);hqNote(L.hq,s.name+' sold '+what+' at '+siteName(L.to)+' · '+(gain-fee>=0?'profit ':'loss ')+fmtC(Math.abs(gain-fee))+' cr after fees',rev-fee)}
+// ---- supply: what every factory, site and depot should hold, and what is missing
+function hqWants(){const C=CO(),Q=HQ(),h=36+12*exSkill('sup'),W={},add=(d,g,q)=>{if(q>0){const o=W[d]||(W[d]={});o[g]=(o[g]||0)+Math.ceil(q)}};
+  for(const f of C.facts){if(!propOk(f))continue;if(f.k==='chips')for(const g in FACTS.chips.use)add(f.site,g,FACTS.chips.use[g]*FACTS.chips.per*h);
+    else if(f.line){const n=hullNeed(f.line.t),k=(f.line.go?0:1)+(f.line.rep?1:0);for(const g in n)add(f.site,g,n[g]*k)}}
+  for(const n of sitePlanets()){const {left}=planetNeeds(n),F=planetFlow(n),cap=Math.max(0,mineCap(n)*.5);let k=1,u=0;const w={};for(const g in F.want){const own=(mineRates(n)[g]||0);if(own<F.want[g])w[g]=(F.want[g]-own)*h}for(const g in w)u+=w[g];if(u>cap)k=cap/u;for(const g in left)add('p:'+n,g,left[g]);for(const g in w)add('p:'+n,g,w[g]*k)}
+  for(const t of Q.tg)add(t.s,t.g,t.q);
+  return W}
+const claimed=(d,g)=>CO().ships.reduce((a,s)=>{const L=legOf(s);if(L&&L.to===d&&!L.fetch&&L.trade&&L.plan==='store')a+=stockQ(holdOf(s),g);if(s.claim&&s.claim.d===d)a+=s.claim.o[g]||0;return a},0);
+// where a good can be had: spare stock in our own depots first, then the exchanges
+function spareAt(h,g,W){return Math.max(0,stockQ(whOf(h),g)-(W[h]&&W[h][g]||0))}
+function hqSupply(b){const C=CO(),W=hqWants(),short=[],jobs={};for(const n of sitePlanets())jobs['p:'+n]=planetNeeds(n).left;
+  for(const s of deptShips('sup'))if(!legOf(s))s.claim=null;
+  for(const d in W)for(const g in W[d]){let q=W[d][g]-stockQ(whOf(d),g)-claimed(d,g);
+    if(q>0&&!isP(d)){ // bought on the spot when the local exchange stocks it
+      if(GOODS[g].size){if(EQ_AT.includes(d)){const n=Math.min(Math.ceil(q),fitQ(g,whRoom(d)),Math.floor(hqCash()/GOODS[g].base));if(n>0){C.cash-=n*GOODS[g].base;hqBook('sup',-n*GOODS[g].base);stockPut(whOf(d),g,n,GOODS[g].base);q-=n}}}
+      else if(b.buy[d][g]&&b.buy[d][g]<GOODS[g].base*1.7&&hqCash()>0){const n=Math.min(buyMax(d,g,q,whRoom(d)),Math.floor(hqCash()/b.buy[d][g]*.8));if(n>0){const c=coBuy(d,g,n,whOf(d));hqBook('sup',-c);hqNote('sup','Bought '+fmtC(n)+' '+GOODS[g].name+' at '+siteName(d),-c);q-=n}}}
+    if(q>=1)short.push({d,g,q,want:W[d][g]})}
+  HQ().short=short.map(x=>[x.d,x.g,Math.ceil(x.q)]).slice(0,30);
+  const k=exSkill('sup');for(const s of deptShips('sup').slice(0,DEPT.sup.max(k))){if(!hqIdle(s)||!crewReady(s))continue;s.say='';
+    if(stockUsed(holdOf(s))){ // cargo that did not fit is taken where it is wanted, or put away
+      const h=holdOf(s);if(!isP(s.site)){for(const g of Object.keys(h))stockMove(h,whOf(s.site),g,Math.min(h[g].q,fitQ(g,whRoom(s.site))))}if(stockUsed(h)){const at=HUBS.find(x=>x.id!==s.site&&whRoom(x.id)>=stockUsed(h));if(at)hqLeg(s,at.id,{trade:1,plan:'store'},'sup');else clearHold(s,'sup',b);continue}}
+    const cap=holdRoom(s),cash=hqCash()*.7;let best=null;
+    for(const d of new Set(short.map(x=>x.d))){const L=short.filter(x=>x.d===d&&x.q>=1);if(!L.length)continue;const room=isP(d)?whRoom(d):whRoom(d);
+      for(const X of HUBS){const x=X.id;if(x===d||!hubSafe(x)||(!isP(d)&&!hubSafe(d)))continue;let r=Math.min(cap,room),c=cash,u=0,v=0;const load=[];
+        for(const z of L){const sz=sizeOf(z.g),own=Math.min(z.q,spareAt(x,z.g,W));let n=Math.min(own,Math.floor(r/sz));if(n>0){load.push([z.g,n,0]);r-=n*sz;u+=n*sz;v+=n*GOODS[z.g].base}
+          const p=sz>1?(EQ_AT.includes(x)?GOODS[z.g].base:0):b.buy[x][z.g]||0;if(p&&p<GOODS[z.g].base*1.7){const m=Math.floor(Math.min(z.q-n,r/sz,c/(p*1.1),sz>1?1e9:stk(x,z.g)*.8));if(m>0){load.push([z.g,m,1]);r-=m*sz;c-=m*p*1.1;u+=m*sz;v+=m*GOODS[z.g].base*Math.min(1.4,GOODS[z.g].base/p)}}}
+        if(!u)continue;const Z=L.filter(z=>load.some(l=>l[0]===z.g)),aim=Z.reduce((a,z)=>a+z.want*sizeOf(z.g),0),job=Z.some(z=>jobs[d]&&jobs[d][z.g]>0),late=Z.some(z=>stockQ(whOf(d),z.g)+claimed(d,z.g)<z.want*.35);if(u<Math.min(cap*.25,aim*.4)&&!late&&!job)continue;
+        const t=(x===s.site?0:coHours(s.site,x))+coHours(x,d)+4,sc=(u/cap+Math.min(1,v/20000)+(late?.6:0)+(job?1.5:0))/t;if(!best||sc>best.sc)best={sc,x,d,load}}}
+    if(!best){s.say=short.length?'Waiting for enough of a load':'Everything is stocked';continue}
+    const o={};for(const [g,n] of best.load)o[g]=(o[g]||0)+n;const used=()=>{for(const z of short)if(z.d===best.d&&o[z.g])z.q-=o[z.g]};
+    if(best.x!==s.site){if(hqLeg(s,best.x,null,'sup')){s.claim={d:best.d,o};used();hqNote('sup',s.name+' is going to '+siteName(best.x)+' to load for '+siteName(best.d),0)}continue}
+    let paid=0;const h=holdOf(s),w=whOf(s.site);for(const [g,n,buy] of best.load){if(!buy){stockMove(w,h,g,Math.min(n,stockQ(w,g),fitQ(g,holdRoom(s))));continue}
+      if(GOODS[g].size){const c=n*GOODS[g].base;if(C.cash>=c){C.cash-=c;stockPut(h,g,n,GOODS[g].base);paid+=c}}else{const q=buyMax(s.site,g,n,holdRoom(s));if(q>0)paid+=coBuy(s.site,g,q,h)}}
+    if(paid)hqBook('sup',-paid);if(!stockUsed(h))continue;const what=stockStr(h);if(hqLeg(s,best.d,{trade:1,plan:'store'},'sup')){used();hqNote('sup',s.name+' left '+siteName(s.site)+' for '+siteName(best.d)+' with '+what,-paid)}}}
+// ---- exports: fetch what the sites and factories make
+// what may leave a planet: everything but building materials and three days of what its mills and foundries burn
+function hqPile(n){const w=whOf('p:'+n),F=planetFlow(n).want,left=planetNeeds(n).left,cap=mineCap(n),o={};for(const g in w){if(GOODS[g].size)continue;const q=Math.floor(w[g].q-(left[g]||0)-Math.min(cap*.25,(F[g]||0)*72));if(q>0)o[g]={q}}return o}
+function hqExport(b){const C=CO(),Q=HQ(),W=hqWants(),k=exSkill('exp');
+  if(Q.hulls)for(const x of C.hulls.slice())if(!x.ship&&!x.c&&shipDealerAt(x.site,x.t)&&shipDemMul(x.site,x.t)>=.88){const c=hullSaleAt(x.t,x.site);shipDemAdd(x.site,x.t,-1);secAdd('prod',c);C.cash+=c;C.earned=(C.earned||0)+c;C.hulls=C.hulls.filter(h=>h!==x);hqBook('exp',c);hqNote('exp','Sold a new '+hullName(x.t)+' to the dealers at '+siteName(x.site),c)}
+  
+  for(const s of deptShips('exp').slice(0,DEPT.exp.max(k))){if(!hqIdle(s)||!crewReady(s))continue;s.say='';if(clearHold(s,'exp',b))continue;const cap=holdRoom(s);let best=null;
+    for(const n of sitePlanets()){if(!sitesOf(n).some(siteDone))continue;const p='p:'+n,L=hqPile(n),t=s.site===p?0:coHours(s.site,p);let u=stockUsed(L);for(const x of C.ships){const l=legOf(x);if(l&&l.to===p&&l.fetch)u-=FREIGHTERS[x.type].cap}
+      if(u<=0)continue;const f=Math.min(1,cap/u);if(u<Math.min(cap*.55,mineCap(n)*.45))continue;for(const g in L)L[g].q=Math.floor(L[g].q*f);
+      const to=Q.to!=='best'&&whRoom(Q.to)>cap*.3?{to:Q.to,v:Object.entries(L).reduce((a,[g,e])=>a+e.q*GOODS[g].base,0)}:bestSale({type:s.type,site:p},b,L);if(!to)continue;const h=t+coHours(p,to.to)+6,sc=(to.v-fuelCr(s,h))/h;if(!best||sc>best.sc)best={sc,p,n,to:to.to,plan:Q.to!=='best'&&to.to===Q.to?'store':'sell',L}}
+    // chips from our own factories, once the factory's hub holds more than anything there needs
+    if(Q.fx)for(const f of C.facts)if(f.k==='chips'&&propOk(f)){const q=Math.min(cap,spareAt(f.site,'chips',W));if(q<Math.min(cap*.4,300))continue;const t=s.site===f.site?0:coHours(s.site,f.site),to=bestSale({type:s.type,site:f.site},b,{chips:{q}});if(!to)continue;const h=t+to.t+6,sc=(to.v-fuelCr(s,h))/h;if(!best||sc>best.sc)best={sc,hub:f.site,to:to.to,q}}
+    if(!best){s.say='Waiting for goods to pile up';continue}
+    if(best.hub){if(s.site!==best.hub){hqLeg(s,best.hub,null,'exp');continue}stockMove(whOf(best.hub),holdOf(s),'chips',Math.min(best.q,stockQ(whOf(best.hub),'chips')));clearHold(s,'exp',b);continue}
+    if(s.site===best.p){const w=whOf(best.p),h=holdOf(s);for(const g in best.L)stockMove(w,h,g,Math.min(best.L[g].q,stockQ(w,g),holdRoom(s)));if(stockUsed(h))hqLeg(s,best.to,{trade:1,plan:best.plan},'exp');continue}
+    if(hqLeg(s,best.p,{trade:1,plan:best.plan,fetch:1,back:best.to},'exp'))hqNote('exp',s.name+' left to collect from '+best.n+', then '+siteName(best.to),0)}}
+// ---- people: crews and workers
+function hqPeople(){const C=CO(),Q=HQ(),k=exSkill('hr'),jobs=[];if(Q.crew)for(const s of C.ships)if(!legOf(s))for(const [r,n] of Object.entries(crewNeed(s)))for(let i=0;i<n;i++)jobs.push([r,s]);
+  if(Q.post){for(const h of HUBS)for(let i=postWorkers('d:'+h.id).length;i<postNeed('d:'+h.id);i++)jobs.push(['depot',null,'d:'+h.id]);for(const f of C.facts)if(propOk(f)&&(f.k==='chips'||f.line))for(let i=postWorkers('f:'+f.id).length;i<postNeed('f:'+f.id);i++)jobs.push(['factory',null,'f:'+f.id])}
+  let n=0;Q.need=jobs.length;for(const [r,s,p] of jobs){if(n>=1+k)break;const idle=C.crew.find(c=>c.role===r&&!c.ship&&!c.post&&!c.bench&&(!s||c.at===s.site||!c.at));if(idle){if(s)idle.ship=s.id;else idle.post=p;n++;Q.need--;continue}
+    if(C.crew.length>=staffCap()){Q.full=1;break}Q.full=0;const sk=clamp(k-1+Math.floor(Math.random()*3),1,5),w=coWage(r,sk);if(hqCash()<w*4)break;C.cash-=w*4;hqBook('hr',-w*4);const c={id:C.nid++,name:FIRSTN[Math.floor(Math.random()*FIRSTN.length)]+' '+LASTN[Math.floor(Math.random()*LASTN.length)],role:r,skill:sk,wage:w,ship:s?s.id:null,at:s?s.site:'zenith'};if(p)c.post=p;C.crew.push(c);n++;Q.need--;hqNote('hr','Hired '+c.name+' ('+ROLES[r].n.toLowerCase()+') for '+(s?s.name:postName(p)),-w*4)}}
+// ---- finance, once a day
+function hqFinance(){const C=CO(),Q=HQ();if(Q.renew){const go=(r,T,n)=>{if(!r||r.own||!r.until||r.until-today()>1||r.until<today()-3||!T)return;const o=T.rent[T.rent.length-1];if(C.cash<o[1]){hqNote('fin','Not enough cash to renew the '+n,0);return}C.cash-=o[1];hqBook('fin',-o[1]);r.until=Math.max(r.until,today()-1)+o[0];hqNote('fin','Renewed the '+n+' for '+o[0]+' days',-o[1])};
+    for(const s in C.depots)for(const r of propList(C.depots,s))go(r,pxAt(DEPOTS[r.t],s),'depot at '+siteName(s));for(const s in C.offices)for(const r of propList(C.offices,s))go(r,pxAt(OFFICES[r.t],s),'office at '+propWhere('o',s,r));for(const f of C.facts)go(f,pxAt(FACTS[f.k],f.site),FACTS[f.k].n.toLowerCase()+' at '+siteName(f.site))}
+  if(Q.sweep&&C.cash>Q.sweep*1.02){const n=Math.floor(C.cash-Q.sweep);C.cash-=n;prof.credits+=n;coLog('Withdrawal to owner · by the finance officer',-n);hqNote('fin','Moved '+fmtC(n)+' cr to your own account',-n)}}
+// ---- security: warships to where the Kull are
+function hqGuard(){const C=CO(),Q=HQ(),M=C.mil,k=exSkill('sec');if(!M||!M.ships.length)return;for(const r of KU().raids){const mine=!!r.own||!!r.sid&&!!fShip(r.sid);if(!mine&&!Q.any)continue;const need=raidSize(r)*(1.9-.12*k);
+    let have=milAt(r).reduce((a,x)=>a+x.pw,0);for(const w of M.ships)if(milGoing(w)&&w.o.k==='battle'&&w.o.r===r.id)have+=warPow(w);if(have>=need)continue;
+    const L=M.ships.filter(w=>w.o.k!=='wing'&&milFree(w,r)).sort((a,b)=>milEta(a,r)-milEta(b,r)),sum=L.reduce((a,w)=>a+warPow(w),have);if(sum<raidSize(r)*(mine?.8:1.2))continue;const sent=[];for(const w of L){if(have>=need)break;if(milOrder(w,{k:'battle',r:r.id},true)){have+=warPow(w);sent.push(w.n)}}
+    if(sent.length)hqNote('sec','Sent '+sent.join(', ')+' to '+raidWhat(r)+' '+raidWhere(r),0)}}
+let hqBusy=false;
+function hqTick(){const C=CO();if(!C||!C.hq||hqBusy)return;const Q=HQ(),h=Math.floor(prof.clock/60);if(Q.h===h&&!Q.wake)return;const day=today();Q.h=h;Q.wake=0;if(!hqReady())return;hqBusy=true;
+  try{let b=null;const B=()=>b||(b=hqBoard());if(deptOn('hr'))hqPeople();if(deptOn('sec'))hqGuard();if(deptOn('sup'))hqSupply(B());if(deptOn('exp')&&deptShips('exp').length||deptOn('exp')&&Q.hulls)hqExport(B());if(deptOn('ship')&&deptShips('ship').some(hqIdle)){b=null;hqShip(B())}
+    if(Q.day!==day){Q.day=day;if(deptOn('fin'))hqFinance()}}finally{hqBusy=false}}
+// executives do not wait long for their pay
+function hqQuit(){const Q=CO()&&CO().hq;if(!Q)return;const L=Object.values(Q.ex);if(!L.length)return;for(const d in Q.ex)hqNote(d,Q.ex[d].n+' resigned over unpaid salary',0);Q.ex={};toast('Your executives have resigned over unpaid salaries',4)}
+// ---- the Headquarters tab
+let hqSel='ship',hqS='bastion',hqG='alloys',hqQ=500;
+const pick2=(id,L,v)=>`<select id="${id}" style="padding:6px 8px;background:#0a101e;border:1px solid #3a4a6a;color:#eaf2ff;font:inherit;font-size:13px;border-radius:8px">${L.map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('')}</select>`;
+function hqBody(){const C=CO(),Q=HQ(),own=Object.keys(C.bld||{}),b=Q.fl&&bldOf(Q.fl);
+  let B=treasuryRow();const step=(ok,t,x)=>`<div class="it${ok?' own':''}"><h3>${ok?'✓ ':''}${t}</h3><p>${x}</p></div>`;
+  if(!hqReady()||!Object.keys(Q.ex).length){const hq=own.filter(k=>C.bld[k].use==='hq');
+    B+='<h4>RUN THE COMPANY WITHOUT RUNNING IT</h4><p class="note" style="text-align:left">Executives can take over your freighters, supplies, exports, hiring, leases and warships, hour by hour, wherever you are. It is expensive to set up, and they do a little worse than you would.</p><div class="grid">'+
+      step(own.length>0,'1 · Own a building',own.length?own.map(k=>TOWERS[k].name).join(', '):'A whole building in Expectation, from 750,000 cr (The Ostrava Block). Buy it at its sales office on the street.')+
+      `<div class="it${b?' own':''}"><h3>${b?'✓ ':''}2 · Fit out a management floor</h3><p>${b?TOWERS[Q.fl].name+(b.use==='hq'?'':' · let to tenants. Make it your headquarters again and the departments restart'):'Offices for six executives and an operations room. '+fmtC(HQ_FIT)+' cr. It stays with the building.'}</p>${b?'':hq.length?hq.map(k=>sbtn('Fit out '+TOWERS[k].name,'cxQFloor',k,C.cash<HQ_FIT,true)).join(' '):own.length?'<p class="note" style="text-align:left">Your building is let to tenants. Make it your headquarters at its sales office first.</p>':''}</div>`+
+      step(false,'3 · Hire executives','From the megacorporations’ headquarters desks: Euclid-Creon on Bastion Station, Runga Kutta on the Halvorsen Ring, Dirac Sun at the Expectation Skyport. About 1,000 to 3,200 cr a day each.')+'</div>';
+    if(!b)return B}
+  const pay=hqCost(),wk=DEPT_IDS.reduce((a,d)=>a+hqWeek(d),0);
+  if(Object.keys(Q.ex).length)B+=`<p class="note" style="text-align:left">Management floor in <b>${TOWERS[Q.fl]?TOWERS[Q.fl].name:'—'}</b> · executives’ pay <b>${fmtC(pay)} cr a day</b> · departments’ balance over the last 7 days ${gainTxt(wk)} cr before pay</p>`;
+  B+='<h4>DEPARTMENTS</h4><div class="grid">'+DEPT_IDS.map(d=>{const D=DEPT[d],e=Q.ex[d],n=D.max?deptShips(d).length:0;return `<div class="it${e&&!Q.off[d]?' own':''}"><h3 style="color:${D.css}">${D.n}</h3><p>${e?`<b>${e.n}</b> · ${skillStars(e.sk)}<br>${fmtC(e.w)} cr a day · from ${FACTIONS[e.fac].short}${Q.off[d]?'<br><span style="color:#ffd27a">Paused</span>':''}${D.max||hqWeek(d)?'<br>Last 7 days '+gainTxt(hqWeek(d))+' cr':''}${D.max?'<br>Freighters '+n+' of '+D.max(e.sk):''}`:'<span style="opacity:.7">No '+D.boss.toLowerCase()+' yet</span><br>'+D.d}</p>${sbtn(hqSel===d?'Showing below':'Open','cxQSel',d,false,hqSel===d)}</div>`}).join('')+'</div>'+deptBody(hqSel);
+  if(C.ships.length)B+='<h4>WHO RUNS EACH FREIGHTER</h4><div class="msScroll"><table class="mk"><tr><th>Freighter</th><th>Doing</th><th>In the hands of</th></tr>'+C.ships.map(s=>`<tr><td style="text-align:left"><b>${s.name}</b><small>${FREIGHTERS[s.type].name}${crewReady(s)?'':' · crew short'}</small></td><td style="text-align:left;white-space:normal">${fStatus(s)}${s.dpt&&s.say&&!legOf(s)?'<small>'+s.say+'</small>':''}</td><td>${s.spec==='ships'?'You · starship carriers are run by hand':[['','You'],['ship','Shipping'],['sup','Supply'],['exp','Exports']].map(([k,l])=>sbtn(l,'cxQShip',s.id+'|'+k,false,(s.dpt||'')===k)).join(' ')}</td></tr>`).join('')+'</table></div><p class="note" style="text-align:left">A freighter under way finishes its trip before its new department takes over. Orders and routes you give by hand always come first.</p>';
+  B+='<h4>WHAT THEY HAVE BEEN DOING</h4>'+(Q.log.length?'<table class="mk">'+Q.log.slice(0,18).map(l=>`<tr><td>${dayStr(l.d)} ${hmOf(l.h)}</td><td style="color:${DEPT[l.k].css}">${DEPT[l.k].n}</td><td style="text-align:left;white-space:normal">${l.t}</td><td style="color:${l.a>=0?'#7dffb0':'#ff8a6b'}">${l.a?(l.a>0?'+':'')+fmtC(l.a):''}</td></tr>`).join('')+'</table>':'<p class="note" style="text-align:left">Nothing yet. Departments look at their work once every game hour.</p>');
+  return B}
+function deptBody(d){const C=CO(),Q=HQ(),D=DEPT[d],e=Q.ex[d],tog=(k,l)=>sbtn((Q[k]?'✓ ':'')+l,'cxQSet',k+'|'+(Q[k]?0:1),false,!!Q[k]),row=(t,x)=>`<div class="devRow" style="align-items:center"><span class="note" style="margin:0">${t}</span>${x}</div>`;
+  let B=`<h4 style="color:${D.css}">${D.n.toUpperCase()} DEPARTMENT</h4><p class="note" style="text-align:left">${D.d} ${D.sk}</p>`;
+  if(!e)B+='<p class="note" style="text-align:left;color:#ffd27a">No '+D.boss.toLowerCase()+' yet. '+Object.keys(EX_FROM).filter(f=>EX_FROM[f].includes(d)).map(f=>FACTIONS[f].name).join(' and ')+' train'+(Object.keys(EX_FROM).filter(f=>EX_FROM[f].includes(d)).length>1?'':'s')+' them.</p>';
+  else B+='<div class="devRow">'+sbtn(Q.off[d]?'Start work again':'Pause the department','cxQOff',d,false,!!Q.off[d])+sbtn('Let '+e.n+' go','cxQFire',d)+'</div>';
+  if(D.max)B+=row('Never spend below',[0,20000,100000,500000].map(n=>sbtn(fmtC(n)+' cr','cxQSet','res|'+n,false,Q.res===n)).join(''));
+  if(d==='exp')B+=row('Take goods to',sbtn('Best market','cxQSet','to|best',false,Q.to==='best')+HUBS.filter(h=>depCap(h.id)>0).map(h=>sbtn(h.name+' depot','cxQSet','to|'+h.id,false,Q.to===h.id)).join(''))+row('Also sell',tog('fx','Chips from your factories')+tog('hulls','Ships from your shipworks'));
+  if(d==='hr')B+=row('Fill',tog('crew','Freighter crews')+tog('post','Depot and factory places'))+(Q.full?'<p class="note" style="text-align:left;color:#ff8a6b">Your offices are full, so nobody more can be hired.</p>':'');
+  if(d==='fin')B+=row('Leases',tog('renew','Renew before they lapse'))+row('Move cash to your account above',[0,100000,500000,2000000].map(n=>sbtn(n?fmtC(n)+' cr':'Never','cxQSet','sweep|'+n,false,(Q.sweep||0)===n)).join(''));
+  if(d==='sec')B+=row('Answer',tog('any','Raids on others too, for the Hegemony’s bounty'));
+  if(d==='sup'){B+='<p class="note" style="text-align:left"><b>Stock to keep in your depots</b></p>'+(Q.tg.length?'<table class="mk"><tr><th>Depot</th><th>Good</th><th>Keep</th><th>There now</th><th></th></tr>'+Q.tg.map((t,i)=>`<tr><td>${siteName(t.s)}</td><td>${GOODS[t.g].name}</td><td>${fmtC(t.q)}</td><td>${fmtC(stockQ(whOf(t.s),t.g))}</td><td>${sbtn('Remove','cxQTgX',i)}</td></tr>`).join('')+'</table>':'');
+    const H=HUBS.filter(h=>depCap(h.id)>0);if(H.length){if(!H.some(h=>h.id===hqS))hqS=H[0].id;B+=row('Keep',pick2('hqQ',[100,250,500,1000,2500,5000].map(n=>[String(n),fmtC(n)]),String(hqQ))+pick2('hqG',DEPTH_IDS().map(g=>[g,GOODS[g].name]).sort((a,b)=>a[1]<b[1]?-1:1),hqG)+'<span class="note" style="margin:0">at</span>'+pick2('hqS',H.map(h=>[h.id,h.name]),hqS)+sbtn('Add','cxQTg','',false,true))}else B+='<p class="note" style="text-align:left">Rent or buy a depot to keep stock in.</p>';
+    if(Q.short&&Q.short.length&&deptOn('sup'))B+='<p class="note" style="text-align:left">Still short: '+Q.short.slice(0,8).map(([p,g,q])=>fmtC(q)+' '+GOODS[g].name.toLowerCase()+' at '+siteName(p)).join(', ')+(Q.short.length>8?' and '+(Q.short.length-8)+' more':'')+'.</p>';
+    B+='<p class="note" style="text-align:left">Factories, building sites, mills and foundries are looked after without being listed here. Construction workers are still yours to send.</p>'}
+  return B}
+function hqAct(a,id){if(!a.startsWith('cxQ'))return null;const C=CO(),Q=HQ(),P=String(id).split('|');if(!Q)return false;
+  switch(a){
+    case 'cxQSel':if(!DEPT[id])return false;hqSel=id;return true;
+    case 'cxQFloor':{const b=bldOf(id);if(!b||b.use!=='hq'||Q.fl||C.cash<HQ_FIT)return false;C.cash-=HQ_FIT;Q.fl=id;coLog('Fitted out a management floor in '+TOWERS[id].name,-HQ_FIT);toast('The management floor of '+TOWERS[id].name+' is ready · take the lift in its lobby, or run it from here',4.5);tone(880,1320,.3,'triangle',.07);return true}
+    case 'cxQHire':{const f=P[0],e=execOffers(f).find(x=>x.id===P[1]);if(!e||!hqReady()||C.cash<e.sign||repOf(f)<=-60)return false;C.cash-=e.sign;Q.took.push(e.id);if(Q.took.length>60)Q.took.splice(0,30);const was=Q.ex[e.d];Q.ex[e.d]={n:e.n,sk:e.sk,w:e.w,fac:f,day:today()};Q.off[e.d]=0;hqSel=e.d;Q.wake=1;prof.poach=prof.poach||{};prof.poach[f]=(prof.poach[f]||0)+1;repAdd(f,-HQ_POACH-e.sk,'Hired '+e.n+' away from them');coLog('Signed '+e.n+' as '+DEPT[e.d].boss.toLowerCase(),-e.sign);
+      toast(e.n+' is your new '+DEPT[e.d].boss.toLowerCase()+(was?' · '+was.n+' has cleared their desk':'')+(DEPT[e.d].max?' · give them freighters in the Headquarters tab':''),4.5);tone(660,990,.25,'triangle',.07);return true}
+    case 'cxQFire':{const e=Q.ex[id];if(!e)return false;delete Q.ex[id];toast(e.n+' has cleared their desk',2.5);coLog('Let '+e.n+' go',0);return true}
+    case 'cxQOff':if(!Q.ex[id])return false;Q.off[id]=Q.off[id]?0:1;Q.wake=1;return true;
+    case 'cxQShip':{const s=fShip(P[0]);if(!s||s.spec==='ships')return false;const d=P[1];if(d){const m=DEPT[d]&&DEPT[d].max;if(!m)return false;if(!Q.ex[d]){toast('Hire a '+DEPT[d].boss.toLowerCase()+' first',2.5);return false}if(s.dpt!==d&&deptShips(d).length>=m(exSkill(d))){toast(Q.ex[d].n+' cannot look after more than '+m(exSkill(d))+' freighters',3);return false}s.dpt=d;s.free=prof.clock;Q.wake=1}else delete s.dpt;s.say='';s.claim=null;return true}
+    case 'cxQSet':{const k=P[0];if(k==='to'){if(P[1]!=='best'&&!HUBS.some(h=>h.id===P[1]))return false;Q.to=P[1]}else if(['res','fx','crew','post','renew','sweep','any','hulls'].includes(k))Q[k]=Math.max(0,+P[1]||0);else return false;return true}
+    case 'cxQTg':{const v=x=>($(x)||{}).value;hqS=v('hqS')||hqS;hqG=v('hqG')||hqG;hqQ=+v('hqQ')||hqQ;if(!GOODS[hqG]||!HUBS.some(h=>h.id===hqS))return false;const t=Q.tg.find(x=>x.s===hqS&&x.g===hqG);if(t)t.q=hqQ;else{if(Q.tg.length>=24){toast('That is as many as one department can keep track of',2.5);return false}Q.tg.push({s:hqS,g:hqG,q:hqQ})}Q.wake=1;return true}
+    case 'cxQTgX':if(!Q.tg[+id])return false;Q.tg.splice(+id,1);return true}
+  return null}
+// ---------- the management floor itself: a hall, an operations table and six glass-fronted offices ----------
+const MGMT_OFF=[['ship',2],['sup',13],['exp',24],['hr',2],['fin',13],['sec',24]].map(([d,c],i)=>({d,c,up:i<3}));
+{const map=gridMap(36,23,(put,fill)=>{fill(9,13,2,33,'L');for(const o of MGMT_OFF){fill(o.up?3:15,o.up?7:19,o.c,o.c+9,'O');for(const k of [4,5])put(o.up?8:14,o.c+k,'.');for(const k of [0,1,2,3,6,7,8,9])put(o.up?8:14,o.c+k,'%');for(let k=0;k<10;k++)put(o.up?2:20,o.c+k,'%')}});
+  const acc=0xffc890;LEVELS.mgmt={name:'Management floor',map,skin:'city',HGT:{'.':4,L:6,O:4.6},ROOM:{'.':'Doorway',L:'Management floor · operations',O:'Executive office'},TINT:{'.':[1,1,1],L:[1.06,1.03,1],O:[1.02,1.04,1.06]},ACC:{'.':acc,L:acc,O:acc},
+    LDEF:[[6,11,5.6,0xfff0d8,1.2,15],[18,11,5.6,0xfff0d8,1.4,17],[30,11,5.6,0xfff0d8,1.2,15]].concat(MGMT_OFF.flatMap(o=>[[o.c+3,o.up?5:17,4.4,0xf4f6ff,1.1,11],[o.c+8,o.up?5:17,4.4,0xf4f6ff,1,10]])),
+    open:{},noCeil:{},base:[.28,.28,.32],spawn:[4*CELL,11.5*CELL],bg:0x0a0f1e,MC:{'.':'#3a4050',L:'#4a4658',O:'#3e4a5a'},npc:[],names:SUITE_NAMES,lines:SUITE_LINES,hangar:'the street',vend:[],inter:()=>mgmtInter(),extras:darkM=>mgmtExtras(darkM)}}
+function mgmtInter(){const C=CELL,out=[{x:2.6*C,z:11.5*C,r:3,label:'Lift · down to the lobby',act:leaveMgmt},{x:18*C,z:11.5*C,r:4.4,label:'Operations table · every department at a glance',act:()=>hqOpen()}];
+  for(const o of MGMT_OFF){const D=DEPT[o.d];out.push({x:(o.c+5)*C,z:(o.up?5:18)*C,r:3.6,label:()=>{const e=HQ()&&HQ().ex[o.d];return e?'Talk to '+e.n+' · '+D.boss.toLowerCase():'Empty office · '+D.boss.toLowerCase()+' wanted'},act:()=>{hqSel=o.d;hqOpen()}})}return out}
+function hqOpen(){comsTab='hq';comsWhere='Management floor';openPanel('coms');atOffice='zenith'}
+function mgmtExtras(darkM){const C=CELL,add=(g,m,x,y,z,ry=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry;inScene.add(o);return o},M=(c,r=.6,me=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:me});
+  hangarSlot=new THREE.Group();hangarSlot.visible=false;inScene.add(hangarSlot);const wood=M(0x4a3020),chair=M(0x2a2e38),carpet=M(0x222c40,.95),steel=M(0xb8c0cc,.25,.8),gold=new THREE.MeshBasicMaterial({color:0xffc890});
+  const sky=cvTex(1024,256,g=>{const q=g.createLinearGradient(0,0,0,256);q.addColorStop(0,'#0a1024');q.addColorStop(1,'#2a2440');g.fillStyle=q;g.fillRect(0,0,1024,256);const R=lcg(11);for(let i=0;i<60;i++){const x=R()*1024,w=14+R()*36,h=30+R()*130;g.fillStyle='#121828';g.fillRect(x,256-h,w,h);for(let k=0;k<h/8;k++)for(let n=0;n<w/7;n++)if(R()<.33){g.fillStyle=R()<.5?'#ffd8a0':'#9fd0ff';g.fillRect(x+n*7+1,256-h+k*8+2,3,3)}}});
+  add(new THREE.PlaneGeometry(150,32),new THREE.MeshBasicMaterial({map:sky}),18*C,6,-4,0);add(new THREE.PlaneGeometry(150,32),new THREE.MeshBasicMaterial({map:sky}),18*C,6,23*C+4,Math.PI);
+  add(new THREE.BoxGeometry(30*C,.03,5),carpet,18*C,.02,11.5*C);
+  // the lift
+  add(new THREE.BoxGeometry(.2,3.8,3.4),steel,2*C+.1,1.9,11.5*C);add(new THREE.BoxGeometry(.24,.12,3.8),gold,2*C+.12,3.9,11.5*C);
+  // the operations table: Telluria in light, and a ring of names around it
+  add(new THREE.CylinderGeometry(3,3.2,1,40),darkM,18*C,.5,11.5*C);const rg=add(new THREE.TorusGeometry(3,.06,8,64),gold,18*C,1.02,11.5*C);rg.rotation.x=Math.PI/2;circles.push({x:18*C,z:11.5*C,r:3.3});
+  const map=new THREE.Group();map.position.set(18*C,2.3,11.5*C);inScene.add(map);const P=STAR_POS.map?STAR_POS:Object.values(STAR_POS),c0=new V3();P.forEach(p=>c0.add(p));c0.multiplyScalar(1/P.length);let far=1;P.forEach(p=>far=Math.max(far,p.distanceTo(c0)));P.forEach((p,i)=>{const s=addSprite(softTex,.9,[0xffd27a,0xb8d0ff,0xff9ab0,0xc0a8ff,0xff6a4a,0xffe8b0,0xa8f0ff,0xffa8e0,0xffb070][i%9],1);s.position.copy(p).sub(c0).multiplyScalar(2.6/far);s.position.y*=.5;map.add(s)});lvAnim.push(t=>{map.rotation.y=t*.15});
+  const X=LEVELS.mgmt.mg={orbs:[],signs:{},bots:null};
+  for(const o of MGMT_OFF){const D=DEPT[o.d],cx=(o.c+5)*C,s=o.up?1:-1,z=(o.up?4.4:18.6)*C,am=new THREE.MeshBasicMaterial({color:D.col}),ry=o.up?0:Math.PI;
+    add(new THREE.BoxGeometry(8*C,.03,3.6*C),carpet,cx,.02,(o.up?5.5:17.5)*C);
+    add(new THREE.BoxGeometry(5,1.1,1.9),wood,cx,.55,z);add(new THREE.BoxGeometry(5.2,.06,2.1),am,cx,1.13,z);boxes.push({x:cx,z,hx:2.6,hz:1.1,h:1.2,c:1,s:0});add(new THREE.BoxGeometry(1.4,.8,.08),darkM,cx+1.8,1.6,z);
+    for(const k of [-1.3,1.3]){add(new THREE.BoxGeometry(1,.5,1),chair,cx+k,.45,z+s*2.6);add(new THREE.BoxGeometry(1,.9,.2),chair,cx+k,1,z+s*3.1)}
+    for(const k of [-4.2,4.2]){add(new THREE.CylinderGeometry(.35,.28,.7,14),darkM,cx+k*C*.98,.35,z);for(let i=0;i<5;i++){const l=add(new THREE.ConeGeometry(.16,1.3,6),M(0x3f8a5a,.8),cx+k*C*.98+Math.cos(i*1.26)*.18,1.2,z+Math.sin(i*1.26)*.18);l.rotation.z=Math.cos(i*1.26)*.35;l.rotation.x=-Math.sin(i*1.26)*.35}}
+    add(new THREE.BoxGeometry(2.6,2.6,.5),wood,cx-3.3*C,1.3,z-s*2.6);for(let r=0;r<3;r++)for(let i=0;i<7;i++)add(new THREE.BoxGeometry(.2,.55,.3),M([0x7a3a3a,0x3a5a7a,0x8a7a4a,0x4a6a4a][(i+r)%4]),cx-3.3*C-1+i*.32,.55+r*.8,z-s*2.42);
+    // the name over the door, facing the hall
+    const tx=X.signs[o.d]=cvTex(768,160,()=>{});add(new THREE.PlaneGeometry(7.6,1.58),new THREE.MeshBasicMaterial({map:tx,transparent:true}),cx,5,(o.up?9:14)*C+s*.12,o.up?0:Math.PI)}}
+function mgmtRefresh(){const X=LEVELS.mgmt.mg,Q=HQ();if(!X||!Q)return;for(const o of X.orbs)inScene.remove(o);X.orbs=[];
+  for(const o of MGMT_OFF){const D=DEPT[o.d],e=Q.ex[o.d],tx=X.signs[o.d],g=tx.image.getContext('2d');g.clearRect(0,0,768,160);g.fillStyle='rgba(6,9,20,.88)';g.fillRect(0,0,768,160);g.fillStyle=D.css;g.fillRect(0,150,768,10);g.textAlign='center';g.font='700 56px Syncopate,sans-serif';g.fillText(D.n.toUpperCase(),384,72,720);g.fillStyle='#dfe6f2';g.font='600 34px "Chakra Petch",sans-serif';g.fillText(e?e.n+' · '+D.boss:D.boss+' wanted',384,124,720);tx.needsUpdate=true;
+    if(e){const b=makeOrbBot([0xc0c6d2,0xd8c8b0,0x8a93a6][e.sk%3],D.col);b.scale.setScalar(.95);b.position.set((o.c+5)*CELL,1.85,(o.up?3.6:19.4)*CELL);b.rotation.y=o.up?Math.PI:0;inScene.add(b);X.orbs.push(b)}}
+  if(!X.anim){X.anim=1;lvAnim.push(t=>X.orbs.forEach((b,i)=>{b.position.y=1.85+Math.sin(t*1.4+i)*.06}))}}
+function toMgmt(id){if(fading)return;const Q=HQ();if(!Q||Q.fl!==id||!towerGateOk(id)){toast('Fit out a management floor in the Headquarters tab of your desk or any Coms Hub, and this lift takes you up to it',3.5);return}
+  fadeTo(()=>{$('shop').hidden=true;useLevel('mgmt');if(!interiorBuilt)buildInterior();mgmtRefresh();state='inside';inStation=true;pil.pos.set(LV.spawn[0],0,LV.spawn[1]);pil.vel.set(0,0,0);pil.y=pil.vy=pil.gnd=0;pil.yaw=pil.head=-Math.PI/2;pil.pitch=fpv?0:-.2;pil.room='';$('inLoc').textContent=('Management floor · '+TOWERS[id].name).toUpperCase();banner('Management floor',CO().name+' · '+Object.keys(Q.ex).length+' of '+DEPT_IDS.length+' executives hired')})}
+function leaveMgmt(){const T=TOWERS[TWN.in];if(fading||!T)return;fadeTo(()=>{$('shop').hidden=true;useLevel(T.lv);if(!interiorBuilt)buildInterior();towerRefresh(T.id);state='inside';inStation=true;pil.pos.set(15*CELL+3,0,15*CELL);pil.vel.set(0,0,0);pil.y=pil.vy=pil.gnd=0;pil.yaw=pil.head=-Math.PI/2;pil.room='';$('inLoc').textContent=(T.name+' · Expectation').toUpperCase()})}
 /* ---------- loop ---------- */
 updateWorld(0);spawn();
 $('load').remove();

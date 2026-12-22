@@ -138,7 +138,7 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 | 1 | Quick fixes | More politicians. Property let out pays back in about 70 days; property managers raise rents. The old business manager becomes the accountant. *(Built.)* |
 | 2 | The Kull attack | Biological raiders and a huge capital ship, raids on shipping lines and then outposts and mines, effects on prices, a deadly Char system, and the Grand Tellurian Fleet's two divisions at Helion/Regal and Amor/Expectation. *(Built.)* |
 | 3 | Your military | Combat ships, soldiers, lane patrols, hired security, stationary defense platforms, and insurance (bought or sold). *(Built.)* |
-| 4 | Headquarters and automation | A management floor in a building you own, executives hired from the megacorporations' buildings, and a shipping department: runs for profit, factory supply, holding stock in depots, and exports from collection sites. |
+| 4 | Headquarters and automation | A management floor in a building you own, executives hired from the megacorporations' buildings, and a shipping department: runs for profit, factory supply, holding stock in depots, and exports from collection sites. *(Built.)* |
 | 5 | Sieges | Station defense forces, long battles the player can influence, stations lost and retaken. |
 | 6 | War politics | A military station in Helion and its general, spending and fleet bills, the Pragmatic Plan campaign to clear Char, the Senate and Emperor directing the fleet, arms sales to the military, and paid security for corporations. |
 | 7 | Corporate power | Corporate political budgets the player can weaken, corporate warships, attacks on their liners, and a special session that breaks up companies one by one. |
@@ -178,6 +178,24 @@ How your military works (built):
 - **Freighters can now be destroyed** when a raid on them succeeds.
 - **Insurance bought** covers freighters and cargo, warships, or sites. It pays 80% of losses for a daily premium that follows the value, the threat and past claims.
 - **Insurance sold** covers corporations' convoys or outposts for 14 days: a daily premium in, claims out whenever the Kull win a covered raid.
+
+How headquarters and automation work (built):
+
+- **Setting up:** own a whole building in Expectation (from 750,000 cr), use it as headquarters, and fit out a management floor for 150,000 cr. The floor is a real place: take the lift from the building's lobby. It has an operations table and six executive offices. Letting or selling the building stops the departments.
+- **Executives** are hired at the megacorporations' headquarters desks: Euclid-Creon on Bastion Station, Runga Kutta on the Halvorsen Ring, Dirac Sun at the Expectation Skyport. Four names each, new every week, one to five stars. They cost about 1,000 to 3,200 cr a day and fifteen days' pay to sign. Taking one lowers standing with that corporation, and the game counts them for update 7.
+
+| Department | What it does |
+|---|---|
+| Shipping | Trades between hubs for profit with the freighters it is given |
+| Supply | Keeps factories, building sites, mills and foundries fed, and depots at the stock levels the player sets |
+| Exports | Collects from sites and factories, then sells at the best market or stores in a chosen depot |
+| People | Hires missing crew, depot workers and factory workers |
+| Finance | Renews leases, can move spare cash to the player, and cuts running costs by 1% a star |
+| Security | Sends free warships to raids on the company's freighters and sites |
+
+- **Freighters** are handed to a department in the Headquarters tab. Orders and routes given by hand come first. Departments act once every game hour and catch up after sleep.
+- **How well they do:** measured over 30 days with three freighters, a shipping director earns from about 58% (one star) to 98% (five stars) of what perfect trading by hand would. Shipping and Exports also pay brokers' fees of 2 to 5% on sales.
+- Construction workers and starship carriers are still run by hand.
 
 Decisions:
 
