@@ -71,7 +71,7 @@ There is no limit on how many companies you own, and personal money has no speci
 
 ### The Swarm war
 
-*(Kull raids on freighters, mines and outposts, the danger in Char, and the fleet's two divisions are built. Battles over stations come in the siege update.)*
+*(Kull raids on freighters, mines and outposts, the danger in Char, the fleet's two divisions and sieges of stations are built.)*
 
 The war shows up as Kull raids on mines, outposts and freighters, plus occasional space battles against Kull that fly like ships. Alerts announce raids and battles, and you can join in: in your own ship, or on foot with hand weapons in surface battles. Your own freighters can be defended by you or by soldiers and security ships you hire.
 
@@ -139,7 +139,7 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 | 2 | The Kull attack | Biological raiders and a huge capital ship, raids on shipping lines and then outposts and mines, effects on prices, a deadly Char system, and the Grand Tellurian Fleet's two divisions at Helion/Regal and Amor/Expectation. *(Built.)* |
 | 3 | Your military | Combat ships, soldiers, lane patrols, hired security, stationary defense platforms, and insurance (bought or sold). *(Built.)* |
 | 4 | Headquarters and automation | A management floor in a building you own, executives hired from the megacorporations' buildings, and a shipping department: runs for profit, factory supply, holding stock in depots, and exports from collection sites. *(Built.)* |
-| 5 | Sieges | Station defense forces, long battles the player can influence, stations lost and retaken. |
+| 5 | Sieges | Station defense forces, long battles the player can influence, stations lost and retaken. *(Built.)* |
 | 6 | War politics | A military station in Helion and its general, spending and fleet bills, the Pragmatic Plan campaign to clear Char, the Senate and Emperor directing the fleet, arms sales to the military, and paid security for corporations. |
 | 7 | Corporate power | Corporate political budgets the player can weaken, corporate warships, attacks on their liners, and a special session that breaks up companies one by one. |
 | 8 | Assassins | Player health and armor, assassins and their ships, alarms, security details, threats, and the black market station with its mailed invitation. |
@@ -196,6 +196,17 @@ How headquarters and automation work (built):
 - **Freighters** are handed to a department in the Headquarters tab. Orders and routes given by hand come first. Departments act once every game hour and catch up after sleep.
 - **How well they do:** measured over 30 days with three freighters, a shipping director earns from about 58% (one star) to 98% (five stars) of what perfect trading by hand would. Shipping and Exports also pay brokers' fees of 2 to 5% on sales.
 - Construction workers and starship carriers are still run by hand.
+
+How sieges work (built):
+
+- **Every station has a garrison** with a strength from 40 (Wren Landing) to 130 (the Radiant Vigil). Regal and Expectation also have their fleet division, worth 160, which must be beaten first. Garrisons and divisions rebuild over days.
+- **A siege comes about once a month**, or every two and a half weeks at the highest threat. The first waits at least eight days and three finished raids. The Kull only go for Regal or Expectation once the threat reaches 50, and rarely for Vael, from 30.
+- **The Kull gather for about eight hours, then fight for a day or more.** Both sides wear each other down every game hour. At low threat stations usually hold alone; at 50 and above most fall without help.
+- **Help counts.** Warships sent to the battle, on guard, on patrol in the system or docked there all join in. The player can fly in at any time: the station's own guards fight beside them, more Kull arrive as others die, and every kill lowers the Kull's real strength.
+- **A captured station is shut**: no landing, trade, charters, haulers, rent or production. Depots, factories and rooms are locked, and 8 to 18% of the company's stored goods there are lost. Freighters and warships get out to the nearest open hub, and anyone inside is put back in their ship. While Regal is held, no new bills are proposed.
+- **It reopens when every Kull ship there is destroyed.** The Hegemony sends a relief force after 7 to 11 days, and a stronger one every few days after that. At most three places can be held at once, so a safe dock always remains.
+- **Sieges are listed in the Kull war tab**, with both sides' strength and a table of every station's defenses.
+- **Warships that fly with the player** now really fly: they lag, bank, drift and catch up.
 
 Decisions:
 

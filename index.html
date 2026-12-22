@@ -1711,7 +1711,7 @@ function engageWarp(){
 function dropWarp(msg){warp=false;vel.copy(fwd).multiplyScalar(300);banner(msg,'');tone(500,60,.8,'sawtooth',.12)}
 // out of fuel or crystal charges: a long-haul tug drags you to the nearest hub for a fee
 let towArm=0;const lagBuf=[];
-function callTow(){if(state!=='fly'||fading)return;if(HELM){toast('A freighter needs no tow · J to jump, U to hand the helm back to your crew',3);return}const cost=Math.min(prof.credits,450),ns=nearestStar(ship.position),site=HUBS.find(x=>x.sys===ns.b.sys)||SITES[0];
+function callTow(){if(state!=='fly'||fading)return;if(HELM){toast('A freighter needs no tow · J to jump, U to hand the helm back to your crew',3);return}const cost=Math.min(prof.credits,450),ns=nearestStar(ship.position),s0=HUBS.find(x=>x.sys===ns.b.sys&&!lostHub(x.id))||HUBS.find(x=>x.sys===ns.b.sys)||SITES[0],site=SITES.find(x=>x.id===refuge(s0.id));
   if(towArm<=0){towArm=4;toast('Tow to '+site.name+' for '+fmtC(cost)+' cr? Press K again',4);tone(500,500,.1,'square',.04);return}
   towArm=0;prof.credits-=cost;const A=act();A.fuel=Math.max(A.fuel,Math.round(fuelCap()*.25));clearCombat();warp=false;vel.set(0,0,0);
   fadeTo(()=>{curSite=site;prof.visits++;prof.clock+=180;save();enterStation(site);banner('Towed to '+site.name,'Tow fee '+fmtC(cost)+' cr · three hours on a tug · tank topped up to 25%')})}
@@ -1734,7 +1734,7 @@ function stationCheck(){
 }
 const qTmp=new THREE.Quaternion();
 const landFrom=new V3();
-function land(site=SITES[0]){curSite=site;prof.visits++;save();state='landed';landT=0;warp=false;vel.set(0,0,0);drift.visible=false;$('warn').textContent='';$('wrp').textContent='';landFrom.copy(ship.position);
+function land(site=SITES[0]){if(sgShut(site))return;curSite=site;prof.visits++;save();state='landed';landT=0;warp=false;vel.set(0,0,0);drift.visible=false;$('warn').textContent='';$('wrp').textContent='';landFrom.copy(ship.position);
   banner(site.verb,'Welcome to '+site.name+(site.where?' '+site.where:''));[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,f,.9,'triangle',.07),i*160));
   clearCombat();
   if(document.pointerLockElement)document.exitPointerLock()}
@@ -3316,7 +3316,7 @@ const unitStash=u=>u.stash||u.id;
 // one pass per day that has gone by: owners pay upkeep, let rooms earn what the hotel collects
 function settleUnits(){const P=prof;if(P.incDay===undefined)P.incDay=today();if(P.incDay>=today())return;const mul=rentMuls();let net=0,n=0;
   while(P.incDay<today()){const d=++P.incDay;{const hn=hangarDaily(d,mul);if(P.berths.some(b=>b.hg)){net+=hn;n++}}
-    for(const u of UNITS){const r=P.units[u.id];if(!r||!r.own)continue;const T=rtAt(u.type,u.site);let amt=-T.up;
+    for(const u of UNITS){const r=P.units[u.id];if(!r||!r.own||lostHub(u.site))continue;const T=rtAt(u.type,u.site);let amt=-T.up;
       if(r.let){const hol=holidayOf(d),occ=Math.min(1,T.occ+(isMarketDay(d)&&u.site==='zenith'?.1:0)+(hol?.35:0));if(unitHash(d,u.id+'g')<occ)amt+=Math.round(T.let*(hol?1.5:1)*mul('u:'+u.id))}
       net+=amt;n++;P.ledger.unshift({d,u:u.id,amt});}
   }
@@ -3484,7 +3484,7 @@ function crewTable(){const C=CO();if(!C.crew.length)return '<p class="note" styl
 function fleetCards(filter){const C=CO(),list=C.ships.filter(filter||(()=>true));if(!list.length)return '<p class="note" style="text-align:left">No freighters. Buy one at Amor Shipyards (Expectation, Runga Kutta), Runga Kutta Yards (Bastion) or Runga Kutta Yards (the Ring).</p>';
   return '<div class="grid">'+list.map(s=>{const F=FREIGHTERS[s.type],need=crewNeed(s),nk=Object.keys(need),crew=shipCrew(s);let btn='';
     if(!atSea(s)){btn=sbtn(nk.length?'Auto-assign crew':'Crew complete','cxAuto',s.id,!nk.length,!!nk.length)+' '+sbtn(crewSel===s.id?'Done with crew':'Choose crew','cxCrew',s.id,false,crewSel===s.id)+' '+sbtn('Release crew','cxRel',s.id,!crew.length);
-      if(!nk.length)btn+='<div style="margin-top:6px">'+HUBS.concat(workPlanets(s.site).map(n=>({id:'p:'+n,name:n}))).filter(x=>x.id!==s.site).map(x=>{const fu=fuelNeed(s,x.id);return sbtn('Reposition to '+x.name+' · fuel '+fu,'cxFerry',s.id+'|'+x.id,s.fuel<fu)}).join(' ')+'</div>'}
+      if(!nk.length)btn+='<div style="margin-top:6px">'+HUBS.concat(workPlanets(s.site).map(n=>({id:'p:'+n,name:n}))).filter(x=>x.id!==s.site&&!lostHub(x.id)).map(x=>{const fu=fuelNeed(s,x.id);return sbtn('Reposition to '+x.name+' · fuel '+fu,'cxFerry',s.id+'|'+x.id,s.fuel<fu)}).join(' ')+'</div>'}
     return `<div class="it${atSea(s)?'':' own'}"><h3>${s.name} · ${F.name}</h3><p>${F.cls} · hold ${fmtC(F.cap)} · ${fStatus(s)}<br>Crew ${crew.length}/${Object.values(F.crew).reduce((a,b)=>a+b,0)}${nk.length?' · <span style="color:#ff8a6b">needs '+nk.map(r=>need[r]+' '+ROLES[r].n.toLowerCase()+(need[r]>1?'s':'')).join(', ')+'</span>':' · avg skill '+crewSkill(s).toFixed(1)}${s.runs?' · '+s.runs+' runs':''} · fuel ${Math.floor(s.fuel||0)}/${FTANK[s.type]}</p>${btn}${crewSel===s.id&&!atSea(s)?crewEditor(s):''}</div>`}).join('')+'</div>'}
 let crewSel=null,crewSort={k:'role',r:false};
 // pick each freighter's crew by name: who is aboard, and who could fill each open berth
@@ -3756,7 +3756,7 @@ function fixCo(){const C=CO();if(!C)return;
     if(L.helm&&!HELM){L.helm=false;L.p0=null;L.start=prof.clock;L.arrive=prof.clock+coHours(L.from,L.to)*30}}
   if(prof.helm&&!HELM)prof.helm=null}
 // ---------- running and finishing a leg ----------
-function startLeg(s,to,job,helm){const need=fuelNeed(s,to);if(s.fuel<need||to===s.site)return false;s.fuel-=need;
+function startLeg(s,to,job,helm){to=refuge(to);const need=fuelNeed(s,to);if(s.fuel<need||to===s.site)return false;s.fuel-=need;
   const dur=Math.round(coHours(s.site,to)*(1.15-.05*crewSkill(s))*60),L=Object.assign(job||{},{from:s.site,to,start:prof.clock,arrive:prof.clock+dur,sched:prof.clock+dur,helm:!!helm});
   L.spd=slotPos(s.site,'m',0,_fc).distanceTo(slotPos(to,'q',0,_fd))/dur;
   if(job){s.job=L;s.ferry=null}else{s.ferry=L;s.job=null}return true}
@@ -3791,7 +3791,7 @@ function updateFleetVis(){const C=CO(),show=!inStation&&state!=='title';
     if(sc.f&&d<30000&&state!=='dead'){v.d.style.display='block';v.d.style.transform=`translate(${sc.x+10}px,${sc.y-8}px)`;v.d.firstChild.textContent=s.name;v.d.lastChild.textContent=fmtD(d)+' · '+(st==='transit'?'→ '+siteName(legOf(s).to):st==='queued'?'in queue':'moored')}else v.d.style.display='none'}
   for(const id in FV)if(!live.has(+id)){FV[id].g.visible=false;FV[id].d.style.display='none';if(!C||!fShip(id)){scene.remove(FV[id].g);FV[id].d.remove();delete FV[id]}}
   // other companies' freighters waiting at the hub nearest to you
-  let site=null;if(show){const ns=nearestStar(camera.position);if(ns.d<SYS_NEAR(ns.b.sys))site=HUBS.find(x=>x.sys===ns.b.sys)}
+  let site=null;if(show){const ns=nearestStar(camera.position);if(ns.d<SYS_NEAR(ns.b.sys))site=HUBS.find(x=>x.sys===ns.b.sys&&!lostHub(x.id))}
   const taken=new Set();if(site&&C)for(const s of C.ships)if(legState(s)==='queued'&&legOf(s).to===site.id)taken.add(qSlot(s));
   const n=site?Math.min(8,npcCount(site.id,prof.clock)):0;let k=0;
   for(let i=0;i<8;i++){if(!NPCQ[i]){NPCQ[i]=freighterModel(['drover','carrack','drover','leviathan','carrack','drover','carrack','leviathan'][i]);scene.add(NPCQ[i])}const m=NPCQ[i];
@@ -3873,7 +3873,7 @@ function marketBody(){const C=CO(),site=comsHub,w=whOf(site),room=whRoom(site),s
     HUBS.map(x=>{const n=stockUsed(whOf(x.id));return sbtn(x.name+(n?' · '+fmtC(n)+' stored':''),'cxHub',x.id,false,x.id===site)}).join('')+'</div>'+
     `<h4>${siteName(site).toUpperCase()} · DEPOT ${fmtC(Math.max(0,depCap(site)-room))} / ${fmtC(depCap(site))}</h4>`+(depCap(site)?'':'<p class="note" style="text-align:left;color:#ffd27a">You have no depot at '+siteName(site)+'. Rent one in the <b>Property</b> tab to buy into storage here.</p>')+amtRow()+
     '<table class="mk"><tr><th>Good</th><th>In warehouse</th><th>Buy</th><th></th><th>Sell</th><th></th></tr>';
-  for(const g of GOOD_IDS){const stocked=MARKETS[site].sells.includes(g),have=stockQ(w,g),bq=buyMax(site,g,amtN(),room),sq=Math.min(amtN(),have),best=HUBS.reduce((a,x)=>unitPrice(x.id,g,'sell')>unitPrice(a.id,g,'sell')?x:a,HUBS[0]),sr=sq?sellQuote(site,g,sq):0;
+  for(const g of GOOD_IDS){const stocked=MARKETS[site].sells.includes(g),have=stockQ(w,g),bq=buyMax(site,g,amtN(),room),sq=Math.min(amtN(),have),best=HUBS.filter(x=>!lostHub(x.id)).reduce((a,x)=>unitPrice(x.id,g,'sell')>unitPrice(a.id,g,'sell')?x:a),sr=sq?sellQuote(site,g,sq):0;
     B+=`<tr><td>${GOODS[g].name}<small>Sells best at ${best.name} · ${fmtC(unitPrice(best.id,g,'sell'))}</small></td><td>${have?fmtC(have)+`<small>paid ${fmtC(w[g].c)} each</small>`:'—'}<small>exchange stock ${fmtC(stk(site,g))}</small></td>`+
       (stocked?`<td>${fmtC(unitPrice(site,g,'buy'))}</td><td>${sbtn(bq?'Buy '+fmtC(bq)+' · '+fmtC(buyQuote(site,g,bq))+' cr':room<=0?'Warehouse full':tgt(g)-pressOf(site,g)<1?'Sold out for now':'Not enough cash','cxWBuy',g,!bq,!!bq)}</td>`:'<td class="na">not stocked</td><td></td>')+
       `<td>${fmtC(unitPrice(site,g,'sell'))}</td><td>${have?sbtn('Sell '+fmtC(sq)+' · '+fmtC(sr)+' cr','cxWSell',g)+`<small>${gainTxt(sr-sq*w[g].c)} cr profit</small>`:''}</td></tr>`}
@@ -3890,7 +3890,7 @@ function loadBody(s,ready,fly){const C=CO(),here=s.site,h=holdOf(s),w=whOf(here)
   if(!ready)return B;
   const uAll=used+hullUnits(s),cost=stockCost(h)+hullsOn(s).reduce((a,x)=>a+(x.c||0),0);
   B+=`<h4>LAUNCH${uAll?'':' · EMPTY'}</h4>`+(uAll?'<div class="devRow" style="align-items:center"><span class="note" style="margin:0">When it docks</span>'+Object.entries(PLANS).map(([k,l])=>sbtn(l,'cxPlan',k,false,comsPlan===k)).join('')+'</div>':'<p class="note" style="text-align:left">The hold is empty, so this just moves the freighter.</p>')+
-    '<table class="mk"><tr><th>Destination</th>'+(uAll?'<th>Cargo sells for</th><th>Profit</th>':'')+'<th>Trip</th><th>Fuel</th><th></th></tr>'+HUBS.filter(x=>x.id!==here).map(x=>{const rev=Object.entries(h).reduce((a,[g,e])=>a+sellQuote(x.id,g,e.q),0)+hullsOn(s).reduce((a,x2)=>a+hullSaleAt(x2.t,x.id),0),fu=fuelNeed(s,x.id),dis=s.fuel<fu;
+    '<table class="mk"><tr><th>Destination</th>'+(uAll?'<th>Cargo sells for</th><th>Profit</th>':'')+'<th>Trip</th><th>Fuel</th><th></th></tr>'+HUBS.filter(x=>x.id!==here&&!lostHub(x.id)).map(x=>{const rev=Object.entries(h).reduce((a,[g,e])=>a+sellQuote(x.id,g,e.q),0)+hullsOn(s).reduce((a,x2)=>a+hullSaleAt(x2.t,x.id),0),fu=fuelNeed(s,x.id),dis=s.fuel<fu;
       return `<tr><td>${x.name}</td>${uAll?`<td>${fmtC(rev)}</td><td>${gainTxt(rev-cost)}</td>`:''}<td>${coHours(here,x.id)}h + queue</td><td>${fu}${dis?' <span style="color:#ff8a6b">low</span>':''}</td><td>${sbtn('Launch','cxGo',s.id+'|'+x.id,dis,true)}${fly?' '+sbtn('Fly it yourself','cxGo',s.id+'|'+x.id+'|h',dis):''}</td></tr>`}).join('')+'</table>'+(s.spec==='ships'?'':mineDest(s))+
     (uAll?'<p class="note" style="text-align:left">Estimates use today’s prices. The sale happens at the price when the freighter docks.</p>':'');
   return B}
@@ -3912,11 +3912,11 @@ function ordersBody(){const C=CO(),s=comsSel&&fShip(comsSel);
     return `<div class="it"><h3>${fmtC(o.units)} × ${GOODS[o.good].name}</h3><p>${CORPS[o.corp].short} · to <b>${siteName(o.to)}</b> · about ${o.hours} h · fuel ${fu}<br>Pays <b>${fmtC(o.pay)} cr</b> on delivery</p>${sbtn('Assign','cxChar',o.id+'|'+s.id,dis,true)}${flyBtn('Assign','cxChar',o.id+'|'+s.id,dis)}</div>`}).join('')+'</div>':'<p class="note" style="text-align:left">No charters loading here today fit the free space in this hold.</p>');
   if(!fly)B+='<p class="note" style="text-align:left">To fly a freighter yourself, give its orders while you are at the hub where it is moored, or fly out and dock aboard one under way (U).</p>';
   return B}
-let hubReg=null;const regOf=()=>hubReg||(inStation&&curSite?REGION(curSite.sys):'Telur'),regHubs=()=>HUBS.filter(h=>REGION(h.sys)===regOf());
+let hubReg=null;const regOf=()=>hubReg||(inStation&&curSite?REGION(curSite.sys):'Telur'),regHubs=()=>HUBS.filter(h=>REGION(h.sys)===regOf()&&!lostHub(h.id));
 const regRow=()=>'<div class="devRow" style="margin:10px 0">'+['Telur','Vael'].map(r=>sbtn(r+' hubs','cxReg',r,false,regOf()===r)).join('')+'</div>';
 function pricesBody(){
-  let B='<p class="note" style="text-align:left">Live prices for a single unit at every hub’s exchange: what you pay to buy, and what you get when you sell. Goods can only be bought where they are stocked. Prices follow each exchange’s real stock (see the Economy tab).</p>'+regRow()+'<div class="msScroll"><table class="mk"><tr><th>Good</th>'+regHubs().map(s=>`<th>${s.name}<br><span style="opacity:.6">buy / sell</span></th>`).join('')+'<th>Best trade anywhere</th></tr>';const nameAt=(side,g,v)=>HUBS.find(s=>(side==='sell'||MARKETS[s.id].sells.includes(g))&&unitPrice(s.id,g,side)===v);
-  for(const g of GOOD_IDS){const buys=HUBS.filter(s=>MARKETS[s.id].sells.includes(g)).map(s=>unitPrice(s.id,g,'buy')),sells=HUBS.map(s=>unitPrice(s.id,g,'sell')),lo=Math.min(...buys),hi=Math.max(...sells);
+  let B='<p class="note" style="text-align:left">Live prices for a single unit at every hub’s exchange: what you pay to buy, and what you get when you sell. Goods can only be bought where they are stocked. Prices follow each exchange’s real stock (see the Economy tab).</p>'+regRow()+'<div class="msScroll"><table class="mk"><tr><th>Good</th>'+regHubs().map(s=>`<th>${s.name}<br><span style="opacity:.6">buy / sell</span></th>`).join('')+'<th>Best trade anywhere</th></tr>';const nameAt=(side,g,v)=>HUBS.find(s=>!lostHub(s.id)&&(side==='sell'||MARKETS[s.id].sells.includes(g))&&unitPrice(s.id,g,side)===v);
+  for(const g of GOOD_IDS){const buys=HUBS.filter(s=>!lostHub(s.id)&&MARKETS[s.id].sells.includes(g)).map(s=>unitPrice(s.id,g,'buy')),sells=HUBS.filter(s=>!lostHub(s.id)).map(s=>unitPrice(s.id,g,'sell')),lo=Math.min(...buys),hi=Math.max(...sells);
     B+=`<tr><td style="text-align:left">${GOODS[g].name}</td>`+regHubs().map(s=>{const st=MARKETS[s.id].sells.includes(g),b=unitPrice(s.id,g,'buy'),p=unitPrice(s.id,g,'sell');return `<td>${st?`<span style="color:${b===lo?'#7dffb0':'inherit'}">${b}</span>`:'—'} / <span style="color:${p===hi?'#ffc46b':'inherit'}">${p}</span></td>`}).join('')+(buys.length?`<td>${nameAt('buy',g,lo).name} → ${nameAt('sell',g,hi).name}<small>${lo} → ${hi} · ${hi>lo?'+'+(hi-lo)+' each':'no profit'}</small></td>`:'<td class="na">not sold</td>')+'</tr>'}
   return B+'</table></div><p class="note" style="text-align:left"><span style="color:#7dffb0">Green</span>: cheapest place to buy anywhere. <span style="color:#ffc46b">Gold</span>: best place to sell anywhere.</p>'}
 function queuesBody(){const C=CO(),t=prof.clock;
@@ -4896,7 +4896,7 @@ function leaveCapitol(){if(fading)return;fadeTo(()=>{const W=SURF.w,r=CAP.ret||{
   gunShow(true);if(W.bot){W.bot.visible=W.botSh.visible=true}$('inLoc').textContent=(W.name+' · surface').toUpperCase();$('inRoom').textContent=W.name.toUpperCase();$('inRoom').style.opacity=1;roomT=3;banner('Regal','The Capitol steps · '+clockStr())})}
 /* ---------- going down and coming back ---------- */
 const SURF_NAMES=Object.keys(SURF_DEF);
-function descendTo(){if(state!=='fly'||HELM||warp||activeZone||fading)return null;for(const b of bodies)if(b.planet&&SURF_NAMES.includes(b.name)&&ship.position.distanceTo(b.pos)-b.R<Math.min(300,70+b.R*3.5))return b;return null}
+function descendTo(){if(state!=='fly'||HELM||warp||activeZone||fading)return null;for(const b of bodies)if(b.planet&&SURF_NAMES.includes(b.name)&&ship.position.distanceTo(b.pos)-b.R<Math.min(300,70+b.R*3.5)){if(lostPlanet(b.name)){if(worldTime>(descendTo.t||0)){descendTo.t=worldTime+12;toast(b.name+' is held by the Kull · destroy every ship there to land again',4)}return null}return b}return null}
 function planetKey(){if(fading)return;if(state==='surf'){fadeTo(leaveSurface);tone(300,900,1.2,'sine',.06);return}const b=descendTo();if(b&&!planetKey.w){planetKey.w=1;tone(900,220,1.4,'sine',.07);Promise.race([loadWorldArt(b.name),new Promise(r=>setTimeout(r,6000))]).then(()=>{planetKey.w=0;if(descendTo()===b)fadeTo(()=>enterSurface(b))})}}
 const pill=$('desc'),COARSE=matchMedia('(pointer:coarse)').matches;pill.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(pill.k==='L')landKey();else planetKey()});
 function updatePill(){let t='';pill.k='Enter';if(state==='fly'){const b=descendTo();if(b)t='Descend to '+b.name}else if(canLand()&&act().fuel>0){t='Land and step out';pill.k='L'}else if(canLand())t='Return to orbit';else if(state==='surf'&&!fading&&(COARSE||SURF.t<9||SURF.alt>1600||act().fuel<=0))t='Return to orbit';
@@ -5255,7 +5255,7 @@ function planetFlow(n){const w=whOf('p:'+n),L=sitesOf(n).filter(s=>siteDone(s)&&
 // everything a planet is still waiting for: building materials, and what its mills and foundries burn through
 function planetNeeds(n){const full={},left={};for(const s of sitesOf(n)){const j=siteJob(s);if(!j)continue;needAdd(full,jobFull(s));for(const g in j.need)left[g]=(left[g]||0)+Math.max(0,j.need[g])}return {full,left}}
 const onWay=(n,g)=>bound(n).filter(s=>!legOf(s).fetch).reduce((a,s)=>a+stockQ(holdOf(s),g),0);
-function cheapest(g){if(GOODS[g].size)return EQ_IDS.includes(g)?{site:EQ_AT[0],p:GOODS[g].base,eq:1}:null;let b=null;for(const h of HUBS)if(mkSells(h.id).includes(g)){const p=priceAt(h.id,g,'buy');if(!b||p<b.p)b={site:h.id,p}}return b}
+function cheapest(g){if(GOODS[g].size)return EQ_IDS.includes(g)?{site:EQ_AT[0],p:GOODS[g].base,eq:1}:null;let b=null;for(const h of HUBS)if(mkSells(h.id).includes(g)&&!lostHub(h.id)){const p=priceAt(h.id,g,'buy');if(!b||p<b.p)b={site:h.id,p}}return b}
 function buyCell(g){const b=cheapest(g);return b?sbtn((b.eq?'Machinery shop':siteName(b.site))+' · '+fmtC(b.p)+' each',b.eq?'cxMTab':'cxMBuy',b.eq?'shop':b.site):'<span style="opacity:.6">not sold at any hub</span>'}
 function depotCell(g,n){const L=elseStock(g,n);return L.length?L.map(([p,q])=>`${fmtC(q)}<small>${p}</small>`).join(''):'—'}
 function supplyTable(n){const {full,left}=planetNeeds(n),F=planetFlow(n),w=whOf('p:'+n);let h='';const G=Object.keys(full);
@@ -5314,7 +5314,7 @@ function prodBody(){const C=CO();propFix();settleMines();settleFacts();const mak
   for(const n of planets){const F=flows[n]=planetFlow(n);needAdd(make,F.make);needAdd(use,F.use)}
   let fRun=0;for(const f of C.facts){if(!propOk(f))continue;const F=FACTS[f.k],k=crewFactor('f:'+f.id);if(!k)continue;if(f.k==='chips'){if(Object.keys(F.use).some(g=>stockQ(whOf(f.site),g)<F.use[g]))continue;fRun++;needAdd(make,F.make,F.per*k);needAdd(use,F.use,F.per*k)}else if(f.line&&f.line.go)fRun++}
   const done=sitesOf().filter(siteDone),sRun=done.filter(s=>flows[s.n].by[s.id]&&flows[s.n].by[s.id].k>0&&s.units).length,G=[...new Set([...Object.keys(make),...Object.keys(use)])].filter(g=>(make[g]||0)+(use[g]||0)>0);
-  const best=g=>HUBS.reduce((a,h)=>{const p=priceAt(h.id,g,'sell');return !a||p>a.p?{p,site:h.id}:a},null);let worth=0;
+  const best=g=>HUBS.filter(h=>!lostHub(h.id)).reduce((a,h)=>{const p=priceAt(h.id,g,'sell');return !a||p>a.p?{p,site:h.id}:a},null);let worth=0;
   const rows=G.map(g=>{const m=(make[g]||0)*24,u=(use[g]||0)*24,net=m-u,b=best(g),v=net>0?net*b.p:0;worth+=v;return {g,m,u,net,b,v}}).sort((a,b)=>b.v-a.v);
   let B=`<div class="msStats" style="margin-top:12px"><div><small>SITES RUNNING</small><b>${sRun} / ${done.length}</b></div><div><small>FACTORIES RUNNING</small><b>${fRun} / ${C.facts.length}</b></div><div><small>OUTPUT AT TODAY’S BEST PRICES</small><b>${fmtC(Math.round(worth))} cr a day</b><small>before supplies, wages and freight</small></div></div>`;
   B+='<h4>WHAT YOU MAKE EACH DAY</h4>'+(rows.length?'<div class="msScroll"><table class="mk"><tr><th>Good</th><th>Made</th><th>Used by your works</th><th>Left over</th><th>Sells best at</th><th>Worth per day</th></tr>'+rows.map(r=>`<tr><td>${GOODS[r.g].name}</td><td>${r.m?r1(r.m):'—'}</td><td>${r.u?r1(r.u):'—'}</td><td class="${r.net>=0?'up':'dn'}">${r.net>=0?'+':'−'}${r1(Math.abs(r.net))}</td><td>${r.net>0?siteName(r.b.site)+'<small>'+fmtC(r.b.p)+' each</small>':'—'}</td><td>${r.v?fmtC(Math.round(r.v))+' cr':'—'}</td></tr>`).join('')+'</table></div>':'<p class="note" style="text-align:left">Nothing is being made right now. Build a site on a planet, or rent factory space at a hub.</p>');
@@ -5409,10 +5409,10 @@ function rentalsBody(){const C=CO(),L=rentals(),M=C.crew.filter(c=>c.role==='pro
       :'<p class="note" style="text-align:left">Nothing is let out yet'+(M.length?', so your property manager'+(M.length>1?'s have':' has')+' nothing to do':'')+'.</p>')}
 // per game day: upkeep on what you own, rent from what you let out
 function propDaily(d){const C=CO(),mul=rentMuls();let up=0,inc=0;const each=(r,T,key)=>{if(!r||!r.own)return;up+=T.up;if(r.let&&unitHash(d,key)<.75)inc+=Math.round(T.let*mul(key))};
-  propFix();for(const s in C.depots)for(const r of C.depots[s])each(r,pxAt(DEPOTS[r.t],s),'dep'+r.id);for(const s in C.offices)for(const r of C.offices[s])each(r,pxAt(OFFICES[r.t],s),'off'+r.id);for(const k in C.bld)each({own:1,let:C.bld[k].use==='let'},pxAt(TOWERS[k],'zenith'),'bld'+k);for(const f of C.facts)each(f,pxAt(FACTS[f.k],f.site),'fac'+f.id);
+  propFix();for(const s in C.depots)if(!lostHub(s))for(const r of C.depots[s])each(r,pxAt(DEPOTS[r.t],s),'dep'+r.id);for(const s in C.offices)if(!lostHub(s))for(const r of C.offices[s])each(r,pxAt(OFFICES[r.t],s),'off'+r.id);if(!lostHub('zenith'))for(const k in C.bld)each({own:1,let:C.bld[k].use==='let'},pxAt(TOWERS[k],'zenith'),'bld'+k);for(const f of C.facts)if(!lostHub(f.site))each(f,pxAt(FACTS[f.k],f.site),'fac'+f.id);
   if(up){C.cash-=up;coLog('Upkeep on company property',-up)}if(inc){secAdd('prop',inc);C.cash+=inc;C.earned=(C.earned||0)+inc;coLog('Rent from property let to other companies',inc)}}
 // factories: chips by the batch, ships hull by hull
-function settleFacts(){const C=CO();if(!C||!C.facts)return;for(const f of C.facts){const h=(prof.clock-(f.t||prof.clock))/60;f.t=prof.clock;if(h<=0||!propOk(f))continue;const F=FACTS[f.k],w=whOf(f.site),k=crewFactor('f:'+f.id);if(!k){f.state='No workers';continue}
+function settleFacts(){const C=CO();if(!C||!C.facts)return;for(const f of C.facts){const h=(prof.clock-(f.t||prof.clock))/60;f.t=prof.clock;if(h<=0||!propOk(f))continue;if(lostHub(f.site)){f.state='Locked · the Kull hold '+siteName(f.site);continue}const F=FACTS[f.k],w=whOf(f.site),k=crewFactor('f:'+f.id);if(!k){f.state='No workers';continue}
     if(f.k==='chips'){f.acc=(f.acc||0)+F.per*k*h;let b=Math.floor(f.acc);f.acc-=b;for(const g in F.use)b=Math.min(b,Math.floor(stockQ(w,g)/F.use[g]));
       const miss=Object.keys(F.use).filter(g=>stockQ(w,g)<F.use[g]);f.state=miss.length?'Waiting for '+miss.map(g=>GOODS[g].name.toLowerCase()).join(' and ')+' in your depot':'Running · '+Math.round(k*100)+'% crew';
       if(b<=0)continue;let c=0;for(const g in F.use)c+=stockTake(w,g,b*F.use[g])*b*F.use[g];stockPut(w,'chips',b*4,c/(b*4));f.made=(f.made||0)+b*4;continue}
@@ -5532,7 +5532,7 @@ function hangarAct(a,id,v){const P=prof;if(!a.startsWith('hg'))return null;
     case 'hgSell':{const bays=hangarBays(+id);if(!bays.length||bays.some(berthShip))return false;const T=pxAt(HANGARS[bays.length]||HANGARS[2],bays[0].site),c=Math.round(T.buy*.7);ownGet(c,'Sold a hangar');P.berths=P.berths.filter(b=>b.hg!==+id);toast('Hangar sold · +'+fmtC(c)+' cr',2.5);return true}}
   return null}
 function hangarDaily(d,mul=()=>1){const P=prof,hs=[...new Set(P.berths.filter(b=>b.hg).map(b=>b.hg))];let net=0;
-  for(const h of hs){const bays=hangarBays(h),T=pxAt(HANGARS[bays.length]||HANGARS[2],bays[0].site);net-=T.up;for(const b of bays)if(b.let&&unitHash(d,'hg'+b.id)<.7)net+=Math.round(T.let*mul('hg:'+h))}
+  for(const h of hs){const bays=hangarBays(h);if(lostHub(bays[0].site))continue;const T=pxAt(HANGARS[bays.length]||HANGARS[2],bays[0].site);net-=T.up;for(const b of bays)if(b.let&&unitHash(d,'hg'+b.id)<.7)net+=Math.round(T.let*mul('hg:'+h))}
   if(hs.length)P.ledger.unshift({d,u:'Private hangars',amt:net});return net}
 function propSummary(){const C=CO();if(!C)return '';propFix();const L=[];
   for(const s in C.depots)for(const r of C.depots[s])L.push(DEPOTS[r.t].n+' · '+siteName(s)+(r.own?' (owned)':propOk(r)?' (rented)':' (lapsed)'));
@@ -5698,7 +5698,7 @@ let res=0,corp=0;
     for(const p of L){if(n--<=0)break;polBondAdd(p,f,2+Math.random()*3)}}}
 const polShipTax=pay=>{const P=prof.pol;if(!P||pay<=0)return 0;const t=Math.round(pay*P.laws.shipT/100);secAdd('ship',pay);P.shipAcc=(P.shipAcc||0)+t;return t};
 const polBuyMul=g=>{const P=prof.pol;if(!P)return 1;return (1+P.laws.sales/100)*(1+(P.laws.tariff[GOOD_SECT(g)]||0)/100)};
-function settlePol(){const P=PP(),now=Math.floor(prof.clock/60);let n=0;while(P.h<now&&n++<240){P.h++;const d=Math.floor(P.h/24),hr=P.h%24;if(hr===0)polDaily(d);if(hr===9)polPropose(d);if(hr===10)polElectionHour(d);if(hr===12)polPlot(d);if(hr===15)polVote(d)}if(P.h<now)P.h=now;
+function settlePol(){const P=PP(),now=Math.floor(prof.clock/60);let n=0;while(P.h<now&&n++<240){P.h++;const d=Math.floor(P.h/24),hr=P.h%24;if(hr===0)polDaily(d);if(hr===9&&!lostHub('p:Regal'))polPropose(d);if(hr===10)polElectionHour(d);if(hr===12)polPlot(d);if(hr===15)polVote(d)}if(P.h<now)P.h=now;
   if(CAP.in&&CAP.ep!==P.ep)capRefresh()}
 const polPollsOpen=()=>{const P=PP(),N=P.next;return !!N&&today()===N.d&&prof.clock%1440<600};
 function polLine(){const P=PP();return P.bill?'Before the Senate today: '+P.bill.title:P.next?'Next election: '+polSeatName(P.next.seat)+' · '+dateStr(P.next.d)+' 10:00':'The Senate is in recess'}
@@ -5886,7 +5886,7 @@ function expoUse(){const W=SURF.w;if(!W.def.city)return null;const x=pil.pos.x,z
   for(let i=0;i<YARD_PLOTS.length;i++)if(near(YARD_PLOTS[i],22)){const f=shipLines()[i];return {t:f?'Your shipworks line '+(i+1):'Shipworks plot '+(i+1)+' · available',f:()=>toast(f?'Run it from the Property tab at any Coms Hub':'Lease a shipworks line at Shipworks Leasing, at the north end of the yards',4)}}
   return null}
 // through the street doors into the skyport, and back down by the street lifts
-function zenithFromStreet(){if(fading)return;fadeTo(()=>{SCAN.on=false;scanBox.hidden=true;footHome();state='surf';leaveSurface();const site=SITES.find(s=>s.id==='zenith');curSite=site;prof.visits++;save();enterStation(site);banner('Zenith Skyport','In through the street doors · your ship is in the hangar')})}
+function zenithFromStreet(){if(fading||lostHub('zenith'))return;fadeTo(()=>{SCAN.on=false;scanBox.hidden=true;footHome();state='surf';leaveSurface();const site=SITES.find(s=>s.id==='zenith');curSite=site;prof.visits++;save();enterStation(site);banner('Zenith Skyport','In through the street doors · your ship is in the hangar')})}
 function streetFromZenith(){if(fading)return;const b=bodies.find(q=>q.name==='Expectation');if(!b)return;
   Promise.race([loadWorldArt('Expectation'),new Promise(r=>setTimeout(r,6000))]).then(()=>fadeTo(()=>{inStation=false;$('inHud').hidden=true;$('hud').hidden=false;$('shop').hidden=true;if(COARSE){$('touch').hidden=false;$('inTouch').hidden=true}
     state='fly';ship.visible=true;warp=false;enterSurface(b);const W=SURF.w,[x,z]=EXPO_PAD;ship.position.set(x,surfG(x,z)+10,z);ship.rotation.set(0,Math.PI,0);vel.set(0,0,0);rate.set(0,0,0);throttle=0;SURF.alt=10;fwd.set(0,0,-1).applyQuaternion(ship.quaternion);lastPos.copy(ship.position);camQ.copy(ship.quaternion);resetTrail();
@@ -6120,7 +6120,7 @@ function pickUp(s){const C=CO();if(s.spec==='ships'){for(const x of hullsAt(s.si
   if(isP(s.site))return;const w=whOf(s.site),h=holdOf(s);for(const g of Object.keys(w))stockMove(w,h,g,Math.min(w[g].q,fitQ(g,holdRoom(s))))}
 function routeNext(s,first){const C=CO();if(!C)return false;
   if(!first&&s.rPick){pickUp(s);const n=stockUsed(holdOf(s))+hullUnits(s);if(n)coLog(s.name+' picked up '+cargoStr(s)+' at '+siteName(s.site),0)}s.rPick=0;
-  if(!s.route||!s.route.length)return false;while(s.route.length&&s.route[0].to===s.site)s.route.shift();if(!s.route.length)return false;const st=s.route[0];
+  if(!s.route||!s.route.length)return false;while(s.route.length&&(s.route[0].to===s.site||lostHub(s.route[0].to)))s.route.shift();if(!s.route.length)return false;const st=s.route[0];
   const need=fuelNeed(s,st.to);if(s.fuel<need){const q=Math.ceil(FTANK[s.type]-s.fuel),c=Math.ceil(q*fuelPriceAt(s.site));if(C.cash>=c){C.cash-=c;s.fuel=FTANK[s.type];coLog('Fuel for '+s.name+' at '+siteName(s.site),-c)}}
   if(!crewReady(s)||s.fuel<need){toast(s.name+' is holding at '+siteName(s.site)+' · route paused ('+(crewReady(s)?'no money for fuel':'crew short')+')',4);return false}
   const n=stockUsed(holdOf(s))+hullUnits(s);if(!startLeg(s,st.to,n?{trade:1,plan:st.plan}:null,false))return false;
@@ -6165,7 +6165,7 @@ const rtAt=(ty,site)=>pxAt(ROOMTYPES[ty],site);
 function pmRun(site){const E=prof.eco,fs=ECO_SITES.filter(f=>f.at===site);if(!E||!E.run||!fs.length)return 1;return fs.reduce((a,f)=>a+(E.run[f.n]===undefined?1:E.run[f.n]),0)/fs.length}
 function pmDaily(){const M=prof.pm||(prof.pm={day:today(),s:{}});let n=Math.min(60,today()-M.day);if(n<=0)return;M.day=today();
   while(n-->0)for(const h of HUBS){const P=pmS(h.id),run=pmRun(h.id);P.ema=.85*P.ema+.15*P.tr;P.tr=0;
-    const target=1+.3*(run-1)+.3*Math.tanh(P.ema/40000)-.15*Math.min(1,kullFear(h.id));let jolt=0;
+    const target=1+.3*(run-1)+.3*Math.tanh(P.ema/40000)-.15*Math.min(1,kullFear(h.id))-(lostHub(h.id)?.4:0);let jolt=0;
     if(Math.random()<.03){jolt=(Math.random()<.5?-1:1)*(.06+Math.random()*.08);if(n===0)toast('Property news · values at '+h.name+(jolt>0?' jump on a big new contract':' slide on a trade scare'),4)}
     P.v=clamp(P.v+.06*(target-P.v)+(Math.random()-.5)*.03+jolt,.55,1.9);P.h.push(Math.round(P.v*1000)/1000);if(P.h.length>30)P.h.shift()}}
 function pmTrend(site){const P=prof.pm&&prof.pm.s[site];if(!P||P.h.length<2)return 0;return P.v/P.h[0]-1}
@@ -6675,7 +6675,7 @@ function offKull(e){if(e.rid&&e.kull==='mother'){const r=KU().raids.find(x=>x.id
 // ---------- the war, hour by hour ----------
 const RAID_LEN=360; // game minutes a raid lasts if nobody flies out to it
 function KU(){if(prof.kul)return prof.kul;const h=Math.floor(prof.clock/60);return prof.kul={h,th:10,thD:10,ship:h+30+Math.floor(Math.random()*24),post:h+110+Math.floor(Math.random()*60),raids:[],log:[],id:1,down:{},cut:{},fear:{},hit:{},kills:0,won:0,lost:0}}
-const kullDown=n=>!!prof.kul&&prof.kul.down[n]>prof.clock,kullCut=s=>!!prof.kul&&prof.kul.cut[s]>prof.clock,kullFear=s=>prof.kul&&prof.kul.fear[siteSys(s)]||0,kullHit=f=>Math.min(.35,prof.kul&&prof.kul.hit[f]||0);
+const kullDown=n=>{if(!prof.kul)return false;if(prof.kul.down[n]>prof.clock)return true;if(!prof.kul.cap)return false;const f=ECO_SITES.find(x=>x.n===n);return !!f&&!f.raw&&lostHub(f.at)},kullCut=s=>!!prof.kul&&(prof.kul.cut[s]>prof.clock||lostHub(s)),kullFear=s=>prof.kul&&prof.kul.fear[siteSys(s)]||0,kullHit=f=>Math.min(.35,prof.kul&&prof.kul.hit[f]||0);
 const kullPay=()=>1+.35*(prof.kul?prof.kul.thD:0)/100; // danger money on corporate charters
 const siteHurt=s=>s.hurt>prof.clock;
 const THREAT=[[20,'Scattered raids','#7dffb0'],[45,'Growing','#ffd27a'],[70,'Severe','#ff9a5a'],[101,'Overrunning the lanes','#ff5a5a']],threatOf=t=>THREAT.find(x=>t<x[0]);
@@ -6683,8 +6683,8 @@ function kullLog(t,big){const K=KU();K.log.unshift({t:prof.clock,s:t});if(K.log.
 const raidBy=id=>KU().raids.find(r=>r.id===id),shipRaid=s=>{const L=legOf(s);return L&&L.raid?raidBy(L.raid):null};
 const raidSize=r=>r.left.rasp+r.left.gorger*4+r.left.mother*40;
 const raidUnits=r=>[[r.left.rasp,'Rasp'],[r.left.gorger,'Gorger'],[r.left.mother,'Gravemother']].filter(x=>x[0]).map(([n,t])=>n+' '+t+(n>1?'s':'')).join(', ');
-function raidWhat(r){const s=r.sid&&CO()&&fShip(r.sid);return s?'your freighter '+s.name:r.own?'your sites on '+r.own:r.k==='lane'?'a '+FACTIONS[r.fac].short+' convoy':r.post}
-function raidWhere(r){if(r.own||r.post&&r.at.startsWith('p:')&&r.post.includes(pOf(r.at)))return 'in '+SYS_NAMES[siteSys(r.at)];return (r.p?'in deep space':r.at.startsWith('p:')?'over '+pOf(r.at):'off '+siteName(r.at))+(r.p?'':' · '+SYS_NAMES[siteSys(r.at)])}
+function raidWhat(r){if(r.sg)return sgName(r.at);const s=r.sid&&CO()&&fShip(r.sid);return s?'your freighter '+s.name:r.own?'your sites on '+r.own:r.k==='lane'?'a '+FACTIONS[r.fac].short+' convoy':r.post}
+function raidWhere(r){if(r.sg)return 'in '+SYS_NAMES[siteSys(r.at)];if(r.own||r.post&&r.at.startsWith('p:')&&r.post.includes(pOf(r.at)))return 'in '+SYS_NAMES[siteSys(r.at)];return (r.p?'in deep space':r.at.startsWith('p:')?'over '+pOf(r.at):'off '+siteName(r.at))+(r.p?'':' · '+SYS_NAMES[siteSys(r.at)])}
 function raidPos(r,out){if(r.p)return out.fromArray(r.p);const F=siteFrame(r.at);return out.fromArray(r.off).add(F.a)}
 // somewhere near a hub or world, clear of stars, stations and the fleet's guns
 function raidOff(at,a,b){const F=siteFrame(at),sy=siteSys(at),S=STAR_POS[sy];let best=null,bs=-1e9;
@@ -6692,10 +6692,10 @@ function raidOff(at,a,b){const F=siteFrame(at),sy=siteSys(at),S=STAR_POS[sy];let
     for(const D of DIVS)s+=Math.min(0,_k1.distanceTo(D.pos)-3300);for(const x of SITES)if(x.sys===sy)s+=Math.min(0,_k1.distanceTo(x.body.pos)-1300);for(const x of bodies)if(x.planet&&x.sys===sy)s+=Math.min(0,_k1.distanceTo(x.pos)-x.R-350);
     if(s>bs){bs=s;best=_k0.toArray()}if(s>=0)break}return best.map(Math.round)}
 function raidForce(K,post){const t=K.th,early=K.won+K.lost<2,L={rasp:3+Math.floor(Math.random()*3)+Math.floor(t/18),gorger:t>20||post?1+Math.floor(t/45)+(post&&!early?1:0):0,mother:!early&&Math.random()<(post?.22+t/220:.05+t/400)?1:0};return L}
-function startRaid(kind,forced){const K=KU(),C=CO();if(K.raids.length>=3)return null;const used=new Set(K.raids.map(r=>r.sl)),sl=[0,1,2].find(i=>!used.has(i)),r={id:K.id++,sl,k:kind,t0:prof.clock,t1:Math.ceil((prof.clock+RAID_LEN)/60)*60},pick=a=>a[Math.floor(Math.random()*a.length)],vael=Math.random()<.08;
+function startRaid(kind,forced){const K=KU(),C=CO();if(K.raids.filter(r=>!r.sg).length>=3)return null;const used=new Set(K.raids.map(r=>r.sl)),sl=[0,1,2].find(i=>!used.has(i)),r={id:K.id++,sl,k:kind,t0:prof.clock,t1:Math.ceil((prof.clock+RAID_LEN)/60)*60},pick=a=>a[Math.floor(Math.random()*a.length)],vael=Math.random()<.08;
   if(kind==='lane'){const mine=C?C.ships.filter(s=>{const L=legOf(s);return L&&legState(s)==='transit'&&!L.raid&&L.arrive-prof.clock>45&&!milScare(null,s.id)}):[],hot=mine.filter(s=>[legOf(s).from,legOf(s).to].includes('p:Strive')),s=forced?fShip(forced):hot.length&&Math.random()<.7?pick(hot):mine.length&&Math.random()<Math.min(.5,.1+.05*mine.length)?pick(mine):null;
     if(s){const L=legOf(s);fleetPos(s,_k0);r.sid=s.id;r.p=_k0.toArray().map(Math.round);r.fac='co';L.raid=r.id;L.p0=r.p.slice();L.start=r.t1;L.arrive+=r.t1-prof.clock}
-    else{const hp=HUBS.filter(x=>vael?x.sys>=5:x.sys<5),hs=hp.filter(x=>!milScare(x.id)),h=pick(hs.length?hs:hp);r.at=h.id;r.off=milGuarded(h.id)?raidOff(h.id,1200,1900):raidOff(h.id,3600,5200);r.fac=Math.random()<.45?'rk':Math.random()<.6?'ds':'ec'}}
+    else{const hp=HUBS.filter(x=>(vael?x.sys>=5:x.sys<5)&&!lostHub(x.id)&&!sgAt(x.id)),hs=hp.filter(x=>!milScare(x.id)),h=pick(hs.length?hs:hp);r.at=h.id;r.off=milGuarded(h.id)?raidOff(h.id,1200,1900):raidOff(h.id,3600,5200);r.fac=Math.random()<.45?'rk':Math.random()<.6?'ds':'ec'}}
   else{const own=sitePlanets().filter(n=>sitesOf(n).some(siteDone)&&!K.raids.some(x=>x.own===n)&&!milScare('p:'+n)),n=forced||(own.includes('Strive')&&Math.random()<.5?'Strive':own.length&&Math.random()<Math.min(.5,.15*own.length)?pick(own):null);
     if(n){r.own=n;r.at='p:'+n;r.fac='co'}
     else{const L=ECO_SITES.filter(f=>f.raw&&f.fac!=='vae'&&(siteSys(f.at)>=5)===vael&&!kullDown(f.n)&&!K.raids.some(x=>x.post===f.n));if(!L.length)return null;const f=pick(L),b=bodies.find(b=>b.planet&&f.n.includes(b.name));r.post=f.n;r.fac=f.fac;r.at=b?'p:'+b.name:f.at}
@@ -6706,7 +6706,7 @@ function startRaid(kind,forced){const K=KU(),C=CO();if(K.raids.length>=3)return 
 function endRaid(r){const K=KU(),s=r.sid&&CO()&&fShip(r.sid);K.raids=K.raids.filter(x=>x!==r);
   if(s){const L=legOf(s);if(L&&L.raid===r.id){delete L.raid;const back=Math.max(0,L.start-prof.clock);L.start-=back;L.arrive-=back}}
   if(kEng===r.id)kEng=0;raidSync()}
-function raidWon(r,me){const K=KU();K.won++;K.th=clamp(K.th-(me?5+r.left0*.05:1),5,100);const what=raidWhat(r),wh=raidWhere(r);endRaid(r);
+function raidWon(r,me){if(r.sg){siegeWon(r,me);return}const K=KU();K.won++;K.th=clamp(K.th-(me?5+r.left0*.05:1),5,100);const what=raidWhat(r),wh=raidWhere(r);endRaid(r);
   if(me){const rw=Math.round((1500+r.n*160)/100)*100;prof.credits+=rw;prof.earned+=rw;repAdd('heg',2,'Broke a Kull raid');repAdd('civ',1,'Broke a Kull raid');if(FACTIONS[r.fac])repAdd(r.fac,4,'Saved them from the Kull');repAdd('vae',1,'Broke a Kull raid');
     kullLog('You broke the raid on '+what+' '+wh+'. The Hegemony pays '+fmtC(rw)+' cr.');banner('Raid broken','+'+fmtC(rw)+' credits · '+what+' is safe');tone(523,1047,.9,'triangle',.08);save()}
   else{const b=milBounty(r);if(b)kullLog('Your forces broke the raid on '+what+' '+wh+'. The Hegemony pays your company '+fmtC(b)+' cr.',true);else kullLog(what.replace(/^./,c=>c.toUpperCase())+' '+(r.own?'hold':'fights')+' off the Kull '+wh+'.',r.fac==='co')}}
@@ -6729,16 +6729,17 @@ function raidLost(r){const K=KU(),C=CO(),what=raidWhat(r),wh=raidWhere(r),s=r.si
 function raidResolve(r){const K=KU(),s=r.sid&&CO()&&fShip(r.sid),k=raidSize(r)/Math.max(1,r.n);let p=(r.k==='lane'?.5:.45)+.35*K.th/100+(r.left.mother?.2:0);if(s)p=.72-.07*(crewSkill(s)-1)+(r.left.mother?.2:0);if(k<1)p*=.25+.6*k;const g=raidSquads(r),f=milAt(r).reduce((a,x)=>a+x.pw,0)+(g?squadPow(g)*.6:0);if(f>0)p/=1+Math.pow(1.2*f/Math.max(1,raidSize(r)),1.3);if(Math.random()<Math.min(.95,p))raidLost(r);else raidWon(r)}
 function kullHour(K){const t=K.h*60;milHour(t);
   if(K.h%24===0){K.th=clamp(K.th+.5,5,100);K.thD=K.th;for(const o of [K.fear,K.hit])for(const k in o){o[k]*=.82;if(o[k]<.01)delete o[k]}for(const o of [K.down,K.cut])for(const k in o)if(o[k]<t)delete o[k]}
-  for(const r of K.raids.slice()){if(r.sid&&!(CO()&&fShip(r.sid)&&legOf(fShip(r.sid))))endRaid(r);else if(kEng!==r.id&&t>=r.t1)raidResolve(r)}
+  for(const r of K.raids.slice()){if(r.sid&&!(CO()&&fShip(r.sid)&&legOf(fShip(r.sid))))endRaid(r);else if(r.sg)siegeHour(K,r,t);else if(kEng!==r.id&&t>=r.t1)raidResolve(r)}
+  sgHourly(K);
   const d=(a,b)=>Math.round(24*lerp(a,b,K.th/100)*(.85+.3*Math.random()));
   if(K.h>=K.ship){startRaid('lane');K.ship=K.h+d(2.9,1.7)}if(K.h>=K.post){startRaid('post');K.post=K.h+d(8,4.5)}}
-function settleKull(){if(!prof)return;const K=KU(),now=Math.floor(prof.clock/60);let n=0;while(K.h<now&&n++<480){K.h++;kullHour(K)}if(K.h<now)K.h=now}
+function settleKull(){if(!prof)return;const K=KU(),now=Math.floor(prof.clock/60);let n=0;while(K.h<now&&n++<480){K.h++;kullHour(K)}if(K.h<now)K.h=now;sgEvac()}
 {const was=fStatus;fStatus=s=>{const r=shipRaid(s);return r?'<b style="color:#ff8a6b">Under Kull attack '+raidWhere(r)+'</b> · '+raidUnits(r)+' · ends by '+whenStr(r.t1):was(s)}}
 // ---------- raids you can fly to ----------
-const RT=[0,1,2].map(i=>({name:'Kull raid '+(i+1),pos:new V3(0,1e9,0),R:60,raid:true,id:0}));
+const RT=[0,1,2,3,4,5,6].map(i=>({name:'Kull raid '+(i+1),pos:new V3(0,1e9,0),R:60,raid:true,id:0}));
 for(const b of RT){targets.push(b);const d=document.createElement('div');d.innerHTML='<b></b><span></span>';d.style.color='#ff7a9a';lblBox.appendChild(d);labels.push({b,d,s:d.lastChild})}
 let kEng=0,kullT=0,charT=-8,birthT=0,chase=0,chaseT=0,divT=0,kullNear=0;
-function raidSync(){for(let i=0;i<3;i++){const r=KU().raids.find(x=>x.sl===i),b=RT[i];if(!r){b.id=0;b.pos.set(0,1e9,0);if(targets[target]===b)target=-1;continue}if(b.id!==r.id){b.id=r.id;b.name='Kull raid · '+raidWhat(r).replace(/^(your freighter|a) /,'');labels.find(L=>L.b===b).d.firstChild.textContent=b.name}raidPos(r,b.pos)}}
+function raidSync(){for(let i=0;i<RT.length;i++){const r=KU().raids.find(x=>x.sl===i),b=RT[i];if(!r){b.id=0;b.pos.set(0,1e9,0);if(targets[target]===b)target=-1;continue}if(b.id!==r.id||b.k!==r.k){b.id=r.id;b.k=r.k;b.name=r.sg?(r.k==='siege'?'Siege of ':'Kull holding ')+siteName(r.at):'Kull raid · '+raidWhat(r).replace(/^(your freighter|a) /,'');labels.find(L=>L.b===b).d.firstChild.textContent=b.name}raidPos(r,b.pos)}}
 // what they are attacking, when it is not one of your own freighters
 const preyG=new THREE.Group();scene.add(preyG);preyG.visible=false;let preyShips=null,preyPost=null;
 function preyShow(r){if(!preyShips){preyShips=new THREE.Group();[['carrack',0,0,0],['drover',90,20,60],['drover',-80,-25,90]].forEach(([t,x,y,z])=>{const m=freighterModel(t);m.position.set(x,y,z);preyShips.add(m)});
@@ -6746,14 +6747,14 @@ function preyShow(r){if(!preyShips){preyShips=new THREE.Group();[['carrack',0,0,
     a(new THREE.CylinderGeometry(16,16,60,16),m,0,0,0);a(new THREE.CylinderGeometry(42,42,6,24),d,0,-18,0);a(new THREE.TorusGeometry(42,1.4,6,40).rotateX(Math.PI/2),y,0,-15,0);for(let i=0;i<6;i++){const q=i/6*TAU;a(new THREE.CylinderGeometry(9,9,30,12),i%2?m:d,Math.cos(q)*34,2,Math.sin(q)*34)}
     a(new THREE.CylinderGeometry(1.4,2.4,60,8),d,0,58,0);for(const s of [-1,1])a(new THREE.BoxGeometry(70,1.5,26),new THREE.MeshStandardMaterial({color:0x1c3a6a,metalness:.4,roughness:.35}),s*62,24,0);const l=addSprite(softTex,18,0xff4040,1);l.position.y=90;preyPost.add(l);preyG.add(preyShips,preyPost)}
   preyG.visible=!r.sid;preyShips.visible=r.k==='lane';preyPost.visible=r.k!=='lane';raidPos(r,preyG.position)}
-function engageRaid(r){kEng=r.id;preyShow(r);raidPos(r,_k2);const L=r.left;
+function engageRaid(r){kEng=r.id;if(r.sg){sgEngage(r);return}preyShow(r);raidPos(r,_k2);const L=r.left;
   for(let i=0;i<Math.min(14,L.rasp);i++)spawnKull('rasp',_k0.copy(rdir()).multiplyScalar(rr(150,420)).add(_k2),{rid:r.id});for(let i=0;i<L.gorger;i++)spawnKull('gorger',_k0.copy(rdir()).multiplyScalar(rr(250,500)).add(_k2),{rid:r.id});
   if(L.mother)spawnKull('mother',_k0.set(500,260,-520).add(_k2),Object.assign({rid:r.id},r.mhp?{hp:r.mhp}:{}));
   banner('Kull raid',raidUnits(r)+' · '+raidWhat(r));tone(180,90,1.2,'sawtooth',.07)}
 function kullClear(){for(const e of enemies)if(e.on&&e.kull)offKull(e);kEng=0;preyG.visible=false;kullNear=0;charT=Math.min(charT,-6)}
 function killKull(e,pay){const T=KT[e.kull],big=e.kull==='mother',K=KU();const r=e.rid&&!e.born&&raidBy(e.rid);e.on=false;e.g.visible=false;
   burst(e.pos,big?260:e.kull==='gorger'?120:60,big?190:55,0xd050b0,big?3:1.3);burst(e.pos,big?160:30,big?120:26,0xffa040,big?2.4:.8);sfxCrash(big?1:.3);
-  if(r){r.left[e.kull]=Math.max(0,r.left[e.kull]-1);if(e.npc)r.mf=(r.mf||0)+{rasp:1,gorger:4,mother:40}[e.kull]}
+  if(r){r.left[e.kull]=Math.max(0,r.left[e.kull]-1);if(big)r.mhp=0;if(r.sg&&!e.npc){r.pk=(r.pk||0)+{rasp:1,gorger:4,mother:40}[e.kull];r.me=1}if(e.npc)r.mf=(r.mf||0)+(r.sg?sgOurs()?.6:0:1)*{rasp:1,gorger:4,mother:40}[e.kull]}
   if(pay&&!e.npc){const c=Math.round(T.pay*(e.born?.25:e.chr?.6:1));prof.kills++;K.kills++;prof.credits+=c;prof.earned+=c;K.th=clamp(K.th-(big?8:e.kull==='gorger'?.4:e.born?.02:.1),5,100);
     for(const [f,w] of [['heg',1],['ds',1],['civ',.6],['vae',.5]])repTrickle(f,big?30:w*(e.kull==='gorger'?4:1),6,'Killed Kull');toast(T.name+' destroyed  ·  +'+fmtC(c)+' credits');if(big)banner('Gravemother slain','+'+fmtC(c)+' credits · the swarm shudders');save()}
   if(r&&raidSize(r)<=0){r.left0=r.n;for(const x of kullOn())if(x.rid===r.id){x.on=false;x.g.visible=false;burst(x.pos,40,40,0xd050b0,1)}raidWon(r,!e.npc||r.me)}else if(r&&pay&&!e.npc)r.me=1}
@@ -6764,7 +6765,7 @@ const kAcc=new V3(),kVel=new V3();
 function kLead(to,sp,sv){let t=to.length()/sp;for(let i=0;i<3;i++)t=_k3b.copy(to).addScaledVector(vel,t).addScaledVector(sv,-t).addScaledVector(kAcc,.48*t*t).length()/sp;return Math.min(t,3.5)}
 const _k3b=new V3();
 function updateKullShips(dt){const vs=vel.length();kAcc.lerp(_k0.subVectors(vel,kVel).divideScalar(Math.max(.005,dt)).clampLength(0,160),1-Math.exp(-3*dt));kVel.copy(vel);kullNear=0;let rasps=0;for(const e of enemies)if(e.on&&e.kull==='rasp')rasps++;
-  const er=kEng&&raidBy(kEng);if(er)raidPos(er,_k3);
+  const er=kEng&&raidBy(kEng);if(er)er.sg?sgAim(er,_k3):raidPos(er,_k3);
   for(const e of enemies){if(!e.on||!e.kull)continue;const T=KT[e.kull],P=e.pos,big=e.kull==='mother',d=P.distanceTo(ship.position);e.t+=dt;
     if(d>(e.chr||e.rid?11000:7000)){offKull(e);continue}if(d<1500+e.r)kullNear++;
     // raiders keep at their prey until you come close or hurt them
@@ -6796,7 +6797,7 @@ function kullTick(dt){if((kullT-=dt)<=0){kullT=.5;raidSync()}
   if(!kEng){for(const b of RT)if(b.id&&b.pos.distanceTo(ship.position)<6500){const r=raidBy(b.id);if(r){engageRaid(r);break}}}
   else{const r=raidBy(kEng);if(!r||raidPos(r,_k0).distanceTo(ship.position)>10500){for(const e of kullOn())if(e.rid===kEng)offKull(e);kEng=0;preyG.visible=false}else if(r.t1<prof.clock+30){const add=prof.clock+30-r.t1;r.t1+=add;const s=r.sid&&CO()&&fShip(r.sid),L=s&&legOf(s);if(L&&L.raid===r.id){L.start+=add;L.arrive+=add}}}
   if(!kEng&&preyG.visible)preyG.visible=false;
-  charTick(dt);updateKullShips(dt);if(state!=='fly')return;if(kullNear)activeZone=KULL_ZONE;divGuns(dt)}
+  sgTick(dt);charTick(dt);updateKullShips(dt);if(state!=='fly')return;if(kullNear)activeZone=KULL_ZONE;divGuns(dt)}
 const KULL_ZONE={name:'this space: the Kull are too close',kull:true};
 // coming out of warp beside a raid you have set as your target
 function raidWarpStop(){const b=targets[target];if(b&&b.raid&&b.id&&ship.position.distanceTo(b.pos)<3400){dropWarp('Kull raid ahead');return true}return false}
@@ -6821,21 +6822,21 @@ for(const D of DIVS){const g=D.g=new THREE.Group();D.pos=g.position;D.R=260;D.di
   for(const [f,x,y,z] of [[gtfCarrier,-90,0,0],[gtfCarrier,130,30,110],[gtfStarship,-10,60,-190],[gtfStarship,-230,20,-60],[gtfStarship,290,10,-40],[gtfStarship,30,-60,270]]){const m=f();m.position.set(x,y,z);m.rotation.y=(x%7)*.008;g.add(m);D.ships.push(m)}
   D.wing=[0,1].map(i=>{const w=new THREE.Group();for(let k=0;k<4;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.6,7,4).rotateX(-Math.PI/2),gtfM.hull);c.position.set(330+(k%2)*14,i*70-20+k*3,(k-1.5)*16);w.add(c);const e=addSprite(softTex,5,0x8fd8ff,.9);e.position.copy(c.position).add(_k0.set(0,0,5));w.add(e)}g.add(w);return w});
   scene.add(g);targets.push(D);const d=document.createElement('div');d.innerHTML='<b></b><span></span>';d.firstChild.textContent=D.name;d.style.color='#a8d0ff';lblBox.appendChild(d);labels.push({b:D,d,s:d.lastChild})}
-function divWorld(){for(const D of DIVS){D.pos.fromArray(D.off).add(D.body.pos);D.g.visible=camera.position.distanceToSquared(D.pos)<1.6e8;if(D.g.visible)D.wing.forEach((w,i)=>w.rotation.y=worldTime*(i?-.22:.3)+i*2)}}
-function divHit(){for(const D of DIVS){if(ship.position.distanceToSquared(D.pos)>450*450)continue;D.g.updateMatrixWorld();for(const m of D.ships){const u=m.userData;m.worldToLocal(_k0.copy(ship.position));if(Math.abs(_k0.x)<u.hw&&Math.abs(_k0.y)<u.hh&&Math.abs(_k0.z)<u.hl){crash('Crashed into '+u.name);return true}}}return false}
-function divGuns(dt){if((divT-=dt)>0)return;divT=.22;for(const D of DIVS){if(D.pos.distanceToSquared(ship.position)>4e7)continue;let b=null,bd=2700;for(const e of enemies)if(e.on&&e.kull){const d=e.pos.distanceTo(D.pos);if(d<bd){bd=d;b=e}}if(!b)continue;
+function divWorld(){for(const D of DIVS){D.pos.fromArray(D.off).add(D.body.pos);D.g.visible=camera.position.distanceToSquared(D.pos)<1.6e8;if(D.g.visible){const hp=divHp(DIVS.indexOf(D));D.ships.forEach((m,i)=>m.visible=[0,3,1,4,2,5].indexOf(i)<Math.ceil(hp*6-.01));D.wing.forEach(w=>w.visible=hp>.25)}if(D.g.visible)D.wing.forEach((w,i)=>w.rotation.y=worldTime*(i?-.22:.3)+i*2)}}
+function divHit(){for(const D of DIVS){if(ship.position.distanceToSquared(D.pos)>450*450)continue;D.g.updateMatrixWorld();for(const m of D.ships){if(!m.visible)continue;const u=m.userData;m.worldToLocal(_k0.copy(ship.position));if(Math.abs(_k0.x)<u.hw&&Math.abs(_k0.y)<u.hh&&Math.abs(_k0.z)<u.hl){crash('Crashed into '+u.name);return true}}}return false}
+function divGuns(dt){if((divT-=dt)>0)return;divT=.22;for(const D of DIVS){if(divHp(DIVS.indexOf(D))<=.08||D.pos.distanceToSquared(ship.position)>4e7)continue;let b=null,bd=2700;for(const e of enemies)if(e.on&&e.kull){const d=e.pos.distanceTo(D.pos);if(d<bd){bd=d;b=e}}if(!b)continue;
     const m=D.ships[Math.floor(Math.random()*D.ships.length)];m.getWorldPosition(_k0);_k1.copy(b.pos).addScaledVector(b.vel,_k0.distanceTo(b.pos)/1500).sub(_k0).normalize();_k0.addScaledVector(_k1,60);const q=spawnBolt(_k0,_k1,1500,_kz.set(0,0,0),26,0x8fd0ff,false,12,2.4);if(q){q.npc=true;q.life=2}}}
 // ---------- what you see of it ----------
 function kullRadar(X,Z,sy){for(const b of RT)if(b.id){const r=raidBy(b.id);if(!r||(r.at?siteSys(r.at):-1)!==sy)continue;rg.strokeStyle='#ff5a9a';rg.lineWidth=2.5;const x=X(b.pos),z=Z(b.pos),k=8+3*Math.sin(performance.now()/180);rg.beginPath();rg.arc(x,z,k,0,TAU);rg.moveTo(x-4,z-4);rg.lineTo(x+4,z+4);rg.moveTo(x+4,z-4);rg.lineTo(x-4,z+4);rg.stroke()}
   for(const D of DIVS)if(D.sys===sy){rg.fillStyle='#a8d0ff';const x=X(D.pos),z=Z(D.pos);rg.beginPath();rg.moveTo(x,z-6);rg.lineTo(x+5,z);rg.lineTo(x,z+6);rg.lineTo(x-5,z);rg.closePath();rg.fill()}}
 function kullMap(g,scr,txt){raidSync();const f='600 11px "Chakra Petch",sans-serif';for(const D of DIVS){const q=scr(mapP(D.pos));if(!q)continue;g.fillStyle='#a8d0ff';g.beginPath();g.moveTo(q[0],q[1]-6);g.lineTo(q[0]+5,q[1]);g.lineTo(q[0],q[1]+6);g.lineTo(q[0]-5,q[1]);g.closePath();g.fill();if(MV.dist<260)txt(D.name,q[0]-9,q[1]-8,f,'#a8d0ff','right');mapHits.push({x:q[0],y:q[1],r:8,b:D,label:D.name,sys:D.sys})}
   for(const b of RT)if(b.id){const q=scr(mapP(b.pos));if(!q)continue;const k=8+3*Math.sin(performance.now()/180);g.strokeStyle='#ff5a9a';g.lineWidth=2.5;g.beginPath();g.arc(q[0],q[1],k,0,TAU);g.moveTo(q[0]-4,q[1]-4);g.lineTo(q[0]+4,q[1]+4);g.moveTo(q[0]+4,q[1]-4);g.lineTo(q[0]-4,q[1]+4);g.stroke();txt(b.name,q[0]+13,q[1]-12,f,'#ff8ab0');mapHits.push({x:q[0],y:q[1],r:12,b,label:b.name})}}
-const kullInfo=()=>{const L=kullOn().filter(e=>e.pos.distanceTo(ship.position)<4000),n=L.length,r=kEng&&raidBy(kEng);return 'KULL · '+n+' close'+(r?' · raid: '+raidUnits(r)+' left':'')+(kullNear?' · warp jammed: boost 1.5k clear of them':'')+(WEAPONS[prof.weapon]&&!HELM?'':' · you are unarmed: run')};
-function kullBodyHtml(){settleKull();const K=KU(),T=threatOf(K.th),left=t=>'until '+whenStr(t),down=Object.keys(K.down).filter(kullDown),cut=Object.keys(K.cut).filter(kullCut),hurtS=sitesOf().filter(siteHurt);
+const kullInfo=()=>{const L=kullOn().filter(e=>e.pos.distanceTo(ship.position)<4000),n=L.length,r=kEng&&raidBy(kEng);return 'KULL · '+n+' close'+(r?(r.sg?r.k==='siege'?' · siege: ':' · holding the station: ':' · raid: ')+raidUnits(r)+' left'+(r.sg&&sgDef(r)>0?' · defenders '+sgPc(sgDef(r),sgDef0(r))+'%':''):'')+(kullNear?' · warp jammed: boost 1.5k clear of them':'')+(WEAPONS[prof.weapon]&&!HELM?'':' · you are unarmed: run')};
+function kullBodyHtml(){settleKull();const K=KU(),T=threatOf(K.th),left=t=>'until '+whenStr(t),down=Object.keys(K.down).filter(kullDown),cut=Object.keys(K.cut).filter(s=>kullCut(s)&&!lostHub(s)),hurtS=sitesOf().filter(siteHurt);
   let h='<h4>THE KULL WAR</h4><div class="msStats"><div><small>KULL THREAT</small><b style="color:'+T[2]+'">'+T[1]+'</b>'+mBar(K.th,100,T[2])+'<small>Grows while raids succeed; falls when they are broken</small></div><div><small>RAIDS BROKEN OR FOUGHT OFF</small><b>'+K.won+'</b><small>since the war reached the lanes</small></div><div><small>RAIDS LOST</small><b>'+K.lost+'</b><small>'+fmtC(K.kills)+' Kull killed by you</small></div></div>';
-  h+='<h4>RAIDS UNDER WAY · '+K.raids.length+'</h4>'+(K.raids.length?'<div class="grid">'+K.raids.map(r=>{const b=RT[r.sl],on=targets[target]===b;return `<div class="it${r.fac==='co'?' own':''}"><h3>${raidWhat(r).replace(/^./,c=>c.toUpperCase())}</h3><p>${raidWhere(r).replace(/^./,c=>c.toUpperCase())}<br><b style="color:#ff8ab0">${raidUnits(r)}</b><br>${r.t1>prof.clock?'Decided in '+hmDur(r.t1-prof.clock)+' if nobody comes':'Being decided now'}</p><button class="sb${on?'':' alt'}" data-kul="${r.id}">${on?'✓ Your target · clear':'Set as target'}</button></div>`}).join('')+'</div><p class="note" style="text-align:left">Set a raid as your target, launch, point at the marker and warp (J). You drop out beside the raid. Break it and the Hegemony pays; every ship you kill counts even if you leave. To send warships, use the Military tab of the Coms Hub.</p>':'<p class="note" style="text-align:left">None right now. They strike shipping every two or three days and an outpost or mine about once a week, more often as the threat grows.</p>');
+  const RL=K.raids.filter(r=>!r.sg);h+=sgCards();h+='<h4>RAIDS UNDER WAY · '+RL.length+'</h4>'+(RL.length?'<div class="grid">'+RL.map(r=>{const b=RT[r.sl],on=targets[target]===b;return `<div class="it${r.fac==='co'?' own':''}"><h3>${raidWhat(r).replace(/^./,c=>c.toUpperCase())}</h3><p>${raidWhere(r).replace(/^./,c=>c.toUpperCase())}<br><b style="color:#ff8ab0">${raidUnits(r)}</b><br>${raidWhen(r)}</p><button class="sb${on?'':' alt'}" data-kul="${r.id}">${on?'✓ Your target · clear':'Set as target'}</button></div>`}).join('')+'</div><p class="note" style="text-align:left">Set a raid as your target, launch, point at the marker and warp (J). You drop out beside the raid. Break it and the Hegemony pays; every ship you kill counts even if you leave. To send warships, use the Military tab of the Coms Hub.</p>':'<p class="note" style="text-align:left">None right now. They strike shipping every two or three days and an outpost or mine about once a week, more often as the threat grows.</p>');
   if(down.length||cut.length||hurtS.length){h+='<h4>WHAT THE KULL HAVE SHUT DOWN</h4><table class="mk"><tr><th>Where</th><th>Effect</th><th>Until</th></tr>'+hurtS.map(s=>`<tr><td><b>${siteLabel(s)}</b></td><td>Your site is damaged and makes nothing</td><td>${whenStr(s.hurt)}</td></tr>`).join('')+cut.map(s=>`<tr><td>${siteName(s)}</td><td style="white-space:normal">Haulers stay away: imports run short and prices climb, while local goods pile up</td><td>${whenStr(K.cut[s])}</td></tr>`).join('')+down.map(n=>{const f=ECO_SITES.find(x=>x.n===n);return `<tr><td>${n}</td><td style="white-space:normal">No ${f?Object.keys(f.make).map(g=>GOODS[g].name.toLowerCase()).join(', '):'goods'} from here</td><td>${whenStr(K.down[n])}</td></tr>`}).join('')+'</table>'}
-  h+='<h4>GRAND TELLURIAN FLEET</h4><div class="grid">'+DIVS.map((D,i)=>`<div class="it"><h3>${D.name}</h3><p>2 carriers, 4 starships<br>Holding over ${D.where} · ${SYS_NAMES[D.sys]}. Its guns cover the space around it, but it does not escort shipping.</p><button class="sb" data-kul="d${i}">${targets[target]===D?'✓ Your target · clear':'Set as target'}</button></div>`).join('')+'</div>';
+  h+=sgTable();h+='<h4>GRAND TELLURIAN FLEET</h4><div class="grid">'+DIVS.map((D,i)=>`<div class="it"><h3>${D.name}</h3><p>${divHp(i)>.99?'2 carriers, 4 starships':divHp(i)>0?'At '+Math.round(divHp(i)*100)+'% strength, rebuilding':'Beaten. Being rebuilt, about 4% a day'}<br>Holding over ${D.where} · ${SYS_NAMES[D.sys]}. Its guns cover the space around it, but it does not escort shipping.</p><button class="sb" data-kul="d${i}">${targets[target]===D?'✓ Your target · clear':'Set as target'}</button></div>`).join('')+'</div>';
   h+='<h4>WAR LOG</h4>'+(K.log.length?'<table class="mk">'+K.log.slice(0,15).map(e=>`<tr><td style="white-space:nowrap">${dateStr(Math.floor(e.t/1440))} ${hmOf(e.t)}</td><td style="white-space:normal;text-align:left">${e.s}</td></tr>`).join('')+'</table>':'<p class="note" style="text-align:left">The lanes are quiet so far. Char is swarm space: anything that flies there is hunted, and some of them follow you home.</p>');return h}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kul]');if(!b)return;const id=b.dataset.kul,T=id[0]==='d'?DIVS[+id[1]]:RT.find(x=>x.id===+id);if(!T)return;raidSync();const i=targets.indexOf(T);target=target===i?-1:i;toast(target<0?'Target cleared':'Target set: '+T.name,2.5);if($('facV').contains(b))$('facV').innerHTML=facBody();else renderPanel()});
 
@@ -6852,7 +6853,7 @@ const WAR={
 const SQUADS={soldier:{n:'Rifle squad',art:'soldier',price:3000,up:240,pw:1.5,desc:'Six soldiers who patrol the ground.'},trooper:{n:'Heavy squad',art:'trooper',price:8000,up:480,pw:3.2,desc:'Six armored troopers who hold a position.'},officer:{n:'Command team',art:'officer',price:6000,up:330,pw:.8,desc:'Officers. Every other squad posted with them fights 40% better.'}};
 const SQ_MAX=6,SQ_MEN=6,SEC_MAX=6,WAR_NAMES=['Ardent','Steadfast','Vigilance','Long Memory','Undaunted','Last Word','Fair Warning','Reckoning','Plain Speaking','Watchfire','Iron Promise','Second Wind','Clear Conscience','Hard Bargain','Northern Light','Good Company'];
 const MIL=()=>{const C=CO();if(!C)return null;const M=C.mil||(C.mil={ships:[],sq:[],ret:.4,ins:{},cl:0,uw:[],uwT:[],paid:0,got:0});if(!M.uwT)M.uwT=[];return M};
-const milShip=id=>MIL().ships.find(w=>w.id===+id),milSys=()=>[...new Set(HUBS.map(h=>h.sys))],hubIn=sy=>HUBS.find(h=>h.sys===sy).id;
+const milShip=id=>MIL().ships.find(w=>w.id===+id),milSys=()=>[...new Set(HUBS.map(h=>h.sys))],hubIn=sy=>(HUBS.find(h=>h.sys===sy&&!lostHub(h.id))||HUBS.find(h=>h.sys===sy)).id;
 const vetOf=w=>w.xp>=60?2:w.xp>=20?1:0,VET=['Green crew','Seasoned crew','Veteran crew'];
 const warPow=w=>WAR[w.t].pw*(.35+.65*w.hp)*(1+.18*vetOf(w));
 const milCost=()=>{const M=CO()&&CO().mil;return M?M.ships.reduce((a,w)=>a+WAR[w.t].up,0)+M.sq.reduce((a,q)=>a+SQUADS[q.t].up,0)+insPremium():0};
@@ -6868,14 +6869,14 @@ const repRate=w=>WAR[w.t].big?.035:.09; // share of the hull mended each hour in
 function milOrder(w,o,quiet){const T=WAR[w.t],from=milLoc(w);if(T.still&&!['guard','dock'].includes(o.k))return false;if(T.big&&o.k==='wing'&&w.t!=='rampart')return false;
   if(o.k==='battle'&&w.o.k!=='battle')w.was=w.o;else if(o.k!=='repair'&&o.k!=='battle')w.was=null;
   const h0=milGoing(w)?Math.max(0,(w.mv.t1-prof.clock)/60)*.5:0;w.o=o;if(o.k==='dock')w.site=o.at||w.site;const to=o.k==='wing'?from:milLoc(w),h=o.k==='wing'?1:milHours(w,from,to)+h0;w.mv={t0:prof.clock,t1:prof.clock+Math.round(h*60),a:from,b:to};if(WMV[w.id])WMV[w.id].live=false;if(!quiet)toast(w.n+' · '+milSay(o)+' · arrives in '+hmDur(h*60),2.5);return true}
-function milHome(w){const at=isP(milLoc(w))?hubIn(siteSys(milLoc(w))):milLoc(w);w.site=at;return milOrder(w,{k:'dock',at},true)}
-function milRetreat(w,why){const from=milLoc(w),at=WAR[w.t].still||w.o.k==='wing'?w.site:hubIn(siteSys(from));const back=w.o.k==='battle'?w.was||{k:'dock',at}:w.o;w.site=at;w.was=back;w.o={k:'repair'};w.mv={t0:prof.clock,t1:prof.clock+Math.round(milHours(w,from,at)*60),a:from,b:at};w.hp=Math.max(.05,w.hp);
+function milHome(w){const at=refuge(isP(milLoc(w))?hubIn(siteSys(milLoc(w))):milLoc(w));w.site=at;return milOrder(w,{k:'dock',at},true)}
+function milRetreat(w,why){const from=milLoc(w),at=WAR[w.t].still||w.o.k==='wing'?refuge(w.site,1):refuge(hubIn(siteSys(from)),1);const back=w.o.k==='battle'?w.was||{k:'dock',at}:w.o;w.site=at;w.was=back;w.o={k:'repair'};w.mv={t0:prof.clock,t1:prof.clock+Math.round(milHours(w,from,at)*60),a:from,b:at};w.hp=Math.max(.05,w.hp);
   kullLog(w.n+' pulled out '+(why||'of the fight')+' at '+Math.round(w.hp*100)+'% hull and is heading for repairs at '+siteName(at)+'.');toast(w.n+' is retreating for repairs · '+Math.round(w.hp*100)+'% hull',3.5)}
-function milLose(w,where){const M=MIL(),T=WAR[w.t];M.ships=M.ships.filter(x=>x!==w);if(WMV[w.id])milDrop(w.id);const pay=T.hire?0:insClaim('war',T.price*.85,w.n);
+function milLose(w,where){if(w.grd){sgLost(w);return}const M=MIL(),T=WAR[w.t];M.ships=M.ships.filter(x=>x!==w);if(WMV[w.id])milDrop(w.id);const pay=T.hire?0:insClaim('war',T.price*.85,w.n);
   kullLog(w.n+' ('+T.n+') was destroyed '+(where||'by the Kull')+(T.hire?'. Palisade Security carries the loss.':pay?'. Insurance pays '+fmtC(pay)+' cr.':'.'),true);if(!T.hire)coLog(w.n+' was destroyed by the Kull',0)}
 // who is there when the Kull strike: your warships and squads at that raid
 function milAt(r){const M=CO()&&CO().mil;if(!M)return [];const s=r.sid&&fShip(r.sid),L=s&&legOf(s),sys=r.at?[siteSys(r.at)]:L?[siteSys(L.from),siteSys(L.to)]:[],out=[];
-  for(const w of M.ships){if(milGoing(w))continue;const o=w.o,k=o.k==='battle'&&o.r===r.id?1:o.k==='escort'&&r.sid===o.s?1:o.k==='guard'&&o.at===r.at?1:o.k==='patrol'&&sys.includes(o.y)?.75:0;if(k)out.push({w,k,pw:warPow(w)*k})}return out}
+  for(const w of M.ships){if(milGoing(w))continue;const o=w.o,k=o.k==='battle'&&o.r===r.id?1:o.k==='escort'&&r.sid===o.s?1:o.k==='guard'&&o.at===r.at?1:o.k==='patrol'&&sys.includes(o.y)?.75:r.k==='siege'&&o.k==='dock'&&w.site===r.at&&w.hp>.5?1:0;if(k)out.push({w,k,pw:warPow(w)*k})}return out}
 const squadsAt=at=>{const M=CO()&&CO().mil;return M?M.sq.filter(q=>q.at===at&&!(q.t1>prof.clock)):[]};
 const squadPow=at=>{const L=squadsAt(at),b=L.some(q=>q.t==='officer')?1.4:1;return L.reduce((a,q)=>a+SQUADS[q.t].pw*q.n/SQ_MEN*(q.t==='officer'?1:b),0)};
 const raidSquads=r=>r.own?'p:'+r.own:r.sid?'s:'+r.sid:null;
@@ -6885,12 +6886,12 @@ function milScare(at,sid){const M=CO()&&CO().mil;if(!M)return false;let d=0;for(
 const milGuarded=at=>{const M=CO()&&CO().mil;return !!M&&M.ships.some(w=>WAR[w.t].still&&w.o.k==='guard'&&w.o.at===at&&!milGoing(w))};
 // one hour of a battle you are not at: both sides wear each other down
 function milFight(r){const F=milAt(r),g=raidSquads(r),G=g?squadPow(g)*.6:0,f=F.reduce((a,x)=>a+x.pw,0)+G,S=raidSize(r);if(f<=0||S<=0)return;const M=MIL(),R=Math.random;
-  if(!r.seen){r.seen=1;kullLog((F.length?F.map(x=>x.w.n).slice(0,3).join(', ')+(F.length>3?' and '+(F.length-3)+' more':''):'Your soldiers')+(F.length===1?' engages':' engage')+' the Kull attacking '+raidWhat(r)+'.',true)}
-  let k=(r.dmg||0)+f*(.13+.16*R());r.mf=(r.mf||0)+Math.min(S,k-(r.dmg||0));const L=r.left;
+  if(!r.seen){r.seen=1;kullLog((F.length?F.map(x=>x.w.n).slice(0,3).join(', ')+(F.length>3?' and '+(F.length-3)+' more':''):'Your soldiers')+(F.length===1?' engages':' engage')+(r.k==='occ'?' the Kull holding ':' the Kull attacking ')+raidWhat(r)+'.',true)}
+  let k=(r.dmg||0)+f*(.13+.16*R())*(r.sg?.3:1);r.mf=(r.mf||0)+Math.min(S,k-(r.dmg||0));const L=r.left;
   while(L.rasp&&k>=1&&(R()<.7||!L.gorger)){L.rasp--;k--}while(L.gorger&&k>=4){L.gorger--;k-=4}while(L.rasp&&k>=1){L.rasp--;k--}
-  if(L.mother&&k>0&&!L.rasp&&!L.gorger){r.mhp=(r.mhp||KT.mother.hp)-k*130;k=0;if(r.mhp<=0){L.mother=0;r.mhp=0}}r.dmg=k;
+  if(L.mother&&k>0&&!L.rasp&&!L.gorger){r.mhp=(r.mhp||KT.mother.hp)-k*130;k=0;if(r.mhp<=0){L.mother--;r.mhp=0}}r.dmg=k;
   // the Kull hit back
-  let D=S*(.06+.1*R());if(G>0&&R()<.5){const L=squadsAt(g),q=L[Math.floor(R()*L.length)],d=Math.min(q.n,Math.round(D*G/f*(.5+R())));if(d>0){q.n-=d;D*=1-G/f;if(q.n<=0){M.sq=M.sq.filter(x=>x!==q);kullLog('Your '+SQUADS[q.t].n.toLowerCase()+' '+(g[0]==='s'?'aboard '+(fShip(r.sid)||{n:0}).name:'on '+r.own)+' was wiped out.',true)}}}
+  let D=S*(.06+.1*R())*(r.sg?.45*f/Math.max(1,f+sgDef(r)):1);if(G>0&&R()<.5){const L=squadsAt(g),q=L[Math.floor(R()*L.length)],d=Math.min(q.n,Math.round(D*G/f*(.5+R())));if(d>0){q.n-=d;D*=1-G/f;if(q.n<=0){M.sq=M.sq.filter(x=>x!==q);kullLog('Your '+SQUADS[q.t].n.toLowerCase()+' '+(g[0]==='s'?'aboard '+(fShip(r.sid)||{n:0}).name:'on '+r.own)+' was wiped out.',true)}}}
   const tw=F.reduce((a,x)=>a+x.pw*(WAR[x.w.t].big?1.4:1),0)||1;for(const x of F){const w=x.w,T=WAR[w.t];w.xp=(w.xp||0)+Math.min(4,S*x.pw/f*.3);w.hp-=D*(x.pw*(T.big?1.4:1)/tw)*(.3+1.4*R()*R()+.45*R())/(T.pw*1.15);const ret=w.ret===undefined?M.ret:w.ret;
     if(ret&&w.hp<ret&&(w.hp>0||R()<(T.spd>120?.92:T.still?.6:.8)))milRetreat(w,'of the battle for '+raidWhat(r));else if(w.hp<=0)milLose(w,'defending '+raidWhat(r))}
   if(raidSize(r)<=0){r.left0=r.n;raidWon(r)}}
@@ -6900,7 +6901,7 @@ function milHour(t){const C=CO(),M=C&&C.mil;if(!M)return;
     else if(o.k==='guard'&&isP(o.at)&&!sitesOf(pOf(o.at)).length)milHome(w);
     else if((o.k==='dock'||o.k==='repair')&&w.hp<1){const d=Math.min(1-w.hp,repRate(w));w.hp+=d;if(!T.hire)C.cash-=Math.round(d*T.price*.1);if(w.hp>=.995){w.hp=1;if(o.k==='repair'){const b=w.was;w.was=null;kullLog(w.n+' is repaired'+(b?' and returns to its orders':'')+'.');if(b&&b.k!=='dock'&&!(b.k==='escort'&&!fShip(b.s)))milOrder(w,b,true);else w.o={k:'dock'}}}}}
   M.sq=M.sq.filter(q=>!(q.at[0]==='s'&&!fShip(q.at.slice(2))));
-  for(const r of KU().raids.slice())if(kEng!==r.id)milFight(r);
+  for(const r of KU().raids.slice())if(kEng!==r.id&&!(r.k==='siege'&&t<r.ar))milFight(r);
   if(M.cl>0&&t%1440===0)M.cl=Math.max(0,M.cl*.96-.002)}
 // pay when your forces win without you, or alongside you
 function milBounty(r){const C=CO();if(!C||!(r.mf>0))return '';const part=Math.min(1,r.mf/r.n),rw=Math.round((1200+r.n*130)*part/100)*100;if(rw<=0)return '';C.cash+=rw;coLog('Hegemony bounty · your forces broke a Kull raid',rw);if(FACTIONS[r.fac])repAdd(r.fac,2,'Your warships saved them from the Kull');repTrickle('heg',1,3,'Your warships fight the Kull');return rw}
@@ -6943,7 +6944,7 @@ const WMV={},_m0=new V3(),_m1=new V3(),_m2=new V3(),_m3=new V3(),_m4=new V3();le
 function milDrop(id){const v=WMV[id];if(!v)return;scene.remove(v.g);v.d.remove();delete WMV[id]}
 function milFriend(w,r){return r&&milAt(r).some(x=>x.w===w)}
 // where a ship belongs right now, and what it should face. False when it is out of sight
-function milSpot(w,k,out,look){if(milGoing(w))return false;const T=WAR[w.t],o=w.o,er=kEng&&raidBy(kEng),a=k*2.399;
+function milSpot(w,k,out,look){if(w.grd)return sgSpot(w,k,out,look);if(milGoing(w))return false;const T=WAR[w.t],o=w.o,er=kEng&&raidBy(kEng),a=k*2.399;
   if(o.k==='wing'){if(state!=='fly'&&state!=='dead')return false;out.set((k%2?1:-1)*(20+T.len*.5+Math.floor(k/2)*20),4+(k%3)*5,-(55+T.len*.9+Math.floor(k/2)*24)).applyQuaternion(ship.quaternion).add(ship.position);look.copy(out).addScaledVector(fwd,300);return true}
   const r=er&&milFriend(w,er)?er:KU().raids.find(r=>o.k==='battle'?o.r===r.id:milFriend(w,r));
   if(r&&!T.still){raidPos(r,out);const q=(T.big?700:430)+k*24;out.x+=Math.cos(a)*q;out.z+=Math.sin(a)*q;out.y+=60*Math.sin(a*3);raidPos(r,look);return true}
@@ -6955,31 +6956,31 @@ function milSpot(w,k,out,look){if(milGoing(w))return false;const T=WAR[w.t],o=w.
 function milFire(v,T,e,dt){if((v.cd-=dt)>0)return;const w=v.w,d=v.pos.distanceTo(e.pos);if(d>T.rng+e.r)return;const sp=T.big?1000:680,n=T.shots||1;
   _m1.copy(e.pos).addScaledVector(e.vel,d/sp).sub(v.pos).normalize();if(!T.big&&v.fwd.dot(_m1)<.95)return;v.cd=T.cd*rr(.85,1.15);
   const B=v.g.userData.box;for(let i=0;i<n;i++){_m2.copy(v.pos);if(T.big&&B){_m3.set(rr(-.35,.35)*B.x,(_m1.y>0?.35:-.35)*B.y,rr(-.35,.35)*B.z).applyQuaternion(v.g.quaternion);_m2.add(_m3)}else _m2.addScaledVector(v.fwd,T.len*.5);
-    _m3.copy(e.pos).addScaledVector(e.vel,d/sp).sub(_m2).normalize().add(rdir().multiplyScalar(T.big?.012:.016)).normalize();const b=spawnBolt(_m2,_m3,sp,_kz.set(0,0,0),T.dmg*(1+.18*vetOf(w)),T.col,false,T.big?11:6,T.big?2.2:1.1);if(b){b.npc=true;b.life=(T.rng+200)/sp}}
+    _m3.copy(e.pos).addScaledVector(e.vel,d/sp).sub(_m2).normalize().add(rdir().multiplyScalar(T.big?.012:.016)).normalize();const b=spawnBolt(_m2,_m3,sp,_kz.set(0,0,0),T.dmg*(w.grd?.28:1+.18*vetOf(w)),T.col,false,T.big?11:6,T.big?2.2:1.1);if(b){b.npc=true;b.life=(T.rng+200)/sp}}
   const D=v.pos.distanceTo(ship.position);if(D<900)tone(T.big?170:520,T.big?80:200,.09,'square',.012*clamp(1-D/900,0,1))}
-function milHurt(v,d){const w=v.w,T=WAR[w.t],M=MIL();w.hp-=d/(T.hp*(1+.12*vetOf(w)));v.flash=.12;const ret=w.ret===undefined?M.ret:w.ret;
+function milHurt(v,d){const w=v.w,T=WAR[w.t],M=MIL();w.hp-=d*(w.grd?1.6:1)/(T.hp*(1+.12*vetOf(w)));v.flash=.12;const ret=w.ret===undefined?M.ret:w.ret;
   if(w.hp<=0){burst(v.pos,T.big?260:90,T.big?150:60,0xff8040,T.big?2.6:1.3);burst(v.pos,60,40,0xffffff,.8);sfxCrash(T.big?1:.4);milLose(w);return}
   if(ret&&w.hp<ret&&!v.flee&&!T.still){v.flee=T.big?7:3.2;toast(w.n+' is breaking off · '+Math.round(w.hp*100)+'% hull',2.5)}else if(ret&&T.still&&w.hp<ret*.5)milRetreat(w)}
 // the Kull pick a warship instead of you when some are about
-function milAim(e){if(e.al&&WMV[e.al.w.id]===e.al&&e.al.live&&e.al.pos.distanceToSquared(e.pos)<4e6)return e.al;e.al=null;if((e.alT||0)>worldTime)return null;e.alT=worldTime+rr(1.5,3);let b=null,bd=2200;for(const id in WMV){const v=WMV[id];if(!v.live)continue;const d=v.pos.distanceTo(e.pos)*(WAR[v.w.t].big?.8:1)*rr(.7,1.3);if(d<bd){bd=d;b=v}}
+function milAim(e){if(e.al&&WMV[e.al.w.id]===e.al&&(e.al.live||e.al.w.grd)&&e.al.pos.distanceToSquared(e.pos)<4e6)return e.al;e.al=null;if((e.alT||0)>worldTime)return null;e.alT=worldTime+rr(1.5,3);let b=null,bd=2200;for(const id in WMV){const v=WMV[id];if(!v.live&&!v.w.grd)continue;const d=v.pos.distanceTo(e.pos)*(WAR[v.w.t].big?.8:1)*rr(.7,1.3);if(d<bd){bd=d;b=v}}
   if(b&&ship.position.distanceTo(e.pos)*(e.hit?.7:1.15)<bd&&Math.random()<.75)b=null;return e.al=b}
-function milBolt(b){for(const id in WMV){const v=WMV[id];if(!v.g.visible)continue;const T=WAR[v.w.t];if(b.pos.distanceToSquared(v.pos)>9e4)continue;const B=v.g.userData.box;let hit;if(T.big&&B){v.g.worldToLocal(_m0.copy(b.pos));hit=Math.abs(_m0.x)<B.x*.5&&Math.abs(_m0.y)<B.y*.5&&Math.abs(_m0.z)<B.z*.5}else hit=segDist2(b.last,b.pos,v.pos)<(T.len*.42)**2;if(hit){offBolt(b);burst(b.pos,8,24,0xff7050,.35);if(v.live)milHurt(v,b.dmg);return true}}return false}
+function milBolt(b){for(const id in WMV){const v=WMV[id];if(!v.g.visible)continue;const T=WAR[v.w.t];if(b.pos.distanceToSquared(v.pos)>9e4)continue;const B=v.g.userData.box;let hit;if(T.big&&B){v.g.worldToLocal(_m0.copy(b.pos));hit=Math.abs(_m0.x)<B.x*.5&&Math.abs(_m0.y)<B.y*.5&&Math.abs(_m0.z)<B.z*.5}else hit=segDist2(b.last,b.pos,v.pos)<(T.len*.42)**2;if(hit){offBolt(b);burst(b.pos,8,24,0xff7050,.35);if(v.live||v.w.grd)milHurt(v,b.dmg);return true}}return false}
 function milShow(){return !inStation&&state!=='title'&&!SURF.on}
 // flying and fighting, every frame you are in space
-function milTick(dt){const M=CO()&&CO().mil,L=M?M.ships:[],show=milShow();for(const id in WMV)if(!L.some(w=>w.id===+id))milDrop(id);if(!L.length)return;const n={};
+function milTick(dt){const M=CO()&&CO().mil,L=(M?M.ships:[]).concat(sgGuards()),show=milShow();for(const id in WMV)if(!L.some(w=>String(w.id)===id))milDrop(id);if(!L.length){wPV.copy(vel);return}wingStep();const n={};
   for(const w of L.slice()){const T=WAR[w.t],key=w.o.k+(w.o.at||w.o.s||w.o.y||w.o.r||w.site||'');let v=WMV[w.id];const k=n[key]=(n[key]??-1)+1;
     if(!v){v=WMV[w.id]={w,g:warModel(w.t),d:document.createElement('div'),vel:new V3(),fwd:new V3(0,0,-1),des:new V3(),bd:new V3(),cd:1,live:false,mode:'attack',flash:0,ph:rr(0,9)};v.pos=v.g.position;v.pos.set(0,1e9,0);v.g.visible=false;scene.add(v.g);v.d.innerHTML='<b></b><span></span>';v.d.style.color='#8fe8c0';lblBox.appendChild(v.d)}
     if(!show||!milSpot(w,k,_m0,_m4)||(!v.live&&_m0.distanceToSquared(camera.position)>1.4e8)){v.g.visible=false;v.live=false;v.tgt=null;v.d.style.display='none';continue}
-    const spot=v.spot||(v.spot=new V3()),look=v.look||(v.look=new V3());spot.copy(_m0);look.copy(_m4);
-    if(!v.g.visible){v.g.visible=true;v.live=false;v.pos.copy(spot)}
+    const form=w.o.k==='wing'||w.o.k==='escort'&&HELM&&w.o.s===HELM.id,spot=v.spot||(v.spot=new V3()),look=v.look||(v.look=new V3());spot.copy(_m0);look.copy(_m4);
+    if(!v.g.visible){v.g.visible=true;v.live=false;v.pos.copy(spot);v.rel=null;v.joined=0}
     // pick a fight
     if(state==='fly'&&!warp){if(v.tgt&&(!v.tgt.on||v.tgt.pos.distanceToSquared(v.pos)>1.6e7))v.tgt=null;if((v.tt=(v.tt||0)-dt)<=0){v.tt=rr(.6,1.2);let bd=w.o.k==='wing'?2600:T.still?T.rng:3200,b=null;for(const e of enemies)if(e.on&&!e.crit){let d=e.pos.distanceTo(v.pos);if(T.big&&e.r>10)d*=.6;if(!T.big&&e.kull==='mother')d*=1.6;if(d<bd){bd=d;b=e}}if(b)v.tgt=b}}else v.tgt=null;
     if(v.tgt)v.live=true;
     if(v.flee){v.flee-=dt;v.des.copy(v.pos).sub(v.tgt?v.tgt.pos:ship.position).normalize();v.tgt=null;if(v.flee<=0){v.flee=0;burst(v.pos,26,60,0x8fd8ff,.8);v.live=false;v.g.visible=false;v.d.style.display='none';milRetreat(w);continue}}
     const e=v.flee?null:v.tgt;
-    if(!v.live){v.g.position.copy(spot);v.g.lookAt(_m1.copy(spot).multiplyScalar(2).sub(look));v.fwd.set(0,0,-1).applyQuaternion(v.g.quaternion);v.vel.set(0,0,0)}
+    if(v.live)v.rel=null;if(!v.live&&form)wingFly(v,w,T,spot,dt);else if(!v.live){v.g.position.copy(spot);v.g.lookAt(_m1.copy(spot).multiplyScalar(2).sub(look));v.fwd.set(0,0,-1).applyQuaternion(v.g.quaternion);v.vel.set(0,0,0)}
     else{const back=v.pos.distanceTo(spot);
-      if(!e&&!v.flee&&(back<40||back>9000)){v.live=false}
+      if(!e&&!v.flee&&(back<(form?320:40)||back>9000)){v.live=false}
       if(T.still){if(e)milFire(v,T,e,dt)}
       else{if(e){_m1.subVectors(e.pos,v.pos);const d=_m1.length()||1;
           if(T.big){v.des.copy(_m1).divideScalar(d);if(d<380+e.r)v.des.set(-_m1.z,0,_m1.x).normalize()}
@@ -7021,7 +7022,7 @@ function milOrders(id,w){const C=CO(),T=w&&WAR[w.t],still=T&&T.still,K=KU().raid
   return h+'</div>'}
 function milBody(){const C=CO(),M=MIL(),L=M.ships,K=KU(),own=L.filter(w=>!WAR[w.t].hire),pow=L.reduce((a,w)=>a+warPow(w),0),men=M.sq.reduce((a,q)=>a+q.n,0);
   let h=treasuryRow()+'<div class="msStats"><div><small>WARSHIPS AND PLATFORMS</small><b>'+own.length+'</b><small>'+(L.length-own.length)+' hired gunship'+(L.length-own.length===1?'':'s')+'</small></div><div><small>FLEET STRENGTH</small><b>'+Math.round(pow)+'</b><small>A Rasp is 1, a Gorger 4, a Gravemother 40</small></div><div><small>SOLDIERS</small><b>'+men+'</b><small>in '+M.sq.length+' squads</small></div><div><small>COST A DAY</small><b>'+fmtC(milCost())+'</b><small>crews, upkeep and insurance</small></div></div>';
-  if(K.raids.length)h+='<h4>KULL RAIDS NOW</h4><div class="grid">'+K.raids.map(r=>{const F=milAt(r),g=raidSquads(r),f=F.reduce((a,x)=>a+x.pw,0)+(g?squadPow(g)*.6:0),way=L.filter(w=>w.o.k==='battle'&&w.o.r===r.id&&milGoing(w));return `<div class="it${r.fac==='co'?' own':''}"><h3>${raidWhat(r).replace(/^./,c=>c.toUpperCase())}</h3><p>${raidWhere(r).replace(/^./,c=>c.toUpperCase())}<br><b style="color:#ff8ab0">${raidUnits(r)} · strength ${raidSize(r)}</b><br><b style="color:#8fe8c0">Your forces there: ${f?Math.max(1,Math.round(f)):'none'}</b>${way.length?' · '+way.length+' on the way':''}<br>${r.t1>prof.clock?'Decided in '+hmDur(r.t1-prof.clock):'Being decided now'}</p>${sbtn(L.some(w=>milFree(w,r))?'Send every free warship':'No free warship can get there in time','cxXOrd','free|battle:'+r.id,!L.some(w=>milFree(w,r)),true)}</div>`}).join('')+'</div>';
+  if(K.raids.length)h+='<h4>KULL RAIDS AND SIEGES NOW</h4><div class="grid">'+K.raids.map(r=>{const F=milAt(r),g=raidSquads(r),f=F.reduce((a,x)=>a+x.pw,0)+(g?squadPow(g)*.6:0),way=L.filter(w=>w.o.k==='battle'&&w.o.r===r.id&&milGoing(w));return `<div class="it${r.fac==='co'?' own':''}"><h3>${raidWhat(r).replace(/^./,c=>c.toUpperCase())}</h3><p>${raidWhere(r).replace(/^./,c=>c.toUpperCase())}<br><b style="color:#ff8ab0">${raidUnits(r)} · strength ${raidSize(r)}</b><br><b style="color:#8fe8c0">Your forces there: ${f?Math.max(1,Math.round(f)):'none'}</b>${way.length?' · '+way.length+' on the way':''}<br>${r.sg?raidWhen(r):r.t1>prof.clock?'Decided in '+hmDur(r.t1-prof.clock):'Being decided now'}</p>${sbtn(L.some(w=>milFree(w,r))?'Send every free warship':'No free warship can get there in time','cxXOrd','free|battle:'+r.id,!L.some(w=>milFree(w,r)),true)}</div>`}).join('')+'</div>';
   h+='<h4>YOUR FLEET · '+L.length+'</h4>';
   if(!L.length)h+='<p class="note" style="text-align:left">No warships yet. Buy one or hire a gunship below, then give it orders. Ships on patrol fight any raid in their system, ships on guard protect one hub or your sites on a planet, and escorts stay with a freighter. A guarded target is also attacked less often.</p>';
   else{if(L.length>1)h+='<div class="devRow">'+sbtn(milSel==='all'?'Close group orders':'Orders for the whole fleet','cxXSel','all',false,milSel==='all')+'</div>'+(milSel==='all'?milOrders('all',null):'');
@@ -7284,6 +7285,132 @@ function mgmtRefresh(){const X=LEVELS.mgmt.mg,Q=HQ();if(!X||!Q)return;for(const 
 function toMgmt(id){if(fading)return;const Q=HQ();if(!Q||Q.fl!==id||!towerGateOk(id)){toast('Fit out a management floor in the Headquarters tab of your desk or any Coms Hub, and this lift takes you up to it',3.5);return}
   fadeTo(()=>{$('shop').hidden=true;useLevel('mgmt');if(!interiorBuilt)buildInterior();mgmtRefresh();state='inside';inStation=true;pil.pos.set(LV.spawn[0],0,LV.spawn[1]);pil.vel.set(0,0,0);pil.y=pil.vy=pil.gnd=0;pil.yaw=pil.head=-Math.PI/2;pil.pitch=fpv?0:-.2;pil.room='';$('inLoc').textContent=('Management floor · '+TOWERS[id].name).toUpperCase();banner('Management floor',CO().name+' · '+Object.keys(Q.ex).length+' of '+DEPT_IDS.length+' executives hired')})}
 function leaveMgmt(){const T=TOWERS[TWN.in];if(fading||!T)return;fadeTo(()=>{$('shop').hidden=true;useLevel(T.lv);if(!interiorBuilt)buildInterior();towerRefresh(T.id);state='inside';inStation=true;pil.pos.set(15*CELL+3,0,15*CELL);pil.vel.set(0,0,0);pil.y=pil.vy=pil.gnd=0;pil.yaw=pil.head=-Math.PI/2;pil.room='';$('inLoc').textContent=(T.name+' · Expectation').toUpperCase()})}
+/* ---------- sieges: the Kull come for the stations. Garrisons, long battles, captured stations and taking them back ---------- */
+// what guards each station before any fleet arrives, on the same scale as Kull and warship strength
+const GAR={bastion:75,zenith:60,ring:70,vigil:130,ilthaen:80,constance:60,mercy:50,maelis:65,orivane:75,verity:50,tollan:45,wren:40,'p:Regal':60};
+const DIV_PW=160,SG_WARN=8*60; // a full fleet division, and the minutes between sighting a siege and first contact
+const divOf=at=>at==='p:Regal'?0:at==='zenith'?1:-1,divHp=i=>{const D=prof&&prof.kul&&prof.kul.div;return D?D[i]:1};
+const SG=()=>{const K=KU();if(!K.cap)K.cap={};if(!K.gar)K.gar={};if(!K.div)K.div=[1,1];if(K.sg===undefined)K.sg=K.h+24*8+Math.floor(Math.random()*24*6);K.sw=K.sw||0;K.sl=K.sl||0;K.sf=K.sf||0;return K};
+const garOf=at=>{const K=SG();return GAR[at]*(K.gar[at]===undefined?1:K.gar[at])};
+const lostHub=s=>!!(prof&&prof.kul&&prof.kul.cap&&prof.kul.cap[s]);
+// planets you cannot land on while the Kull hold what is there
+function lostPlanet(n){return lostHub(n==='Expectation'?'zenith':n==='Regal'?'p:Regal':VCITY[n]?VCITY[n].site:'')}
+const sgName=at=>at==='zenith'?'Zenith Skyport and Expectation':siteName(at);
+// the nearest hub that is still open
+function refuge(at,calm){if(isP(at)||!lostHub(at)&&!(calm&&sgAt(at)))return at;let b=null,bd=1e9;for(const h of HUBS){if(lostHub(h.id)||calm&&sgAt(h.id))continue;const d=coHours(at,h.id)+(sgAt(h.id)?30:0);if(d<bd){bd=d;b=h.id}}return b||at}
+const sgAt=at=>prof&&prof.kul&&prof.kul.raids.find(r=>r.sg&&r.at===at);
+// Kull strength left, counting how badly the lead Gravemother is hurt
+const sgEff=r=>Math.max(0,raidSize(r)-(r.left.mother&&r.mhp?40*(1-r.mhp/KT.mother.hp):0));
+const sgDiv=r=>{const i=divOf(r.at);return r.k==='siege'&&i>=0&&divHp(i)>.08?DIV_PW*divHp(i):0};
+const sgDef=r=>(r.k==='siege'?r.g:r.rg||0)+sgDiv(r);
+const sgDef0=r=>r.k==='siege'?r.g0+(divOf(r.at)>=0?DIV_PW:0):r.rg0||1;
+const sgMine=r=>milAt(r).reduce((a,x)=>a+x.pw,0);
+const sgPc=(a,b)=>Math.round(100*clamp(a/Math.max(1,b),0,1));
+function raidWhen(r){if(!r.sg)return r.t1>prof.clock?'Decided in '+hmDur(r.t1-prof.clock)+' if nobody comes':'Being decided now';
+  if(r.k==='siege')return prof.clock<r.ar?'Gathering outside · they strike in '+hmDur(r.ar-prof.clock):'Defenders at '+sgPc(sgDef(r),sgDef0(r))+'% · Kull at '+sgPc(sgEff(r),r.n)+'%';
+  return r.rg>0?'A Hegemony relief force is fighting for it · relief at '+sgPc(r.rg,r.rg0)+'%, Kull at '+sgPc(sgEff(r),r.n)+'%':'Closed until every ship here is destroyed · the Hegemony will try to retake it '+whenStr(r.rt)}
+// Kull ships adding up to about S
+function sgForce(S){const L={rasp:0,gorger:0,mother:Math.max(1,Math.floor((S-10)/75))};let k=S-40*L.mother;L.gorger=Math.max(1,Math.floor(k*.45/4));k-=4*L.gorger;L.rasp=Math.max(4,Math.round(k));return L}
+function startSiege(at,size){const K=SG();const held=Object.keys(K.cap).length;if(K.raids.some(r=>r.k==='siege')||held>=3)return null;
+  if(!at){const t=K.th,vael=t>=30&&Math.random()<.12,L=(vael?HUBS.filter(h=>h.sys>=5).map(h=>[h.id,1]):[['bastion',1],['ring',1],['vigil',.45]].concat(t>=50?[['zenith',.8],['p:Regal',.6]]:[])).filter(x=>!lostHub(x[0])&&!sgAt(x[0]));
+    const S=L.filter(x=>!milScare(x[0])),P=S.length?S:L;if(!P.length)return null;let q=Math.random()*P.reduce((a,x)=>a+x[1],0);at=P[P.length-1][0];for(const x of P)if((q-=x[1])<=0){at=x[0];break}}
+  if(lostHub(at)||sgAt(at))return null;const sl=[3,4,5,6].find(i=>!K.raids.some(r=>r.sl===i));if(sl===undefined)return null;const dv=divOf(at)>=0;
+  const r={id:K.id++,sl,k:'siege',sg:1,at,t0:prof.clock,ar:Math.ceil(prof.clock/60)*60+SG_WARN,t1:9e9,off:raidOff(at,dv?2000:1500,dv?2700:2200)};
+  r.left=sgForce(size||(48+.72*K.th)*rr(.85,1.2)*(dv?2.4:1));r.n=raidSize(r);r.g=garOf(at);r.g0=GAR[at];K.raids.push(r);
+  const nm=sgName(at),big=whatIsMine(at);kullLog('A Kull siege fleet is gathering outside '+nm+': '+raidUnits(r)+'. They strike in '+hmDur(r.ar-prof.clock)+'.'+(big?' '+big:''),true);polNews('A Kull siege fleet gathers outside '+nm+'. The garrison stands to arms.');
+  banner('Siege of '+siteName(at),'The Kull strike in about '+hmDur(r.ar-prof.clock)+' · Kull war tab for orders');tone(150,70,1.8,'sawtooth',.08);raidSync();save();return r}
+// what your company stands to lose there
+function whatIsMine(at){const C=CO();if(!C||isP(at))return '';const n=stockUsed(whOf(at)),d=depsOf(at).length,f=C.facts.filter(x=>x.site===at).length,L=[];if(d)L.push(d+' depot'+(d>1?'s':''));if(f)L.push(f+' factor'+(f>1?'ies':'y'));if(n)L.push(fmtC(n)+' units of goods');return L.length?'You have '+L.join(', ')+' there.':''}
+function sgHit(r,d){let k=(r.dmg||0)+d;const L=r.left,R=Math.random;while(L.rasp&&k>=1&&(R()<.7||!L.gorger)){L.rasp--;k--}while(L.gorger&&k>=4){L.gorger--;k-=4}while(L.rasp&&k>=1){L.rasp--;k--}
+  if(L.mother&&k>0&&!L.rasp&&!L.gorger){r.mhp=(r.mhp||KT.mother.hp)-k*130;k=0;if(r.mhp<=0){L.mother--;r.mhp=0}}r.dmg=k}
+// damage to the defenders: a fleet division shields the garrison until it is beaten
+function sgHurtDef(r,d){if(r.k!=='siege'){r.rg=Math.max(0,r.rg-d);return}const i=divOf(r.at),K=SG();if(sgDiv(r)>0){const x=d*.75;K.div[i]=Math.max(0,K.div[i]-x/DIV_PW);d-=x;if(K.div[i]<=.08){K.div[i]=0;kullLog('The '+DIVS[i].name.split(' ·')[0]+' of the Grand Tellurian Fleet is beaten. Its survivors scatter to be rebuilt.',true);polNews('Disaster over '+DIVS[i].where+': a fleet division is beaten.')}}r.g=Math.max(0,r.g-d)}
+// one hour of a siege. While you are in the fight, only what you see happen to the Kull counts
+function siegeHour(K,r,t){const live=kEng===r.id,R=Math.random;
+  if(r.k==='siege'){if(t<r.ar)return;if(!r.on){r.on=1;kullLog('The battle for '+sgName(r.at)+' has begun.',true)}}
+  else{if(!r.rg){const cap=45+.5*K.th;if(raidSize(r)<cap&&!live){if(t%180===0)r.left.rasp++;if(t%720===0)r.left.gorger++;if(!r.left.mother&&t-r.tk>2880&&t%2880===0)r.left.mother=1;r.n=Math.max(r.n,raidSize(r))}
+      if(t<r.rt)return;r.rg=r.rg0=Math.round((60+25*r.tr)*rr(.85,1.2));r.n=raidSize(r);kullLog('A Hegemony relief force reaches '+sgName(r.at)+' to take it back.',true);polNews('A relief force strikes at the Kull holding '+sgName(r.at)+'.')}}
+  const D=sgDef(r),S=sgEff(r),f=sgMine(r);if(!live)sgHit(r,D*(.03+.03*R()));sgHurtDef(r,S*(.03+.03*R())*(live?.6:1)*D/Math.max(1,D+f));
+  if(r.k==='siege'){if(!live&&sgEff(r)<=r.n*.15){siegeWon(r,!!r.me);return}
+    const p=sgPc(sgDef(r),sgDef0(r));for(const m of [50,25])if(p<=m&&!(r.nt<=m)){r.nt=m;kullLog(sgName(r.at)+' is down to '+p+'% of its defenders. The Kull are at '+sgPc(sgEff(r),r.n)+'%.',true)}
+    if(r.g<=r.g0*.12&&!(sgDiv(r)>0)&&(live||f<sgEff(r)*.35))siegeFall(r)}
+  else{if(raidSize(r)<=0){siegeWon(r,!!r.me);return}if(r.rg<=r.rg0*.12){r.rg=0;r.tr++;r.rt=t+1440*(4+3*R());r.n=raidSize(r);kullLog('The relief force at '+sgName(r.at)+' is driven off. The Hegemony will gather a stronger one.',true)}}}
+// the Kull are beaten: a siege lifted, or a captured station free again
+function siegeWon(r,me){const K=SG(),C=CO(),freed=r.k==='occ',nm=sgName(r.at);me=me||r.me;K.won++;K.th=clamp(K.th-(me?9:5)-(freed?3:0),5,100);
+  for(const e of kullOn())if(e.rid===r.id&&!e.born){e.on=false;e.g.visible=false}
+  if(freed){delete K.cap[r.at];K.sf++;K.gar[r.at]=.35;if(!isP(r.at))K.cut[r.at]=prof.clock+60*12}else{K.sw++;K.gar[r.at]=clamp(r.g/r.g0,.15,1)}
+  endRaid(r);const pk=Math.min(1,(r.pk||0)/r.n),mf=Math.min(1-pk,Math.min(1,(r.mf||0)/r.n)),what=freed?nm+' is free again':'The siege of '+nm+' is broken';let say='';
+  if(pk>0||me){const rw=Math.round((8000+(12000+r.n*260)*pk)/100)*100;prof.credits+=rw;prof.earned+=rw;repAdd('heg',freed?6:4,'Fought for '+nm);repAdd('civ',3,'Fought for '+nm);if(siteSys(r.at)>=5||r.at==='vigil')repAdd('vae',4,'Fought for '+nm);say+=' The Hegemony pays you '+fmtC(rw)+' cr.'}
+  if(C&&mf>.01){const b=Math.round((10000+r.n*300)*mf/100)*100;C.cash+=b;coLog('Hegemony bounty · your forces at '+siteName(r.at),b);repTrickle('heg',2,4,'Your warships fight the Kull');say+=' Your company receives '+fmtC(b)+' cr for its warships.'}
+  kullLog(what+'.'+say,true);polNews(what+'.');banner(freed?siteName(r.at)+' retaken':'Siege broken',freed?'The station reopens · haulers return within a day':'The station holds');tone(523,1047,1.1,'triangle',.08);save()}
+// the station falls
+function siegeFall(r){const K=SG(),C=CO(),at=r.at,nm=sgName(at),R=Math.random;r.k='occ';r.tk=prof.clock;r.tr=0;r.rg=0;r.rt=Math.ceil((prof.clock+1440*(7+4*R()))/60)*60;r.n=Math.max(1,raidSize(r));K.cap[at]=prof.clock;K.lost++;K.sl++;K.th=clamp(K.th+6,5,100);
+  const sy=siteSys(at);K.fear[sy]=(K.fear[sy]||0)+.7;for(const f of ['rk','ds','ec'])K.hit[f]=(K.hit[f]||0)+.06;let msg=nm+' has fallen to the Kull. '+(at==='p:Regal'?'The palace and the Senate floor are closed and no new bills can be proposed':'It is shut to all trade and landing')+' until every Kull ship there is destroyed.';
+  if(!isP(at)){for(const g of DEPTH_IDS())stkAdd(at,g,-stk(at,g)*(.15+.2*R()));
+    if(C){const w=whOf(at),fr=.08+.1*R();let v=0,q=0;for(const g of Object.keys(w)){const n=Math.floor(w[g].q*fr);if(n>0){q+=n;v+=n*stockTake(w,g,n)}}if(q){const p=insClaim('sites',v,'goods at '+siteName(at));msg+=' You lost '+fmtC(q)+' units of stored goods'+(p?' · insurance pays '+fmtC(p)+' cr':'')+'.'}
+      if(depsOf(at).length||C.facts.some(f=>f.site===at))msg+=' Your property there is locked, not destroyed.';
+      // ships in port get out; ships on the way turn aside
+      const to=refuge(at);let out=0,div=0;for(const s of C.ships){const L=legOf(s);if(!L){if(s.site===at){s.site=to;for(const c of shipCrew(s))c.at=to;for(const c of C.crew)if(c.ride===s.id)c.at=to;for(const h of hullsOn(s))h.site=null;out++}}
+        else if(L.to===at){const h=Math.round(coHours(at,to)*30);L.to=to;L.arrive=Math.max(L.arrive,prof.clock)+h;if(L.sched)L.sched+=h;delete L.dockAt;div++}}
+      if(out||div)msg+=' '+(out?out+' of your freighters got out':'')+(out&&div?' and ':'')+(div?div+(out?'':' of your freighters')+' turned aside':'')+' to '+siteName(to)+'.';
+      for(const w of C.mil?C.mil.ships.slice():[]){if(w.o.k==='guard'&&w.o.at===at||w.o.k==='battle'&&w.o.r===r.id){w.was=null;w.o={k:'dock'};w.site=to;w.mv={t0:prof.clock,t1:prof.clock+Math.round(Math.max(2,milHours(w,at,to))*60),a:at,b:to};if(WMV[w.id])WMV[w.id].live=false}else if(w.site===at)w.site=to}}}
+  else if(C&&C.mil)for(const w of C.mil.ships)if(w.o.k==='guard'&&w.o.at===at)milHome(w);
+  kullLog(msg,true);polNews(nm+' has fallen to the Kull.');banner(siteName(at)+' has fallen','Closed until the Kull there are destroyed');tone(120,45,2.4,'sawtooth',.1);raidSync();save()}
+// if you are inside when it happens, you fight your way out to your ship
+function sgEvac(){if(!prof||!prof.kul||!prof.kul.cap||fading)return;
+  if(state==='inside'&&inStation&&!SURF.on&&curSite&&lostHub(curSite.id)){STE.in=null;$('shop').hidden=true;const n=curSite.name;boardShip();setTimeout(()=>{banner('Out just in time',n+' has fallen · the Kull are all around you');prof.fuelEv=0},900)}
+  else if(state==='landed'&&curSite&&lostHub(curSite.id)){state='fly';spawn('bay');banner('Turned away',curSite.name+' has fallen')}
+  else if((state==='surf'||state==='walk')&&SURF.on&&!inStation&&lostPlanet(SURF.body.name)){const n=SURF.body.name;fadeTo(()=>{if(state==='walk')footHome();state='surf';leaveSurface();banner('Evacuated',n+' has fallen to the Kull')})}}
+// a captured station's port is shut to you
+function sgShut(site){if(!lostHub(site.id))return false;noLandT=2.5;toast(site.name+' is held by the Kull · destroy every ship there to reopen it',4);tone(180,90,.5,'sawtooth',.06);_k0.subVectors(ship.position,site.body.pos).normalize();if(site.id==='zenith')EXPC.holder.localToWorld(_k0.set(0,EXPC.top+400,0)).sub(ship.position).normalize();vel.copy(_k0).multiplyScalar(110);return true}
+// orders that need a station that is not yours to use right now
+function sgGate(a,id){const p=String(id===undefined?'':id).split('|'),C=CO();if(!C||!prof.kul||!prof.kul.cap||!Object.keys(prof.kul.cap).length)return false;let s=null;
+  if(a==='cxWBuy'||a==='cxWSell')s=comsHub;else if(a==='cxXBuy'||a==='cxPUp')s=p[0];else if(['cxGo','cxFerry','cxRAdd','cxPNew','cxPBuy','cxPRent','cxPBuyR','cxPLet','cxPSell','cxPEnd','cxPFac'].includes(a))s=p[1];
+  else if(['cxPRenF','cxPLetF','cxPSellF','cxPEndF','cxPWOn','cxPWFill'].includes(a)){const f=factOf(p[0]);s=f&&f.site}else if(a==='cxPHSell'||a==='cxPHFleet'){const h=C.hulls.find(x=>x.id===+p[0]);s=h&&h.site}
+  else if(a==='cxXOrd'&&/^guard:/.test(p[1]||''))s=p[1].slice(6);
+  if(!s||!lostHub(s))return false;toast(siteName(s)+' is held by the Kull · nothing there can be used until it is retaken',3.5);return true}
+{const was=comsAct;comsAct=(a,id)=>sgGate(a,id)?false:was(a,id)}{const was=coAct;coAct=(a,id)=>sgGate(a,id)?false:was(a,id)}
+{const was=charterOffers;charterOffers=c=>was(c).filter(o=>!lostHub(o.from)&&!lostHub(o.to))}
+{const was=freightOffers;freightOffers=()=>was().filter(o=>!lostHub(o.to))}
+{const was=enterStation;enterStation=(s=curSite)=>{const r=was(s),q=sgAt(s.id);if(q&&q.k==='siege')setTimeout(()=>toast(s.name+' is under siege · '+raidWhen(q).toLowerCase(),6),1500);return r}}
+function sgDaily(K){const n=Object.keys(K.cap).length;if(n)K.th=clamp(K.th+.5*n,5,100);for(const k in K.gar){if(sgAt(k))continue;K.gar[k]+=.06;if(K.gar[k]>=1)delete K.gar[k]}DIVS.forEach((D,i)=>{const at=i?'zenith':'p:Regal',r=sgAt(at);if(!r&&K.div[i]<1)K.div[i]=Math.min(1,K.div[i]+.04)})}
+function sgHourly(K){SG();if(K.h%24===0)sgDaily(K);if(K.h>=K.sg){if(K.won+K.lost<3){K.sg=K.h+48;return}const r=startSiege();K.sg=K.h+Math.round(24*(r?lerp(32,17,K.th/100)*rr(.85,1.15):2))}}
+// ---------- the battle you can fly into ----------
+const SGC={rasp:12,gorger:4,mother:2};let sgT=0,SGW={id:0,L:[],n:0,t:0};
+// where they press the attack: just outside the station
+function sgAim(r,out){const F=siteFrame(r.at);raidPos(r,out).sub(F.hub);const d=out.length();return out.multiplyScalar(Math.min(.6,((isP(r.at)?60:320)+260)/d)).add(F.hub)}
+function sgFill(r,first){raidPos(r,_k2);const n={rasp:0,gorger:0,mother:0};for(const e of enemies)if(e.on&&e.rid===r.id&&!e.born&&e.kull)n[e.kull]++;
+  for(const k in SGC){let add=Math.min(SGC[k],r.left[k])-n[k];if(!first&&k!=='mother')add=Math.min(add,2);
+    while(add-->0){const far=first?rr(200,k==='mother'?750:600):rr(900,1500);_k0.copy(rdir()).multiplyScalar(far);_k0.y*=.5;_k0.add(_k2);if(_k0.distanceTo(ship.position)<700)_k0.addScaledVector(_k1.subVectors(_k0,ship.position).normalize(),800);spawnKull(k,_k0,Object.assign({rid:r.id},k==='mother'&&r.mhp&&!n.mother?{hp:r.mhp}:{}));n[k]++}}}
+function sgEngage(r){preyG.visible=false;sgFill(r,true);sgT=2;SGW={id:r.id,L:[],n:0,t:0};banner(r.k==='siege'?'Siege of '+siteName(r.at):'Kull hold '+siteName(r.at),raidUnits(r)+(sgDef(r)>0?' · the defenders fight beside you':' · you are alone out here'));tone(150,70,1.8,'sawtooth',.09)}
+// the defenders you can see: each one lost takes a slice off the garrison
+function sgGuards(){const r=kEng&&raidBy(kEng);if(!r||!r.sg||!milShow())return [];if(SGW.id!==r.id)SGW={id:r.id,L:[],n:0,t:0};const s=sgDef(r),want=s<4?0:Math.min(6,1+Math.ceil(s/16));
+  if(SGW.L.length<want&&worldTime>=SGW.t){const i=++SGW.n,big=s>=45&&!SGW.L.some(w=>w.t==='rampart'),nm=r.k==='occ'?'Relief force':r.at==='zenith'||r.at==='p:Regal'?'GTF':siteName(r.at).split(' ')[0];SGW.L.push({id:'g'+i,grd:r.id,t:big?'rampart':i%3?'falchion':'partisan',n:nm+' '+(big?'cutter':'guard')+' '+i,hp:1,ret:0,xp:0,o:{k:'grd'}});SGW.t=SGW.n<want?0:worldTime+14}
+  if(SGW.L.length>want)SGW.L.length=want;return SGW.L}
+function sgLost(w){SGW.L=SGW.L.filter(x=>x!==w);SGW.t=Math.max(SGW.t,worldTime+14);milDrop(w.id);const r=raidBy(w.grd);if(r&&r.sg)sgHurtDef(r,WAR[w.t].pw*(w.t==='rampart'?.8:1.4))}
+function sgSpot(w,k,out,look){const r=raidBy(w.grd);if(!r)return false;raidPos(r,look);sgAim(r,out);const a=k*2.399+worldTime*.03;out.x+=Math.cos(a)*(130+k*22);out.z+=Math.sin(a)*(130+k*22);out.y+=50*Math.sin(a*2);return true}
+const sgOurs=()=>{const M=CO()&&CO().mil;return !!M&&M.ships.some(w=>WMV[w.id]&&WMV[w.id].live)};
+function sgTick(dt){const r=kEng&&raidBy(kEng);if(!r||!r.sg)return;if((sgT-=dt)<=0){sgT=2.5;sgFill(r)}}
+// ---------- ships that fly with you: real flight, with their own weight, drift and bank ----------
+const wPV=new V3(),wDV=new V3(),wA=new V3(),wB=new V3(),wU=new V3(),wR=new V3();
+function wingStep(){wDV.subVectors(vel,wPV).clampLength(0,warp||vel.length()>1500?12:70);wPV.copy(vel)}
+function wingFly(v,w,T,spot,dt){const big=!!T.big,z=big?1.8:1;wU.set(0,1,0).applyQuaternion(ship.quaternion);wR.set(1,0,0).applyQuaternion(ship.quaternion);
+  if(!v.rel){v.rel=new V3();v.rv=new V3();if(v.joined&&v.pos.distanceToSquared(ship.position)<1.4e6){v.rel.subVectors(v.pos,ship.position);v.rv.subVectors(v.vel,vel).clampLength(0,160)}else{v.rel.subVectors(spot,ship.position).multiplyScalar(1.4).addScaledVector(fwd,-300);v.rv.copy(fwd).multiplyScalar(60);v.g.quaternion.copy(ship.quaternion)}v.joined=1}
+  const q=v.ph,t=worldTime;wB.subVectors(spot,ship.position).addScaledVector(wR,Math.sin(t*.43+q)*7*z).addScaledVector(wU,Math.sin(t*.61+q*2)*4*z).addScaledVector(fwd,Math.sin(t*.27+q*3)*13*z).sub(v.rel);
+  const far=wB.length(),W=big?.75:1.45;wA.copy(wB).multiplyScalar(W*W).addScaledVector(v.rv,-1.8*W).clampLength(0,(big?55:170)*(1+far/500));
+  // you speeding up, braking or turning leaves them to catch up
+  v.rv.sub(wDV).addScaledVector(wA,dt).clampLength(0,320);v.rel.addScaledVector(v.rv,dt);
+  const near=16+T.len*.7,d=v.rel.length()||1;if(d<near){v.rel.multiplyScalar(near/d);v.rv.addScaledVector(v.rel,20*dt/near)}if(d>900)v.rel.multiplyScalar(900/d);
+  v.pos.copy(ship.position).add(v.rel);v.vel.copy(vel).add(v.rv);
+  wB.copy(fwd).multiplyScalar(Math.max(70,Math.min(400,vel.length()))).addScaledVector(v.rv,1.1).normalize();wU.addScaledVector(wA,big?.004:.011).normalize();
+  mE.lookAt(v.pos,wA.copy(v.pos).add(wB),wU);qE.setFromRotationMatrix(mE);v.g.quaternion.slerp(qE,1-Math.exp(-(big?.9:3)*dt));v.fwd.set(0,0,-1).applyQuaternion(v.g.quaternion)}
+// ---------- what you see of it ----------
+const sgBar=(l,n,c)=>'<div style="display:flex;gap:8px;align-items:center;margin:3px 0"><small style="width:74px">'+l+'</small><div style="flex:1">'+mBar(n,100,c)+'</div><small style="width:34px;text-align:right">'+Math.round(n)+'%</small></div>';
+function sgCards(){const L=KU().raids.filter(r=>r.sg);if(!L.length)return '';
+  return '<h4>SIEGES AND CAPTURED STATIONS · '+L.length+'</h4><div class="grid">'+L.map(r=>{const on=targets[target]===RT[r.sl],f=sgMine(r),occ=r.k==='occ',D=sgDef(r),mine=whatIsMine(r.at);return `<div class="it" style="border-color:#ff5a7a"><h3>${occ?'Captured: ':'Siege of '}${sgName(r.at)}</h3><p>${SYS_NAMES[siteSys(r.at)]} · <b style="color:#ff8ab0">${raidUnits(r)} · strength ${Math.round(sgEff(r))}</b><br>${raidWhen(r)}${f?'<br><b style="color:#8fe8c0">Your warships there: strength '+Math.round(f)+'</b>':''}${mine?'<br>'+mine+(occ?' Locked until it is retaken.':''):''}</p>${sgBar('Kull',sgPc(sgEff(r),r.n),'#ff7a9a')}${occ&&!(r.rg>0)?'':sgBar(occ?'Relief':'Defenders',sgPc(D,sgDef0(r)),'#8fd8ff')}<button class="sb${on?'':' alt'}" data-kul="${r.id}">${on?'✓ Your target · clear':'Set as target'}</button></div>`}).join('')+'</div><p class="note" style="text-align:left">A siege lasts a day or more. Every Kull ship you or your warships destroy counts, and you can leave and come back. '+(L.some(r=>r.k==='occ')?'A captured station reopens once every ship there is gone. The Hegemony also sends relief forces, larger each time.':'If the defenders are beaten, the station shuts until it is retaken.')+' Order warships in from the Military tab of the Coms Hub.</p>'}
+function sgTable(){const K=SG(),row=(at)=>{const r=sgAt(at),i=divOf(at),g=garOf(at),p=r&&r.k==='siege'?r.g/r.g0*100:g/GAR[at]*100,lost=lostHub(at);return `<tr><td>${sgName(at)}</td><td>${SYS_NAMES[siteSys(at)]}</td><td>${lost?'—':Math.round((r&&r.k==='siege'?r.g:g))+(p<99?' <small>of '+GAR[at]+'</small>':'')}${i>=0&&!lost?'<small> + fleet division '+Math.round(DIV_PW*divHp(i))+'</small>':''}</td><td style="color:${lost?'#ff6a7a':r?'#ffb060':p<99?'#ffd27a':'#7dffb0'}">${lost?'Captured by the Kull':r?'Under siege':p<99?'Rebuilding':'Holding'}</td></tr>`};
+  return '<h4>STATION DEFENSES</h4><div class="msScroll"><table class="mk"><tr><th>Station</th><th>System</th><th>Garrison strength</th><th>State</th></tr>'+Object.keys(GAR).map(row).join('')+'</table></div><p class="note" style="text-align:left">Sieges held '+K.sw+' · stations lost '+K.sl+' · retaken '+K.sf+'. A Rasp counts 1, a Gorger 4 and a Gravemother 40. Expectation and Regal can only fall if their fleet division is beaten first.</p>'}
+
 /* ---------- loop ---------- */
 updateWorld(0);spawn();
 $('load').remove();
