@@ -141,7 +141,7 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 | 4 | Headquarters and automation | A management floor in a building you own, executives hired from the megacorporations' buildings, and a shipping department: runs for profit, factory supply, holding stock in depots, and exports from collection sites. *(Built.)* |
 | 5 | Sieges | Station defense forces, long battles the player can influence, stations lost and retaken. *(Built.)* |
 | 6 | War politics | A military station in Helion and its general, spending and fleet bills, the Pragmatic Plan campaign to clear Char, the Senate and Emperor directing the fleet, arms sales to the military, and paid security for corporations. *(Built.)* |
-| 7 | Corporate power | Corporate political budgets the player can weaken, corporate warships, attacks on their liners, and a special session that breaks up companies one by one. |
+| 7 | Corporate power | Corporate political budgets the player can weaken, corporate warships, attacks on their liners, and a special session that breaks up companies one by one. *(Built.)* |
 | 8 | Assassins | Player health and armor, assassins and their ships, alarms, security details, threats, and the black market station with its mailed invitation. |
 | 9 | Absolute power | Commandeering private armies, suspending elections and martial law. |
 
@@ -298,6 +298,19 @@ Models collected for updates 3 and 8. The soldier, trooper and officer are in th
 - **What you can do**: fund campaigns, vote in person in the rotunda on election morning, run for office (fee 25,000 cr), register your company as a party once it is worth 1,000,000 cr (150,000 cr), back faction campaigns through their envoys, lobby senators, bribe dishonest ones, and, once elected, vote on the floor, ask a party to have its pledged senators vote your way, or (as Emperor Elect) veto. Taking sides changes how the factions see you.
 - **Taxes are real**: resident tax every day, corporate tax by the sector of each site you own, sales tax and tariffs on what you buy, and shipping tax taken from freight pay. The Senate tab of the Factions screen (Y) shows the laws, the seats, today's bill, the next election and the news.
 
+### How corporate power works (built)
+
+- **Grip.** Each megacorporation has a grip on politics from 0 to 100 (Euclid-Creon starts at 62, Runga Kutta 50, Dirac Sun 44). It follows their smoothed profit, the offices they hold and the executives they have lost, and it sets how well their candidates do, how many politicians they court, how many votes they buy, and how often Euclid-Creon plots.
+- **Political budget.** 8% of profit goes into it each day. Courting a politician costs 25,000, buying a vote 80,000 and an election 100,000. An empty budget buys nothing.
+- **Weakening them.** Raise their taxes, take their markets, hire away their executives, take their liners, or break them up. The Corporate power page (Factions, or a Coms Hub) shows the grip, budget, war fleet, how they see you, and why it moved.
+- **Liners.** Six company convoys fly between ports in Helion, Vesper, Amor and Seraph, with fighters and sometimes a Rampart. Set course to one at a Coms Hub. A few stray shots bring a warning; more than that and the escort fights. A liner taken pays 9,000 to 22,000 credits and cuts that company's business by 4.5% (fading over days) and its budget by 60,000. It costs standing with the company and the Hegemony.
+- **Your warships** can be ordered to raid one company's liners from the Military tab.
+- **Reprisals.** Each company keeps count of what you have done, and it fades slowly. Past 45 of 100 its warships come after you in space and attack your freighters in transit; escorts, soldiers aboard and insurance help. The president settles for a price, in person. Bringing bills against a company counts too.
+- **The special session.** When the Anti-Trust Act passes, the Senate votes on one company a day: Euclid-Creon, Runga Kutta, Dirac Sun, then yours if it has over 20 staff or is worth 3 million. Seven votes decide it and there is no veto. Politicians loyal to a company hardly ever vote against it, but its rivals gladly do. A company that survives is safe for 15 days (yours for 60 after a break-up). The megacorporations cannot bring a repeal for 40 days.
+- **Losing that vote yourself** costs two fifths of your freighters in port, finished sites and owned factories, paid for at 60% of their value.
+- **Breaking up rivals.** While the Act is law, anyone who can bring a bill can bring one to break up a single megacorporation.
+- The game counts your attacks on liners for update 8's black market.
+
 ### Homes on Regal and the politicians' day
 
 - **Crownview House**, west of the Capitol, is for sale at 5,000,000 cr, paid from your own credits or, if they do not stretch, the company's. Inside are a great hall with a double staircase, a grand salon, a dining room, a study, a master bedroom, a conservatory with a pool, and a gallery with a 400-unit vault. You can sleep there and run your company from the desk. Upkeep is 1,500 cr a day. It counts towards your worth and sells for 80% of the price, once the vault is empty.
@@ -364,7 +377,7 @@ Expectation's blocks around the Skyport were remapped for eleven named towers yo
 - **The Regal Exchange** (Factions and Senate · Y, or the company menu) lists Euclid-Creon, Runga Kutta and Dirac Sun: share price with a 30-day chart, valuation, daily revenue, profit and margin, and who they hold in office. It is how you tell whether you are winning against them.
 - **What moves them.** Each sector (property, mining, shipping, production, farming) is a market of fixed size a day. A corporation's take follows its base share, how busy its own works are, property values, the fleet's orders, tariffs (which help Euclid-Creon's home production and hurt the others), and the share your company has taken. Corporate tax comes out of profit. Valuation is about ten years of smoothed profit, nudged by recent growth and market mood.
 - **Taking their markets.** Your company's earnings count by sector: goods sold (by the good's sector), freight pay (shipping), hulls sold (production) and rent (property). Smoothed over days, that becomes your share of the sector, up to 60%, and comes straight out of the corporations' revenue.
-- **The Anti-Trust Act.** When it passes, a commission spends 20 days splitting each megacorporation: Euclid-Creon gives up Creon Metals and Korrin Holdings, Runga Kutta gives up Kutta Yards Group and Ringline Freight, Dirac Sun gives up Sunward Logistics and Longing Minerals. Fully broken up, each keeps 60% of its business, its political strength falls by a quarter, and its shops sell up to 6% cheaper. Companies with over 20 staff, yours included, pay 5% more corporate tax while it is law. Repealed, the corporations buy the pieces back over 30 days.
+- **The Anti-Trust Act.** When it passes, the Senate votes on the companies one at a time (see How corporate power works). A commission then spends 20 days splitting each one that loses: Euclid-Creon gives up Creon Metals and Korrin Holdings, Runga Kutta gives up Kutta Yards Group and Ringline Freight, Dirac Sun gives up Sunward Logistics and Longing Minerals. Fully broken up, each keeps 60% of its business, its political strength falls by a quarter, and its shops sell up to 6% cheaper. Companies with over 20 staff, yours included, pay 5% more corporate tax while it is law. Repealed, the corporations buy the pieces back over 30 days.
 
 ## To add later
 

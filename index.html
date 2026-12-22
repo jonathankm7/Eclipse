@@ -1390,7 +1390,7 @@ function repTags(f){const C=CO(),t=[];if(f==='kull')return t;if(worthOf()>=1e6)t
 const facChip=f=>{const F=FACTIONS[f];return F?`<span style="color:${F.col}">${F.name}</span>`:''};
 function facHoldings(f){const by={};for(const k in VENDORS){const v=VENDORS[k];if(v.fac===f)(by[v.site]=by[v.site]||[]).push(v.name)}
   return Object.entries(by).map(([site,n])=>'<b>'+siteName(site)+'</b>: '+n.join(', ')).join('<br>')}
-function facBody(){if(facTab==='s')return facTabs()+polBody();if(facTab==='x')return facTabs()+mktBody();if(facTab==='k')return facTabs()+kullBodyHtml();const L=prof.repLog||[];
+function facBody(){if(facTab==='s')return facTabs()+polBody();if(facTab==='x')return facTabs()+mktBody();if(facTab==='k')return facTabs()+kullBodyHtml();if(facTab==='p')return facTabs()+cpBody();const L=prof.repLog||[];
   let h=facTabs()+'<div class="facTop"><p><b>Telluria</b> is the nation of the Tellurians, the orb-shaped people of the <b>Eclipse</b> galaxy. The Hegemony governs it from Regal, but Tel Civic and the three megacorporations pull its strings, and a powerful enough company could too. The great question is the <b>Swarm war</b> against the Kull:</p><ul>'+
     Object.values(WAR_GOALS).map(([n,d])=>`<li><b>${n}</b>: ${d}</li>`).join('')+'</ul></div><div class="grid facGrid">';
   for(const f of FAC_IDS){const F=FACTIONS[f],x=repOf(f),met=(prof.met||{})[f]||f==='ind',tags=repTags(f),W=F.war?WAR_GOALS[F.war][0]:'',H=facHoldings(f);
@@ -1402,7 +1402,7 @@ function facBody(){if(facTab==='s')return facTabs()+polBody();if(facTab==='x')re
 const vBuys=(v,g)=>v.buys==='*'||(v.buys||[]).includes(g);
 // what a vendor charges you (buy) or pays you (sell); never pays more than the hub's cheapest seller asks, so no same-hub loops
 function vPrice(v,g,side){const gi=GOOD_IDS.indexOf(g),drift=1+.035*Math.sin(prof.visits*1.3+v.seed*2.7+gi*1.9);
-  if(side==='buy')return Math.max(1,Math.round(priceAt(v.site,g,'buy')*((v.f&&v.f[g])||1)*drift*(v.style==='bazaar'&&isMarketDay()?.92:1)*repBuyMul(v.fac)*polBuyMul(g)*(MEGA.includes(v.fac)?1-.06*trustP():1)));
+  if(side==='buy')return Math.max(1,Math.round(priceAt(v.site,g,'buy')*((v.f&&v.f[g])||1)*drift*(v.style==='bazaar'&&isMarketDay()?.92:1)*repBuyMul(v.fac)*polBuyMul(g)*(MEGA.includes(v.fac)?1-.06*trustP(v.fac):1)));
   let p=priceAt(v.site,g,'sell')*((v.bfx&&v.bfx[g])||v.bf||1)*drift*repSellMul(v.fac);
   for(const k in VENDORS){const o=VENDORS[k];if(o.site===v.site&&(o.sells||[]).includes(g))p=Math.min(p,vPrice(o,g,'buy')*.92)}
   return Math.max(1,Math.round(p))}
@@ -1807,7 +1807,7 @@ const offBolt=b=>{b.on=false;b.m.visible=b.gl.visible=false};
 function updateBolts(dt){
   for(const b of bolts){if(!b.on)continue;b.last.copy(b.pos);if(b.gun&&b.gun.g)b.vel.y-=b.gun.g*dt;b.pos.addScaledVector(b.vel,dt);b.gl.position.copy(b.pos);b.life-=dt;if(b.life<=0){offBolt(b);continue}
     if(b.foe){if((flying()||state==='walk')&&segDist2(b.last,b.pos,me())<(state==='walk'?4:2.4*2.4)){offBolt(b);burst(b.pos,10,30,shield>0?0x7fc8ff:0xff7050,.4);hurt(b.dmg,b.src)}else if(!SURF.on)milBolt(b)}
-    else for(const e of enemies)if(e.on&&segDist2(b.last,b.pos,e.pos)<e.r*e.r){offBolt(b);if(b.gun&&b.gun.splash)gunBlast(b);else{e.npc=b.npc;if(!b.npc)e.hit=true;hitEnemy(e,b.gun?gunDmg(b.gun,e,b.dmg):b.dmg,b.pos)}break}}
+    else for(const e of enemies)if(e.on&&!(e.calm&&e.ck&&b.npc)&&segDist2(b.last,b.pos,e.pos)<e.r*e.r){offBolt(b);if(b.gun&&b.gun.splash)gunBlast(b);else{e.npc=b.npc;if(!b.npc)e.hit=true;hitEnemy(e,b.gun?gunDmg(b.gun,e,b.dmg):b.dmg,b.pos)}break}}
 }
 // the Dart: small, slow raider fighter
 const enemies=[],UPY=new V3(0,1,0),qE=new THREE.Quaternion(),mE=new THREE.Matrix4();
@@ -1827,7 +1827,7 @@ function makeDart(){
   return {g,body,pos:g.position,vel:new V3(),fwd:new V3(),des:new V3(),bd:new V3(),on:false,r:4.5};
 }
 function spawnEnemy(z){
-  let e=enemies.find(x=>!x.on&&!x.crit&&!x.kull);if(!e){e=makeDart();enemies.push(e)}
+  let e=enemies.find(x=>!x.on&&!x.crit&&!x.kull&&!x.ck);if(!e){e=makeDart();enemies.push(e)}
   e.on=true;e.g.visible=true;e.zone=z;e.max=e.hp=28+z.level*4;e.spd=52+z.level*5;e.turn=.8+z.level*.06;e.mode='attack';e.cd=rr(1.5,3);e.flash=0;
   e.pos.copy(z.c).add(rdir().multiplyScalar(z.R*rr(.35,.7)));
   mE.lookAt(e.pos,ship.position,UPY);e.g.quaternion.setFromRotationMatrix(mE);e.fwd.set(0,0,-1).applyQuaternion(e.g.quaternion);e.vel.copy(e.fwd).multiplyScalar(e.spd);
@@ -1836,7 +1836,7 @@ function hitEnemy(e,dmg,p){e.hp-=dmg;e.flash=.15;burst(p||e.pos,8,28,0xffd080,.3
 function killEnemy(e,pay){if(e.crit){killCrit(e,pay);return}if(e.kull){killKull(e,pay);return}e.on=false;e.g.visible=false;burst(e.pos,80,60,0xff8040,1.4);burst(e.pos,30,24,0xffffff,.6);sfxCrash(.32);
   if(pay){prof.kills++;prof.credits+=120;prof.earned+=120;repTrickle('heg',1,3,'Cleared raiders from the lanes');save();toast('Dart destroyed  ·  +120 credits')}}
 function updateEnemies(dt){
-  for(const e of enemies){if(!e.on||e.kull)continue;const P=e.pos,z=e.zone;
+  for(const e of enemies){if(!e.on||e.kull||e.ck)continue;const P=e.pos,z=e.zone;
     const toP=tA.subVectors(ship.position,P),d=toP.length();
     if(e.mode==='attack'){e.des.copy(ship.position).addScaledVector(vel,clamp(d/320,0,1.2)).sub(P).normalize();
       if(d<60){e.mode='break';e.t=rr(1.8,3.2);e.bd.copy(rdir()).addScaledVector(toP,-1/(d||1)).normalize()}}
@@ -1890,8 +1890,8 @@ function playerWeapons(dt){
     sfxShot(W)}
   if((keys.KeyZ||mouseR||touchBtn.mi)&&misCD<=0){misCD=.6;if(prof.rack&&prof.missiles>0)fireMissile();else if(prof.rack)toast('Out of missiles · restock at the Armory');}
   // lock: the live enemy closest to the nose
-  let best=null,ba=.5;for(const e of enemies){if(!e.on)continue;const d=tA.subVectors(e.pos,ship.position).length();if(d>1600)continue;const a=fwd.angleTo(tA);if(a<ba){ba=a;best=e}}
-  if(!best){let bd=1e9;for(const e of enemies)if(e.on){const d=e.pos.distanceTo(ship.position);if(d<bd&&!(e.crit&&d>1100)){bd=d;best=e}}}
+  let best=null,ba=.5;for(const e of enemies){if(!e.on)continue;const d=tA.subVectors(e.pos,ship.position).length();if(d>1600)continue;const a=fwd.angleTo(tA);if(a<ba&&!(e.ck&&e.calm&&a>.09)){ba=a;best=e}}
+  if(!best){let bd=1e9;for(const e of enemies)if(e.on&&!(e.ck&&e.calm)){const d=e.pos.distanceTo(ship.position);if(d<bd&&!(e.crit&&d>1100)){bd=d;best=e}}}
   lockE=best;
 }
 function updateZones(dt){
@@ -1914,7 +1914,7 @@ function startWave(z){z.st='active';z.out=0;const n=Math.min(2+z.level,7);for(le
   banner(z.name+' · wave '+z.level,n+' Dart fighters inbound · warp jammed');tone(440,330,.5,'square',.06);setTimeout(()=>tone(440,330,.5,'square',.06),600)}
 function disengage(z,h,p){for(const e of enemies)if(e.on&&e.zone===z){e.on=false;e.g.visible=false}z.st='idle';z.cool=8;z.out=0;if(h)banner(h,p)}
 function clearCombat(){for(const b of bolts)if(b.on)offBolt(b);for(const m of missiles){m.on=false;m.g.visible=false}for(const z of ZONES)if(z.st==='active')disengage(z);kullClear();lockE=null;activeZone=null}
-function updateCombat(dt){if(divHit())return;updateZones(dt);updateEnemies(dt);if(state!=='fly')return;kullTick(dt);if(state!=='fly')return;updateBolts(dt);updateMissiles(dt)}
+function updateCombat(dt){if(divHit())return;updateZones(dt);updateEnemies(dt);if(state!=='fly')return;kullTick(dt);if(state!=='fly')return;cpTick(dt);if(state!=='fly')return;updateBolts(dt);updateMissiles(dt)}
 
 let titleA=0;
 function updateCamera(dt){
@@ -1995,7 +1995,7 @@ function radar(){
     for(const b of bodies)if(b.planet&&b.sys===sy){const t=targets[target]===b;rg.fillStyle=t?'#7fd8ff':'#dfe6f0';rg.beginPath();rg.arc(X(b.pos),Z(b.pos),Math.max(3,b.R*.12),0,TAU);rg.fill();if(t){rg.strokeStyle='#7fd8ff';rg.lineWidth=2;rg.beginPath();rg.arc(X(b.pos),Z(b.pos),10,0,TAU);rg.stroke()}}
     for(const so of SITES){if(so.sys!==sy)continue;rg.fillStyle='#7dffb0';rg.fillRect(X(so.body.pos)-5,Z(so.body.pos)-5,10,10)}
     rg.strokeStyle='rgba(255,90,61,.7)';rg.lineWidth=2;for(const z of ZONES)if(z.sys===sy){rg.beginPath();rg.arc(X(z.c),Z(z.c),Math.max(5,z.R*S),0,TAU);rg.stroke()}
-    kullRadar(X,Z,sy);rg.fillStyle='#ff5a4f';for(const e of enemies)if(e.on){rg.beginPath();rg.arc(X(e.pos),Z(e.pos),3.5,0,TAU);rg.fill()}
+    kullRadar(X,Z,sy);for(const e of enemies)if(e.on){rg.fillStyle=e.ck&&e.calm?FACTIONS[e.corp].col:'#ff5a4f';rg.beginPath();rg.arc(X(e.pos),Z(e.pos),3.5,0,TAU);rg.fill()}
   }else{
     rg.font='600 20px "Chakra Petch",sans-serif';rg.textAlign='center';
     for(const s of stars){rg.fillStyle=SYS_COL[s.sys];rg.beginPath();rg.arc(X(s.pos),Z(s.pos),8,0,TAU);rg.fill();rg.fillText(s.name,X(s.pos),Z(s.pos)+(s.sys===1?-16:30))}
@@ -2008,7 +2008,7 @@ function radar(){
 let hudTick=0;
 function hudEnemies(){
   let ei=0,nearE=null,nd=1e9;
-  for(const e of enemies){if(!e.on)continue;const d=e.pos.distanceTo(ship.position);if(e.crit&&d>1100)continue;if(e.kull&&e.kull!=='mother'&&d>2600)continue;if(d<nd){nd=d;nearE=e}
+  for(const e of enemies){if(!e.on||e.ck&&e.calm)continue;const d=e.pos.distanceTo(ship.position);if(e.crit&&d>1100)continue;if(e.kull&&e.kull!=='mother'&&d>2600)continue;if(d<nd){nd=d;nearE=e}
     if(ei>=emks.length)continue;proj(e.pos,sc);const el=emks[ei];
     if(sc.f&&sc.x>-20&&sc.x<innerWidth+20&&sc.y>-20&&sc.y<innerHeight+20){ei++;el.style.display='block';el.style.transform=`translate(${sc.x}px,${sc.y}px)`;el.className='emk'+(e===lockE?' lk':'');el.firstChild.textContent=(e===lockE?(e.name||'Dart').toUpperCase()+' · ':'')+fmtD(d);el.lastChild.firstChild.style.width=(e.hp/e.max*100).toFixed(0)+'%'}}
   for(let i=ei;i<emks.length;i++)emks[i].style.display='none';
@@ -3868,10 +3868,10 @@ function helmArrive(){if(isP(legOf(HELM).to)){const n=pOf(legOf(HELM).to);endHel
 function openComs(where){comsWhere=where;atOffice=null;openPanel('coms')}
 function shipList(){return '<table class="mk"><tr><th>Ship</th><th>Where</th><th>Fuel</th></tr>'+prof.fleet.map(e=>{const b=berthOf(e);return `<tr><td>${shipLabel(e)}</td><td style="text-align:left">${!b?'Active · '+(inStation?'on your pad at '+curSite.name:'flying'):inTransit(e)?'Hegemony ferry to '+siteName(b.site)+' · arrives '+dayStr(Math.floor(e.arrive/1440)):siteName(b.site)+' · '+vendorName(b.v)+(berthOk(b)?'':' · berth lapsed')}</td><td>${Math.floor(e.fuel)}/${fuelCap(e.type)}</td></tr>`}).join('')+'</table>'}
 function comsBody(){const C=CO();if(C)fixCo();
-  let B='<div class="devTabs">'+[['co','Company'],['hold','Your ship’s hold'],['fleet','Fleet'],['market','Depots and trading'],['orders','Load, launch and routes'],['mining','Mines and sites'],['prod','Production'],['prop','Property'],['prices','Prices'],['eco','Economy'],['queues','Dock queues'],['exch','Regal Exchange'],['hq','Headquarters'],['mil','Military'],['ins','Insurance'],['war','Kull war']].map(([k,l])=>sbtn(l,'cxTab',k,false,comsTab===k)).join(' ')+'</div>';
+  let B='<div class="devTabs">'+[['co','Company'],['hold','Your ship’s hold'],['fleet','Fleet'],['market','Depots and trading'],['orders','Load, launch and routes'],['mining','Mines and sites'],['prod','Production'],['prop','Property'],['prices','Prices'],['eco','Economy'],['queues','Dock queues'],['exch','Regal Exchange'],['hq','Headquarters'],['mil','Military'],['ins','Insurance'],['war','Kull war'],['pow','Corporate power']].map(([k,l])=>sbtn(l,'cxTab',k,false,comsTab===k)).join(' ')+'</div>';
   if(comsTab==='prices')return B+pricesBody();
   if(comsTab==='queues')return B+queuesBody();
-  if(comsTab==='eco')return B+ecoBody();if(comsTab==='exch')return B+mktBody();if(comsTab==='war')return B+kullBodyHtml();
+  if(comsTab==='eco')return B+ecoBody();if(comsTab==='exch')return B+mktBody();if(comsTab==='war')return B+kullBodyHtml();if(comsTab==='pow')return B+cpBody(1);
   if(!C)return B+'<h4>YOUR SHIPS</h4>'+shipList()+noCoNote();
   if(comsTab==='hq')return B+hqBody();if(comsTab==='mil')return B+milBody();if(comsTab==='ins')return B+insBody();
   if(comsTab==='co')return B+companyBody();
@@ -4365,7 +4365,7 @@ addEventListener('keydown',e=>{
     case 'KeyJ':engageWarp();break;
     case 'KeyK':callTow();break;
     case 'KeyV':assist=!assist;toast('Flight assist '+(assist?'on':'off — Newtonian drift'));break;
-    case 'KeyT':do target=(target+1)%targets.length;while((targets[target]===fleetTgt&&!fleetTgt.sid&&!fleetTgt.hold)||(targets[target].raid&&!targets[target].id));break;
+    case 'KeyT':do target=(target+1)%targets.length;while((targets[target]===fleetTgt&&!fleetTgt.sid&&!fleetTgt.hold)||((targets[target].raid||targets[target].cv)&&!targets[target].id));break;
     case 'KeyU':helmKey();break;
     case 'KeyG':showDrift=!showDrift;if(!showDrift)drift.visible=false;break;
     case 'KeyO':showOrbits=!showOrbits;break;
@@ -5707,7 +5707,7 @@ const polOffice=id=>{const P=PP();if(P.emp===id)return 'emp';const i=P.seats.ind
 const polFull=()=>{const P=PP();return P.emp!=null&&P.seats.every(x=>x!=null)};
 const polEmpName=()=>{const P=PP();return P.emp==null?'the chair is empty':polP(P.emp).n};
 function polNews(t,big){const P=prof.pol;if(!P)return;P.news.unshift({d:today(),h:hhmm(),t});if(P.news.length>40)P.news.length=40;if(big)toast(t,5)}
-function polStr(p){const P=PP();let s=p==='co'?.15+Math.min(.75,worthOf()/3e6):POL_BASE[p]||.2;const b=P.boost[p];if(b&&b.until>=today())s*=1+b.a;if(MEGA.includes(p))s*=1-.25*trustP();
+function polStr(p){const P=PP();let s=p==='co'?.15+Math.min(.75,worthOf()/3e6):POL_BASE[p]||.2;const b=P.boost[p];if(b&&b.until>=today())s*=1+b.a;if(MEGA.includes(p))s*=(1-.25*trustP(p))*(.45+.55*cpK(p))*(cpC(p).purse<100000?.8:1);
   // a party far below its usual share fights harder; one far above it gets complacent
   if(p in POL_TARGET){const held=P.seats.concat([P.emp]).filter(id=>id!=null&&polP(id).p===p).length;s*=clamp(1+.12*(POL_TARGET[p]-held),.6,1.6)}return s}
 const polNextDawn=d=>{while(calOf(d).wd!==0)d++;return d};
@@ -5754,7 +5754,7 @@ function polIdeal(p,k,s){let v=(POL_IDEAL[k]||{})[p];if(Array.isArray(v))v=k==='
 const polLawAt=(L,k,s)=>s?L[k][s]:L[k];
 function polMakeBill(p,d){const P=PP(),L=P.laws,o=[];
   for(const k of ['corp','res','sales','shipT','tariff','mil'])for(const s of (k==='corp'||k==='tariff'?Object.keys(POL_SECT):[null])){const now=polLawAt(L,k,s),I=polIdeal(p,k,s);if(now===I)continue;const [a,b]=POL_STEP[k],st=a+rint(b-a+1),to=now<I?Math.min(I,now+st):Math.max(I,now-st);o.push([k,s,to,Math.abs(now-I)/POL_SCALE[k]])}
-  if(MEGA.includes(p)&&L.trust)o.push(['trust',null,false,3]);if((p==='civ'||p==='ind')&&!L.trust)o.push(['trust',null,true,p==='civ'?2.5:.6]);
+  if(MEGA.includes(p)&&L.trust&&!((P.trustD||-99)>d-40))o.push(['trust',null,false,3]);if((p==='civ'||p==='ind')&&!L.trust)o.push(['trust',null,true,p==='civ'?2.5:.6]);for(const f of cpSplitList())if(polStance(p,{k:'split',s:f,to:true})>.3)o.push(['split',f,true,p==='civ'?1.5:.5]);
   if(POL_IDEO[p]&&L.fleet!==POL_IDEO[p])o.push(['fleet',null,POL_IDEO[p],p==='ec'?2:KU().th>45?1.8:.8]);
   if(L.sqn<3&&L.fleet!=='blase'&&!warClear())o.push(['sqn',null,L.sqn+1,MEGA.includes(p)?.9:.4]);
   if(!o.length)return null;let t=o.reduce((a,x)=>a+x[3],0)*Math.random(),pick=o[0];for(const x of o){t-=x[3];if(t<=0){pick=x;break}}const [k,s,to]=pick,from=k==='corp'?L.corp[s]:k==='tariff'?L.tariff[s]:L[k];const title=polTitle(k,s,to,from);
@@ -5766,6 +5766,7 @@ function polStance(p,b){const mega=MEGA.includes(p),up=b.to>b.from;if(POL_SCALE[
   case 'shipT':return (p==='rk'||p==='ds')?(up?-1:1):p==='ec'?(up?-.2:.2):p==='civ'?(up?.4:-.3):(up?-.6:.6);
   case 'tariff':return p==='ec'?(up?.6:-.6):(p==='rk'||p==='ds')?(up?-.8:.8):p==='ind'?(up?.5:-.5):p==='civ'?(up?.2:-.2):0;
   case 'trust':return mega?(b.to?-1:1):p==='civ'?(b.to?1:-1):p==='ind'?(b.to?.7:-.7):(b.to?(bigCo()?-1:.3):(bigCo()?1:-.3));
+  case 'split':return cpSplitStance(p,b.s);
   case 'sqn':return {ec:.6,rk:.8,ds:.6,civ:-.2,ind:.1,co:0}[p]||0;
   case 'fleet':{const F=POL_FLEET[p]||{};return clamp((F[b.to]||0)-(F[b.from]||0)*.5,-1,1)}}return 0}
 // how strongly someone leans towards yes; above zero, they vote yes
@@ -5774,27 +5775,27 @@ function polScore(id,b){const P=PP(),p=polP(id),my=P.stance[b.id],dir=my==='y'?1
     own=b.k==='fleet'?clamp(((p.ideo[b.to]||0)-(p.ideo[b.from]||0))/40,-1,1):clamp(ps*.5+duty*.9+(polHash(id,b.id)-.5)*1.3,-1,1);
   // their own mind, then every party they are tied to pulls them its way; a pledge pulls hard, a loose tie a little
   let s=own*.7-(p.stub/100)*.25+.05;const give=1-p.stub/250;
-  for(const f of POL_PARTIES){const t=polTie(p,f);if(t<=0)continue;const st=f==='co'?dir:(W[f]&&dir?dir:polStance(f,b));if(st)s+=st*(t>=POL_PLEDGE?.55+Math.min(60,p.bond[f])/100:t/150)*give}
-  const nb=(P.nb[b.id]||{})[id];if(nb)s+=nb.d*1.8;if(dir){s+=dir*((P.lob[b.id]||{})[id]||0);if((P.bribe[b.id]||{})[id]===1)s+=dir*2.5}return s+warMood(b)}
+  for(const f of POL_PARTIES){const t=polTie(p,f);if(t<=0)continue;const st=f==='co'?dir||(b.k==='split'&&b.s==='co'?-1:0):(W[f]&&dir?dir:polStance(f,b));if(st)s+=st*(t>=POL_PLEDGE?.55+Math.min(60,p.bond[f])/100:t/150)*give}
+  const nb=(P.nb[b.id]||{})[id];if(nb)s+=nb.d*1.8;if(dir){s+=dir*((P.lob[b.id]||{})[id]||0);if((P.bribe[b.id]||{})[id]===1)s+=dir*2.5}return s+warMood(b)+cpLoyal(p,b)}
 const polLean=s=>s>.2?['Yes','#7dffb0']:s<-.2?['No','#ff9a80']:['Undecided','#ffd27a'];
 function polTally(b){const P=PP();let yes=0;const roll={};P.seats.forEach(id=>{let v;if(id==='me')v=P.myVote&&P.myVote.b===b.id?P.myVote.v:'a';else v=polScore(id,b)>0?'y':'n';roll[id]=v;if(v==='y')yes++});
   const ev=P.emp==='me'?(P.myVote&&P.myVote.b===b.id?P.myVote.v:'a'):polScore(P.emp,b)>0?'y':'n';return {yes,roll,ev}}
 function polPropose(d){const P=PP();if(!P.bill&&polFull()&&calOf(d).wd!==0&&P.queue){polBring(P.queue,d);P.queue=null;return}if(P.bill||!polFull()||d<2||calOf(d).wd===0||Math.random()<.45)return;const n={};for(const id of P.seats){const p=polP(id).p;n[p]=(n[p]||0)+1}n[polP(P.emp).p]=(n[polP(P.emp).p]||0)+1;
   let t=Object.values(n).reduce((a,b)=>a+b,0)*Math.random(),by='ec';for(const p in n){t-=n[p];if(t<=0){by=p;break}}if(by==='co'&&!P.party)by='ind';
   let b=null;for(let k=0;k<4&&!b;k++){const x=polMakeBill(by,d);if(x&&!P.votes.some(v=>v.title===x.title&&!v.pass&&d-v.d<12))b=x}if(!b)return;P.bill=b;P.ep++;
-  const NB=P.nb[b.id]={};for(const f of MEGA){const st=polStance(f,b);if(Math.abs(st)<.6)continue;let n=f==='ec'?2:1;
-    for(const id of P.seats.concat([P.emp]).filter(x=>x!=null&&x!=='me'&&!NB[x])){const p=polP(id);if(n<=0)break;if(p.hon>=45||polPledged(p,f)||Math.sign(polScore(id,b))===Math.sign(st)||Math.random()>.5)continue;NB[id]={f,d:Math.sign(st)};polBondAdd(p,f,5);n--}}
+  const NB=P.nb[b.id]={};for(const f of MEGA){const st=polStance(f,b);if(Math.abs(st)<.6)continue;let n=cpBribes(f,f==='ec'?2:1);
+    for(const id of P.seats.concat([P.emp]).filter(x=>x!=null&&x!=='me'&&!NB[x])){const p=polP(id);if(n<=0)break;if(p.hon>=45||polPledged(p,f)||Math.sign(polScore(id,b))===Math.sign(st)||Math.random()>.5)continue;NB[id]={f,d:Math.sign(st)};polBondAdd(p,f,5);cpSpend(f,80000,'bribe');n--}}
   polNews(polParty(by).short+' brings a bill before the Senate: “'+b.title+'”. The vote is at 15:00.')}
 function polVote(d){const P=PP(),b=P.bill;if(!b)return;if(!polFull()){P.bill=null;return}const T=polTally(b);let pass=b.fleet?T.yes>=9&&T.ev==='y':T.yes>=7,veto=false;
-  if(pass&&!b.fleet&&T.yes<9&&T.ev!=='y'){pass=false;veto=true}
+  if(pass&&!b.fleet&&b.k!=='split'&&T.yes<9&&T.ev!=='y'){pass=false;veto=true}
   P.votes.unshift({id:b.id,d,title:b.title,by:b.by,yes:T.yes,pass,veto,roll:T.roll,ev:T.ev});if(P.votes.length>30)P.votes.length=30;
-  if(pass){const L=P.laws;if(b.k==='corp')L.corp[b.s]=b.to;else if(b.k==='tariff')L.tariff[b.s]=b.to;else L[b.k]=b.to}
+  if(pass){const L=P.laws;if(b.k==='corp')L.corp[b.s]=b.to;else if(b.k==='tariff')L.tariff[b.s]=b.to;else if(b.k!=='split')L[b.k]=b.to}if(b.k==='split')cpSplitVote(b,pass,d);else if(b.k==='trust'&&pass)cpTrust(d,b.to);
   const my=P.stance[b.id];polNews('The Senate '+(pass?'passes':veto?'sends up':'rejects')+(b.mine?' your bill':'')+' “'+b.title+'”, '+T.yes+' to '+(12-T.yes)+(veto?'. The Emperor Elect vetoes it.':'.')+(pass&&b.fleet?' The Tellurian Fleet has its orders.':''),pass||!!my);
   if(my&&(b.mine||P.lob[b.id]||P.bribe[b.id]||P.whip[b.id]||(P.myVote&&P.myVote.b===b.id))){const dir=my==='y'?1:-1;for(const f of ['ec','rk','ds','civ']){const a=Math.round(3*polStance(f,b)*dir);if(a)repAdd(f,a,'Your side in the vote on “'+b.title+'”',true)}}
   P.bill=null;P.ep++}
 // Euclid-Creon does not let an influential vote go the wrong way, once the game is under way
 function polPlot(d){const P=PP(),b=P.bill;if(!b||d<30||!polFull())return;const infl=(b.k==='trust'&&b.to)||(b.k==='corp'&&b.to-b.from>=3&&POL_CARE.ec.includes(b.s))||(b.k==='fleet'&&b.to!=='blase');if(!infl||polStance('ec',b)>=0)return;
-  const T=polTally(b);if(!(b.fleet?T.yes>=9:T.yes>=7)||Math.random()>.3)return;const v=P.seats.filter(id=>id!=='me'&&T.roll[id]==='y'&&!polPledged(polP(id),'ec')).sort((a,c)=>polScore(c,b)-polScore(a,b))[0];if(v==null)return;
+  const T=polTally(b);if(!(b.fleet?T.yes>=9:T.yes>=7)||Math.random()>.3*cpK('ec'))return;const v=P.seats.filter(id=>id!=='me'&&T.roll[id]==='y'&&!polPledged(polP(id),'ec')).sort((a,c)=>polScore(c,b)-polScore(a,b))[0];if(v==null)return;
   const p=polP(v);polKill(v,d,'Senator '+p.n+' ('+polParty(p.p).short+') was found dead at their Regal residence this morning, the day of the vote on “'+b.title+'”. The Hegemony Guard calls it an accident. An Eclipse is called for tomorrow.')}
 // ---- taxes: every midnight ----
 function polDaily(d){const P=PP(),L=P.laws,C=CO();
@@ -5807,7 +5808,7 @@ let res=0,corp=0;
   for(const k of ['stance','lob','bribe','whip','nb'])for(const id in P[k])if(+id<P.bid-6)delete P[k][id];
   const reach=P.seats.concat([P.emp],P.next?P.next.c:[]).filter((x,i,a)=>x!=null&&x!=='me'&&a.indexOf(x)===i).map(polP);
   for(const p of P.pols)if(p.alive)for(const f of POL_PARTIES)p.bond[f]=Math.max(0,p.bond[f]*.98-.1);
-  for(const f of ['ec','rk','ds','civ']){let n=f==='ec'?3:f==='civ'?1:2;const L=reach.filter(p=>{const t=polTie(p,f),top=Math.max(...POL_PARTIES.map(g=>polTie(p,g)));return p.bond[f]<70&&p.pro[f]>=p.con[f]&&t>=top-15}).sort((a,b)=>polTie(b,f)-polTie(a,f));
+  for(const f of ['ec','rk','ds','civ']){let n=cpCourt(f,f==='ec'?3:f==='civ'?1:2);const L=reach.filter(p=>{const t=polTie(p,f),top=Math.max(...POL_PARTIES.map(g=>polTie(p,g)));return p.bond[f]<70&&p.pro[f]>=p.con[f]&&t>=top-15}).sort((a,b)=>polTie(b,f)-polTie(a,f));
     for(const p of L){if(n--<=0)break;polBondAdd(p,f,2+Math.random()*3)}}}
 const polShipTax=pay=>{const P=prof.pol;if(!P||pay<=0)return 0;const t=Math.round(pay*P.laws.shipT/100);secAdd('ship',pay);P.shipAcc=(P.shipAcc||0)+t;return t};
 const polBuyMul=g=>{const P=prof.pol;if(!P)return 1;return (1+P.laws.sales/100)*(1+(P.laws.tariff[GOOD_SECT(g)]||0)/100)};
@@ -5836,12 +5837,12 @@ function polElectionCard(fund){const P=PP(),N=P.next;if(!N)return '<p class="not
 function polNewsList(n){const P=PP();return P.news.length?'<table class="mk">'+P.news.slice(0,n).map(e=>`<tr><td style="text-align:left;white-space:nowrap">${dateStr(e.d)} ${e.h}</td><td style="text-align:left;white-space:normal">${e.t}</td></tr>`).join('')+'</table>':'<p class="note">No news yet.</p>'}
 function polBillCard(act){const P=PP(),b=P.bill;if(!b)return '<p class="note" style="text-align:left">No bill is before the Senate. Bills come up at 09:00 most days and are voted on at 15:00 (never on Dawnday, election day).</p>';
   const my=P.stance[b.id],T=polTally(b),st=['ec','rk','ds','civ'].map(f=>{const s=polStance(f,b);return polChip(f)+' '+(s>.2?'for':s<-.2?'against':'split')}).join(' · ');
-  return `<div class="it" style="text-align:left"><h3>${b.title}</h3><p>Brought by ${b.mine?(b.sp==='me'?'you':polP(b.sp).n+' for you'):polChip(b.by)} · vote today at 15:00 · ${b.fleet?'needs 9 of 12 senators and the Emperor Elect':'7 of 12 passes; with fewer than 9 the Emperor Elect can veto'}.<br>Party lines: ${st}.<br>Count if the vote were now: <b>${T.yes} yes</b>, ${12-T.yes} no or absent · Emperor Elect leans <b>${T.ev==='y'?'yes':'no'}</b>.</p>`+
+  return `<div class="it" style="text-align:left"><h3>${b.title}</h3><p>Brought by ${b.mine?(b.sp==='me'?'you':polP(b.sp).n+' for you'):polChip(b.by)} · vote today at 15:00 · ${b.fleet?'needs 9 of 12 senators and the Emperor Elect':b.k==='split'?'7 of 12 passes, with no veto':'7 of 12 passes; with fewer than 9 the Emperor Elect can veto'}.<br>Party lines: ${st}.<br>Count if the vote were now: <b>${T.yes} yes</b>, ${12-T.yes} no or absent · Emperor Elect leans <b>${T.ev==='y'?'yes':'no'}</b>.</p>`+
     (act?`<p>Your side: ${sbtn('Support it','plStance','y',false,my==='y')} ${sbtn('Oppose it','plStance','n',false,my==='n')}</p>`:'')+(act&&polOffice('me')!=null?`<p><b>You hold office.</b> ${CAP.in?sbtn('Vote yes','plFloor','y',false,P.myVote&&P.myVote.b===b.id&&P.myVote.v==='y')+' '+sbtn('Vote no','plFloor','n',false,P.myVote&&P.myVote.b===b.id&&P.myVote.v==='n'):'Votes are cast in person in the Senate chamber.'}</p>`:'')+'</div>'}
 // read-only, on the Factions screen (Y)
-function polBody(){const P=PP(),t=P.tax;return '<div class="facTop"><p>The Senate of Telluria meets in the Capitol on <b>Regal</b> in the Helion system. Land there and walk up the Capitol steps to vote in elections, fund campaigns, lobby and bribe senators, make deals with the parties, or run for office yourself.</p>'+
+function polBody(){const P=PP(),t=P.tax;return cpSessHtml()+'<div class="facTop"><p>The Senate of Telluria meets in the Capitol on <b>Regal</b> in the Helion system. Land there and walk up the Capitol steps to vote in elections, fund campaigns, lobby and bribe senators, make deals with the parties, or run for office yourself.</p>'+
   (t?`<p>Hegemony taxes you paid on ${dateStr(t.d)}: resident ${fmtC(t.res)} cr · corporate ${fmtC(t.corp)} cr · shipping ${fmtC(t.ship)} cr</p>`:'')+'</div><h4>TODAY IN THE SENATE</h4>'+polBillCard(false)+'<h4>THE OFFICES</h4>'+polSeatsTable(false)+'<h4>ELECTIONS</h4>'+polElectionCard(false)+'<div class="twoCol"><div><h4>LAWS IN FORCE</h4>'+polLawsTable()+'</div><div><h4>NEWS FROM REGAL</h4>'+polNewsList(12)+'</div></div>'}
-const facTabs=()=>`<div class="devTabs"><button class="sb${facTab==='f'?' alt':''}" data-ptab="f">Factions</button> <button class="sb${facTab==='s'?' alt':''}" data-ptab="s">The Senate</button> <button class="sb${facTab==='x'?' alt':''}" data-ptab="x">Regal Exchange</button> <button class="sb${facTab==='k'?' alt':''}" data-ptab="k">Kull war</button></div>`;
+const facTabs=()=>`<div class="devTabs"><button class="sb${facTab==='f'?' alt':''}" data-ptab="f">Factions</button> <button class="sb${facTab==='s'?' alt':''}" data-ptab="s">The Senate</button> <button class="sb${facTab==='x'?' alt':''}" data-ptab="x">Regal Exchange</button> <button class="sb${facTab==='k'?' alt':''}" data-ptab="k">Kull war</button> <button class="sb${facTab==='p'?' alt':''}" data-ptab="p">Corporate power</button></div>`;
 // the panels in the Capitol and at senators' houses
 function polPanel(){const P=PP(),v=polView,cr=prof.credits;
   if(v==='floor')return ['Senate chamber',P.bill?'Today’s bill is voted on at 15:00':'No bill before the Senate today','<h4>TODAY’S BILL</h4>'+polBillCard(true)+(P.bill&&P.stance[P.bill.id]?'<p class="note" style="text-align:left">Open a senator’s profile to lobby them (free, once a bill) or offer a bribe. Envoys in the lobby can bring in Tel Civic’s votes, or votes a company president owes you.</p>':P.bill?'<p class="note" style="text-align:left">Pick a side to lobby or bribe senators.</p>':'')+polPropBody()+'<h4>THE SENATE</h4>'+polSeatsTable(true)];
@@ -6316,7 +6317,7 @@ function polAskBox(){const P=PP(),N=P.next,cr=prof.credits,on=new Set((N?N.c:[])
 // ---- bills you bring ----
 const POL_LIM={corp:[0,40],tariff:[0,30],res:[0,20],sales:[0,15],shipT:[0,15],mil:[1,10]};
 let polDK='fleet',polDS='prop';
-function polTitle(k,s,to,from){const up=to>from,S=s?POL_SECT[s].toLowerCase():'';
+function polTitle(k,s,to,from){const up=to>from,S=s&&POL_SECT[s]?POL_SECT[s].toLowerCase():'';if(k==='split')return 'Break up '+cpName(s);
   return k==='corp'?(up?'Raise':'Cut')+' corporate tax on '+S+' to '+to+'%':k==='res'?(up?'Raise':'Cut')+' the resident tax to '+to+' cr a day':k==='sales'?(up?'Raise':'Cut')+' sales tax to '+to+'%':k==='shipT'?(up?'Raise':'Cut')+' shipping tax to '+to+'%':
     k==='tariff'?(up?'Raise':'Lower')+' tariffs on '+S+' goods to '+to+'%':k==='mil'?(up?'Raise':'Cut')+' the fleet’s budget to '+to+' million cr a day':k==='sqn'?'Fleet expansion: build squadron '+to+' of 3':k==='trust'?(to?'The Anti-Trust Act: break up the megacorporations':'Repeal the Anti-Trust Act'):'Fleet order: '+WAR_GOALS[to][0]}
 function polSponsors(){const P=PP();return P.seats.concat([P.emp]).filter(id=>id!=null&&id!=='me'&&polPledged(polP(id),'co'))}
@@ -6327,7 +6328,7 @@ function polPropBody(){const P=PP(),L=P.laws,me=polOffice('me')!=null,sp=polSpon
   if(P.queue)return h+'<div class="it" style="text-align:left"><p>Your bill “'+P.queue.title+'” is waiting for the floor. It comes up at 09:00 on the next day with no other bill before the Senate'+(polFull()?'':' and a full Senate')+'.</p>'+sbtn('Withdraw it','plPropX','')+'</div>';
   if(!me&&!sp.length)return h+'<p class="note" style="text-align:left">Only members bring bills. Win a seat yourself, or earn a senator’s pledge (campaigning, dinners, bribes) and pay them to sponsor your bill.</p>';
   h+='<p class="note" style="text-align:left">'+(me?'You hold office, so you can bring a bill yourself.':'You hold no office: a senator pledged to you must sponsor it, for a fee.')+' One bill is debated a day, voted at 15:00. If the floor is free today it comes up at once; otherwise it waits for the next free day. Taxes and tariffs need 7 of 12 (9 to beat the Emperor Elect’s veto); fleet orders need 9 and the Emperor Elect.</p>';
-  const K=[['fleet','Fleet orders'],['mil','Fleet budget'],['sqn','Fleet expansion'],['corp','Corporate tax'],['tariff','Tariffs'],['res','Resident tax'],['sales','Sales tax'],['shipT','Shipping tax'],['trust','Anti-Trust Act']];
+  const K=[['fleet','Fleet orders'],['mil','Fleet budget'],['sqn','Fleet expansion'],['corp','Corporate tax'],['tariff','Tariffs'],['res','Resident tax'],['sales','Sales tax'],['shipT','Shipping tax'],['trust','Anti-Trust Act']].concat(L.trust?[['split','Break up a company']]:[]);if(polDK==='split'&&!L.trust)polDK='fleet';
   h+='<div class="devRow">'+K.map(([k,l])=>sbtn(l,'plDK',k,false,polDK===k)).join('')+'</div>';
   if(polDK==='corp'||polDK==='tariff')h+='<div class="devRow">'+Object.keys(POL_SECT).map(s=>sbtn(POL_SECT[s]+' · '+(polDK==='corp'?L.corp[s]:L.tariff[s])+'%','plDS',s,false,polDS===s)).join('')+'</div>';
   const spSel=me?'':'<div class="devRow" style="align-items:center"><span class="note" style="margin:0">Sponsor</span>'+sp.map(id=>{const p=polP(id);return sbtn(p.n+' · '+fmtC(polSpCost(p))+' cr','plSp',id,cr<polSpCost(p),P.sp===id)}).join('')+'</div>';
@@ -6335,6 +6336,7 @@ function polPropBody(){const P=PP(),L=P.laws,me=polOffice('me')!=null,sp=polSpon
   let v='';
   if(polDK==='fleet')v=Object.keys(WAR_GOALS).filter(k=>k!==L.fleet).map(k=>sbtn('Propose: '+WAR_GOALS[k][0],'plProp','fleet||'+k,false,true)+' <span class="note">'+WAR_GOALS[k][1]+'</span>').join('<br>')+'<p class="note" style="text-align:left">In force now: '+WAR_GOALS[L.fleet][0]+'.</p>';
   else if(polDK==='trust')v=sbtn(L.trust?'Propose: repeal the Anti-Trust Act':'Propose: the Anti-Trust Act','plProp','trust||'+(L.trust?0:1),false,true);
+  else if(polDK==='split'){const T=cpSplitList().filter(f=>f!=='co');v=(T.length?T.map(f=>sbtn('Propose: break up '+cpName(f),'plProp','split|'+f+'|1',false,true)).join(' '):'<p class="note" style="text-align:left">No company can be brought up now. One that survives a vote is safe for 15 days.</p>')+'<p class="note" style="text-align:left">Seven votes decide it, with no veto. The company itself will not forgive you; its rivals will thank you.</p>'}
   else if(polDK==='sqn')v=L.sqn>=3?'<p class="note" style="text-align:left">All three extra squadrons are approved.</p>':sbtn('Propose: build squadron '+(L.sqn+1)+' of 3','plProp','sqn||'+(L.sqn+1),false,true)+'<p class="note" style="text-align:left">Each squadron adds strength 230 to the Expeditionary Force, for good. It takes one to two weeks to build, faster with a bigger budget.</p>';
   else{const [lo,hi]=POL_LIM[polDK],now=polDK==='corp'||polDK==='tariff'?L[polDK][polDS]:L[polDK],unit=polDK==='res'?' cr a day':polDK==='mil'?' million cr a day':'%';
     v=`<div class="devRow" style="align-items:center"><span class="note" style="margin:0">Now ${now}${unit} · new rate (${lo}–${hi})</span><input id="plVal" inputmode="numeric" maxlength="3" value="${now}" style="width:70px;padding:6px 8px;background:rgba(10,16,30,.8);border:1px solid #3a4a6a;color:#eaf2ff;font:inherit;font-size:13px;border-radius:8px">`+sbtn('Propose it','plProp',polDK+'|'+(polDK==='corp'||polDK==='tariff'?polDS:'')+'|in',false,true)+'</div>'+(polDK==='mil'?'<p class="note" style="text-align:left">A bigger budget makes the Expeditionary Force larger and quicker to rebuild, and the fleet buys more arms. Each million above 4 adds half a percent to corporate tax.</p>':'')}
@@ -6348,7 +6350,7 @@ function polPropAct(a,id){const P=PP(),L=P.laws,cr=prof.credits;
     case 'plSp':P.sp=+id;return true;
     case 'plPropX':if(!P.queue)return false;P.queue=null;toast('Bill withdrawn',2);return true;
     case 'plProp':{if(P.queue)return false;let [k,s,v]=id.split('|');s=s||null;let to;
-      if(k==='fleet'){if(!WAR_GOALS[v])return false;to=v}else if(k==='trust')to=v==='1';else if(k==='sqn'){to=L.sqn+1;if(to>3)return false}
+      if(k==='fleet'){if(!WAR_GOALS[v])return false;to=v}else if(k==='trust')to=v==='1';else if(k==='split'){if(!cpSplitList().includes(s)||s==='co')return false;to=true}else if(k==='sqn'){to=L.sqn+1;if(to>3)return false}
       else{const n=Math.round(+((($('plVal')||{}).value||'').replace(/[^0-9.]/g,'')));const [lo,hi]=POL_LIM[k]||[0,0];if(!(n>=lo&&n<=hi)){toast('Pick a rate from '+lo+' to '+hi,2.5);return false}to=n}
       const from=k==='corp'||k==='tariff'?L[k][s]:L[k];if(to===from){toast('That is already the law',2);return false}
       const me=polOffice('me')!=null;let spId='me';
@@ -6368,23 +6370,23 @@ const siteSect=f=>f.raw?(Object.keys(f.make).filter(g=>GOOD_SECT(g)==='farm').le
 function secAdd(s,v){const C=CO();if(!C||!(v>0))return;(C.sec||(C.sec={}))[s]=(C.sec[s]||0)+v}
 const mySecShare=s=>{const C=CO();return C&&C.secE?Math.min(.6,(C.secE[s]||0)/MKT_MS[s]):0};
 function MK(){const M=prof.mkt||(prof.mkt={day:today(),tp:0,c:{}});for(const f of MEGA)if(!M.c[f])M.c[f]={h:[],pe:1,ema7:0,ema30:0,last:null};return M}
-const trustP=()=>prof&&prof.mkt?prof.mkt.tp||0:0;
+const trustP=f=>prof&&prof.mkt?(f&&prof.mkt.tpf?prof.mkt.tpf[f]||0:prof.mkt.tp||0):0;
 // one corporation's books for a day
-function mktBook(f){const P=PP(),L=P.laws,E=prof.eco,tp=trustP(),out={rev:0,tax:0,sec:{},why:[]};
+function mktBook(f){const P=PP(),L=P.laws,E=prof.eco,tp=trustP(f),out={rev:0,tax:0,sec:{},why:[]};
   const fleet=(1+.06*((POL_FLEET[f]||{})[L.fleet]||0))*(1+boomK()*.6);
   for(const s in MKT_SHARE[f]){let base=MKT_MS[s]*MKT_SHARE[f][s],act=1;
     const sites=ECO_SITES.filter(x=>x.fac===f&&siteSect(x)===s);if(sites.length&&E&&E.run)act=.6+.4*sites.reduce((a,x)=>a+(E.run[x.n]===undefined?1:E.run[x.n]),0)/sites.length;
     if(s==='ship')act*=1-kullHit(f);if(s==='prop')act=HUBS.reduce((a,h)=>a+pv(h.id),0)/HUBS.length;
     const tar=(L.tariff[s]||0)/100,tarF=f==='ec'&&(s==='prod'||s==='mine')?1+tar*.5:1-tar*.3;
-    const mine=mySecShare(s),r=base*act*(1-mine)*tarF*fleet*(1-.4*tp);
+    const mine=mySecShare(s),r=base*act*(1-mine)*tarF*fleet*(1-.4*tp)*(1-cpHit(f));
     const tax=r*(1-MKT_OPEX)*(L.corp[s]+milLevy())/100*1.5;
     out.sec[s]={r,share:MKT_SHARE[f][s]*(1-mine)*(1-.4*tp),act,mine};out.rev+=r;out.tax+=tax}
   out.opex=out.rev*MKT_OPEX+(tp>0&&tp<1?out.rev*.03:0);out.profit=out.rev-out.opex-out.tax;out.fleet=fleet;out.spin=tp>0?out.rev/(1-.4*tp)*.4*tp:0;return out}
 function mktDaily(){const M=MK();let n=Math.min(60,today()-M.day);if(n<=0)return;M.day=today();const C=CO();
   while(n-->0){
     // the Anti-Trust Commission takes 20 days to break them up; repealed, they buy the pieces back over 30
-    const tr=PP().laws.trust;M.tp=clamp(M.tp+(tr?1/20:-1/30),0,1);
-    if(tr&&M.tp>=1&&!M.done){M.done=1;polNews('The Anti-Trust Commission completes its work: '+MEGA.map(f=>FACTIONS[f].short+' gives up '+MKT_SPIN[f]).join('; ')+'.',true)}if(!tr&&M.tp<=0)M.done=0;
+    const P=cpSplitMig(PP()),tr=P.laws.trust;if(!M.tpf){M.tpf={};for(const f of MEGA)M.tpf[f]=M.tp}
+    for(const f of MEGA){const on=tr&&P.split[f],w=M.tpf[f];M.tpf[f]=clamp(w+(on?1/20:-1/30),0,1);if(on&&w<1&&M.tpf[f]>=1)polNews('The Anti-Trust Commission is done with '+FACTIONS[f].name+': '+MKT_SPIN[f]+' are independent.',true)}M.tp=MEGA.reduce((a,f)=>a+M.tpf[f],0)/3;
     if(C){C.secE=C.secE||{};for(const s in MKT_MS){C.secE[s]=.8*(C.secE[s]||0)+.2*((C.sec||{})[s]||0)}C.sec={}}
     for(const f of MEGA){const K=M.c[f],b=mktBook(f);K.last=b;if(!K.ema30){K.ema30=K.ema7=b.profit}K.ema7=.75*K.ema7+.25*b.profit;K.ema30=.93*K.ema30+.07*b.profit;
       const g=clamp(K.ema7/Math.max(1,K.ema30)-1,-.3,.3);K.pe=clamp(K.pe*(1+(Math.random()-.5)*.04)+.05*(1-K.pe),.7,1.4);
@@ -6398,16 +6400,16 @@ function mktBody(){mktInit();const M=MK(),P=PP(),L=P.laws,C=CO(),tp=M.tp;
   let h='<div class="facTop"><p>The <b>Regal Exchange</b> lists the three megacorporations. Their value follows what they earn: how busy their works are, the property market, the fleet’s orders, taxes and tariffs, and how much of each market your company takes from them. Use it to see whether you are winning.</p></div>';
   h+='<div style="overflow-x:auto"><table class="mk"><tr><th style="text-align:left">Corporation</th><th>Share price</th><th>30 days</th><th>Valuation</th><th>Revenue a day</th><th>Profit a day</th><th>Margin</th></tr>'+MEGA.map(f=>{const K=M.c[f],b=K.last,ch=mktChg(K),F=FACTIONS[f];
     return `<tr><td style="text-align:left"><b style="color:${F.col}">${F.name}</b><br><span style="font-size:12px">${polSeatsOf(f)}</span></td><td>${K.price.toFixed(2)}</td><td>${spark(K.h,ch>=0?'#7dffb0':'#ff8a6b')} <span style="color:${ch>=0?'#7dffb0':'#ff8a6b'}">${pct(ch)}</span></td><td>${fmtB(K.v)}</td><td>${fmtB(b.rev)}</td><td style="color:${b.profit>=0?'#7dffb0':'#ff8a6b'}">${fmtB(b.profit)}</td><td>${Math.round(b.profit/Math.max(1,b.rev)*100)}%</td></tr>`}).join('')+
-    (tp>0?`<tr><td style="text-align:left"><b>Spin-off companies</b><br><span style="font-size:12px">broken off by the Anti-Trust Act</span></td><td colspan="3" style="white-space:normal;text-align:left;font-size:13px">${MEGA.map(f=>MKT_SPIN[f]).join(', ')}</td><td>${fmtB(MEGA.reduce((a,f)=>a+M.c[f].last.spin,0))}</td><td colspan="2"></td></tr>`:'')+
+    (tp>0?`<tr><td style="text-align:left"><b>Spin-off companies</b><br><span style="font-size:12px">broken off by the Anti-Trust Act</span></td><td colspan="3" style="white-space:normal;text-align:left;font-size:13px">${MEGA.filter(f=>trustP(f)>0).map(f=>MKT_SPIN[f]).join(', ')}</td><td>${fmtB(MEGA.reduce((a,f)=>a+M.c[f].last.spin,0))}</td><td colspan="2"></td></tr>`:'')+
     (C?`<tr><td style="text-align:left"><b style="color:#ff9df0">${C.name}</b> <span style="font-size:12px">(yours, private)</span></td><td colspan="3">net worth ${fmtB(worthOf())}</td><td>${(v=>v>=1?fmtB(v):'—')(Object.values(C.secE||{}).reduce((a,b)=>a+b,0))}</td><td colspan="2"></td></tr>`:'')+'</table></div>';
-  h+='<h4>MARKET SHARE BY SECTOR</h4><div style="overflow-x:auto"><table class="mk"><tr><th style="text-align:left">Sector</th><th>Market a day</th>'+MEGA.map(f=>`<th style="color:${FACTIONS[f].col}">${FACTIONS[f].short}</th>`).join('')+(tp>0?'<th>Spin-offs</th>':'')+'<th style="color:#ff9df0">You</th><th>Others</th></tr>'+Object.keys(MKT_MS).map(s=>{const sh=MEGA.map(f=>(M.c[f].last.sec[s]||{}).share||0),sp=MEGA.reduce((a,f)=>a+(MKT_SHARE[f][s]||0)*(1-mySecShare(s))*.4*tp,0),me=mySecShare(s),oth=Math.max(0,1-sh.reduce((a,b)=>a+b,0)-sp-me);
+  h+='<h4>MARKET SHARE BY SECTOR</h4><div style="overflow-x:auto"><table class="mk"><tr><th style="text-align:left">Sector</th><th>Market a day</th>'+MEGA.map(f=>`<th style="color:${FACTIONS[f].col}">${FACTIONS[f].short}</th>`).join('')+(tp>0?'<th>Spin-offs</th>':'')+'<th style="color:#ff9df0">You</th><th>Others</th></tr>'+Object.keys(MKT_MS).map(s=>{const sh=MEGA.map(f=>(M.c[f].last.sec[s]||{}).share||0),sp=MEGA.reduce((a,f)=>a+(MKT_SHARE[f][s]||0)*(1-mySecShare(s))*.4*trustP(f),0),me=mySecShare(s),oth=Math.max(0,1-sh.reduce((a,b)=>a+b,0)-sp-me);
     return `<tr><td style="text-align:left">${POL_SECT[s]}</td><td>${fmtB(MKT_MS[s])}</td>${sh.map(x=>`<td>${x?Math.round(x*100)+'%':'—'}</td>`).join('')}${tp>0?`<td>${Math.round(sp*100)}%</td>`:''}<td>${me>=.005?(me*100).toFixed(1)+'%':'—'}</td><td>${Math.round(oth*100)}%</td></tr>`}).join('')+'</table></div>';
   h+='<h4>WHAT MOVES THEM</h4><div class="grid">'+MEGA.map(f=>{const b=M.c[f].last,F=FACTIONS[f],L2=[];
     for(const s in b.sec){const x=b.sec[s];L2.push(POL_SECT[s]+': '+(s==='prop'?'property values '+pct(x.act-1):'works running at '+Math.round((x.act-.6)/.4*100)+'%')+(x.mine>=.005?' · you have taken '+(x.mine*100).toFixed(1)+'%':''))}
-    L2.push('Fleet orders ('+WAR_GOALS[L.fleet][0]+'): '+pct(b.fleet-1)+' on revenue');L2.push('Corporate tax paid: '+fmtB(b.tax)+' a day');if(tp>0)L2.push('Anti-Trust: '+Math.round(tp*40)+'% of the business spun off');
+    L2.push('Fleet orders ('+WAR_GOALS[L.fleet][0]+'): '+pct(b.fleet-1)+' on revenue');L2.push('Corporate tax paid: '+fmtB(b.tax)+' a day');if(trustP(f)>0)L2.push('Anti-Trust: '+Math.round(trustP(f)*40)+'% of the business spun off');if(cpHit(f)>=.01)L2.push('Lost liners: '+pct(-cpHit(f))+' on revenue');
     return `<div class="it" style="text-align:left"><h3 style="color:${F.col}">${F.short}</h3><p style="font-size:13px">${L2.join('<br>')}</p></div>`}).join('')+'</div>';
-  h+='<h4>THE ANTI-TRUST ACT</h4><div class="it" style="text-align:left"><p>'+(L.trust?(tp<1?'<b style="color:#7dffb0">In force.</b> The Anti-Trust Commission is breaking up the megacorporations: '+Math.round(tp*100)+'% done.':'<b style="color:#7dffb0">In force.</b> The megacorporations have been broken up.'):(tp>0?'Repealed. The megacorporations are buying their spin-offs back: '+Math.round(tp*100)+'% still independent.':'Not law.'))+
-    '</p><p>When it passes, a commission spends 20 days splitting each megacorporation: '+MEGA.map(f=>FACTIONS[f].short+' gives up '+MKT_SPIN[f]).join('; ')+'. Fully broken up, each keeps 60% of its business, its political strength falls by a quarter, and its shops sell up to 6% cheaper against the new competition. Big companies (over 20 staff), yours included, pay 5% more corporate tax while it is law. Tel Civic backs it; the megacorporations fight it, sometimes by any means. Bring it as a bill in the Senate chamber, or win support for someone else’s.</p></div>';
+  h+='<h4>THE ANTI-TRUST ACT</h4><div class="it" style="text-align:left"><p>'+(L.trust?'<b style="color:#7dffb0">In force.</b> '+MEGA.map(f=>FACTIONS[f].short+': '+(trustP(f)>=1?'broken up':PP().split&&PP().split[f]?Math.round(trustP(f)*100)+'% broken up':'whole')).join(' · '):(tp>0?'Repealed. The megacorporations are buying their spin-offs back: '+Math.round(tp*100)+'% still independent.':'Not law.'))+
+    '</p><p>When it passes, the Senate holds a special session and votes on one company a day: Euclid-Creon, Runga Kutta, Dirac Sun, and yours if it is big enough. Seven votes break a company up and there is no veto. A commission then takes 20 days: '+MEGA.map(f=>FACTIONS[f].short+' gives up '+MKT_SPIN[f]).join('; ')+'. A broken company keeps 60% of its business, loses a quarter of its political strength, and its shops sell up to 6% cheaper. Big companies (over 20 staff), yours included, pay 5% more corporate tax while the Act is law. Each megacorporation fights for itself and is happy to see its rivals cut down.</p></div>'+cpSessHtml();
   return h}
 
 
@@ -6919,7 +6921,7 @@ const KULL_ZONE={name:'this space: the Kull are too close',kull:true};
 // coming out of warp beside a raid you have set as your target
 function raidWarpStop(){const b=targets[target];if(b&&b.raid&&b.id&&ship.position.distanceTo(b.pos)<3400){dropWarp('Kull raid ahead');return true}return false}
 // heading for a raid, a star beside the path does not pull you out of warp; one in the way still does
-function raidPast(sb){const b=targets[target];if(!b||!b.raid||!b.id)return false;_k0.subVectors(b.pos,ship.position);const d=_k0.length()||1;if(fwd.dot(_k0)<.985*d)return false;_k1.subVectors(sb.pos,ship.position);const al=_k1.dot(fwd);return Math.sqrt(Math.max(0,_k1.lengthSq()-al*al))>sb.R*1.5+500}
+function raidPast(sb){const b=targets[target];if(!b||!(b.raid||b.cv)||!b.id)return false;_k0.subVectors(b.pos,ship.position);const d=_k0.length()||1;if(fwd.dot(_k0)<.985*d)return false;_k1.subVectors(sb.pos,ship.position);const al=_k1.dot(fwd);return Math.sqrt(Math.max(0,_k1.lengthSq()-al*al))>sb.R*1.5+500}
 // ---------- the Grand Tellurian Fleet: two divisions that guard the capital and Expectation, and nothing in between ----------
 const gtfM={hull:new THREE.MeshStandardMaterial({color:0x7c8698,metalness:.45,roughness:.5,emissive:0x1c2636}),dark:new THREE.MeshStandardMaterial({color:0x2c3444,metalness:.5,roughness:.6,emissive:0x0c121e}),gold:new THREE.MeshStandardMaterial({color:0xd8a848,metalness:.7,roughness:.35,emissive:0x2a1c04}),blue:new THREE.MeshBasicMaterial({color:0x8fd0ff}),lit:new THREE.MeshBasicMaterial({color:0xffe2a8})};
 const gtfBox=new THREE.BoxGeometry(1,1,1);
@@ -7019,7 +7021,7 @@ function milLoc(w){const o=w.o,s=o.k==='escort'&&fShip(o.s);if(s)return legOf(s)
 function milHours(w,from,to){if(from===to)return .5;const f=WAR[w.t].still?1:WAR[w.t].big?.19:.13;return siteSys(from)===siteSys(to)?(WAR[w.t].still?8:1.5):Math.max(2,coHours(from,to)*f)}
 const milEta=(w,r)=>milHours(w,milLoc(w),milLoc({o:{k:'battle',r:r.id},site:w.site}))*60;
 const milGoing=w=>w.mv&&prof.clock<w.mv.t1;
-function milSay(o){const s=o.k==='escort'&&CO()&&fShip(o.s),r=o.k==='battle'&&raidBy(o.r);return o.k==='patrol'?'Patrolling '+SYS_NAMES[o.y]:o.k==='guard'?'Guarding '+siteName(o.at):o.k==='escort'?'Escorting '+(s?s.name:'a freighter'):o.k==='battle'?'In battle · '+(r?raidWhat(r):'over'):o.k==='wing'?'Flying with you':o.k==='repair'?'Pulled out of the fight · under repair':'In dock'}
+function milSay(o){const s=o.k==='escort'&&CO()&&fShip(o.s),r=o.k==='battle'&&raidBy(o.r);return o.k==='prey'?'Raiding '+FACTIONS[o.f].short+' shipping':o.k==='patrol'?'Patrolling '+SYS_NAMES[o.y]:o.k==='guard'?'Guarding '+siteName(o.at):o.k==='escort'?'Escorting '+(s?s.name:'a freighter'):o.k==='battle'?'In battle · '+(r?raidWhat(r):'over'):o.k==='wing'?'Flying with you':o.k==='repair'?'Pulled out of the fight · under repair':'In dock'}
 function milState(w){if(milGoing(w))return (w.o.k==='repair'?'Retreating to ':'Under way · ')+(w.o.k==='repair'?siteName(w.site):milSay(w.o))+' · arrives in '+hmDur(w.mv.t1-prof.clock);return w.o.k==='dock'||w.o.k==='repair'?milSay(w.o)+' at '+siteName(w.site)+(w.hp<.995?' · repairs done in about '+hmDur((1-w.hp)/repRate(w)*60):''):milSay(w.o)}
 const repRate=w=>WAR[w.t].big?.035:.09; // share of the hull mended each hour in dock
 // give an order. Ships fly there first and only fight once they arrive
@@ -7030,7 +7032,7 @@ function milHome(w){const at=refuge(isP(milLoc(w))?hubIn(siteSys(milLoc(w))):mil
 function milRetreat(w,why){const from=milLoc(w),at=WAR[w.t].still||w.o.k==='wing'?refuge(w.site,1):refuge(hubIn(siteSys(from)),1);const back=w.o.k==='battle'?w.was||{k:'dock',at}:w.o;w.site=at;w.was=back;w.o={k:'repair'};w.mv={t0:prof.clock,t1:prof.clock+Math.round(milHours(w,from,at)*60),a:from,b:at};w.hp=Math.max(.05,w.hp);
   kullLog(w.n+' pulled out '+(why||'of the fight')+' at '+Math.round(w.hp*100)+'% hull and is heading for repairs at '+siteName(at)+'.');toast(w.n+' is retreating for repairs · '+Math.round(w.hp*100)+'% hull',3.5)}
 function milLose(w,where){if(w.grd){sgLost(w);return}const M=MIL(),T=WAR[w.t];M.ships=M.ships.filter(x=>x!==w);if(WMV[w.id])milDrop(w.id);const pay=T.hire?0:insClaim('war',T.price*.85,w.n);
-  kullLog(w.n+' ('+T.n+') was destroyed '+(where||'by the Kull')+(T.hire?'. Palisade Security carries the loss.':pay?'. Insurance pays '+fmtC(pay)+' cr.':'.'),true);if(!T.hire)coLog(w.n+' was destroyed by the Kull',0)}
+  kullLog(w.n+' ('+T.n+') was destroyed '+(where||'by the Kull')+(T.hire?'. Palisade Security carries the loss.':pay?'. Insurance pays '+fmtC(pay)+' cr.':'.'),true);if(!T.hire)coLog(w.n+' was destroyed '+(where||'by the Kull'),0)}
 // who is there when the Kull strike: your warships and squads at that raid
 function milAt(r){const M=CO()&&CO().mil;if(!M)return [];const s=r.sid&&fShip(r.sid),L=s&&legOf(s),sys=r.at?[siteSys(r.at)]:L?[siteSys(L.from),siteSys(L.to)]:[],out=[];
   for(const w of M.ships){if(milGoing(w))continue;const o=w.o,k=o.k==='battle'&&o.r===r.id?1:o.k==='escort'&&r.sid===o.s?1:o.k==='guard'&&o.at===r.at?1:o.k==='patrol'&&sys.includes(o.y)?.75:r.k==='siege'&&o.k==='dock'&&w.site===r.at&&w.hp>.5?1:0;if(k)out.push({w,k,pw:warPow(w)*k})}return out}
@@ -7101,7 +7103,7 @@ const WMV={},_m0=new V3(),_m1=new V3(),_m2=new V3(),_m3=new V3(),_m4=new V3();le
 function milDrop(id){const v=WMV[id];if(!v)return;scene.remove(v.g);v.d.remove();delete WMV[id]}
 function milFriend(w,r){return r&&milAt(r).some(x=>x.w===w)}
 // where a ship belongs right now, and what it should face. False when it is out of sight
-function milSpot(w,k,out,look){if(w.grd)return sgSpot(w,k,out,look);if(milGoing(w))return false;const T=WAR[w.t],o=w.o,er=kEng&&raidBy(kEng),a=k*2.399;
+function milSpot(w,k,out,look){if(w.grd)return sgSpot(w,k,out,look);if(milGoing(w)||w.o.k==='prey')return false;const T=WAR[w.t],o=w.o,er=kEng&&raidBy(kEng),a=k*2.399;
   if(o.k==='wing'){if(state!=='fly'&&state!=='dead')return false;out.set((k%2?1:-1)*(20+T.len*.5+Math.floor(k/2)*20),4+(k%3)*5,-(55+T.len*.9+Math.floor(k/2)*24)).applyQuaternion(ship.quaternion).add(ship.position);look.copy(out).addScaledVector(fwd,300);return true}
   const r=er&&milFriend(w,er)?er:KU().raids.find(r=>o.k==='battle'?o.r===r.id:milFriend(w,r));
   if(r&&!T.still){raidPos(r,out);const q=(T.big?700:430)+k*24;out.x+=Math.cos(a)*q;out.z+=Math.sin(a)*q;out.y+=60*Math.sin(a*3);raidPos(r,look);return true}
@@ -7131,7 +7133,7 @@ function milTick(dt){const M=CO()&&CO().mil,L=(M?M.ships:[]).concat(sgGuards()),
     const form=w.o.k==='wing'||w.o.k==='escort'&&HELM&&w.o.s===HELM.id,spot=v.spot||(v.spot=new V3()),look=v.look||(v.look=new V3());spot.copy(_m0);look.copy(_m4);
     if(!v.g.visible){v.g.visible=true;v.live=false;v.pos.copy(spot);v.rel=null;v.joined=0}
     // pick a fight
-    if(state==='fly'&&!warp){if(v.tgt&&(!v.tgt.on||v.tgt.pos.distanceToSquared(v.pos)>1.6e7))v.tgt=null;if((v.tt=(v.tt||0)-dt)<=0){v.tt=rr(.6,1.2);let bd=w.o.k==='wing'?2600:T.still?T.rng:3200,b=null;for(const e of enemies)if(e.on&&!e.crit){let d=e.pos.distanceTo(v.pos);if(T.big&&e.r>10)d*=.6;if(!T.big&&e.kull==='mother')d*=1.6;if(d<bd){bd=d;b=e}}if(b)v.tgt=b}}else v.tgt=null;
+    if(state==='fly'&&!warp){if(v.tgt&&(!v.tgt.on||v.tgt.pos.distanceToSquared(v.pos)>1.6e7))v.tgt=null;if((v.tt=(v.tt||0)-dt)<=0){v.tt=rr(.6,1.2);let bd=w.o.k==='wing'?2600:T.still?T.rng:3200,b=null;for(const e of enemies)if(e.on&&!e.crit&&!(e.ck&&e.calm)){let d=e.pos.distanceTo(v.pos);if(T.big&&e.r>10)d*=.6;if(!T.big&&e.kull==='mother')d*=1.6;if(d<bd){bd=d;b=e}}if(b)v.tgt=b}}else v.tgt=null;
     if(v.tgt)v.live=true;
     if(v.flee){v.flee-=dt;v.des.copy(v.pos).sub(v.tgt?v.tgt.pos:ship.position).normalize();v.tgt=null;if(v.flee<=0){v.flee=0;burst(v.pos,26,60,0x8fd8ff,.8);v.live=false;v.g.visible=false;v.d.style.display='none';milRetreat(w);continue}}
     const e=v.flee?null:v.tgt;
@@ -7172,7 +7174,8 @@ function milOrders(id,w){const C=CO(),T=w&&WAR[w.t],still=T&&T.still,K=KU().raid
   let h='<div style="margin-top:8px;border-top:1px solid #ffffff22;padding-top:4px">';
   if(!still){h+=row('Join a battle now',K.map(r=>b(raidWhat(r).replace(/^./,c=>c.toUpperCase())+' · Kull strength '+raidSize(r)+(w?' · '+hmDur(milEta(w,r))+(prof.clock+milEta(w,r)>r.t1?' away, too late':' away'):''),'battle:'+r.id,is('battle','r',r.id))).join(' '));
     h+=row('Patrol a system’s lanes',milSys().map(y=>b(SYS_NAMES[y],'patrol:'+y,is('patrol','y',y))).join(' '));
-    h+=row('Escort a freighter wherever it goes',C.ships.map(s=>b(s.name,'escort:'+s.id,is('escort','s',s.id))).join(' '))}
+    h+=row('Escort a freighter wherever it goes',C.ships.map(s=>b(s.name,'escort:'+s.id,is('escort','s',s.id))).join(' '));
+    h+=row('Raid a corporation’s liners · piracy: they will hold it against you',MEGA.map(f=>b(FACTIONS[f].short+' · escorts about '+Math.round(cpC(f).fl*(cpC(f).gr>=45?.3:.2)),'prey:'+f,is('prey','f',f))).join(' '))}
   h+=row(still?'Anchor at':'Guard one place',HUBS.map(x=>b(x.name,'guard:'+x.id,is('guard','at',x.id))).concat(sitePlanets().map(n=>b('Your sites on '+n,'guard:p:'+n,is('guard','at','p:'+n)))).join(' '));
   if(!still)h+=row('Other',(!T||!T.big||w.t==='rampart'?b('Fly with me','wing:',is('wing')):'')+' '+b('Dock and repair'+(w?' at '+siteName(hubIn(siteSys(milLoc(w)))):''),'dock:',w&&(w.o.k==='dock'||w.o.k==='repair')));else h+=row('Other',b('Back to dock for repairs','dock:',w&&(w.o.k==='dock'||w.o.k==='repair')));
   if(w){const r=w.ret===undefined?MIL().ret:w.ret;h+=row('When its hull runs low',[[.6,'Retreat below 60%'],[.4,'Retreat below 40%'],[.2,'Retreat below 20%'],[0,'Fight to the end']].map(([v,l])=>sbtn((r===v?'✓ ':'')+l,'cxXRet',id+'|'+v,r===v,r===v)).join(' '))}
@@ -7204,8 +7207,8 @@ function milAct(a,id){if(!a.startsWith('cxX'))return null;const C=CO(),M=MIL(),P
     case 'cxXBuy':{const [site,t]=P,T=WAR[t];if(!T||T.hire||C.cash<T.price||!HUBS.some(h=>h.id===site))return false;C.cash-=T.price;const w={id:C.nid++,t,n:WAR_NAMES.find(n=>!M.ships.some(x=>x.n===C.tag+' '+n))||'No. '+C.nid,hp:1,xp:0,site,o:{k:'dock'}};w.n=C.tag+' '+w.n;M.ships.push(w);milSel=w.id;coLog('Bought '+w.n+' ('+T.n+')',-T.price);toast(w.n+' is ready at '+siteName(site)+' · give it orders',3.5);tone(660,1320,.3,'triangle',.07);return true}
     case 'cxXHire':{const T=WAR.bailiff,c=T.up*2,n=M.ships.filter(w=>WAR[w.t].hire).length;if(n>=SEC_MAX||C.cash<c)return false;C.cash-=c;let i=1;while(M.ships.some(w=>w.n==='Palisade '+i))i++;const w={id:C.nid++,t:'bailiff',n:'Palisade '+i,hp:1,xp:20,site:'zenith',o:{k:'dock'}};M.ships.push(w);milSel=w.id;coLog('Hired '+w.n+' from Palisade Security',-c);toast(w.n+' is under contract · give it orders',3);return true}
     case 'cxXSell':{const w=milShip(id);if(!w)return false;const T=WAR[w.t];if(!T.hire&&(w.o.k!=='dock'||milGoing(w)))return false;M.ships=M.ships.filter(x=>x!==w);milDrop(w.id);if(T.hire){coLog('Ended the contract with '+w.n,0);toast('Contract ended · '+w.n+' goes home',2.5)}else{const p=warSell(w);C.cash+=p;coLog('Sold '+w.n,p);toast('Sold '+w.n+' for '+fmtC(p)+' cr',2.5)}return true}
-    case 'cxXOrd':{const [k,...z]=P[1].split(':'),v=z.join(':');if(k==='battle'&&!raidBy(+v)||k==='escort'&&!fShip(v)||k==='guard'&&!isP(v)&&!HUBS.some(h=>h.id===v)||k==='guard'&&isP(v)&&!sitesOf(pOf(v)).length||k==='patrol'&&!milSys().includes(+v))return false;
-      const mk=w=>k==='battle'?{k,r:+v}:k==='patrol'?{k,y:+v}:k==='escort'?{k,s:+v}:k==='guard'?{k,at:v}:k==='dock'?{k,at:hubIn(siteSys(milLoc(w)))}:{k};
+    case 'cxXOrd':{const [k,...z]=P[1].split(':'),v=z.join(':');if(k==='prey'&&!MEGA.includes(v)||k==='battle'&&!raidBy(+v)||k==='escort'&&!fShip(v)||k==='guard'&&!isP(v)&&!HUBS.some(h=>h.id===v)||k==='guard'&&isP(v)&&!sitesOf(pOf(v)).length||k==='patrol'&&!milSys().includes(+v))return false;
+      const mk=w=>k==='prey'?{k,f:v}:k==='battle'?{k,r:+v}:k==='patrol'?{k,y:+v}:k==='escort'?{k,s:+v}:k==='guard'?{k,at:v}:k==='dock'?{k,at:hubIn(siteSys(milLoc(w)))}:{k};
       if(P[0]!=='all'&&P[0]!=='free'){const w=milShip(P[0]);return w?milOrder(w,mk(w)):false}
       let n=0;for(const w of M.ships)if(w.o.k!=='repair'&&w.t!=='sentinel'&&(P[0]!=='free'||milFree(w,raidBy(+v)))&&milOrder(w,mk(w),true))n++;toast(n?n+' ship'+(n>1?'s':'')+' · '+milSay(mk(M.ships[0])).toLowerCase():'No ship can take that order',3);return n>0}
     case 'cxXRet':{const w=milShip(P[0]);if(!w)return false;w.ret=+P[1];return true}
@@ -7796,7 +7799,7 @@ function hxClose(f,k,o,cost){const C=CO(),P=HXP(),K=FACTIONS[f],d={f,k,until:tod
 const hxDealSay=d=>{const n=HX_DEAL[d.k].n,by=d.until?' · until '+dateStr(d.until):'';return d.k==='order'?`${n}: ${fmtC(d.q)} ${GOODS[d.g].name.toLowerCase()} to your depot at ${siteName(hxAt(d.f))} for ${fmtC(d.p)} cr each · you have ${CO()?fmtC(stockQ(whOf(hxAt(d.f)),d.g)):0} there · due ${dateStr(d.until)}`:d.k==='loan'?`${n}: ${fmtC(d.pay)} cr a day for ${d.left} more day${d.left===1?'':'s'}`:d.k==='favor'?`${d.v} vote${d.v===1?'':'s'} owed to you${by}`:n+by};
 function hxDealList(f){const L=hxDeals(f);return L.length?'<h4>DEALS IN FORCE</h4><ul style="text-align:left;margin:4px 0 0 18px;padding:0">'+L.map(d=>`<li>${f?'':'<b>'+FACTIONS[d.f].short+'</b> · '}${hxDealSay(d)}</li>`).join('')+'</ul>':''}
 // appointments: sooner if they like you, never if they hate you
-function hxSlot(f){const x=repOf(f),F=HXF(f),d0=today()*1440,h=hxHour();if(x<=-60)return null;let t;if(x>=20&&h>=8&&h<17)t=prof.clock+20;else if(x>=-20&&h<16)t=d0+Math.max(9,h+1)*60;else t=d0+1440+600;if(F.last!==undefined&&t<(F.last+3)*1440)t=(F.last+3)*1440+600;if(F.ban===today()&&t<d0+1440)t=d0+1440+600;return Math.ceil(t/5)*5}
+function hxSlot(f){const x=repOf(f),F=HXF(f),d0=today()*1440,h=hxHour();if(x<=-60&&!(cpC(f).gr>=8))return null;let t;if(x>=20&&h>=8&&h<17)t=prof.clock+20;else if(x>=-20&&h<16)t=d0+Math.max(9,h+1)*60;else t=d0+1440+600;if(F.last!==undefined&&t<(F.last+3)*1440)t=(F.last+3)*1440+600;if(F.ban===today()&&t<d0+1440)t=d0+1440+600;return Math.ceil(t/5)*5}
 const hxWhen=t=>(Math.floor(t/1440)===today()?'today':Math.floor(t/1440)===today()+1?'tomorrow':dateStr(Math.floor(t/1440)))+' at '+hmOf(t);
 function settleHx(){if(!prof||!prof.corp)return;const P=prof.corp,C=CO(),now=Math.floor(prof.clock/60);
   for(const f of MEGA){const F=P[f];if(!F||!F.met)continue;if(prof.clock>=F.met-15&&F.told!==F.met){F.told=F.met;toast(HX_BOSS[f].n+' expects you '+hxWhen(F.met)+' · '+siteName(hxAt(f)),5);tone(660,880,.2,'sine',.05)}if(prof.clock>F.met+180&&!(HX.mode==='meet'&&state==='shop')){delete F.met;repAdd(f,-3,'Missed a meeting');toast('You missed your meeting with '+HX_BOSS[f].n,4)}}
@@ -8386,6 +8389,127 @@ function hmDress(){const lv=hmLv();if(!lv||!prof.pol)return;const col=id=>id==nu
     inter:()=>[{x:37.4*CELL,z:9*CELL,r:3,label:'Back to the rotunda',act:fromOffices},...Array.from({length:12},(_,i)=>{const [x,z,s]=HM_DESK(i);return {x,z:z+s*1.8,r:2.2,label:()=>{const id=polSeat(i);return id==null?'An empty desk':id==='me'?'Your desk · today in the Senate':'Senator '+polP(id).n+'’s desk'+(hwWhere(id).at==='office'?'':' · '+hwSay(hwWhere(id)))},act:()=>{const id=polSeat(i);if(id==='me')polOpen('board');else if(id!=null&&hwWhere(id).at==='office')hmTalk(id);else toast(id==null?'Boxes, and a view someone will fight for.':'They are '+hwSay(hwWhere(id))+'.',3)}}})],extras:soffBuild}}
 // the door from the rotunda
 {const L=LEVELS.capitol,was=L.inter;L.inter=()=>was().concat([{x:26*CELL,z:21*CELL,r:2.8,label:'The Senate offices · call on a senator at work',act:toOffices}]);const e2=L.extra2;L.extra2=function(d,c){if(e2)e2(d,c);const g=new THREE.MeshStandardMaterial({color:0xe0b860,metalness:.6,roughness:.28,emissive:0x2a1a00});for(const [m,w,h,t,y,o] of [[g,3.6,4,.1,2,.06],[new THREE.MeshStandardMaterial({color:0x3a1a5c,roughness:.6}),3.1,3.7,.1,1.85,.1]]){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,t),m);b.position.set(26*CELL,y,20*CELL+o);inScene.add(b)}sign('SENATE OFFICES','Twelve doors','#e0b860',26*CELL,4.8,20*CELL+.1,0,4)}}
+/* ---------- corporate power: what each megacorporation's money buys, its liners and warships, and how to break its grip ----------
+   prof.cpw={h,c:{f:{grip,purse,fl,gr,hit,ex,px,sunk,used}},gone:{},shady,log}. Everything follows from their profits on the Regal Exchange:
+   grip (0-100) is how far they steer the Senate, purse is their political budget, fl their war fleet, gr how much they hold against you */
+const CP_GRIP={ec:62,rk:50,ds:44},CP_FL={ec:90,rk:70,ds:60},CP_LEG=300,CP_GUN={ec:'partisan',rk:'falchion',ds:'javelin'};
+const cpRef=f=>Object.keys(MKT_SHARE[f]).reduce((a,s)=>a+MKT_MS[s]*MKT_SHARE[f][s]*(1-MKT_OPEX)*(1-POL_LAW0.corp[s]*.015),0);
+function CPW(){const P=prof.cpw||(prof.cpw={h:Math.floor(prof.clock/60),c:{},gone:{},shady:0,log:[]});for(const f of MEGA)if(!P.c[f])P.c[f]={grip:CP_GRIP[f],purse:Math.round(cpRef(f)*.5),fl:CP_FL[f],gr:0,hit:0,ex:0,px:0,sunk:0,used:{}};return P}
+const cpC=f=>CPW().c[f],cpK=f=>MEGA.includes(f)?clamp(cpC(f).grip/CP_GRIP[f],.3,1.35):1,cpHit=f=>prof.cpw&&prof.cpw.c[f]?Math.min(.4,prof.cpw.c[f].hit):0;
+function cpLog(t,big){const P=CPW();P.log.unshift({t:prof.clock,s:t});if(P.log.length>25)P.log.length=25;if(big)toast(t,5)}
+function cpAnger(f,n){const c=cpC(f),was=c.gr;c.gr=clamp(c.gr+n,0,100);if(was<45&&c.gr>=45){cpLog(FACTIONS[f].name+' has had enough of you. Expect their warships.',true);tone(200,120,.9,'sawtooth',.06)}}
+function cpSpend(f,n,what){const c=cpC(f),x=Math.min(c.purse,n);c.purse-=x;if(what)c.used[what]=(c.used[what]||0)+x;return x}
+// money in politics: how many politicians they can court in a day, and how many votes they can buy on a bill
+function cpCourt(f,n){if(!MEGA.includes(f))return n;const x=n*cpK(f),k=Math.min(Math.floor(x)+(Math.random()<x%1?1:0),Math.floor(cpC(f).purse/25000));cpSpend(f,k*25000,'court');return k}
+function cpBribes(f,n){const x=n*cpK(f);return Math.min(Math.floor(x)+(Math.random()<x%1?1:0),Math.floor(cpC(f).purse/80000))}
+// politicians who belong to a company will hardly ever vote to break it up, or against its plans for the fleet
+function cpLoyal(p,b){if(p.me||!['trust','split','fleet','sqn'].includes(b.k)||b.k==='trust'&&!b.to)return 0;let s=0;for(const f of MEGA)if((p.p===f||polPledged(p,f))&&polStance(f,b)<=-.5)s-=.95*cpK(f);return s}
+const cpWord=g=>g>=75?['At war with you','#ff5a5a']:g>=45?['Hunting you','#ff9a5a']:g>=20?['Watching you','#ffd27a']:g>0?['Irritated','#d8d0b0']:['No quarrel','#7dffb0'];
+function cpDay(d){const P=PP(),M=MK();for(const f of MEGA){const c=cpC(f),K=M.c[f],ref=cpRef(f),pr=K.ema30||ref,q=clamp(pr/ref,.12,1.6),got=(prof.poach||{})[f]||0;if(got>c.px)c.ex+=got-c.px;c.px=got;c.ex*=.97;
+    const held=P.seats.concat([P.emp]).filter(x=>x!=null&&polP(x).p===f).length,want=clamp(CP_GRIP[f]*Math.pow(q,.8)*(1-Math.min(.3,.05*c.ex))+1.2*(held-POL_TARGET[f]),5,95);
+    c.grip+=(want-c.grip)*.08;c.want=want;c.purse=Math.round(Math.min(ref*.9,c.purse+Math.max(0,pr)*.08));c.hit*=.9;if(c.hit<.005)c.hit=0;c.gr=Math.max(0,c.gr-1.5);const top=CP_FL[f]*cpK(f);if(c.fl<top)c.fl=Math.min(top,c.fl+CP_FL[f]*.025*cpK(f));c.yest=c.used;c.used={}}
+  for(const k in CPW().gone)if(CPW().gone[k]<prof.clock-1440)delete CPW().gone[k]}
+// ---------- by the hour: your raiders, and theirs ----------
+const cpPrey=f=>{const M=CO()&&CO().mil;return M?M.ships.filter(w=>w.o.k==='prey'&&w.o.f===f&&!milGoing(w)):[]};
+function cpLoss(f,k){const c=cpC(f);c.hit=Math.min(.6,c.hit+.045*k);c.purse=Math.max(0,c.purse-60000*k);c.sunk++}
+function cpRaid(f){const L=cpPrey(f),C=CO(),c=cpC(f),K=FACTIONS[f];const p=L.reduce((a,w)=>a+warPow(w),0),e=Math.max(1.5,c.fl*(c.gr>=45?.3:.2)*(.5+Math.random())),win=Math.random()<Math.pow(p,1.5)/(Math.pow(p,1.5)+Math.pow(e,1.5)),hurt=e/(p+e)*(win?.35:.8);CPW().shady++;
+  if(win){const v=Math.round((14000+Math.random()*16000)/100)*100;C.cash+=v;coLog('Cargo taken from a '+K.short+' liner',v);cpLoss(f,.8);c.fl=Math.max(0,c.fl-e*.25);cpAnger(f,12);repAdd(f,-7,'Your warships raid their liners',true);repAdd('heg',-2,'Your warships raid shipping',true);cpLog(L[0].n+(L.length>1?' and '+(L.length-1)+' more take':' takes')+' a '+K.name+' liner. The cargo brings in '+fmtC(v)+' cr.',true)}
+  else{c.fl=Math.max(0,c.fl-e*.12);cpAnger(f,7);repAdd(f,-4,'Your warships attacked their liners',true);cpLog(K.name+' escorts drive off your raiders.',true)}
+  for(const w of L){w.xp=(w.xp||0)+2;w.hp-=hurt*(.4+1.2*Math.random());const ret=w.ret===undefined?MIL().ret:w.ret;if(w.hp<=0&&Math.random()<.5||w.hp<=0&&!ret)milLose(w,'raiding '+K.short+' shipping');else if(w.hp<=0||ret&&w.hp<ret)milRetreat(w,'of the raid on '+K.short+' shipping')}}
+function cpStrike(f){const C=CO(),c=cpC(f),K=FACTIONS[f],R=Math.random;if(!C||c.fl<8)return;const L=C.ships.filter(s=>s!==HELM&&legOf(s)&&legState(s)==='transit'&&!legOf(s).raid);if(!L.length)return;
+  const s=L[Math.floor(R()*L.length)],D=milAt({id:-1,k:'lane',sid:s.id}),d=D.reduce((a,x)=>a+x.pw,0)+squadPow('s:'+s.id)*.6,a=5+c.fl*.15*(.5+R());
+  if(d>0&&R()<d/(d+a)*1.15){c.fl=Math.max(0,c.fl-a*.4);for(const x of D)x.w.hp=Math.max(.15,x.w.hp-.12*R());cpLog(K.name+' gunships go for '+s.name+'. '+(D.length?D[0].w.n:'Your soldiers')+(D.length>1?' and the others beat':D.length?' beats':' beat')+' them off.',true);return}
+  const h=holdOf(s),q=.15+.25*R();let lv=0,n=0;for(const g of Object.keys(h)){const k=Math.min(h[g].q,Math.ceil(h[g].q*q));if(k>0){lv+=k*stockTake(h,g,k);n+=k}}const fix=Math.round(FREIGHTERS[s.type].price*(.015+.03*R())/100)*100;C.cash-=fix;coLog(s.name+' repairs after a '+K.short+' attack',-fix);const p=insClaim('ships',fix+lv,s.name);
+  cpLog(K.name+' gunships attack '+s.name+(n?' and take '+fmtC(n)+' units of cargo':'')+'. Repairs '+fmtC(fix)+' cr.'+(p?' Insurance pays '+fmtC(p)+' cr.':'')+' Settle with '+HX_BOSS[f].n+', or give your freighters escorts.',true)}
+function cpHour(P){for(const f of MEGA){const c=P.c[f];if(cpPrey(f).length&&Math.random()<.06)cpRaid(f);if(c.gr>=45&&Math.random()<(c.gr-35)/65*.03)cpStrike(f)}if(P.h%24===0)cpDay(P.h/24)}
+function settleCpw(){if(!prof)return;const P=CPW(),now=Math.floor(prof.clock/60);let n=0;while(P.h<now&&n++<480){P.h++;cpHour(P)}if(P.h<now)P.h=now}
+{const was=settleHx;settleHx=()=>{was();settleCpw()}}
+// ---------- settling the quarrel, in person ----------
+HX_DEAL.peace={n:'Settle your quarrel',ok:f=>cpC(f).gr>=8,d:f=>'They hold '+(cpC(f).gr>=45?'a great deal':'something')+' against you: <b>'+cpWord(cpC(f).gr)[0].toLowerCase()+'</b>. Pay for what you did and they call off their warships. It mends some goodwill too.',o:f=>{const v=hxR(20000+cpC(f).gr*4500,10000);return [[1.6,-34],[1.2,-16],[1,2],[.6,34]].map(([m,h])=>[fmtC(hxR(v*m,1000))+' cr',hxR(v*m,1000),h])}};
+{const was=hxCloseIn;hxCloseIn=(f,k,o)=>{if(k!=='peace')return was(f,k,o);cpC(f).gr=0;for(const w of CO().mil?CO().mil.ships:[])if(w.o.k==='prey'&&w.o.f===f)milHome(w);const r=repOf(f);repAdd(f,Math.max(12,-45-r),'Paid for the damage you did');cpClear();cpLog('You settle with '+FACTIONS[f].name+'. Their warships stand down.');toast('Settled with '+FACTIONS[f].name+' · their warships stand down',4);tone(880,1320,.3,'triangle',.07);return true}}
+// ---------- the special session: the Anti-Trust Act only opens the door, then each company gets its own vote ----------
+const cpName=s=>s==='co'?(CO()?CO().name:'Your company'):FACTIONS[s].name;
+const cpBigEnough=()=>{const C=CO();return !!C&&(bigCo()||worthOf()>=3e6)};
+function cpSplitMig(P){if(!P.split){P.split={};if(P.laws.trust){P.trustD=today();for(const f of MEGA)P.split[f]=today()}P.splitT={}}return P}
+const cpSplitList=()=>{const P=cpSplitMig(PP()),d=today();return !P.laws.trust?[]:MEGA.concat(cpBigEnough()?['co']:[]).filter(f=>(f==='co'?!(P.split.co>d-60):!P.split[f])&&!((P.splitT[f]||0)>d)&&!(P.sess&&P.sess.L.includes(f))&&![P.bill,P.queue].some(b=>b&&b.k==='split'&&b.s===f))};
+function cpSplitStance(p,s){if(p===s)return -1;if(s==='co')return p==='ec'?clamp(.6-repOf('ec')/110,-.6,1):MEGA.includes(p)?clamp(.4-repOf(p)/110,-.6,1):p==='civ'?clamp(.45-repOf('civ')/90,-.7,1):p==='ind'?.1:0;return p==='civ'?1:p==='ind'?.6:p==='co'?.5:p==='ec'?.35:.45}
+function cpTrust(d,on){const P=cpSplitMig(PP());if(!on){P.sess=null;P.split={};P.splitT={};return}P.trustD=d;const L=['ec','rk','ds'].filter(f=>!P.split[f]);if(cpBigEnough())L.push('co');P.sess={L,d:d+1,res:[]};
+  polNews('With the Anti-Trust Act in force, the Senate calls a special session. It will vote on one company a day: '+L.map(cpName).join(', then ')+'.',true);if(L.includes('co'))setTimeout(()=>banner('Your company is on the list','The Senate votes on breaking up '+cpName('co')+' after the megacorporations. Win seven senators to stop it.'),2500)}
+function cpSession(d){const P=PP();if(!P.sess||!P.laws.trust||P.bill||!polFull()||calOf(d).wd===0||d<P.sess.d)return false;if(P.sess.L[0]==='co'&&!CO())P.sess.L.shift();const s=P.sess.L[0];if(!s){P.sess=null;return false}
+  const b={id:P.bid++,d,by:'civ',k:'split',s,to:true,from:false,title:polTitle('split',s,true,false),ss:1};P.bill=b;P.ep++;const NB=P.nb[b.id]={};
+  for(const f of MEGA){const st=polStance(f,b);if(Math.abs(st)<.6)continue;let n=cpBribes(f,f==='ec'?2:1)+(f===s?1:0);for(const id of P.seats.filter(x=>x!=null&&x!=='me'&&!NB[x])){const p=polP(id);if(n<=0||cpC(f).purse<80000)break;if(p.hon>=45||polPledged(p,f)||Math.sign(polScore(id,b))===Math.sign(st)||Math.random()>.5)continue;NB[id]={f,d:Math.sign(st)};polBondAdd(p,f,5);cpSpend(f,80000,'bribe');n--}}
+  polNews('Special session: “'+b.title+'”. The vote is at 15:00. Seven votes decide it and there is no veto.',true);if(s==='co')banner('The Senate votes on your company today','15:00 at the Capitol · seven votes break it up');return true}
+{const was=polPropose;polPropose=d=>{if(cpSession(d))return;was(d)}}
+function cpSplitVote(b,pass,d){const P=cpSplitMig(PP()),S=P.sess,my=P.stance[b.id];if(S&&S.L[0]===b.s){S.L.shift();S.res.push([b.s,pass]);if(!S.L.length){P.sess=null;polNews('The special session closes: '+S.res.map(([s,x])=>cpName(s)+(x?' is broken up':' stays whole')).join('; ')+'.')}}
+  if(my==='y'&&MEGA.includes(b.s))cpAnger(b.s,pass?16:8);if(!pass){P.splitT[b.s]=d+15;return}P.split[b.s]=d;if(b.s==='co')cpSplitCo();else polNews('The Anti-Trust Commission moves into '+cpName(b.s)+'. In 20 days it will have given up '+MKT_SPIN[b.s]+'.')}
+// your own company goes under the knife: two fifths of its freighters, sites and factories, paid for at 60%
+function cpSplitCo(){const C=CO();if(!C)return;let v=0;const cut=L=>L.slice(L.length-Math.floor(L.length*.4)),S=cut(C.ships.filter(s=>s!==HELM&&!atSea(s)&&!hullsOn(s).length)),Q=cut((C.sites||[]).filter(siteDone)),F=cut((C.facts||[]).filter(f=>f.own));
+  for(const s of S){const h=holdOf(s);for(const g in h)v+=h[g].q*h[g].c;v+=FREIGHTERS[s.type].price*.6;C.crew=C.crew.filter(c=>c.ship!==s.id);if(C.mil)C.mil.sq=C.mil.sq.map(q=>q.at==='s:'+s.id?Object.assign(q,{at:'b'}):q);if(fleetTgt.sid===s.id)fleetTgt.sid=null}
+  for(const q of Q)v+=36000+5000*(q.units||0);for(const f of F){v+=pxAt(FACTS[f.k],f.site).price*.6;C.crew=C.crew.filter(c=>c.post!=='f:'+f.id)}
+  C.ships=C.ships.filter(x=>!S.includes(x));if(C.sites)C.sites=C.sites.filter(x=>!Q.includes(x));C.facts=(C.facts||[]).filter(x=>!F.includes(x));v=Math.round(v);C.cash+=v;coLog('Compensation from the Anti-Trust Commission',v);const G=[[S,'freighter','freighters'],[Q,'site','sites'],[F,'factory','factories']].filter(x=>x[0].length).map(([a,w,m])=>a.length+' '+(a.length===1?w:m));
+  const t='The Senate breaks up '+C.name+'. '+(G.length?'It gives up '+(G.length>1?G.slice(0,-1).join(', ')+' and ':'')+G[G.length-1]+' for '+fmtC(v)+' cr.':'There was nothing in port large enough to take.');polNews(t);cpLog(t);banner('Your company is broken up',G.length?fmtC(v)+' cr in compensation':'Nothing was taken');tone(200,80,1.4,'sawtooth',.07)}
+// a company does not forget who brings a bill against it
+{const was=polBring;polBring=(b,d)=>{was(b,d);if(!b.mine)return;for(const f of MEGA){const st=polStance(f,b);if(st<=-.4){repAdd(f,Math.round(st*6),'Your bill “'+b.title+'”',true);cpAnger(f,-st*8)}}}}
+{const was=polRunElection;polRunElection=(E,d)=>{was(E,d);for(const f of MEGA)cpSpend(f,100000,'camp')}}
+// ---------- liners in the lanes: six convoys, always somewhere between two ports ----------
+const _c1=new V3(),_c2=new V3(),_c3=new V3(),_c4=new V3(),CVP=[],CV=[],CT=[0,1,2,3,4,5].map(i=>({name:FACTIONS[MEGA[i%3]].short+' liner',pos:new V3(0,1e9,0),R:60,cv:true,id:0,i}));for(const b of CT)targets.push(b);
+function cvLeg(i){const n=Math.floor((prof.clock+i*50)/CP_LEG),key=i+':'+n;if(CVP[i]&&CVP[i].key===key)return CVP[i];const R=lcg((n*7919+i*131)%2147483000);for(let k=0;k<4;k++)R();
+  const sy=Math.floor(R()*4),A=HUBS.filter(h=>h.sys===sy).map(h=>siteFrame(h.id).a.clone()).concat(bodies.filter(b=>b.planet&&b.sys===sy).map(b=>siteFrame('p:'+b.name).a.clone()));let best=null,bs=-1e9;
+  const a=A[Math.floor(R()*A.length)];for(let k=0;k<20;k++){let b=A[Math.floor(R()*A.length)];const q=R()*TAU;if(!b||b.distanceTo(a)<2500||b.distanceTo(a)>14000||k>12)b=new V3(Math.cos(q)*7000,(R()-.5)*1800,Math.sin(q)*7000).add(a);const m=new V3().addVectors(a,b).multiplyScalar(.5);m.y+=(R()<.5?-1:1)*(1200+R()*2600);m.x+=(R()-.5)*3000;m.z+=(R()-.5)*3000;let s=0;
+    for(let j=0;j<=16;j++){cvBez(a,m,b,j/16,_c1);s+=Math.min(0,_c1.distanceTo(STAR_POS[sy])-4200);for(const x of bodies)if(x.planet&&x.sys===sy)s+=Math.min(0,_c1.distanceTo(x.pos)-x.R-420);for(const x of SITES)if(x.sys===sy)s+=Math.min(0,_c1.distanceTo(x.body.pos)-800);if(j>2&&j<14)for(const D of DIVS)s+=Math.min(0,_c1.distanceTo(D.pos)-3200)*.5}
+    if(s>bs){bs=s;best={a,m,b}}if(s>=0)break}
+  return CVP[i]=Object.assign(best,{key,i,n,sy,f:MEGA[i%3],big:R()<.4})}
+function cvBez(a,m,b,t,o){const u=1-t;return o.set(0,0,0).addScaledVector(a,u*u).addScaledVector(m,2*u*t).addScaledVector(b,t*t)}
+const cvT=i=>((prof.clock+i*50)%CP_LEG)/CP_LEG,cvGone=i=>{const L=cvLeg(i);return !!CPW().gone[L.key]||lostHub('zenith')&&lostHub('bastion')};
+function cpSync(){for(const b of CT){if(cvGone(b.i)){b.id=0;b.pos.set(0,1e9,0);if(targets[target]===b)target=-1}else{const L=cvLeg(b.i);b.id=1;b.sys=L.sy;cvBez(L.a,L.m,L.b,cvT(b.i),b.pos)}}}
+function cpShip(t,f,o){let e=enemies.find(x=>x.ck===t&&!x.on);if(!e){const g=t==='liner'?freighterModel('leviathan'):warModel(t),d=document.createElement('div');d.innerHTML='<b></b><span></span>';lblBox.appendChild(d);scene.add(g);e={ck:t,g,d,pos:g.position,body:null,vel:new V3(),fwd:new V3(0,0,-1),des:new V3(),bd:new V3(),on:false,r:t==='liner'?52:t==='rampart'?30:9};enemies.push(e)}
+  const T=t==='liner'?{hp:1300}:WAR[t],hp=t==='liner'?1300:t==='rampart'?1100:{partisan:120,falchion:75,javelin:85}[t];Object.assign(e,{on:true,corp:f,hp,max:hp,calm:true,warn:0,npc:false,hit:false,mode:'attack',cd:rr(1,3),flash:0,al:null,name:FACTIONS[f].short+' '+(t==='liner'?'liner':T.n),cv:null},o||{});e.g.visible=true;e.d.style.color=FACTIONS[f].col;return e}
+function cpOff(e){e.on=false;e.g.visible=false;e.d.style.display='none'}
+const cpOn=()=>enemies.filter(e=>e.on&&e.corp);
+function cpClear(){for(const e of enemies)if(e.corp&&e.on)cpOff(e);CV.length=0}
+{const was=clearCombat;clearCombat=()=>{was();cpClear()}}
+function cvSpawn(i){const L=cvLeg(i),f=L.f,c=cpC(f),E=[cpShip('liner',f,{cv:i,k:0})],n=c.fl<8?0:Math.min(5,1+Math.round(c.fl/45)+(c.gr>=45?1:0));for(let k=0;k<n;k++)E.push(cpShip(CP_GUN[f],f,{cv:i,k:k+1}));if(c.fl>=45&&(L.big||c.gr>=45))E.push(cpShip('rampart',f,{cv:i,k:n+1}));CV[i]={key:L.key,E,hot:false};for(const e of E)e.fresh=1}
+// a few stray shots are forgiven; more than that and the whole convoy turns on you
+function cpProvoke(e,d){if(!e.calm)return;e.warn+=d;const f=e.corp,c=CV[e.cv];if(e.warn<35){if(e.warn<=d)toast('The '+FACTIONS[f].short+' escort warns you off · fire again and they fight',3);return}
+  if(c)c.hot=true;for(const x of cpOn())if(x.cv===e.cv)x.calm=false;CPW().shady++;repAdd(f,-6,'Attacked one of their liners');repAdd('heg',-3,'Piracy',true);cpAnger(f,8);banner('You attack a '+FACTIONS[f].name+' liner','Its escorts turn on you');tone(300,150,.8,'sawtooth',.06)}
+{const was=hitEnemy;hitEnemy=(e,d,p)=>{if(e.corp&&!e.npc)cpProvoke(e,d);was(e,d,p)}}
+{const was=killEnemy;killEnemy=(e,pay)=>{if(e.corp)killCorp(e,pay);else was(e,pay)}}
+function killCorp(e,pay){const f=e.corp,c=cpC(f),K=FACTIONS[f],big=e.ck!==CP_GUN[f];cpOff(e);burst(e.pos,big?200:80,big?120:60,0xff8040,big?2.4:1.3);burst(e.pos,big?90:30,40,0xffffff,.8);sfxCrash(big?.9:.35);const me=!e.npc;
+  if(e.ck==='liner'){const v=Math.round((9000+Math.random()*13000)/100)*100,L=cvLeg(e.cv);if(me||!CO()){prof.credits+=v;prof.earned+=v}else{CO().cash+=v;coLog('Cargo taken from a '+K.short+' liner',v)}CPW().gone[L.key]=CPW().gone[e.cv+':'+(L.n+1)]=prof.clock;cpLoss(f,1);cpAnger(f,20);repAdd(f,-12,'Destroyed one of their liners');repAdd('heg',-4,'Piracy',true);repTrickle('civ',1,1,'Hurt a megacorporation');
+    cpLog('You bring down a '+K.name+' liner. The crew gets away in the pods; the cargo brings in '+fmtC(v)+' cr.');banner('Liner taken','+'+fmtC(v)+' credits · '+K.name+' will not forget it');tone(392,784,.8,'triangle',.07);save()}
+  else{c.fl=Math.max(0,c.fl-(e.ck==='rampart'?12:3));cpAnger(f,e.ck==='rampart'?6:2);repAdd(f,e.ck==='rampart'?-3:-1,'Shot down their escorts',true);if(pay&&me){const v=e.ck==='rampart'?4000:500;prof.credits+=v;prof.earned+=v;toast(e.name+' destroyed  ·  +'+fmtC(v)+' credits')}if(e.hunt&&!cpOn().some(x=>x.hunt)){cpLog('You fight off the '+K.name+' warships sent after you.');banner('Hunters beaten',K.name+' will think twice');tone(523,1047,.7,'triangle',.07);cpHuntT=-240}}}
+// ---------- flying ----------
+let cpHuntT=0,cpST=0;
+function cpHunt(dt){let f=null;for(const g of MEGA)if(cpC(g).gr>=45&&cpC(g).fl>=8&&(!f||cpC(g).gr>cpC(f).gr))f=g;if(!f||warp||kullNear||activeZone||cpOn().some(e=>!e.calm))return;const sy=STAR_POS.findIndex(s=>s.distanceTo(ship.position)<45000);if(sy===4||sy<0)return;if(SITES.some(s=>s.body.pos.distanceTo(ship.position)<1600))return;
+  if((cpHuntT+=dt)<lerp(420,170,(cpC(f).gr-45)/55))return;cpHuntT=0;const c=cpC(f),n=Math.min(4,2+Math.floor(c.gr/40)),d=rdir().setY(.15).normalize();for(let k=0;k<n;k++){const e=cpShip(CP_GUN[f],f,{calm:false,hunt:1,k});e.pos.copy(ship.position).addScaledVector(d,1700).addScaledVector(rdir(),180);e.g.lookAt(_c1.copy(e.pos).multiplyScalar(2).sub(ship.position))}
+  if(c.gr>=75&&c.fl>=30){const e=cpShip('rampart',f,{calm:false,hunt:1,k:n});e.pos.copy(ship.position).addScaledVector(d,2300)}
+  banner(FACTIONS[f].name+' warships','They have come for you · fight, or run');tone(220,140,1,'sawtooth',.07)}
+function cpTick(dt){if((cpST-=dt)<=0){cpST=1}cpSync();
+  for(let i=0;i<6;i++){const b=CT[i],c=CV[i],d=b.id?b.pos.distanceTo(ship.position):1e9,key=b.id?cvLeg(i).key:'';if(c&&(c.key!==key||d>11000)){for(const e of c.E)if(e.on&&e.cv===i){if(!e.calm&&e.ck!=='liner'){e.cv=null;continue}if(b.id&&d<11000||e.pos.distanceTo(ship.position)<4000)burst(e.pos,24,70,0x8fd8ff,.7);cpOff(e)}CV[i]=null}if(!CV[i]&&d<8000)cvSpawn(i)}
+  cpHunt(dt);const vs=vel.length();
+  for(const e of enemies){if(!e.on||!e.corp)continue;const P=e.pos,big=e.ck==='rampart',L=e.cv!=null&&CV[e.cv]?cvLeg(e.cv):null;
+    if(e.ck==='liner'){if(!L){cpOff(e);continue}const t=cvT(e.cv);cvBez(L.a,L.m,L.b,t,P);cvBez(L.a,L.m,L.b,Math.min(1,t+.01)+(t>.99?.01:0),_c1);e.vel.subVectors(_c1,P).multiplyScalar(1/(CP_LEG*.01));e.fwd.copy(e.vel).normalize();if(e.fwd.lengthSq()>.5)e.g.lookAt(_c1.copy(P).sub(e.fwd));
+      const D=P.distanceTo(ship.position);if(D<42){hurt(30,'collision');ship.position.copy(P).addScaledVector(_c1.subVectors(ship.position,P).normalize(),46);vel.addScaledVector(_c1,60)}}
+    else if(e.calm&&L){const A=CV[e.cv].E[0];if(!A||!A.on){cpOff(e);continue}const s=e.k%2?1:-1,q=Math.ceil(e.k/2);_c2.crossVectors(A.fwd,UPY).normalize();P.copy(A.pos).addScaledVector(_c2,s*(big?120:60+q*34)).addScaledVector(A.fwd,big?-60:70-q*55);P.y+=(big?40:14*Math.sin(e.k*2)+3*Math.sin(worldTime+e.k));e.vel.copy(A.vel);e.fwd.copy(A.fwd);e.g.quaternion.copy(A.g.quaternion)}
+    else{const T=WAR[e.ck],al=milAim(e),g=al?al.pos:ship.position,gv=al?al.vel:vel;_c1.subVectors(g,P);const dg=_c1.length()||1;if(P.distanceTo(ship.position)>7500){if(e.hunt)toast('The '+FACTIONS[e.corp].short+' warships lose you',2.5);cpOff(e);continue}
+      if(big){e.des.copy(_c1).divideScalar(dg);if(dg<480)e.des.set(-_c1.z,_c1.y*.2,_c1.x).normalize()}
+      else if(e.mode==='attack'){e.des.copy(_c1).addScaledVector(gv,clamp(dg/420,0,1.2)).normalize();if(dg<70){e.mode='break';e.tb=rr(1.5,2.8);e.bd.copy(rdir()).addScaledVector(_c1,-1/dg).normalize()}}else{e.des.copy(e.bd);if((e.tb-=dt)<=0)e.mode='attack'}
+      mE.lookAt(P,_c2.copy(P).add(e.des),UPY);qE.setFromRotationMatrix(mE);e.g.quaternion.rotateTowards(qE,T.turn*(big?1:.62)*dt);e.fwd.set(0,0,-1).applyQuaternion(e.g.quaternion);
+      const sp=big?T.spd*(dg>900?1.6:.7):dg>450?Math.max(90,Math.min(T.rush*.75,vs*1.05+30)):Math.max(78,Math.min(T.rush*.55,vs*.97));e.vel.copy(e.fwd).multiplyScalar(sp);P.addScaledVector(e.vel,dt);
+      if((e.cd-=dt)<=0&&dg<(big?1500:720)&&(big||e.fwd.dot(_c1)>.96*dg)){e.cd=big?rr(1.5,2.2):rr(.9,1.6);const bs=big?380:360;_c3.copy(_c1).addScaledVector(gv,dg/bs*rr(.75,1)).addScaledVector(big?_kz.set(0,0,0):e.vel,-dg/bs).normalize();for(let i=0;i<(big?2:1);i++){_c4.copy(_c3).add(rdir().multiplyScalar(big?.03:.035)).normalize();const b=spawnBolt(_c2.copy(P).addScaledVector(big?_c4:e.fwd,big?16:7),_c4,bs,big?_kz:e.vel,big?9:e.ck==='partisan'?7:5,T.col,true,big?9:5,big?1.8:1.1);if(b){b.src=e.name;b.life=(big?1700:900)/bs}}if(dg<900)tone(big?150:500,big?70:190,.12,'square',.03*clamp(1-dg/900,.2,1))}
+      if(state==='fly'&&!big&&P.distanceTo(ship.position)<7){hurt(25,'collision');hitEnemy(e,60,P);if(state!=='fly')return;e.mode='break';e.tb=2;e.bd.copy(rdir())}}
+    const D=camera.position.distanceTo(P);proj(P,sc);if(sc.f&&(e.calm||e.ck==='liner')&&e!==lockE&&D<(e.ck==='liner'?8000:2600)&&D>30){e.d.style.display='block';e.d.style.transform='translate('+(sc.x+10)+'px,'+(sc.y-8)+'px)';const b=fmtD(D)+(e.hp<e.max?' · hull '+Math.round(e.hp/e.max*100)+'%':'');if(e.la!==e.name)e.d.firstChild.textContent=e.la=e.name;if(e.lb!==b)e.d.lastChild.textContent=e.lb=b}else e.d.style.display='none'}}
+{const was=raidWarpStop;raidWarpStop=()=>{const b=targets[target];if(b&&b.cv&&b.id&&ship.position.distanceTo(b.pos)<2600){dropWarp(b.name+' ahead');return true}return was()}}
+// ---------- the page: Factions and Coms Hub ----------
+const cpBar=(v,m,col)=>mBar(v,m,col);
+function cpSessHtml(){const P=cpSplitMig(PP());if(!P.laws.trust)return '';const S=P.sess,done=MEGA.concat(P.split.co?['co']:[]).filter(f=>P.split[f]);return '<h4>THE ANTI-TRUST SESSION</h4><div class="it" style="text-align:left"><p>'+(S&&S.L.length?'<b>In session.</b> One company a day, never on Dawnday. Still to come: <b>'+S.L.map(cpName).join(', ')+'</b>. Seven votes break a company up, and the Emperor Elect has no veto.':'No session is under way. Any senator can still bring a bill to break up one company.')+'</p>'+(S&&S.L.includes('co')?'<p style="color:#ffb08a">'+cpName('co')+' is on the list. If it loses the vote it gives up two fifths of its freighters, sites and factories at 60% of their value. Lobby senators, call in favours, or give them a reason to vote no.</p>':'')+(done.length?'<p>Broken up: '+done.map(cpName).join(', ')+'.</p>':'')+'</div>'}
+function cpBody(act){mktInit();const P=CPW(),M=MK();cpSync();let h='<div class="facTop"><p>The megacorporations buy the Senate with their profits. <b>Cut the profits and the grip loosens</b>: tax them, take their markets, hire away their executives, raid their liners, or break them up.</p></div><div class="grid">'+MEGA.map(f=>{const c=P.c[f],F=FACTIONS[f],K=M.c[f],pr=K.ema30||cpRef(f),w=cpWord(c.gr),y=c.yest||{},up=(c.want||c.grip)-c.grip,why=[],sp=[['court','courting'],['bribe','buying votes'],['camp','campaigns']].filter(([k])=>y[k]).map(([k,n])=>n+' '+fmtC(y[k])).join(' · ').replace(/^(?=.)/,'Yesterday: ');
+    const q=pr/cpRef(f)-1;why.push('Profit '+(Math.abs(q)<.03?'as usual':pct(q)+' on a normal year'));if(c.ex>=.5)why.push('Missing '+Math.round(c.ex)+' executive'+(Math.round(c.ex)===1?'':'s')+' you hired away');if(c.hit>=.01)why.push('Lost liners cost them '+Math.round(cpHit(f)*100)+'% of their business');if(trustP(f)>0)why.push('Broken up: '+Math.round(trustP(f)*100)+'% done');const my=Math.max(...Object.keys(MKT_SHARE[f]).map(mySecShare));if(my>=.01)why.push('You hold '+Math.round(my*100)+'% of one of their markets');
+    const L=[0,1,2,3,4,5].filter(i=>MEGA[i%3]===f&&CT[i].id);
+    return `<div class="it" style="text-align:left"><h3 style="color:${F.col}">${F.name}</h3><p style="margin-bottom:2px">Grip on politics <b>${Math.round(c.grip)}</b>${Math.abs(up)>=1?up<0?' · <span style="color:#7dffb0">falling</span>':' · <span style="color:#ff8a6b">rising</span>':''}</p>${cpBar(c.grip,100,F.col)}<p style="margin:8px 0 0">Political budget <b>${fmtC(c.purse)} cr</b><br><span class="note" style="margin:0">${sp||'Spent nothing on politics yesterday'}</span><br>War fleet <b>${Math.round(c.fl)}</b> of ${CP_FL[f]}<br>Towards you <b style="color:${w[1]}">${w[0]}</b></p><p class="note" style="text-align:left">${why.join('<br>')}</p>${act?L.map(i=>sbtn((targets[target]===CT[i]?'✓ ':'')+'Set course to a liner · '+SYS_NAMES[CT[i].sys],'cpwGo',i,false,targets[target]===CT[i])).join(' '):''}</div>`}).join('')+'</div>';
+  h+=cpSessHtml()+'<h4>GOING AFTER THEM</h4><p class="note" style="text-align:left">Liners fly between ports in Helion, Vesper, Amor and Seraph with armed escorts. '+(act?'Set course to one here, or order':'Set course to one from the Corporate power tab of a Coms Hub, or order')+' your warships to raid a company’s shipping in the Military tab. Each one taken cuts its business and its budget. A company with enough against you sends warships after you and your freighters. Its president will settle for a price, in person.</p>';
+  if(P.log.length)h+='<h4>WHAT HAS HAPPENED</h4><table class="mk">'+P.log.slice(0,10).map(l=>`<tr><td style="white-space:nowrap">${whenStr(l.t)}</td><td style="text-align:left;white-space:normal">${l.s}</td></tr>`).join('')+'</table>';return h}
+{const was=hubAct;hubAct=(a,id)=>{if(a!=='cpwGo')return was(a,id);cpSync();const b=CT[+id];if(!b||!b.id)return false;target=targets.indexOf(b);toast('Target set: '+b.name+' in '+SYS_NAMES[b.sys]+' · it keeps moving, so go soon',3.5);tone(700,900,.08,'sine',.05);return true}}
 /* ---------- loop ---------- */
 updateWorld(0);spawn();
 $('load').remove();
