@@ -54,7 +54,7 @@ All commodities (ores, crops, logs, products) share one list.
 | **Depots** | Deckhands move cargo between freighters and depots. From a depot, your cargo can be bought or sold anywhere in that city or station. Depots are another kind of holding. |
 | **Hangars** | Buy, sell and rent hangars. |
 | **Employees** | Hire every kind of worker needed: freighter crew, factory, depot and more. |
-| **Corporation** | Hiring more than 20 employees needs a physical office and a business manager. You can run the business from there. |
+| **Corporation** | Hiring more than 20 employees needs a physical office and an accountant. You can run the business from there. |
 
 There is no limit on how many companies you own, and personal money has no special advantage yet.
 
@@ -70,6 +70,8 @@ There is no limit on how many companies you own, and personal money has no speci
 | **Laissez-faire** | The megacorporations' goal of little or no government oversight and corporate tax. |
 
 ### The Swarm war
+
+*(Kull raids on freighters, mines and outposts, the danger in Char, and the fleet's two divisions are built. Battles over stations come in the siege update.)*
 
 The war shows up as Kull raids on mines, outposts and freighters, plus occasional space battles against Kull that fly like ships. Alerts announce raids and battles, and you can join in: in your own ship, or on foot with hand weapons in surface battles. Your own freighters can be defended by you or by soldiers and security ships you hire.
 
@@ -127,7 +129,65 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 2. The real-count market and production (factories, mills, farms, new collection sites). *(Built; see below.)*
 3. Property, depots, hangars and business offices. *(Built; see below.)*
 4. Politics and elections. *(Built; see below.)*
-5. The Swarm war.
+5. The Swarm war and what follows it, in nine updates (agreed 21 December 2026; see "The war updates").
+
+### The war updates
+
+| # | Update | What is in it |
+|---|---|---|
+| 1 | Quick fixes | More politicians. Property let out pays back in about 70 days; property managers raise rents. The old business manager becomes the accountant. *(Built.)* |
+| 2 | The Kull attack | Biological raiders and a huge capital ship, raids on shipping lines and then outposts and mines, effects on prices, a deadly Char system, and the Grand Tellurian Fleet's two divisions at Helion/Regal and Amor/Expectation. *(Built.)* |
+| 3 | Your military | Combat ships, soldiers, lane patrols, hired security, stationary defense platforms, and insurance (bought or sold). |
+| 4 | Headquarters and automation | A management floor in a building you own, executives hired from the megacorporations' buildings, and a shipping department: runs for profit, factory supply, holding stock in depots, and exports from collection sites. |
+| 5 | Sieges | Station defense forces, long battles the player can influence, stations lost and retaken. |
+| 6 | War politics | A military station in Helion and its general, spending and fleet bills, the Pragmatic Plan campaign to clear Char, the Senate and Emperor directing the fleet, arms sales to the military, and paid security for corporations. |
+| 7 | Corporate power | Corporate political budgets the player can weaken, corporate warships, attacks on their liners, and a special session that breaks up companies one by one. |
+| 8 | Assassins | Player health and armor, assassins and their ships, alarms, security details, threats, and the black market station with its mailed invitation. |
+| 9 | Absolute power | Commandeering private armies, suspending elections and martial law. |
+
+How the Kull attack works (built):
+
+- **Three Kull ships**, all original designs: the Rasp (a small fast raider), the Gorger (a slow, heavy spitter) and the Gravemother (a 420-unit capital ship that births Rasps while it fights).
+- **Threat** runs from 5 to 100. It climbs a little every day and more with each lost raid. It falls when a raid is broken, most of all when the player breaks it. Higher threat means more raids and bigger ones.
+- **A raid lasts about six hours.** The player can set it as a target, warp to it and fight the real battle. If nobody comes, the result is a dice roll that favors well-crewed freighters and counts any Kull already killed.
+- **Lost shipping raids** strip goods from the nearest hub, and haulers stay away from it for one to three days, so imports run short there and prices climb. **Lost outposts** make nothing for two to six days.
+- **The player's freighters** lose cargo or charter pay, need repairs and arrive late, and sometimes a crew member dies. **The player's mines** lose part of their stored goods, and one or two sites shut for a few days.
+- **Side effects:** corporate shipping shares dip, charters pay danger money, and property values slip in raided systems.
+- **Char:** a few seconds after arriving, a growing swarm hunts the player and jams the warp drive. Boosting clear breaks the jam, and some Kull may follow to the next system.
+- **The fleet's divisions**, two carriers and four starships each, sit over Regal and Expectation and shoot Kull that come near. They don't escort shipping.
+- **The Kull war tab** (Y, or the Coms Hub) shows the threat, raids under way, what is shut down and a war log.
+
+Decisions:
+
+- **Attacks:** a shipping raid every 2–3 game days, an outpost about once a week, a siege about once a month, rising if the Kull are left alone.
+- **Stations falling:** any can. Regal and Expectation fall only if their fleet division is beaten first. One safe dock always remains. A captured station is shut: depots, factories and berths there are locked, not destroyed, with a small share of goods lost.
+- **Battles** run over several game hours without the player. Flying there puts the player in the real battle, and their kills change the result.
+- **Vael** sees only rare raids at first. The Vaelith join the campaign if Telluria fights and the player's standing with them is good.
+- **Clearing Char** ends the raids and brings a boom; the game goes on. Terminus stays a votable order.
+- **Command:** orders from a coms unit (patrol, guard, escort, join a battle). Ships near the player fight alongside them. Ships and soldiers can be lost for good, but ships can be ordered to retreat for repairs when their health is low.
+- **Killed by an assassin:** the player wakes in a hospital with a bill, lost days and any vote missed.
+- **Black market invitation:** sent after bribing or threatening a politician, or attacking a company's ships.
+- **The laws bind the player too:** their company can be broken up and their army commandeered. Martial law stops elections but brings unrest, Tel Civic's enmity and more assassination attempts.
+- **Automation** needs a whole building the company owns, plus executives at about 1,000–3,000 cr a day, and does slightly worse than careful play by hand.
+
+Chosen models: **soldiers** Stylized Sci-Fi Soldier, Rodin Sci-fi Trooper JJ-01 and Stylized Sci-Fi Officer with Gun; **player** Tripo Astronaut; **assassin** Saboteur Ninja Animated, with a red visor and a knife added.
+
+Models collected for updates 3 and 8. None is in the game yet; each needs reducing first and a credit on the title page. Matched on Sketchfab by name, so check the page again before use.
+
+| Model | Author | Licence |
+|---|---|---|
+| [Alien Ninja Creature](https://sketchfab.com/3d-models/none-d332cac883f54a2c98492e85f41455b2) | jungle_jim | CC Attribution |
+| [Saboteur Ninja Animated](https://sketchfab.com/3d-models/none-3cbc15c178f943a1b4511b973f27a033) | klava88 | CC Attribution |
+| [Stylized Sci-Fi Officer with Gun](https://sketchfab.com/3d-models/none-ea2b996c62024746adb892b2faf08223) | jungle_jim | CC Attribution |
+| [Stylized Sci-Fi Soldier](https://sketchfab.com/3d-models/none-9e19e517429c4077b800273890186456) | jungle_jim | CC Attribution |
+| [Rodin Sci-fi Trooper JJ-01](https://sketchfab.com/3d-models/none-043f4dec01dc4f41a193d83df2ac516b) | jungle_jim | CC Attribution |
+| [SCI-FI Super-Soldier 02](https://sketchfab.com/3d-models/none-c3cd080ad182475bac1d2c5e12bed07b) | sihagames | CC Attribution |
+| [Tripo Astronaut](https://sketchfab.com/3d-models/none-bf065335fc194bfeac12439b804f6135) | jungle_jim | CC Attribution |
+| [Tripo Astronaut 2](https://sketchfab.com/3d-models/none-fe594ac4364942e8abad34744e507038) | jungle_jim | CC Attribution |
+| [Astronaut by Jungle Jim](https://sketchfab.com/3d-models/none-c775a977606a4e4e990afe783c6bc845) | jungle_jim | CC Attribution |
+| Hooded assassin (made with Meshy AI) | not found | page link needed |
+| Ninja number 5 | not found | page link needed |
+| [Sci-Fi Male Character](https://sketchfab.com/3d-models/none-75b20391e6ae4527906982e837e0713e) | XaviPujadas | CC Attribution-NonCommercial-NoDerivs: do not use without the artist's permission. The CC Attribution uploads by Ethanmr2 and veerowell2 are later and have the same mesh. |
 
 ### What stage 2 built
 
@@ -141,8 +201,8 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 ### What stage 3 built
 
 - **Depots** at every hub (small depot, depot hall, freight terminal): rent for 5 or 30 days, or buy and pay upkeep. Company goods at a hub need a depot. Depot workers speed up freighter unloading. The old free warehouses became a free month in a small depot. A company can hold up to eight depots at one hub: they share one store, their space adds up, and so do the depot workers they need.
-- **Business offices** at Bastion (Euclid-Creon Tower), Expectation (its office towers) and the Ring, up to eight per hub; each adds room for more employees. A company needs an office and a business manager to grow past 20 employees. A company that big must be in its office to fire staff or sell or give up property. You enter your office from the property desk at that hub (Euclid-Creon Housing, the Registry of Companies, the Runga Kutta desk on the Ring).
-- **New workers** at the labour exchanges: depot workers, factory workers and business managers.
+- **Business offices** at Bastion (Euclid-Creon Tower), Expectation (its office towers) and the Ring, up to eight per hub; each adds room for more employees. A company needs an office and an accountant to grow past 20 employees. A company that big must be in its office to fire staff or sell or give up property. You enter your office from the property desk at that hub (Euclid-Creon Housing, the Registry of Companies, the Runga Kutta desk on the Ring).
+- **New workers** at the labour exchanges: depot workers, factory workers, accountants and property managers.
 - **Chip factories** in any station or in Expectation, and **shipworks lines** in Expectation only. Shipworks build licensed designs: a one-time licence fee plus an 8% royalty per hull. Runga Kutta licenses to anyone it doesn’t distrust; Euclid-Creon only to companies it respects. Finished hulls sell to the dealers for a profit, and freighters can join your fleet.
 - **Chip fabs removed from planet surfaces** (planets keep the low-tech work).
 - **Private hangars** (two or four bays) at the berth counters of Bastion, Expectation and the Ring. Bays never lapse; empty bays can be let to other pilots.
@@ -153,8 +213,8 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 
 - **Regal**, a new planet in the Helion system (moon Crown): a small white-and-gold city on a lawn plain. Descend and land like any planet. The city has the Capitol on its podium and steps, a plaza with a reflecting pool, fountains and an obelisk, glass towers with gold crowns, gold sky-cars, and twelve senators' villas with lawns, hedges and gate nameplates that always show the current holder of that seat.
 - **The Capitol of Telluria**, entered from its doors: the **Senate chamber** (twelve seats on an arc facing the Emperor Elect's throne and dais, a tally board, a public gallery behind a rail), the **rotunda** (ballot booths, the election results board, the Founders' orb), the **lobby** (campaign office, party registry, faction envoys) and the **Chambers of the Emperor Elect**. Senators sit in their seats as orbs coloured by party; walk up to one to see their record.
-- **48 politicians** (Euclid-Creon 14, Runga Kutta 11, Dirac Sun 9, Tel Civic 9, independents 5), each with honesty, stubbornness, fame, a "for" and an "against" stat for every party (and for you), and weights for Terminus, the Pragmatic Plan and Blasé. The game starts with Euclid-Creon holding the Emperor Elect and 5 seats, Runga Kutta 4 and Dirac Sun 3.
-- **Weekly elections** on Dawnday at 10:00 for the longest-serving office holder, with the incumbent and two or three challengers (Tel Civic stands in about half the races and wins a seat now and then). Parties fund their own and like-minded candidates; parties far below their usual share fight harder. Results are public on the board and in the news.
+- **84 politicians** (Euclid-Creon 23, Runga Kutta 19, Dirac Sun 16, Tel Civic 16, independents 10; newcomers join when a party runs low), each with honesty, stubbornness, fame, a "for" and an "against" stat for every party (and for you), and weights for Terminus, the Pragmatic Plan and Blasé. The game starts with Euclid-Creon holding the Emperor Elect and 5 seats, Runga Kutta 4 and Dirac Sun 3.
+- **Weekly elections** on Dawnday at 10:00 for the longest-serving office holder, with the incumbent and three or four challengers (Tel Civic stands in about half the races and wins a seat now and then). Parties fund their own and like-minded candidates; parties far below their usual share fight harder. Results are public on the board and in the news.
 - **Eclipses**: when an office holder dies there is an emergency election the next morning, one seat per morning until the Senate and the Emperor Elect are all in place. Bills are suspended until then.
 - **Bills and votes**: on most days (never Dawnday) a party brings a bill at 09:00 and the Senate votes at 15:00. Bills cover corporate tax per sector (property, mining, shipping, production, farming), resident tax, sales tax, shipping tax, tariffs per sector, the Anti-Trust Act and fleet orders. 7 votes pass a bill; the Emperor Elect can veto one with fewer than 9; fleet orders need 9 and the Emperor Elect. Senators weigh their own views, honesty (honest ones defend the founding laws), stubbornness, lobbying and bribes.
 - **Pledges, not loyalty**: a politician votes with a party only once their ties to it, earned by its campaigns (backing them in an election), bribes and friendship, outweigh how much they are against it. They can be pledged to several parties; when those disagree, their own mind decides. Ties fade unless kept up. The four factions court the politicians within reach every day, and Euclid-Creon, Runga Kutta and Dirac Sun quietly buy dishonest votes on bills they care about. You build your own ties the same way: fund their campaigns, bribe them, or invite them to dinner (even honest ones accept). Their profile shows every for, against and tie.
