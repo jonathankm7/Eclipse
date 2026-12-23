@@ -143,7 +143,7 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 | 6 | War politics | A military station in Helion and its general, spending and fleet bills, the Pragmatic Plan campaign to clear Char, the Senate and Emperor directing the fleet, arms sales to the military, and paid security for corporations. *(Built.)* |
 | 7 | Corporate power | Corporate political budgets the player can weaken, corporate warships, attacks on their liners, and a special session that breaks up companies one by one. *(Built.)* |
 | 8 | Assassins | Player health and armor, assassins and their ships, alarms, security details, threats, and the black market station with its mailed invitation. *(Built.)* |
-| 9 | Absolute power | Commandeering private armies, suspending elections and martial law. |
+| 9 | Absolute power | Commandeering private armies, suspending elections and martial law, plus disguises and assassinating in person. *(Built.)* |
 
 How the Kull attack works (built):
 
@@ -322,6 +322,25 @@ Models collected for updates 3 and 8. The soldier, trooper and officer are in th
 - **Attempts on politicians:** a company that is losing a vote may pay to have a senator killed before 15:00. If you are nearby it happens in front of you. Save them and they will be grateful.
 - **Threats:** on a politician's page, once you support or oppose a bill. Warships and a bad reputation help. Honest, stubborn or well guarded politicians hold out, tell the Hegemony, and may hire a killer.
 - **The Hollow:** bribes, threats and attacks on company ships count as shady business. After three, a black envelope arrives, and a dead rock between Vesper and Amor appears on the map. Nobody without an invitation can dock. Inside, the Broker sells contracts on politicians, which can fail and can be traced to you, and will buy out a contract on you. The Quiet Armoury sells armor, weapons and the deep net.
+
+### How disguises and killing in person work (built)
+
+- **Three disguises:** courier's clothes (8,000, wherever armor is sold), a Palisade uniform (60,000) and a borrowed face (240,000), both from the Hollow. Put one on from Personal security, at a Coms Hub. Your own bodyguards stay behind while you wear it, and you cannot do politics in it.
+- **Suspicion:** guards who can see you grow suspicious, faster when you are close to them. The better the disguise, the slower this goes. At full suspicion your cover is blown and they come for you.
+- **The strike:** stand beside a politician and hold X (or hold the bar on a touch screen). It works in the Capitol, the Senate, their offices, their homes and the streets of Regal. If a guard sees it, the hunt starts at once. If nobody does, you have a short time before the body is found.
+- **Getting away:** guards chase and shoot, and learn your face while they can see you. Break their line of sight and hold X to change clothes, or reach your ship. You can shoot back. Closing the game during a getaway keeps what they had seen.
+- **If they take you:** six days in a cell, a fine of 12% of your credits (up to 1,500,000), the disguise is gone, and the killing is traced to you for certain.
+- **The investigation** runs for a day or two afterwards. The better they knew your face, the likelier the killing is traced to you. Then you are fined and lose standing. If you hold office you lose it and are barred for 40 days; under martial law you keep the chair, but unrest jumps.
+- **The Broker's jobs:** the Hollow offers one name at a time and pays when you do it yourself.
+
+### How absolute power works (built)
+
+- **Commandeering:** once the Anti-Trust Act is law, a Commandeering Act can take the private armies of every company for the fleet. The Senate raises it by itself from time to time. It takes your warships and soldiers too, at half their worth, and stops you buying more, unless you control the votes. You can still hire Palisade guards. It lapses if the Anti-Trust Act is repealed.
+- **Martial law:** the Emperor Elect can declare it with at least seven senators in their pocket, a full Senate and enough force (the fleet's goodwill, warships and soldiers). Elections stop. Declare and run it from the chambers in the Capitol, the throne in the Emperor's Mansion, or a Coms Hub.
+- **What it gives you:** one decree a day in place of a Senate vote, a war levy each day, and the power to dismiss senators and appoint your own.
+- **What it costs:** unrest grows every day, Tel Civic turns against you, and far more killers come. Troops, curfews and relief hold unrest down for a price; levies and dismissals raise it. On Regal you see banners, marines, crowds with placards and, when it is bad, fires.
+- **How it ends:** you can restore the elections yourself. With fewer than seven loyal senators, the Senate can vote to end it after three days, and you must face the voters. If unrest boils over, a rising can overthrow you: fined and barred from office for 40 days.
+- **Balance, from test runs:** left alone it lasts about five weeks; heavy levies end it in two to four; careful rule can last for months at about 28,000 credits a day.
 
 ### Homes on Regal and the politicians' day
 
