@@ -88,7 +88,7 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 | **Political parties** | The four Tellurian factions, plus the player's company. Any company can register as a party at any time, but it takes a lot of power to sway elections. Politicians are not bound to the party they run for: each has a "for" and an "against" stat for every party, and only agrees to vote with a party once that party has campaigned for them, bribed them or befriended them. Dishonest ones can be bribed. Parties campaign for their own candidates, or for candidates who share their mission (for example, Dirac Sun backs some Runga Kutta senators because both want Terminus). |
 | **What the player can do** | Mainly fund campaigns. You can also run for office and vote. Bribes can't buy an election outright, but you can make deals: give an organization something (for example Tel Civic) in exchange for its votes. You can also bribe sitting officials to vote a certain way. |
 | **What the Senate votes on** | Fleet orders (Terminus, the Pragmatic Plan, Blasé). Corporate tax, resident tax, anti-trust breakups and tariffs. Taxes and tariffs can be set separately for each part of the economy (property, mining, shipping, production and so on), which changes sales tax, shipping tax and the rest. |
-| **Assassinations** | NPCs (such as Euclid) can arrange assassinations before influential votes, for example a vote to break up companies or sharply raise corporate taxes. They don't happen early in the game, and for now they are news events only. |
+| **Assassinations** | NPCs (such as Euclid) can arrange assassinations before influential votes, for example a vote to break up companies or sharply raise corporate taxes. They don't happen early in the game. If the player is there they can see it happen and stop it; otherwise it is news. |
 | **Original politics** | At the start of the game Euclid-Creon holds the Emperor Elect and 5 Senate seats, Runga Kutta 4, Dirac Sun 3 and Tel Civic none. |
 | **Politicians** | There are more politicians than seats, so voters have a choice. Each has quality stats (honesty, stubbornness), a "for" and an "against" stat for each party and ideology stats (how much they want Terminus, the Pragmatic Plan or Blasé). |
 
@@ -142,7 +142,7 @@ Routes inside one system, and between Amor and Helion, are safer. Routes between
 | 5 | Sieges | Station defense forces, long battles the player can influence, stations lost and retaken. *(Built.)* |
 | 6 | War politics | A military station in Helion and its general, spending and fleet bills, the Pragmatic Plan campaign to clear Char, the Senate and Emperor directing the fleet, arms sales to the military, and paid security for corporations. *(Built.)* |
 | 7 | Corporate power | Corporate political budgets the player can weaken, corporate warships, attacks on their liners, and a special session that breaks up companies one by one. *(Built.)* |
-| 8 | Assassins | Player health and armor, assassins and their ships, alarms, security details, threats, and the black market station with its mailed invitation. |
+| 8 | Assassins | Player health and armor, assassins and their ships, alarms, security details, threats, and the black market station with its mailed invitation. *(Built.)* |
 | 9 | Absolute power | Commandeering private armies, suspending elections and martial law. |
 
 How the Kull attack works (built):
@@ -294,7 +294,7 @@ Models collected for updates 3 and 8. The soldier, trooper and officer are in th
 - **Eclipses**: when an office holder dies there is an emergency election the next morning, one seat per morning until the Senate and the Emperor Elect are all in place. Bills are suspended until then.
 - **Bills and votes**: on most days (never Dawnday) a party brings a bill at 09:00 and the Senate votes at 15:00. Bills cover corporate tax per sector (property, mining, shipping, production, farming), resident tax, sales tax, shipping tax, tariffs per sector, the Anti-Trust Act and fleet orders. 7 votes pass a bill; the Emperor Elect can veto one with fewer than 9; fleet orders need 9 and the Emperor Elect. Senators weigh their own views, honesty (honest ones defend the founding laws), stubbornness, lobbying and bribes.
 - **Pledges, not loyalty**: a politician votes with a party only once their ties to it, earned by its campaigns (backing them in an election), bribes and friendship, outweigh how much they are against it. They can be pledged to several parties; when those disagree, their own mind decides. Ties fade unless kept up. The four factions court the politicians within reach every day, and Euclid-Creon, Runga Kutta and Dirac Sun quietly buy dishonest votes on bills they care about. You build your own ties the same way: fund their campaigns, bribe them, or invite them to dinner (even honest ones accept). Their profile shows every for, against and tie.
-- **Assassinations** (news only): from day 30, before an influential vote that Euclid-Creon opposes and would lose, an office holder may be killed, which triggers an Eclipse.
+- **Assassinations**: from day 30, before an influential vote that Euclid-Creon opposes and would lose, an office holder may be killed, which triggers an Eclipse.
 - **What you can do**: fund campaigns, vote in person in the rotunda on election morning, run for office (fee 25,000 cr), register your company as a party once it is worth 1,000,000 cr (150,000 cr), back faction campaigns through their envoys, lobby senators, bribe dishonest ones, and, once elected, vote on the floor, ask a party to have its pledged senators vote your way, or (as Emperor Elect) veto. Taking sides changes how the factions see you.
 - **Taxes are real**: resident tax every day, corporate tax by the sector of each site you own, sales tax and tariffs on what you buy, and shipping tax taken from freight pay. The Senate tab of the Factions screen (Y) shows the laws, the seats, today's bill, the next election and the news.
 
@@ -310,6 +310,18 @@ Models collected for updates 3 and 8. The soldier, trooper and officer are in th
 - **Losing that vote yourself** costs two fifths of your freighters in port, finished sites and owned factories, paid for at 60% of their value.
 - **Breaking up rivals.** While the Act is law, anyone who can bring a bill can bring one to break up a single megacorporation.
 - The game counts your attacks on liners for update 8's black market.
+
+### How assassins and the black market work (built)
+
+- **Health and armor:** you have 100 health on foot and indoors, which comes back when nobody has hit you for a few seconds. Armor soaks part of every blow until it wears out: a Silkweave vest or a Plated carapace wherever hand weapons are sold, and the Nightglass suit on the black market.
+- **Who sends assassins:** a megacorporation at war with you, one about to lose a vote you support, or a politician you threatened who did not bend. There are three grades: the Knife, the Shadow and the Eclipse Blade. Each is faster and tougher than the last.
+- **How they come:** on a planet their ship lands nearby and they run at you. On a station they slip in out of sight. They dodge, throw smoke when hurt, may run away and come back. In space their ship follows yours, and shoots once it knows it has been seen. Settling the quarrel with a company makes it call its assassin off.
+- **If they win:** you wake in a hospital three days later with a bill for 5% of your credits (1,500 to 200,000), and any vote in those days is missed.
+- **The alarm** (Coms Hub, Personal security): the Nightwatch warns you and shows where the killer is. The deep net from the black market also says who paid, and warns of plots against politicians.
+- **Guards:** up to four walk with you and shoot. Hire them from Palisade Security, use your own squads, or ask the fleet for marines if it trusts you. An escort ship flies with you and attacks the assassin's ship. Post troopers on the Senate floor, at the palace and at senators' homes; they stand there and make attempts fail more often. The bill is paid every morning.
+- **Attempts on politicians:** a company that is losing a vote may pay to have a senator killed before 15:00. If you are nearby it happens in front of you. Save them and they will be grateful.
+- **Threats:** on a politician's page, once you support or oppose a bill. Warships and a bad reputation help. Honest, stubborn or well guarded politicians hold out, tell the Hegemony, and may hire a killer.
+- **The Hollow:** bribes, threats and attacks on company ships count as shady business. After three, a black envelope arrives, and a dead rock between Vesper and Amor appears on the map. Nobody without an invitation can dock. Inside, the Broker sells contracts on politicians, which can fail and can be traced to you, and will buy out a contract on you. The Quiet Armoury sells armor, weapons and the deep net.
 
 ### Homes on Regal and the politicians' day
 
@@ -383,7 +395,6 @@ Expectation's blocks around the Skyport were remapped for eleven named towers yo
 
 - **Robbery of your freighters.** For now: an alert, and a dice roll against each hired security ship if you aren't there; only hired ships are robbed, never you personally. Later: a real space battle. If you can't stop it, the raiders destroy the security ships, empty the freighter and drain its fuel, so you have to send fuel; some crew may die.
 - **Stealing cargo yourself**, from contracts or by raiding other freighters. Factions lose trust in you if they believe you did it.
-- **Assassinations as physical events**, and the player hiring assassins or killing officials (high risk).
 - **Multiplayer**: other players in the same galaxy, or a fresh galaxy of your own.
 - **The Kull homeworld**, the target of Terminus.
 - **3D buildings and places**: more of Regal, business offices, factories, depots and hangars, and interiors for the site habitats.
