@@ -186,7 +186,7 @@ How headquarters and automation work (built):
 
 | Department | What it does |
 |---|---|
-| Shipping | Trades between hubs for profit with the freighters it is given |
+| Shipping | Trades between hubs for profit with the freighters it is given. Its brokers keep 9.5% to 14% of every sale, depending on the director (it was 2% to 5%), which cuts its profit by about a fifth |
 | Supply | Keeps factories, building sites, mills and foundries fed, and depots at the stock levels the player sets. Stocks 7, 14, 30 or 60 days ahead (14 unless changed), or a full load of its biggest freighter if that lasts longer, as far as storage allows |
 | Exports | Collects from sites and factories, sends goods to the company's own sites and factories that are short of them, then sells the rest at the best market or stores it in a chosen depot. Clears clutter from mines |
 | People | Hires missing crew, depot workers and factory workers |
@@ -348,6 +348,18 @@ Models collected for updates 3 and 8. The soldier, trooper and officer are in th
 - **How it ends:** you can restore the elections yourself. With fewer than seven loyal senators, the Senate can vote to end it after three days, and you must face the voters. If unrest boils over, a rising can overthrow you: fined and barred from office for 40 days.
 - **Balance, from test runs:** left alone it lasts about five weeks; heavy levies end it in two to four; careful rule can last for months at about 28,000 credits a day.
 
+### More decrees under martial law (built)
+
+All of these are under "Decrees of the Emperor" in the chambers, on the throne and in the Coms Hub's Corporate power tab. Each uses the day's one decree, except the two standing orders.
+
+- **Disband a megacorporation for good.** Its business goes to independent firms, its politicians stand alone, 60% of its war fleet joins the Grand Tellurian Fleet, and the money in its safes goes to the player. It cannot be undone, not even by ending martial law. Its war fleet must be weaker than the force behind the player: commandeer it, sink it, or gather more force first. Unrest rises by 12, people stay out of work for weeks, the other companies grow angry, and its owners send an assassin.
+- **Seize a treasury.** A company's political money plus half a day's profit, once every 20 days for each company.
+- **Outlaw a party,** Tel Civic included, or allow it again.
+- **Conscription.** Fleet strength +22 and more loyalty, unrest +6, once every 12 days.
+- **Emperor for life.** After 20 days of martial law, with unrest below 40, force of 60 and nine senators. The Senate can no longer end martial law by a vote. An uprising still can.
+- **The censor's office** (standing order). Unrest falls by 1.1 a day; closing it adds 6.
+- **The secret police** (standing order, 30,000 cr a day). They stop about half the assassins and keep senators' loyalty from fading; unrest rises by 0.5 a day.
+
 ### Homes on Regal and the politicians' day
 
 - **Crownview House**, west of the Capitol, is for sale at 5,000,000 cr, paid from your own credits or, if they do not stretch, the company's. Inside are a great hall with a double staircase, a grand salon, a dining room, a study, a master bedroom, a conservatory with a pool, and a gallery with a 400-unit vault. You can sleep there and run your company from the desk. Upkeep is 1,500 cr a day. It counts towards your worth and sells for 80% of the price, once the vault is empty.
@@ -415,6 +427,32 @@ Expectation's blocks around the Skyport were remapped for eleven named towers yo
 - **What moves them.** Each sector (property, mining, shipping, production, farming) is a market of fixed size a day. A corporation's take follows its base share, how busy its own works are, property values, the fleet's orders, tariffs (which help Euclid-Creon's home production and hurt the others), and the share your company has taken. Corporate tax comes out of profit. Valuation is about ten years of smoothed profit, nudged by recent growth and market mood.
 - **Taking their markets.** Your company's earnings count by sector: goods sold (by the good's sector), freight pay (shipping), hulls sold (production) and rent (property). Smoothed over days, that becomes your share of the sector, up to 60%, and comes straight out of the corporations' revenue.
 - **The Anti-Trust Act.** When it passes, the Senate votes on the companies one at a time (see How corporate power works). A commission then spends 20 days splitting each one that loses: Euclid-Creon gives up Creon Metals and Korrin Holdings, Runga Kutta gives up Kutta Yards Group and Ringline Freight, Dirac Sun gives up Sunward Logistics and Longing Minerals. Fully broken up, each keeps 60% of its business, its political strength falls by a quarter, and its shops sell up to 6% cheaper. Companies with over 20 staff, yours included, pay 5% more corporate tax while it is law. Repealed, the corporations buy the pieces back over 30 days.
+
+### Your own space station: the plan
+
+The user's idea: building your own station is one of the main parts of the game. It is expensive and grows slowly, sits anywhere in space, can be moved, carries great weapons and a fleet, gets a warp drive, fills with residents until it is a city, and can one day become its own country. Six updates, one at a time:
+
+| # | Update | What is in it |
+|---|---|---|
+| 1 | The keel | A charter, a place in deep space, a name, freighters that bring materials, and a station that grows piece by piece. *(Built.)* |
+| 2 | Life aboard | Dock and walk inside. Modules: command deck, power, docks, depots, factories, farms, homes. |
+| 3 | Weapons and hangars | Turrets, shields and a huge main gun. It carries and launches your warships. The Kull, the megacorporations or the Hegemony can attack it. |
+| 4 | Engines and warp | Slow movement first, then a very expensive warp core that jumps between systems and to Vael. |
+| 5 | The city | Residents move in, work, pay rent and have moods. Corridors become streets, shops, parks and towers. |
+| 6 | Your own country | Declare independence, with a name, a flag, taxes and laws of its own, and deal with other powers as a nation. |
+
+Agreed defaults: tens of millions of credits in all; the full city takes months of game time; if supplies stop, work pauses and nothing is lost. A finished station can beat a siege or a fleet division, but uses much fuel and crew and moves slowly. It can be badly damaged and lose sections, never destroyed outright. Seceding means a bigger version of the war with the Hegemony: win or negotiate to be recognised, and give up any Tellurian office. Tel Civic and the Vaelith could be allies.
+
+### How the keel works (built)
+
+- **Where:** the Space station tab of any Coms Hub, or of the company panel in flight. The charter costs 750,000 cr from the company treasury. Choose one of six places, or fly at least 30,000 units from every star and build where you are. Until work begins the yard can be moved for nothing.
+- **Nine sections:** lower keel, upper keel, heart, great ring (frame, then decks), docking arms, command crown, high ring, sails. Together about 7 million cr in work and 7.8 million cr in materials: iron, alloys, titanium, copper, helium-3, circuitry, chips, silica, lumber, lithium and platinum.
+- **Work:** three sizes of building crew (40, 120 or 280 people) at 1×, 1.8× and 2.6× speed, paid only for hours they can work. A section uses its materials as it rises, so a shortage pauses it.
+- **Supplies:** freighters put on the job find what is needed by themselves. They take from company depots and mines first, then buy. Hired haulers bring 500 or 2,000 units a day at 1.6× the normal price. 60,000 cr always stays in the treasury.
+- **How long:** measured from the first section to the last: about 54 days with six Carracks and two shifts, 36 with five Leviathans round the clock, 78 with hired haulers only, and 99 with three Carracks and a small gang.
+- **What you see:** the whole station hangs in space as a faint blueprint. Finished parts replace it in the order they are built, with tugs and welders at the edge of the work. The heart lights the spine and the windows; the finished rings turn. It is on the galaxy map and can be warped to.
+- **What it gives now:** once the docking arms are built, slowing down beside them refuels and repairs the player's ship for free. It counts towards net worth.
+- The model is original and drawn by the game's own code.
 
 ## To add later
 
