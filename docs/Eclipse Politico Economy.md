@@ -435,7 +435,7 @@ The user's idea: building your own station is one of the main parts of the game.
 | # | Update | What is in it |
 |---|---|---|
 | 1 | The keel | A charter, a place in deep space, a name, freighters that bring materials, and a station that grows piece by piece. *(Built.)* |
-| 2 | Life aboard | Dock and walk inside. Modules: command deck, power, docks, depots, factories, farms, homes. |
+| 2 | Life aboard | Dock and walk inside. Modules: command deck, power, docks, depots, factories, farms, homes. *(Built.)* |
 | 3 | Weapons and hangars | Turrets, shields and a huge main gun. It carries and launches your warships. The Kull, the megacorporations or the Hegemony can attack it. |
 | 4 | Engines and warp | Slow movement first, then a very expensive warp core that jumps between systems and to Vael. |
 | 5 | The city | Residents move in, work, pay rent and have moods. Corridors become streets, shops, parks and towers. |
@@ -449,10 +449,31 @@ Agreed defaults: tens of millions of credits in all; the full city takes months 
 - **Nine sections:** lower keel, upper keel, heart, great ring (frame, then decks), docking arms, command crown, high ring, sails. Together about 7 million cr in work and 7.8 million cr in materials: iron, alloys, titanium, copper, helium-3, circuitry, chips, silica, lumber, lithium and platinum.
 - **Work:** three sizes of building crew (40, 120 or 280 people) at 1×, 1.8× and 2.6× speed, paid only for hours they can work. A section uses its materials as it rises, so a shortage pauses it.
 - **Supplies:** freighters put on the job find what is needed by themselves. They take from company depots and mines first, then buy. Hired haulers bring 500 or 2,000 units a day at 1.6× the normal price. 60,000 cr always stays in the treasury.
-- **How long:** measured from the first section to the last: about 54 days with six Carracks and two shifts, 36 with five Leviathans round the clock, 78 with hired haulers only, and 99 with three Carracks and a small gang.
+- **How long:** measured from the first section to the last: about 46 days with six Carracks and two shifts (54 before freighters learned to load the scarcest material first). Measured before that change: 36 with five Leviathans round the clock, 78 with hired haulers only, and 99 with three Carracks and a small gang.
 - **What you see:** the whole station hangs in space as a faint blueprint. Finished parts replace it in the order they are built, with tugs and welders at the edge of the work. The heart lights the spine and the windows; the finished rings turn. It is on the galaxy map and can be warped to.
 - **What it gives now:** once the docking arms are built, slowing down beside them refuels and repairs the player's ship for free. It counts towards net worth.
 - The model is original and drawn by the game's own code.
+
+### How life aboard works (built)
+
+- **Docking:** once the docking arms are built, slow below 70 and fly into one of the four cradles. The crew fill the tank and mend the hull.
+- **Inside:** a docking bay, the Long Hall, the Heart (an 18-metre hall around the reactor column) and the captain's cabin with a bed. Glass roofs show the real station overhead, with only what has been built. The Ring Walk opens with the decks of the great ring, the High Walk with the high ring.
+- **Rooms:** twelve bays, four each with the docking arms, the ring decks and the high ring, plus the command deck in the crown. One room is fitted out at a time, alongside work on the keel. Build from the room itself, from a desk aboard, or from the Space station tab.
+
+| Room | Cost, before materials | Hands | Power | What it does |
+|---|---|---|---|---|
+| Power plant | 400,000 cr | 12 | gives 40 | Burns 24 helium-3 a day |
+| Living quarters | 300,000 cr | 4 | 6 | Beds for 90 |
+| Farm | 300,000 cr | 14 | 8 | 120 ice water into 264 ration packs a day |
+| Depot | 250,000 cr | 8 | 4 | Room for another 12,000 units (3,000 without one) |
+| Factory | 550,000 cr | 40 | 16 | Chips, alloys, circuitry or medical kits |
+| Trade dock | 450,000 cr | 18 | 8 | Merchants pay fees, buy the station's goods at 95% and sell its raw materials at 108% of the normal price |
+| Command deck | 600,000 cr | 10 | 6 | Everything on the station is built a quarter faster |
+
+- **How well it runs:** the heart gives 30 power and there are 30 bunks to start with. Too little power or too few beds slows every room by the same share. Hands cost 95 cr a day each. If the treasury cannot pay them, all rooms stop until it can; nothing is lost.
+- **Supplies:** freighters on the station job also bring food, water, helium-3 and factory materials, and carry finished goods away to sell. Hired haulers bring everyday supplies but not factory materials. What still runs out is bought from passing traders at twice the price.
+- **Earnings, measured:** a factory, a trade dock and living quarters clear about 22,000 to 33,000 cr a day after wages. A station with all twelve bays and the command deck clears about 100,000 cr a day.
+- Hands are workers, not residents. Residents, rent and streets come with update 5.
 
 ## To add later
 
